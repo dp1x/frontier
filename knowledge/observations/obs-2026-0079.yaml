@@ -1,0 +1,116 @@
+id: obs-2026-0079
+type: observation
+status: recorded
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'Corrected, corpus-scoped RFC 8949 ordering interpretation: cbor2 6.1.4 canonical is section 4.2.3 on the measured corpus; the general
+  canonical-form claim is withdrawn.'
+epistemic_status: interpretation
+provenance:
+  created_by:
+    kind: model-agent
+    role: integration-team-C
+    model: null
+    tool: evidence-graph draft from operation report, review and captured evidence
+  sources:
+  - evidence/graph-integration-2026-11-25/C-cbor/cbor.md
+  - evidence/graph-integration-2026-11-25/C-cbor/cbor-review.md
+  - evidence/graph-integration-2026-11-25/C-cbor/10-corrected-claims.md
+  - evidence/graph-integration-2026-11-25/C-cbor/13-final-operation-report.md
+  - evidence/graph-integration-2026-11-25/C-cbor/committed_vector_audit.json
+  - evidence/graph-integration-2026-11-25/C-cbor/ordering_matrix.json
+  parent: exp-2026-0030
+  generation: 1
+links:
+  findings:
+  - fnd-2026-0013
+  observations:
+  - obs-2026-0047
+  - obs-2026-0060
+  - obs-2026-0062
+  experiments:
+  - exp-2026-0030
+  reviews:
+  - rev-2026-0018
+supersedes:
+  corrects:
+  - fnd-2026-0013
+  - obs-2026-0047
+title: obs-2026-0079 - corrected canonical CBOR ordering interpretation (section 4.2.3 corpus-scoped, not universal)
+statement: 'The committed 111-vector cbor-cross-impl corpus cannot distinguish RFC 8949
+
+  section 4.2.1 bytewise order from section 4.2.3 length-first order: both
+
+  expected fields are identical on 111/111 vectors, only 3 vectors discriminate,
+
+  and the committed canonical field is section 4.2.3 on 111/111 (section 4.2.1
+
+  on 108/111). Under the repaired instrument, cbor2 6.1.4 canonical=True matches
+
+  section 4.2.3 on all 9 expressible discriminating vectors and at all 10
+
+  probed integer/text boundaries; cbor-x 1.6.9 has no canonical mode, so its 12
+
+  canonical discriminating cells are NOT_TESTED; ciborium 0.2.2''s driver-side
+
+  canonical sort matches section 4.2.3 on 11/12 measured discriminating vectors
+
+  but emits the section 4.2.1 order for {-129: 1, 1000: 0}.
+
+
+  Section 4.2 makes deterministic encoding protocol-conditional: section 4.2.1
+
+  and section 4.2.3 are alternative normative options, not a single universal
+
+  requirement. Choosing length-first order is therefore not a conformance
+
+  violation. The general claim that every implementation offering a canonical
+
+  form implements section 4.2.3 is withdrawn.
+
+  '
+environment:
+  where: local
+  isolation: read-only analysis of captured evidence; canonical venv used with -B, no installs, no writes outside the team directory
+  cwd: C:/Users/Dhane/frontier-execution/2026-11-25/phase3/teams/C-cbor
+  versions:
+    python: 3.11.15
+    cbor2: 6.1.4
+    ciborium: 0.2.2
+    cbor-x: 1.6.9
+corrected_scope:
+  holds:
+  - cbor2 6.1.4 canonical=True is section 4.2.3 on the 9 expressible discriminating vectors and the cited boundary probes; default mode preserves
+    insertion order.
+  - The historical 111-vector canonical column is blind and carries section 4.2.3 bytes under a section 4.2.1-style label.
+  - cbor-x 1.6.9 exposes no canonical mode; cbor-x Map/default-mode scope is limited to Map inputs with useTag259ForMaps:false.
+  withdrawn:
+  - Every implementation with a canonical/deterministic form implements section 4.2.3.
+  - The historical three-lineage canonical agreement is evidence about section 4.2.1.
+  - The committed matrix is fully reproducible; only 222/555 cbor2 cells reproduce, and 333 cbor-x/ciborium cells are ERROR without the retired
+    drivers.
+  separate_work:
+  - 'ciborium canonical_len defect for [-256, -129]: recorded in its own observation, not folded into the cbor2 attribution.'
+supersedes_rationale: Corrects the scope and wording of fnd-2026-0013 and obs-2026-0047; their surviving cbor2 measurement is preserved. Neither
+  target's status is changed by this draft.
+promotion: none
+evidence:
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/cbor/committed_vector_audit.json
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/cbor/ordering_matrix.json
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/cbor/cbor2_boundary_probes.json
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/cbor/minimal_pair_repro.txt
+- C:/Users/Dhane/frontier-execution/2026-11-25/reports/cbor.md
+- C:/Users/Dhane/frontier-execution/2026-11-25/reviews/cbor-review.md
+related_proposed_artifacts:
+  ciborium_defect_observation: obs-2026-0080
+  reproduction: rpr-2026-0023
+  review: rev-2026-0030
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: C-cbor
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+ciborium_scope: Matches section 4.2.3 on 11/12 measured discriminating vectors; canonical_len defect window is [-256, -129].
+reproducibility_scope: 222/555 historical cells reproduce; 333 cbor-x/ciborium cells are ERROR without retired drivers.
+integration_scope: Instrument repair only; committed vectors and old matrix unchanged.

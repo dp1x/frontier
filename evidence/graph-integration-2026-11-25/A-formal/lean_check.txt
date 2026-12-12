@@ -1,0 +1,14 @@
+C:\Users\Dhane\frontier-execution\2026-11-25\evidence\syn01\EkParamCounterexample.lean:46:27: warning: unused variable `ek`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+C:\Users\Dhane\frontier-execution\2026-11-25\evidence\syn01\EkParamCounterexample.lean:71:14: warning: This simp argument is unused:
+  dec_zero
+
+Hint: Omit it from the simp argument list.
+  simp [ebit, d╠╡e╠╡c╠╡_╠╡z╠╡e╠╡r╠╡o╠╡,╠╡ ╠╡bit]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+okKey_all (k : Nat) : okKey k (zeroEk k)
+okKey_five : okKey 5 (zeroEk 5)
+'okKey_all' depends on axioms: [propext, Quot.sound]
+'okKey_five' depends on axioms: [propext, Quot.sound]

@@ -28,7 +28,11 @@
     "supersedes": {"$ref": "#/$defs/supersedes"},
     "title": {"type": "string", "minLength": 3},
     "objective": {"type": "string", "minLength": 10},
-    "domain": {"enum": ["cryptography", "compilers", "formal", "interop"]},
+    "domain": {
+      "enum": ["cryptography", "compilers", "formal", "interop",
+               "networking", "operating-systems", "distributed-systems",
+               "security", "protocols", "systems", "numeric-computing"]
+    },
     "scope": {"type": "string"},
     "constraints": {"type": "array", "items": {"type": "string"}},
     "desired_evidence_level": {

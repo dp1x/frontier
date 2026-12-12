@@ -1,9 +1,9 @@
 # Schemas
 
-Machine-readable contracts for Frontier artifacts. JSON Schema files here
-document the contracts; `src/frontier/validate.py` enforces them in code
-(structural checks + cross-reference + state-transition rules), because some
-rules (dangling links, promotion evidence) are graph-level, not per-document.
+Machine-readable contracts for Frontier artifacts. `src/frontier/schema_validation.py`
+loads the JSON Schema files here and is called by `frontier validate`. Graph-level
+rules (dangling links, promotion evidence, index agreement) stay in
+`src/frontier/validate.py`, because a single-document schema cannot check them.
 
 Common envelope for every object:
 
@@ -55,6 +55,10 @@ the information the corpus previously kept only in prose.
 
 Statuses by type (highlights):
 
+- **target**: `active` (all 7 observed targets); `title` and `selection_rationale` are required.
+- **specification**: `current` or `disputed`; no field beyond the envelope is universal.
+- **proof**: `verified` or `disputed`; kernel acceptance itself is decided by Lean, not JSON Schema.
+- **report**: `final`, `complete`, `current` or `superseded`; retrospectives are not evidence for a claim.
 - **mission**: pending, active, verified, disproved, inconclusive-after-budget,
   blocked-by-missing-evidence, superseded, abandoned-with-reason,
   escalate/security-sensitive. Terminal ⇒ `terminal_reason` required.
@@ -70,3 +74,126 @@ Statuses by type (highlights):
   reproducible command(s).
 - **observation**: carries `environment{where, isolation, ...}` and raw captured
   results.
+- **implementation**: `pinned` or `current`; identity is required in one of
+  four observed forms below.
+
+## Implementation contract
+
+`implementation.schema.json` is deliberately non-permissive. Every document
+needs the full envelope plus exactly one identity profile, selected with
+`oneOf`:
+
+| Profile | Observed artifacts | Required implementation fields |
+|---------|-------------------|--------------------------------|
+| cohort record | imp-2026-0018..0024 | `title`, `name`, `repo`, `language`, `version`, `adapter{path, version_in_adapter}` |
+| upstream survey | imp-2026-0001..0006 | `title`, `upstream`, `language`, pinned `version{pinned, ref}`, `build_profile`, and `analysis` or `admission_rationale` |
+| library record | imp-2026-0007..0017, 0025..0027 | `title`, `library.name`, plus version evidence (`version_pinning`, `implementation_lineage`, or `library.version`) |
+| repository change | imp-2026-0028 | `implementation{component, changes}`, `environment{where, isolation, versions}`, non-empty `evidence_paths` |
+
+`links` and `supersedes` accept only typed arrays of valid artifact IDs;
+`provenance.created_by.kind` is a closed enum; timestamps must be ISO-8601
+UTC. Unknown top-level keys are rejected: a genuinely new field is a schema
+change, not an implicit permission. `imp-2026-0028` passes this schema in
+strict mode without an exception.
+
+## Phase 5 contracts: target, specification, proof, report
+
+These four schemas were derived from the 45 real artifacts of those types, not
+from an imagined ideal vocabulary. They enforce the common envelope, an
+ID-to-type match and closed status/epistemic/creator-kind enums in every case.
+
+| Schema | Required beyond envelope | Core shapes enforced | Deliberate limit |
+|--------|--------------------------|----------------------|------------------|
+| `target.schema.json` | `title`, `selection_rationale` (7/7) | `candidates[]` keyed by `implementation`, `excluded[]{candidate, reason}`, `candidate_implementations[]{id,name,repo,lineage}`, `candidate_test_vectors[]{source,url,independence}`; candidate specifications accept the observed prose-or-record form | Unknown top-level keys refused; all 20 observed keys enumerated |
+| `specification.schema.json` | none: only the envelope is shared by all 10 | `document_identity{fetched_at,...}`, `normative_propositions[]{id,topic}`, `audit_axes[]{axis,rule_ref,description}`, `specifications[]{id,url,title,status}` | New non-null narrative keys allowed; normative prose cannot be Schema-checked |
+| `proof.schema.json` | `title`, `theorem_statements`, `kernel_check`, `spec_citations`, `scope_disclosure`, `reproducer`, `follow_up`, `disclosure`, `limitations` (3/3) | 11-field `kernel_check` with non-negative counters; `theorem_statements` keys `T<n>_...` with prose or string arrays; non-empty citation/follow-up lists | Lean kernel acceptance is outside JSON Schema; this schema checks recorded bookkeeping only |
+| `report.schema.json` | none: no type-specific field is shared by all 25 | `sections`, `commits_this_session{note,list}`, `validation_at_close`, `remaining_uncertainties` (prose or keyed lists), `independent_reproduction`, negative-result lists | Per-session narrative keys are open but must be non-null; reports are retrospectives, not evidence |
+
+Shared rules for these four schemas:
+
+- `links` is a non-empty object whose values are typed artifact-ID arrays; an
+  empty ID array is allowed (observed in several targets/specifications/reports).
+- `supersedes` accepts the three documented relations and valid IDs. An empty
+  mapping `{}` is also accepted: 3 historical artifacts (spc-2026-0007,
+  spc-2026-0008, rpt-2026-0023) use it as an explicit no-op, and the graph
+  validator already treats it as no relations. Unknown relations and malformed
+  IDs still fail.
+- `provenance.created_by.kind` is `human`, `model-agent` or
+  `deterministic-tool`; `sources` is a non-empty string array.
+  `provenance.generation` is an integer in three schemas; the report schema
+  also accepts `null` (rpt-2026-0023..0025 record no generation), without a
+  compatibility exception. `spc-2026-0004` records `provenance.remeasured_by`
+  as a typed optional block.
+
+## Authoritative type -> schema inventory
+
+`SCHEMA_BY_TYPE` in `src/frontier/schema_validation.py` is the authority; this
+table mirrors it and is checked by `tests/test_schema_validation.py`. A
+`None` entry is a real gap, not a permissive pass.
+
+| Artifact type | ID prefix | Schema | State |
+|---------------|-----------|--------|-------|
+| target | `tgt` | `target.schema.json` | enforced |
+| specification | `spc` | `specification.schema.json` | enforced |
+| implementation | `imp` | `implementation.schema.json` | enforced |
+| hypothesis | `hyp` | `hypothesis.schema.json` | enforced |
+| experiment | `exp` | `experiment.schema.json` | enforced |
+| observation | `obs` | `observation.schema.json` | enforced |
+| reproducer | `rpr` | `reproducer.schema.json` | enforced |
+| review | `rev` | `review.schema.json` | enforced |
+| verification | `vrf` | `verification.schema.json` | enforced |
+| finding | `fnd` | `finding.schema.json` | enforced |
+| conjecture | `cnj` | — | gap: no artifacts; no speculative schema |
+| proof | `prf` | `proof.schema.json` | enforced for envelope/bookkeeping; Lean kernel decides theorem acceptance |
+| report | `rpt` | `report.schema.json` | enforced for envelope/named blocks; narrative sections open |
+| mission | `msn` | `mission.schema.json` | enforced |
+| ai-io prompt | `aio` | — | not an evidence artifact; Markdown request document |
+
+`knowledge/indices`, `knowledge/notes`, `knowledge/process-findings` and
+`missions/embargoed/README.md` are not artifacts and are not schema-checked.
+
+## Compatibility policy
+
+`localdocs/schema-compat.yaml` (version 2) records **artifact IDs, a reason,
+and the exact schema-error fingerprints** covered for each legacy document.
+Default `frontier validate` suppresses only the listed errors for the listed
+artifact. `--strict-schemas` and `tools/validate_schemas.py --strict` ignore the
+file entirely and fail on every schema error.
+
+A fingerprint is `<json path>: <validator>@<first 8 hex digits of
+SHA-256(error.message)>`, for example
+`$.constraints[2]: type@5d41402a`. The digest binds the exact message: a
+different missing field or changed enum value at the same JSON path is a
+different error and cannot reuse the exception. The file stays auditable
+because the path and validator are plain text; the message itself is available
+in strict-mode output.
+
+Both directions fail closed:
+
+- Every listed fingerprint must still occur in the artifact. A stale
+  fingerprint is an error, including when the artifact now conforms entirely.
+- Every current schema error in a listed artifact must be listed. A new or
+  mutated error is reported with its exact artifact path and JSON location,
+  even when the entry's prose reason describes different drift.
+- Unknown artifact IDs, malformed or duplicate fingerprints, unknown exception
+  fields, an empty `errors` list, and empty reasons are configuration errors.
+
+No schema was weakened to accommodate a listed artifact.
+
+At the Phase 4 baseline the allowlist contains 142 artifact IDs covering 409
+raw schema errors; all 28 implementation artifacts, including
+`imp-2026-0028`, conform without exception. Phase 5 added four schemas over
+45 previously unchecked artifacts (353 checked in total) without adding or
+removing any exception: version 2 enumerates the same **142 artifacts / 409
+suppressed errors** as 409 exact fingerprints, and strict mode still reports
+**409 errors**, all from the nine Phase 4 types. Legal historical shapes that
+would otherwise have needed a
+waiver were modelled directly: empty `supersedes` mappings, null report
+generation, and the two shapes of `document_identity.pdf` / `derived_text`.
+
+```powershell
+frontier validate --repo .                       # compatibility mode
+frontier validate --repo . --strict-schemas      # every schema error fails
+python tools/validate_schemas.py --repo .        # standalone, compatibility mode
+python tools/validate_schemas.py --repo . --strict
+```

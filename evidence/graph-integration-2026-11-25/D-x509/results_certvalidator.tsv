@@ -1,0 +1,21 @@
+case_id	impl	path_verdict	path_reason_class	path_detail	tls_verdict	oracle
+c01_pl0_ee	certvalidator0.11.1	ACCEPT	-		ok	ACCEPT
+c02_pl1_ee	certvalidator0.11.1	ACCEPT	-		ok	ACCEPT
+c03_pl2_ee	certvalidator0.11.1	ACCEPT	-		ok	ACCEPT
+c04_pl0_ca_target	certvalidator0.11.1	ACCEPT	-		REJECT: The X.509 certificate provided is not valid for securing TLS connections	ACCEPT
+c05_pl0_violation	certvalidator0.11.1	REJECT	path_len	The path could not be validated because it exceeds the maximum path length	ok	REJECT
+c06_pl1_too_long	certvalidator0.11.1	REJECT	path_len	The path could not be validated because it exceeds the maximum path length	ok	REJECT
+c07_pathlen_increase	certvalidator0.11.1	ACCEPT	-		ok	ACCEPT
+c08_nolen_then_pl0	certvalidator0.11.1	ACCEPT	-		ok	ACCEPT
+c09_nolen_then_violation	certvalidator0.11.1	ACCEPT	-		ok	ACCEPT
+c10_pair1_nonself	certvalidator0.11.1	REJECT	path_len	The path could not be validated because it exceeds the maximum path length	ok	REJECT
+c11_pair1_selfissued	certvalidator0.11.1	ACCEPT	-		ok	ACCEPT
+c12_pair2_nonself	certvalidator0.11.1	REJECT	path_len	The path could not be validated because it exceeds the maximum path length	ok	REJECT
+c13_pair2_selfissued	certvalidator0.11.1	REJECT	path_len	The path could not be validated because it exceeds the maximum path length	ok	REJECT
+c14_selfissued_pl0_ee	certvalidator0.11.1	ACCEPT	-		ok	ACCEPT
+c15_selfissued_pl1_ca_target	certvalidator0.11.1	ACCEPT	-		REJECT: The X.509 certificate provided is not valid for securing TLS connections	ACCEPT
+c16_downstream_does_not_rescue	certvalidator0.11.1	REJECT	path_len	The path could not be validated because it exceeds the maximum path length	ok	REJECT
+c20_slot_sensitivity_pl2	certvalidator0.11.1	ACCEPT	-		ok	ACCEPT
+c17_anchor_constrained	certvalidator0.11.1	REJECT	path_len	The path could not be validated because it exceeds the maximum path length	ok	ACCEPT
+c18_keycertsign_control	certvalidator0.11.1	REJECT	other	The path could not be validated because intermediate certificate 1 is not allowed to sign certificates	ok	REJECT
+c19_bc_noncritical_control	certvalidator0.11.1	REJECT	path_len	The path could not be validated because it exceeds the maximum path length	ok	REJECT

@@ -1,0 +1,3 @@
+fixtures=39 library=coset 0.4.2
+driver=C:\Users\Dhane\frontier\operations\worktrees\phase6-closure\cose-cross-impl\duplicate-labels\third\bin\coset-driver.exe
+outputs=third\evidence-phase6-run2\coset_matrix.jsonl,third\evidence-phase6-run2\coset_matrix.tsv,third\evidence-phase6-run2\coset_driver_raw.jsonl

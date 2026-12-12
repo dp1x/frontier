@@ -104,10 +104,12 @@ def run_certvalidator(anchor, path_certs, at_time):
     try:
         ctx = _CVContext(trust_roots=[anchor.cert_asn1], moment=at_time,
                          allow_fetching=False)
-        # ValidationPath(anchor) PREPENDS the anchor, so the anchor ends up at
-        # the END of the list.  Appending the chain in anchor-first order then
-        # yields anchor, cert1, cert2, ... which is the order certvalidator's
-        # validate.py expects: it walks from the trust anchor at index 0.
+        # ValidationPath(anchor) PREPENDS the anchor, so it ends up at index 0.
+        # Appending the chain in anchor-first order then yields anchor, cert1,
+        # cert2, ... which is the order certvalidator's validate.py expects: it
+        # walks from the trust anchor at index 0.  (An earlier version of this
+        # comment said "END of the list"; prepend inserts at position 0, and the
+        # code was right while the comment was not.)
         path = _CVPath(anchor.cert_asn1)
         for c in path_certs:
             path.append(c.cert_asn1)
@@ -224,6 +226,12 @@ def main() -> int:
             indent=2,
         ),
         encoding="utf-8",
+        # LF regardless of platform.  ``write_text`` defaults to os.linesep
+        # translation, so regenerating this file on Windows rewrote every line
+        # and produced a whole-file diff against the committed copy even when
+        # every verdict was identical -- measured on 2026-11-25, where the
+        # regenerated matrix was JSON-identical and byte-different.
+        newline="\n",
     )
 
     print(f"{'case':<14} {'H1':<7} {'H2':<7} {'disc':<5} {'crypto':<9} "

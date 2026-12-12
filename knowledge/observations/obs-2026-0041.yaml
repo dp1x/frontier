@@ -117,14 +117,14 @@ independence_verification:
   three_way_independent_agreement: "Frontier oracle + cbor2 + ciborium all produce byte-exact identical output in canonical mode. Three different languages, three different authors, three different codebases. This is a strong independent confirmation of the canonical-mode agreement."
 
 cborme_cross_check:
-  url: "https://cbor.me/?bytes=a80a012001f401186401617a018120016261610181186401"
-  oracle_output: "a80a012001f401186401617a018120016261610181186401"
-  cbor_me_decoded_diagnostic: "{10: 1, -1: 1, false: 1, 100: 1, \"z\": 1, [-1]: 1, \"aa\": 1, [100]: 1}"
-  match: "MATCH (cbor.me decodes the canonical-mode output as the §4.2.3 length-first map)"
-  url_2: "https://cbor.me/?bytes=c11a514b67b0"
-  oracle_output: "c11a514b67b0"
-  cbor_me_decoded_diagnostic: "1(1363896240) — tag 1 (epoch-based date-time) around unsigned(1363896240)"
-  match: "MATCH"
+  - url: "https://cbor.me/?bytes=a80a012001f401186401617a018120016261610181186401"
+    oracle_output: "a80a012001f401186401617a018120016261610181186401"
+    cbor_me_decoded_diagnostic: "{10: 1, -1: 1, false: 1, 100: 1, \"z\": 1, [-1]: 1, \"aa\": 1, [100]: 1}"
+    match: "MATCH (cbor.me decodes the canonical-mode output as the §4.2.3 length-first map)"
+  - url: "https://cbor.me/?bytes=c11a514b67b0"
+    oracle_output: "c11a514b67b0"
+    cbor_me_decoded_diagnostic: "1(1363896240) — tag 1 (epoch-based date-time) around unsigned(1363896240)"
+    match: "MATCH"
 
 default_mode_divergences:
   cbor2_default:

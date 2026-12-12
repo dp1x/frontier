@@ -1,0 +1,94 @@
+id: rev-2026-0029
+type: review
+status: complete
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'Independent review of the SYN-04 correction record: reviewer verdict REVISE, conclusion confirmed; mapped to schema verdict disputes
+  for the original HPKE attribution.'
+epistemic_status: interpretation
+provenance:
+  created_by:
+    kind: model-agent
+    role: phase3-team-B-hpke-drafter-transcribing-independent-reviewer
+    model: null
+    tool: reviews/hpke-review.md and evidence/hpke-review/*
+  sources:
+  - evidence/graph-integration-2026-11-25/B-hpke/hpke-review.md
+  - evidence/graph-integration-2026-11-25/B-hpke/hpke.md
+  - evidence/graph-integration-2026-11-25/B-hpke/_review_corpus.json
+  - evidence/graph-integration-2026-11-25/B-hpke/_review_crosscheck.json
+  - evidence/graph-integration-2026-11-25/B-hpke/_review_xwing.json
+  - evidence/graph-integration-2026-11-25/B-hpke/_review_replay.json
+  - evidence/graph-integration-2026-11-25/B-hpke/_review_circl.json
+  - knowledge/reviews/rev-2026-0008.yaml
+  - knowledge/findings/fnd-2026-0008.yaml
+  parent: null
+  generation: 0
+links:
+  findings:
+  - fnd-2026-0008
+  reviews:
+  - rev-2026-0008
+  experiments:
+  - exp-2026-0023
+  - exp-2026-0024
+  observations:
+  - obs-2026-0030
+  - obs-2026-0031
+  - obs-2026-0032
+  verifications:
+  - vrf-2026-0009
+  reproducers:
+  - rpr-2026-0008
+  - rpr-2026-0022
+  reports:
+  - rpt-2026-0007
+  - rpt-2026-0008
+  - rpt-2026-0017
+supersedes:
+  corrects:
+  - fnd-2026-0008
+  - rev-2026-0008
+  - vrf-2026-0009
+  - rpr-2026-0008
+role: independent-reviewer (non-synthesizer, phase 3 SYN-04)
+verdict: disputes
+independent: true
+attempts_disproof: true
+objections:
+- 'Schema mapping: the review has no `revise` verdict; `disputes` records the reviewer''s REVISE against the original HPKE attribution. The reviewer
+  CONFIRMED the correction report''s conclusion; this is not a FAIL and does not dispute the X-Wing combiner result.'
+- 'E1: report said 12 deviations but tabulated 11 plus a correct-scope row; the real twelfth is Nh=48 vs the recorded 32 bytes.'
+- 'E2/E3: all four annotated input lengths in exp-2026-0024 are wrong (37/20/54/13); the 68-byte ciphertext claim belongs to fnd-2026-0008, not
+  exp-2026-0024; measured ciphertext is 70 bytes.'
+- 'E4/E5: rev-2026-0008 tested a TLS presentation struct absent from RFC 9180; the recorded export compared to CIRCL is the audit''s Python py_exporter,
+  and no circl_export field exists.'
+- 'E7/E10: the false CIRCL attribution is repeated in rpt-2026-0007, rpt-2026-0008, rpr-2026-0008, vrf-2026-0009, exp-2026-0024, obs-2026-0032
+  and rpt-2026-0017; rpt-2026-0017 also repeats 1,166 bytes and the false "no committed artifact cites it" claim.'
+- 'E8: spc-2026-0002 misdescribes RFC 9380 as an HPKE KEM registry update; RFC 9380 is Hashing to Elliptic Curves. Separate specification correction,
+  not decided here.'
+- 'E9: full_audit.json and full_audit_summary.json are gitignored scratch; replay_recorded_hpke.json preserves the recorded values but a third
+  party cannot rederive them from the repository alone.'
+- 'E11/E12: 128/128 includes 32 partial-field export-only vectors (96 full-field); the seven divergent fields are one structural divergence, not
+  70 independent failures.'
+- 'Reviewer dissent preserved: exp-2026-0024 result.status=pass is true for its own cross-implementation equality predicate. Add a conformance/suite
+  field ("custom construction, not RFC 9180") rather than demoting status.'
+- 'Reviewer dissent preserved: the 10/10 is a genuine Go-stdlib-vs-Python differential test of a custom construction, not one program checking
+  itself. Independence of author was not independence of oracle.'
+evidence_paths:
+- C:\Users\Dhane\frontier-execution\2026-11-25\reviews\hpke-review.md
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke-review\_review_corpus.json
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke-review\_review_crosscheck.json
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke-review\_review_xwing.json
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke-review\_review_replay.json
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke-review\_review_circl.json
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: B-hpke
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+deviation_count_note: 11 tabulated structural deviations plus one unlisted Nh consequence (declared KDF 0x0002 => Nh=48, recorded exporter_secret
+  32 bytes).
+circl_scope: Unmodified CIRCL HPKE ran 3/10 vectors; export comparison is against the recorded Python py_exporter, not a recorded circl_export.
+xwing_scope: Draft-11 Appendix C combiner KAT reproduction with CIRCL EncapsulateDerand; not draft-10 X-Wing-in-HPKE conformance.

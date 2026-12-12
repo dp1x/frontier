@@ -16,15 +16,25 @@ and — separately — the confidentiality of embargoed security findings.
 - **Trusted zone:** orchestration code (`src/frontier`), repo validators, the
   human. These may read credentials.
 - **Untrusted zone:** everything a mission downloads, clones, generates, or
-  compiles. These never see secrets and run only in disposable workspaces.
+  compiles. These run only in disposable workspaces, with a scrubbed
+  *environment* and a killed descendant tree — but they are **not confined**.
+  Measured 2026-11-25 (`reports/execute.md`): a child run through
+  `frontier.execute.run_command` read `~/.ssh/id_ed25519` and
+  `~/.docker/config.json`, read and wrote outside its `cwd`, and connected to
+  and bound localhost. Assume such a child can read any file the human can read.
 
 ## Local execution rules
 
 1. Untrusted commands run via `frontier.execute.run_command` inside a scratch
    workspace, never from the repo checkout.
-2. Environment scrubbing strips credential-bearing variables (tokens, API keys,
-   SSH/browser/cloud session material) before spawn; the child gets `PATH`,
-   `SYSTEMROOT`, `TEMP`, `FRONTIER_*` and little else.
+2. Environment scrubbing removes credential-bearing variable *names* (tokens,
+   API keys, SSH/browser/cloud session material) before spawn. It is a name
+   filter, not a boundary: `PATH`, `USERPROFILE`, `APPDATA` and every
+   non-matching variable still pass through, so a child can locate credential
+   files without any environment pointer. Timeouts and normal completion kill
+   the whole descendant tree (Job Object on Windows, process group on POSIX);
+   filesystem, network and credential-file access remain unrestricted until
+   real isolation (rule 3) is provisioned.
 3. Prefer stronger isolation when available (container, dedicated low-privilege
    user, VM). Record which mechanism was used in the experiment artifact.
    Until one is provisioned on this host, env-scrubbed scratch is the floor,

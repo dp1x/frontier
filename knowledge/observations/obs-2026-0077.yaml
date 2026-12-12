@@ -1,0 +1,124 @@
+id: obs-2026-0077
+type: observation
+status: recorded
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: oracle.go never imported circl/hpke; unmodified CIRCL HPKE produced the RFC bytes, not the recorded HPKE bytes.
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: phase3-team-B-hpke
+    model: null
+    tool: source inspection plus evidence/hpke/circl_hpke_check.py re-run
+  sources:
+  - evidence/graph-integration-2026-11-25/B-hpke/oracle_imports.txt
+  - evidence/graph-integration-2026-11-25/B-hpke/circl_hpke_check.json
+  - evidence/graph-integration-2026-11-25/B-hpke/circl_hpke_main.go
+  - evidence/graph-integration-2026-11-25/B-hpke/_review_circl.json
+  - evidence/graph-integration-2026-11-25/B-hpke/hpke-review.md
+  - knowledge/findings/fnd-2026-0008.yaml
+  - knowledge/reproducers/rpr-2026-0008.yaml
+  - knowledge/verifications/vrf-2026-0009.yaml
+  parent: null
+  generation: 0
+links:
+  experiments:
+  - exp-2026-0024
+  observations:
+  - obs-2026-0032
+  - obs-2026-0076
+  findings:
+  - fnd-2026-0008
+  reproducers:
+  - rpr-2026-0008
+  - rpr-2026-0022
+  verifications:
+  - vrf-2026-0009
+  reviews:
+  - rev-2026-0008
+  - rev-2026-0029
+  reports:
+  - rpt-2026-0007
+  - rpt-2026-0008
+supersedes:
+  corrects:
+  - fnd-2026-0008
+  - rpr-2026-0008
+  - vrf-2026-0009
+  - rpt-2026-0007
+  - rpt-2026-0008
+statement: 'oracle_imports.txt lists only crypto/aes, crypto/cipher, crypto/hmac,
+
+  crypto/sha256, circl/dh/x25519, circl/kem/mlkem/mlkem768 and the local
+
+  xwing-oracle/xwing package; github.com/cloudflare/circl/hpke is absent.
+
+  The historical HPKE Base-mode wrapping was hand-written in Go stdlib and
+
+  Python stdlib. The audit JSON field names (circl_key, circl_ciphertext,
+
+  circl_exporter_secret) label that oracle''s output as CIRCL''s; the mission
+
+  note knowledge/notes/msn-2026-0009.md independently says the oracle
+
+  implements HPKE Base mode wrapping manually with stdlib crypto.
+
+
+  circl_hpke_check.json ran unmodified circl/hpke v1.6.5 on the audit''s
+
+  X-Wing public keys and 64-byte encapsulation seeds: on 3/3 vectors
+
+  circl_enc_equals_audit_enc=true, rfc_reproduces_circl_ct=true and
+
+  rfc_reproduces_circl_export=true, while circl_ct_equals_recorded_ct=false
+
+  and circl_export_equals_recorded_export=false. For vec-00000001, CIRCL
+
+  ciphertext begins 4dde6148 and export begins 18c34123; the recorded
+
+  ciphertext begins cedef1e3 and the recorded export begins fc7a1b15.
+
+
+  Precision constraint: fc7a1b15 is the audit''s Python py_exporter, not a
+
+  CIRCL export. full_audit.json records no circl_export field at all; the
+
+  export comparison is therefore CIRCL-vs-recorded-Python, while the
+
+  ciphertext comparison is CIRCL-vs-recorded-CIRCL-labelled field. Only 3
+
+  of the 10 vectors were run through real CIRCL HPKE; all 10 were replayed
+
+  through the recorded and RFC schedules. CIRCL remains present in the KEM
+
+  path; the false attribution is specifically to CIRCL HPKE wrapping.
+
+  '
+environment:
+  where: local
+  isolation: offline rebuild of Go helpers from archived sources in scratch; helpers deleted; no repository edits
+  cwd: C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke
+  versions:
+    python: 3.11.15
+    go: 1.27.3
+    circl: v1.6.5
+evidence_paths:
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\oracle_imports.txt
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\circl_hpke_check.json
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\circl_hpke_check.py
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\go_sources\circl_hpke_main.go
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke-review\_review_circl.json
+stdout: 3/3 CIRCL enc/RFC-output checks pass; 3/3 CIRCL-vs-recorded ct/export checks fail.
+stderr: null
+exit_code: 0
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: B-hpke
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+deviation_count_note: 11 tabulated structural deviations plus one unlisted Nh consequence (declared KDF 0x0002 => Nh=48, recorded exporter_secret
+  32 bytes).
+circl_scope: Unmodified CIRCL HPKE ran 3/10 vectors; export comparison is against the recorded Python py_exporter, not a recorded circl_export.
+xwing_scope: Draft-11 Appendix C combiner KAT reproduction with CIRCL EncapsulateDerand; not draft-10 X-Wing-in-HPKE conformance.

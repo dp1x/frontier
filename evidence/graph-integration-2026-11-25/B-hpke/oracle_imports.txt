@@ -1,0 +1,9 @@
+// oracle.go - CIRCL byte-level oracle for X-Wing + HPKE audit (msn-2026-0009).
+// Uses a vendored fork of github.com/cloudflare/circl/kem/xwing with an
+"crypto/aes"
+"crypto/cipher"
+"crypto/hmac"
+"crypto/sha256"
+"github.com/cloudflare/circl/dh/x25519"
+"github.com/cloudflare/circl/kem/mlkem/mlkem768"
+"xwing-oracle/xwing"

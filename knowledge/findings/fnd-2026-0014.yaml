@@ -212,8 +212,7 @@ normative_basis_verified:
 evidence:
   primary_observation: "obs-2026-0042 — 4 SPEC_VIOLATION cells, all from lib_pycose on header_label_sorting axis, all map-key sort order divergences"
   supporting_observation: "obs-2026-0045 directly probes a descending int-only protected map and confirms insertion order is preserved; the prior mixed-key matrix vectors are confounded by header-label normalization and cannot establish mixed-map ordering behavior"
-  counter_evidence: "go-cose (via fxamacker/cbor SortCoreDeterministic) produces bytewise-lex sort; matches Frontier cleanroom oracle exactly for all 4 vectors"
-  counter_evidence: "Frontier cleanroom Python oracle uses canonical sort = §4.2.1 bytewise-lex"
+  counter_evidence: "go-cose (via fxamacker/cbor SortCoreDeterministic) produces bytewise-lex sort; matches Frontier cleanroom oracle exactly for all 4 vectors. Frontier cleanroom Python oracle uses canonical sort = §4.2.1 bytewise-lex"
 classification:
   primary: "WITHDRAWN 2026-10-02. Was 'SPEC_VIOLATION per RFC 9052 section 9 / RFC 8949 section 4.2.1'. That classification is no longer supported: RFC 9052 section 9 narrows the alignment with RFC 8949 section 4.2.1 to three restrictions, and map-key ordering is not among them (see correction_2026_10_02 C2). No RFC violation is established."
   secondary: "Observed non-deterministic protected-bucket encoding: pycose 1.1.0 emits supplied insertion order and applies neither RFC 8949 section 4.2.1 nor section 4.2.3 ordering. The behaviour is measured and reproducible; its status against the specification is an open interpretation, not a conclusion."

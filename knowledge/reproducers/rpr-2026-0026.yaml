@@ -1,0 +1,117 @@
+id: rpr-2026-0026
+type: reproducer
+status: reproduced
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: Bounded probes with a hard module-provenance guard reproduce the timeout, descendant, credential and filesystem/network measurements;
+  both guard failure modes were demonstrated.
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: execute-evidence-drafter
+    model: grok-build
+    tool: Transcribed commands from reports/execute.md §5 and §14 and verified their outputs against evidence/execute/runs_* and raw/*.log.
+  sources:
+  - evidence/graph-integration-2026-11-25/F-execute/execute.md
+  - evidence/graph-integration-2026-11-25/F-execute/execute-review.md
+  - evidence/graph-integration-2026-11-25/F-execute/34_probe_guard.log
+  parent: null
+  generation: 1
+links:
+  observations:
+  - obs-2026-0084
+  - obs-2026-0085
+  implementations:
+  - imp-2026-0028
+  reviews:
+  - rev-2026-0033
+  verifications:
+  - vrf-2026-0021
+path: C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\probes
+reproduction_commands:
+- '$env:PYTHONDONTWRITEBYTECODE="1"
+
+  cd ''C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute''
+
+  C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B probes\make_baseline_module.py C:\Users\Dhane\frontier-execution\2026-11-25\wt\execute baseline_module
+  HEAD
+
+  C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B probes\measure_startup.py 8'
+- '# provenance guard: nonexistent module root must refuse to import
+
+  C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B probes\probe_descendants.py runs_guard --module-root R:\Temp\no-such-frontier'
+- '# provenance guard: pre-imported canonical editable install must be rejected
+
+  C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B -c "import frontier.execute, runpy, sys; sys.argv=[''p'',''runs_guard'',''--module-root'',r''C:\Users\Dhane\frontier-execution\2026-11-25\wt\execute\src''];
+  runpy.run_path(r''C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\probes\probe_descendants.py'', run_name=''__main__'')"'
+- '# three bindings: baseline HEAD snapshot, fixed with PYTHONPATH unset, fixed with PYTHONPATH set
+
+  Remove-Item env:PYTHONPATH -ErrorAction SilentlyContinue
+
+  C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B probes\probe_descendants.py runs_baseline_head --module-root baseline_module
+
+  C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B probes\probe_descendants.py runs_fixed_nopath
+
+  $env:PYTHONPATH="C:\Users\Dhane\frontier-execution\2026-11-25\wt\execute\src"
+
+  C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B probes\probe_descendants.py runs_fixed_pypath'
+- 'Remove-Item env:PYTHONPATH -ErrorAction SilentlyContinue
+
+  C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B probes\probe_env_fs_net.py runs_baseline_head --module-root baseline_module
+
+  C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B probes\probe_env_fs_net.py runs_fixed_nopath
+
+  $env:PYTHONPATH="C:\Users\Dhane\frontier-execution\2026-11-25\wt\execute\src"
+
+  C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B probes\probe_env_fs_net.py runs_fixed_pypath'
+- 'cd ''C:\Users\Dhane\frontier-execution\2026-11-25\wt\execute''
+
+  C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B -m pytest tests\test_execute.py -v -p no:cacheprovider
+
+  C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B -c "import frontier.execute as fe, pytest; fe._terminate_tree = lambda *a, **k: None; fe._close_job
+  = lambda *a, **k: None; raise SystemExit(pytest.main([''tests/test_execute.py'', ''-q'', ''-p'', ''no:cacheprovider'', ''-o'', ''addopts='']))"'
+- 'C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B -m pytest -o addopts="" -q -m "not requires_adapters" -p no:cacheprovider
+
+  git diff --output="C:\Users\Dhane\frontier-execution\2026-11-25\reports\execute.patch"
+
+  C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B probes\verify_patch.py C:\Users\Dhane\frontier-execution\2026-11-25\wt\execute C:\Users\Dhane\frontier-execution\2026-11-25\reports\execute.patch'
+reproduced_on:
+- where: local
+  platform: Windows-10-10.0.26100-SP0
+  python: 3.11.15 (main, Jun  2 2026, 22:29:49) [MSC v.1944 64 bit (AMD64)]
+  isolation: env-name scrub + process-tree kill only; filesystem, network and credential files unrestricted; not a sandbox
+  baseline_module_sha256: 1a39738b481b80a676619461891fc9017742d690e3c8a3280102790e03bb9a2b
+  fixed_module_sha256: 9a79ad369dc8196351054cf5fb0d3c7ef880783e848524f1bae1b92990fedaf9
+provenance_guard:
+  expected_first_lines:
+  - USING <path>
+  - USING_SHA256 <digest>
+  - PYTHONPATH <unset|value>
+  abort_conditions:
+  - requested module file does not exist
+  - imported frontier.execute.__file__ differs from the requested file
+  demonstrated:
+    missing_module:
+      output: 'probe: expected R:\Temp\no-such-frontier\frontier\execute.py to exist; refusing to import an unknown frontier package'
+      exit_code: 1
+    wrong_preimported_module:
+      imported: C:\Users\Dhane\frontier\src\frontier\execute.py
+      expected: C:\Users\Dhane\frontier-execution\2026-11-25\wt\execute\src\frontier\execute.py
+      exit_code: 1
+evidence_paths:
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\34_probe_guard.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\23_descendants_baseline_head.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\25_descendants_baseline_head.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\26_descendants_fixed_nopath.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\27_descendants_fixed_pypath.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\28_env_baseline_head.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\29_env_fixed_nopath.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\30_env_fixed_pypath.log
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: F-execute
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+provenance_scope: Only runs_baseline_head, runs_fixed_nopath, runs_fixed_pypath with USING/USING_SHA256 provenance; earlier runs superseded.

@@ -1,0 +1,87 @@
+# CBOR mission - exact commands executed (2026-11-25)
+
+Environment: Windows 10.0.26100 (ARM64 host), pwsh 7.
+Python: C:\Users\Dhane\frontier\.venv\Scripts\python.exe (3.11.15), always with
+PYTHONDONTWRITEBYTECODE=1 and -B. Node v24.16.0 / npm 12.0.1. rustc/cargo 1.99.0.
+
+## 0. Source of truth
+
+  Invoke-WebRequest https://www.rfc-editor.org/rfc/rfc8949.txt -OutFile evidence\cbor\rfc8949.txt
+  Get-FileHash evidence\cbor\rfc8949.txt -Algorithm SHA256
+    -> 185226 bytes, f1164a5b31a39350ad46abe29b83575eb933ca6c45366989c118b6b1058a214a
+       (matches the digest recorded independently in obs-2026-0062)
+
+## 1. Corpus self-check (three-derivation agreement)
+
+  cd wt\cbor\cbor-cross-impl\ordering
+  C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B ordering_corpus.py
+
+## 2. Audit of the committed vector set (the historical instrument)
+
+  cd wt\cbor\cbor-cross-impl\ordering
+  C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B audit_committed_vectors.py ^
+      C:\...\evidence\cbor\committed_vector_audit.json --cbor2
+
+## 3. Reproduce the historical runner at HEAD (in a copy, results to evidence)
+
+  Copy-Item -Recurse wt\cbor\cbor-cross-impl\{oracle,vectors,adapters,runner} evidence\cbor\old_runner_run
+  cd evidence\cbor\old_runner_run\runner
+  python -B run_matrix.py --vectors ..\vectors --results ..\results
+  # 555 cells; cbor2 canonical 111 PASS, default 93 PASS / 14 SPEC_AMBIGUITY / 4 SPEC_VIOLATION
+  # byte-identical verdict counts to the committed cbor-cross-impl/results/matrix.tsv
+
+## 4. Library drivers (disposable, under evidence\cbor\libdrivers)
+
+  # cbor-x 1.6.9
+  mkdir evidence\cbor\libdrivers\cborx; cd there
+  npm init -y ; npm install cbor-x --no-audit --no-fund
+  node driver.mjs   # stdin {"mode":"default"|"decode", ...} -> "OK:<hex>" / "OK:<rendering>"
+
+  # ciborium 0.2.2
+  mkdir evidence\cbor\libdrivers\ciborium; cd there
+  cargo init --name cbor-order-driver --bin --vcs none
+  cargo add ciborium serde_json
+  cargo build --release
+  # -> target\release\cbor-order-driver.exe
+  # build tree (116.2 MB) deleted after measurement; binary kept (0.289 MB)
+
+## 5. Ordering matrix
+
+  cd wt\cbor\cbor-cross-impl\ordering
+  python -B run_ordering_matrix.py ^
+      --out  C:\...\evidence\cbor\ordering_matrix.json ^
+      --drivers C:\...\evidence\cbor\libdrivers ^
+      --ciborium-version 0.2.2
+
+## 6. Minimal-pair direct reproduction
+
+  python -B -c "import cbor2; cbor2.dumps({100:0,-1:0}, canonical=True).hex() ..."
+  node -e "import('cbor-x').then(...)   # Encoder({useTag259ForMaps:false})
+  echo '{"mode":"canonical","data":{"t":"map","pairs":[[100,0],[-1,0]]}}' | cbor-order-driver.exe
+
+## 7. Simple-value well-formedness probes
+
+  python -B evidence\cbor\probe_simple_values_cbor2.py
+  node -e "import('cbor-x').then(m=>m.decode(Buffer.from('f814','hex')))"
+  echo '{"mode":"decode","hex":"f814"}' | cbor-order-driver.exe
+
+## 8. Tests
+
+  cd wt\cbor
+  $env:PYTHONPATH="<worktree>\src"
+  python -B -m pytest tests\test_cbor_ordering_oracle.py -q -p no:cacheprovider
+  python -B -m pytest -q -p no:cacheprovider
+
+## 9. Review follow-up (2026-11-25)
+
+  # ciborium counterexample and window probe (canonical mode)
+  echo '{"mode":"canonical","data":{"t":"map","pairs":[[-129,1],[1000,0]]}}' | cbor-order-driver.exe
+  echo '{"mode":"canonical","data":{"t":"map","pairs":[[-256,1],[1000,0]]}}' | cbor-order-driver.exe
+
+  # cbor2 boundary probes against the 4.2.3 oracle
+  python -B evidence\cbor\probe_cbor2_boundaries.py > evidence\cbor\cbor2_boundary_probes.json
+
+  # corpus / tests / matrix re-run
+  python -B ordering_corpus.py
+  python -B -m pytest tests\test_cbor_ordering_oracle.py -q -p no:cacheprovider
+  python -B run_ordering_matrix.py --out evidence\cbor\ordering_matrix.json --drivers evidence\cbor\libdrivers --ciborium-version 0.2.2

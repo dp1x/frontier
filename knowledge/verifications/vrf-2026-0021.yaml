@@ -1,0 +1,92 @@
+id: vrf-2026-0021
+type: verification
+status: pass
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'Executable verification: 11/11 fixed tests pass; the same tests fail 5 against pre-fix code and 3 with the kill path disabled; full
+  non-adapter suite 247 passed.'
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: execute-evidence-drafter
+    model: grok-build
+    tool: Transcribed deterministic pytest outcomes from raw logs; no tests re-run for this draft.
+  sources:
+  - evidence/graph-integration-2026-11-25/F-execute/36_pytest_execute_final.log
+  - evidence/graph-integration-2026-11-25/F-execute/35_falsification_new_tests_vs_head.log
+  - evidence/graph-integration-2026-11-25/F-execute/21_pytest_kill_disabled.log
+  - evidence/graph-integration-2026-11-25/F-execute/33_pytest_full_repaired.log
+  - evidence/graph-integration-2026-11-25/F-execute/execute-review.md
+  parent: null
+  generation: 1
+links:
+  observations:
+  - obs-2026-0084
+  - obs-2026-0085
+  implementations:
+  - imp-2026-0028
+  reviews:
+  - rev-2026-0033
+  reproducers:
+  - rpr-2026-0026
+method: executable
+result: 'Fixed worktree: 11 passed in 20.15 s (pytest 9.1.1, pluggy 1.6.0). Pre-fix HEAD module with the same 11 tests: 5 failed, 6 passed in
+  30.44 s. Kill-disabled meta-run: 3 failed, 8 passed in 30.31 s; the failures are the two wall-clock assertions (7.032/7.031 >= 6.0) and descendant
+  survival after normal exit. Full non-adapter suite: 247 passed, 150 skipped, 4 deselected, 1 xfailed in 150.14 s, exit 0. CI-equivalent `ruff
+  check src tests` passes. These are deterministic test outcomes, not a promotion decision.'
+command: cd 'C:\Users\Dhane\frontier-execution\2026-11-25\wt\execute'; C:\Users\Dhane\frontier\.venv\Scripts\python.exe -B -m pytest tests\test_execute.py
+  -v -p no:cacheprovider
+environment:
+  where: local
+  isolation: env-name scrub + process-tree kill only; filesystem, network and credential files unrestricted; not a sandbox
+  platform: Windows-10-10.0.26100-SP0
+  processor: AMD64 process on ARMv8 (Snapdragon X Elite X1E78100), x86-64 emulated
+  python: 3.11.15 (main, Jun  2 2026, 22:29:49) [MSC v.1944 64 bit (AMD64)]
+  pytest: 9.1.1
+  pluggy: 1.6.0
+  worktree_module_sha256: 9a79ad369dc8196351054cf5fb0d3c7ef880783e848524f1bae1b92990fedaf9
+  baseline_module_sha256: 1a39738b481b80a676619461891fc9017742d690e3c8a3280102790e03bb9a2b
+  base_commit: f961b7d
+falsification:
+  pre_fix_failures:
+    count: 5
+    tests:
+    - test_scrub_env_drops_credential_pointers
+    - test_tree_kill_mechanism_is_reported
+    - test_run_command_terminates_descendants_on_timeout
+    - test_run_command_timeout_is_not_extended_by_descendant_holding_handles
+    - test_run_command_kills_descendants_after_normal_exit
+    evidence: C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\35_falsification_new_tests_vs_head.log
+  kill_disabled_failures:
+    count: 3
+    tests:
+    - test_run_command_terminates_descendants_on_timeout
+    - test_run_command_timeout_is_not_extended_by_descendant_holding_handles
+    - test_run_command_kills_descendants_after_normal_exit
+    evidence: C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\21_pytest_kill_disabled.log
+  independent_reviewer_falsification: 5/5 new tests failed against HEAD; 10/10 passed on the fixed code; reviewer full suite 246 passed.
+non_vacuity_controls:
+- grandchild writes a start file before sleeping; done-file absence is asserted only after start exists.
+- test_no_kill_control_beacon_is_written proves the same run_command path writes the done beacon when the kill path is disabled.
+limits:
+- POSIX branch is code-read only; no WSL distribution or Docker on this host.
+- Test pass does not establish filesystem/network/credential-file confinement or a secure sandbox.
+- No finding is promoted by this verification; see promotion-note.md.
+evidence_paths:
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\36_pytest_execute_final.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\35_falsification_new_tests_vs_head.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\21_pytest_kill_disabled.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\33_pytest_full_repaired.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\31_ruff_repaired.log
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: F-execute
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+anti_promotion_note: This verifies deterministic test outcomes only; no finding is promoted and the wrapper is not a secure sandbox.
+test_count_history:
+  independent_review: 10 passed; 5/10 failed against HEAD
+  repaired_report: 11 passed; 5 failed against HEAD; 3 failed with kill path disabled
+provenance_scope: Only runs_baseline_head, runs_fixed_nopath, runs_fixed_pypath with USING/USING_SHA256 provenance; earlier runs superseded.

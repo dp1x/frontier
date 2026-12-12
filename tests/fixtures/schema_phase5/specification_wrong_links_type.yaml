@@ -1,0 +1,15 @@
+id: spc-2026-9002
+type: specification
+status: current
+created_at: '2026-01-01T00:00:00Z'
+updated_at: '2026-01-01T00:00:00Z'
+summary: Fixture specification with a malformed links envelope field
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: deterministic-tool
+  sources:
+  - https://example.invalid/source
+  generation: 0
+links:
+- spc-2026-0001

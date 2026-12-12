@@ -1,0 +1,111 @@
+id: rpr-2026-0023
+type: reproducer
+status: reproduced
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: Reproduces the repaired RFC 8949 ordering corpus, the committed-vector audit, 26 passing ordering tests, and the recorded 108-cell implementation
+  matrix.
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: integration-team-C
+    model: null
+    tool: python -B corpus self-check and pytest, plus captured evidence files
+  sources:
+  - evidence/graph-integration-2026-11-25/C-cbor/cbor.md
+  - evidence/graph-integration-2026-11-25/C-cbor/commands.txt
+  - evidence/graph-integration-2026-11-25/C-cbor/oracle_hashes.txt
+  parent: exp-2026-0030
+  generation: 1
+links:
+  experiments:
+  - exp-2026-0030
+  findings:
+  - fnd-2026-0013
+  observations:
+  - obs-2026-0047
+path: C:/Users/Dhane/frontier-execution/2026-11-25/phase3/wt/cbor-cross-impl/ordering/ordering_corpus.py
+reproduction_commands:
+- '$wt = "C:\Users\Dhane\frontier-execution\2026-11-25\phase3\wt"
+
+  $ev = "C:\Users\Dhane\frontier-execution\2026-11-25\evidence\cbor"
+
+  $team = "C:\Users\Dhane\frontier-execution\2026-11-25\phase3\teams\C-cbor"
+
+  $py = "C:\Users\Dhane\frontier\.venv\Scripts\python.exe"
+
+  $env:PYTHONDONTWRITEBYTECODE = "1"
+
+  $env:PYTHONPATH = $wt
+
+  Push-Location "$wt\cbor-cross-impl\ordering"
+
+  & $py -B ordering_corpus.py
+
+  & $py -B audit_committed_vectors.py --cbor2
+
+  Pop-Location
+
+  '
+- 'Push-Location $wt
+
+  & $py -B -m pytest tests\test_cbor_ordering_oracle.py -q -p no:cacheprovider
+
+  Pop-Location
+
+  # Optional: rebuild the matrix into the team directory; recorded result is $ev\ordering_matrix.json.
+
+  Push-Location "$wt\cbor-cross-impl\ordering"
+
+  & $py -B run_ordering_matrix.py --out "$team\ordering_matrix_repro.json" --drivers "$ev\libdrivers" --ciborium-version 0.2.2
+
+  Pop-Location
+
+  '
+reproducer_files:
+- C:/Users/Dhane/frontier-execution/2026-11-25/phase3/wt/cbor-cross-impl/ordering/rfc8949_ordering.py
+- C:/Users/Dhane/frontier-execution/2026-11-25/phase3/wt/cbor-cross-impl/ordering/ordering_corpus.py
+- C:/Users/Dhane/frontier-execution/2026-11-25/phase3/wt/cbor-cross-impl/ordering/audit_committed_vectors.py
+- C:/Users/Dhane/frontier-execution/2026-11-25/phase3/wt/cbor-cross-impl/ordering/run_ordering_matrix.py
+- C:/Users/Dhane/frontier-execution/2026-11-25/phase3/wt/tests/test_cbor_ordering_oracle.py
+expected_results:
+  corpus_self_check: CORPUS VALID; 18 ordering vectors (12 discriminating, 6 controls), 7 raw vectors
+  committed_vector_audit: 111/111 fields equal; 3 discriminating; committed canonical matches 4.2.1 on 108/111 and 4.2.3 on 111/111; cbor2 canonical
+    matches committed field 111/111
+  tests: 26 passed
+  matrix: '108 cells: cbor2 canonical MATCH_4_2_3 9/9 measured (3 NOT_EXPRESSIBLE); ciborium canonical MIXED 11x 4.2.3 + 1x 4.2.1; cbor-x canonical
+    12 NOT_TESTED'
+  oracle_independence: hand-typed key orders and RFC-printed example are the external anchors; parser and re-encoder share the comparators, so
+    the three derivations are only partially independent
+reproduced_on:
+- host: Windows 11 IoT Enterprise LTSC, build 10.0.26100, x86-64
+  date: '2026-11-25'
+  python: 3.11.15 (canonical project venv, used read-only with -B)
+  team_C_reexecuted:
+  - 'ordering_corpus.py self-check: CORPUS VALID'
+  - '26 ordering tests: all passed'
+  from_recorded_evidence:
+  - committed-vector audit counts
+  - 108-cell matrix attribution
+  - cbor2 boundary probes
+evidence:
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/cbor/ordering_matrix.json
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/cbor/committed_vector_audit.json
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/cbor/cbor2_boundary_probes.json
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/cbor/oracle_hashes.txt
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/cbor/commands.txt
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/cbor/pytest_full.xml
+related_proposed_artifacts:
+  corrected_ordering_observation: obs-2026-0079
+  ciborium_defect_observation: obs-2026-0080
+  review: rev-2026-0030
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: C-cbor
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+ciborium_scope: Matches section 4.2.3 on 11/12 measured discriminating vectors; canonical_len defect window is [-256, -129].
+reproducibility_scope: 222/555 historical cells reproduce; 333 cbor-x/ciborium cells are ERROR without retired drivers.
+integration_scope: Instrument repair only; committed vectors and old matrix unchanged.

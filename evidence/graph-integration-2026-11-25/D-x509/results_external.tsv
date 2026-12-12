@@ -1,0 +1,61 @@
+case_id	impl	config	verdict	reason_class	detail	oracle
+c01_pl0_ee	openssl	default	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c01_pl0_ee\leaf.pem: OK	ACCEPT
+c01_pl0_ee	openssl	strict	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c01_pl0_ee\leaf.pem: OK	ACCEPT
+c01_pl0_ee	go	ExtKeyUsageAny	ACCEPT	-		ACCEPT
+c02_pl1_ee	openssl	default	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c02_pl1_ee\leaf.pem: OK	ACCEPT
+c02_pl1_ee	openssl	strict	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c02_pl1_ee\leaf.pem: OK	ACCEPT
+c02_pl1_ee	go	ExtKeyUsageAny	ACCEPT	-		ACCEPT
+c03_pl2_ee	openssl	default	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c03_pl2_ee\leaf.pem: OK	ACCEPT
+c03_pl2_ee	openssl	strict	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c03_pl2_ee\leaf.pem: OK	ACCEPT
+c03_pl2_ee	go	ExtKeyUsageAny	ACCEPT	-		ACCEPT
+c04_pl0_ca_target	openssl	default	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c04_pl0_ca_target\leaf.pem: OK	ACCEPT
+c04_pl0_ca_target	openssl	strict	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c04_pl0_ca_target\leaf.pem: OK	ACCEPT
+c04_pl0_ca_target	go	ExtKeyUsageAny	ACCEPT	-		ACCEPT
+c05_pl0_violation	openssl	default	REJECT	path_len	exit=2 CN=ICA-A pl0 error 25 at 2 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c05_pl0_violation\leaf.pem: verification failed	REJECT
+c05_pl0_violation	openssl	strict	REJECT	path_len	exit=2 CN=ICA-A pl0 error 25 at 2 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c05_pl0_violation\leaf.pem: verification failed	REJECT
+c05_pl0_violation	go	ExtKeyUsageAny	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=ICA-A pl0#3772c65a9b557761	REJECT
+c06_pl1_too_long	openssl	default	REJECT	path_len	exit=2 CN=ICB-G pl0 error 25 at 2 depth lookup: path length constraint exceeded CN=ICA-B pl1 error 25 at 3 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c06_pl1_too_long\leaf.pem: verification failed	REJECT
+c06_pl1_too_long	openssl	strict	REJECT	path_len	exit=2 CN=ICB-G pl0 error 25 at 2 depth lookup: path length constraint exceeded CN=ICA-B pl1 error 25 at 3 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c06_pl1_too_long\leaf.pem: verification failed	REJECT
+c06_pl1_too_long	go	ExtKeyUsageAny	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=ICB-G pl0#5f8b894f30e6438d	REJECT
+c07_pathlen_increase	openssl	default	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c07_pathlen_increase\leaf.pem: OK	ACCEPT
+c07_pathlen_increase	openssl	strict	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c07_pathlen_increase\leaf.pem: OK	ACCEPT
+c07_pathlen_increase	go	ExtKeyUsageAny	ACCEPT	-		ACCEPT
+c08_nolen_then_pl0	openssl	default	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c08_nolen_then_pl0\leaf.pem: OK	ACCEPT
+c08_nolen_then_pl0	openssl	strict	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c08_nolen_then_pl0\leaf.pem: OK	ACCEPT
+c08_nolen_then_pl0	go	ExtKeyUsageAny	ACCEPT	-		ACCEPT
+c09_nolen_then_violation	openssl	default	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c09_nolen_then_violation\leaf.pem: OK	ACCEPT
+c09_nolen_then_violation	openssl	strict	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c09_nolen_then_violation\leaf.pem: OK	ACCEPT
+c09_nolen_then_violation	go	ExtKeyUsageAny	ACCEPT	-		ACCEPT
+c10_pair1_nonself	openssl	default	REJECT	path_len	exit=2 CN=ICA-B2 pl1 error 25 at 3 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c10_pair1_nonself\leaf.pem: verification failed	REJECT
+c10_pair1_nonself	openssl	strict	REJECT	path_len	exit=2 CN=ICA-B2 pl1 error 25 at 3 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c10_pair1_nonself\leaf.pem: verification failed	REJECT
+c10_pair1_nonself	go	ExtKeyUsageAny	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=ICA-B2 pl1#900518553f307492	REJECT
+c11_pair1_selfissued	openssl	default	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c11_pair1_selfissued\leaf.pem: OK	ACCEPT
+c11_pair1_selfissued	openssl	strict	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c11_pair1_selfissued\leaf.pem: OK	ACCEPT
+c11_pair1_selfissued	go	ExtKeyUsageAny	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=ICA-B2 pl1#900518553f307492	ACCEPT
+c12_pair2_nonself	openssl	default	REJECT	path_len	exit=2 CN=ICA-B pl1 alt error 25 at 2 depth lookup: path length constraint exceeded CN=ICA-B pl1 error 25 at 3 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c12_pair2_nonself\leaf.pem: verification failed	REJECT
+c12_pair2_nonself	openssl	strict	REJECT	path_len	exit=2 CN=ICA-B pl1 alt error 25 at 2 depth lookup: path length constraint exceeded CN=ICA-B pl1 error 25 at 3 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c12_pair2_nonself\leaf.pem: verification failed	REJECT
+c12_pair2_nonself	go	ExtKeyUsageAny	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=ICA-B pl1 alt#42bc559451c485d8	REJECT
+c13_pair2_selfissued	openssl	default	REJECT	path_len	exit=2 CN=ICA-B pl1 error 25 at 2 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c13_pair2_selfissued\leaf.pem: verification failed	REJECT
+c13_pair2_selfissued	openssl	strict	REJECT	path_len	exit=2 CN=ICA-B pl1 error 25 at 2 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c13_pair2_selfissued\leaf.pem: verification failed	REJECT
+c13_pair2_selfissued	go	ExtKeyUsageAny	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=ICA-B pl1#6c8a8ffe3591540d	REJECT
+c14_selfissued_pl0_ee	openssl	default	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c14_selfissued_pl0_ee\leaf.pem: OK	ACCEPT
+c14_selfissued_pl0_ee	openssl	strict	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c14_selfissued_pl0_ee\leaf.pem: OK	ACCEPT
+c14_selfissued_pl0_ee	go	ExtKeyUsageAny	ACCEPT	-		ACCEPT
+c15_selfissued_pl1_ca_target	openssl	default	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c15_selfissued_pl1_ca_target\leaf.pem: OK	ACCEPT
+c15_selfissued_pl1_ca_target	openssl	strict	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c15_selfissued_pl1_ca_target\leaf.pem: OK	ACCEPT
+c15_selfissued_pl1_ca_target	go	ExtKeyUsageAny	ACCEPT	-		ACCEPT
+c16_downstream_does_not_rescue	openssl	default	REJECT	path_len	exit=2 CN=ICA-A pl0 error 25 at 2 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c16_downstream_does_not_rescue\leaf.pem: verification failed	REJECT
+c16_downstream_does_not_rescue	openssl	strict	REJECT	path_len	exit=2 CN=ICA-A pl0 error 25 at 2 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c16_downstream_does_not_rescue\leaf.pem: verification failed	REJECT
+c16_downstream_does_not_rescue	go	ExtKeyUsageAny	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=ICA-A pl0#3772c65a9b557761	REJECT
+c20_slot_sensitivity_pl2	openssl	default	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c20_slot_sensitivity_pl2\leaf.pem: OK	ACCEPT
+c20_slot_sensitivity_pl2	openssl	strict	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c20_slot_sensitivity_pl2\leaf.pem: OK	ACCEPT
+c20_slot_sensitivity_pl2	go	ExtKeyUsageAny	ACCEPT	-		ACCEPT
+c17_anchor_constrained	openssl	default	REJECT	path_len	exit=2 CN=Frontier Root pl0 error 25 at 2 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c17_anchor_constrained\leaf.pem: verification failed	ACCEPT
+c17_anchor_constrained	openssl	strict	REJECT	path_len	exit=2 CN=Frontier Root pl0 error 25 at 2 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c17_anchor_constrained\leaf.pem: verification failed	ACCEPT
+c17_anchor_constrained	go	ExtKeyUsageAny	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=Frontier Root pl0#0470e62141e31d21	ACCEPT
+c18_keycertsign_control	openssl	default	REJECT	other	exit=2 CN=ICA-E pl0 no keyCertSign error 79 at 2 depth lookup: invalid CA certificate CN=ICA-E pl0 no keyCertSign error 25 at 2 depth lookup: path length constraint exceeded CN=ICA-E pl0 no keyCertSign error 32 at 2 depth lookup: key usage does not include certificate signing error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c18_keycertsign_control\leaf.pem: veri	REJECT
+c18_keycertsign_control	openssl	strict	REJECT	other	exit=2 CN=ICA-E pl0 no keyCertSign error 79 at 2 depth lookup: invalid CA certificate CN=ICA-E pl0 no keyCertSign error 81 at 2 depth lookup: Path length given without key usage keyCertSign CN=ICA-E pl0 no keyCertSign error 25 at 2 depth lookup: path length constraint exceeded CN=ICA-E pl0 no keyCertSign error 32 at 2 depth lookup: key usage does not include certificate signing error C:\Users\Dhan	REJECT
+c18_keycertsign_control	go	ExtKeyUsageAny	REJECT	signature	x509: certificate signed by unknown authority (possibly because of "x509: invalid signature: parent certificate cannot sign this kind of certificate" while trying to verify candidate authority certificate "ICA-E pl0 no keyCertSign") [UnknownAuthorityError]	REJECT
+c19_bc_noncritical_control	openssl	default	REJECT	path_len	exit=2 CN=ICA-F pl0 BC noncritical error 25 at 2 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c19_bc_noncritical_control\leaf.pem: verification failed	REJECT
+c19_bc_noncritical_control	openssl	strict	REJECT	other	exit=2 CN=ICA-F pl0 BC noncritical error 89 at 2 depth lookup: Basic Constraints of CA cert not marked critical CN=ICA-F pl0 BC noncritical error 25 at 2 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\corpus\openssl_work\c19_bc_noncritical_control\leaf.pem: verification failed	REJECT
+c19_bc_noncritical_control	go	ExtKeyUsageAny	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=ICA-F pl0 BC noncritical#c621478660fa8716	REJECT

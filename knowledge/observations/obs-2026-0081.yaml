@@ -1,0 +1,113 @@
+id: obs-2026-0081
+type: observation
+status: recorded
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'Four X.509 cores across five configurations enforce a trust anchor''s own pathLenConstraint in the executed {absent,1,0} sweep, and
+  the self-issued counting rule splits 2-2 as a 13-cell model fit. Conformance observation only; no RFC 5280 violation established.
+
+  '
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: phase3-evidence-graph-team-D
+    model: null
+    tool: transcription of reports/x509.md revision 2 and evidence/x509/*
+  sources:
+  - evidence/graph-integration-2026-11-25/D-x509/x509.md
+  - evidence/graph-integration-2026-11-25/D-x509/x509-review.md
+  - evidence/graph-integration-2026-11-25/D-x509/adjudication_matrix.tsv
+  - evidence/graph-integration-2026-11-25/D-x509/results_webpki.tsv
+  - evidence/graph-integration-2026-11-25/D-x509/results_certvalidator.tsv
+  - evidence/graph-integration-2026-11-25/D-x509/results_external.tsv
+  - evidence/graph-integration-2026-11-25/D-x509/masked_pathlen.tsv
+  - evidence/graph-integration-2026-11-25/D-x509/presentation_order.tsv
+  - evidence/graph-integration-2026-11-25/D-x509/integration-state.patch
+  parent: msn-2026-0022
+  generation: 2
+links:
+  missions:
+  - msn-2026-0022
+  hypotheses:
+  - hyp-2026-0030
+  - hyp-2026-0031
+  experiments:
+  - exp-2026-0037
+  - exp-2026-0038
+  observations:
+  - obs-2026-0061
+  - obs-2026-0063
+  - obs-2026-0071
+  reviews:
+  - rev-2026-0020
+  - rev-2026-0021
+  - rev-2026-0031
+  reproducers:
+  - rpr-2026-0017
+  - rpr-2026-0019
+  - rpr-2026-0024
+  verifications:
+  - vrf-2026-0018
+  findings:
+  - fnd-2026-0016
+  - fnd-2026-0019
+statement: 'The executed six-cell sweep {anchor pathLen absent,1,0} x {1,2 intermediates} shows all four measured cores enforcing a binding anchor
+  constraint: pyca/cryptography 50.0.1 (server-policy driver), wbond/certvalidator 0.11.1 (validate_path), OpenSSL 3.6.5 in both default and -x509_strict
+  configurations, and Go 1.27.3 (ExtKeyUsageAny). All five configurations accept the absent control; pl1 admits one intermediate and rejects two;
+  pl0 rejects both depths, with OpenSSL error 25 at depths 2/3 attributed to CN=Sweep Root in the sweep''s own evidence. The three anchors share
+  key and DN and the ICA/EE DER is byte-identical at each depth; only the path-validation-relevant anchor constraint varies (serials 1000/1001/1002
+  and signatures also differ). Certificate-1 equivalence is arithmetic, not a shared internal mechanism. Separately, over the 13 MIN+T model-fit
+  cells, certvalidator and both OpenSSL configurations match H1 13/13, while pyca and Go match H3 13/13: a 2-2 implementation split, not four
+  cores with admissible path-length evidence on both sides. Go''s three divergences are path_len; pyca''s three are signature-class and inadmissible
+  as recorded, with the masking witnessed by the AKI perturbation (rebuilt-correct control and D2 negative control). C2_si_pl0 is the H1/H2 discriminator
+  and is H1-expected under path length; T4/T5 are the matched pair. All divergences are in the stricter direction. RFC 5280 6.2 names anchor augmentation
+  as a permitted example; the section 6 preamble''s same-results requirement contests an over-strict reading, so the conformance classification
+  stays contested and no violation is claimed.
+
+  '
+environment:
+  where: local
+  isolation: 'Isolated phase3 x509 worktree; reviewer reproduction in a read-only copy under R:/Temp/x509rev; no canonical checkout or shared
+    graph writes.
+
+    '
+  cwd: C:/Users/Dhane/frontier-execution/2026-11-25/phase3/wt
+  versions:
+    python: 3.11.15 (MSC v.1944 64-bit; AMD64 under emulation)
+    platform: Windows-10-10.0.26100-SP0 (ARM64 host)
+    pyca_cryptography: 50.0.1; core cryptography-x509-verification 0.50.1 per installed wheel SBOM
+    certvalidator: 0.11.1 (asn1crypto 1.5.1); validate_path and CertificateValidator builder
+    openssl_cli: 3.6.5 29 Sep 2026 (VC-WIN64-ARM); default and -x509_strict
+    go: go1.27.3 windows/arm64; crypto/x509.Verify, ExtKeyUsageAny, no DNSName
+    verify_time: '2025-06-01T12:00:00Z'
+    rfc5280: 352580 bytes, SHA-256 A2F2628C0A83B873FC4786ABD921F9B2C02395954B655D190BF16B831633345D
+    corpus: 20 cases; results_webpki.tsv, results_certvalidator.tsv, results_external.tsv, oracle.tsv
+stdout: '95 adjudication rows; ANCHOR 6 cells x 5 configurations; MIN+T model fit 13/13 H1 for certvalidator/OpenSSL default+strict and 13/13
+  H3 for pyca/Go; 20-case agreement 16/20 pyca, 19/20 certvalidator and OpenSSL default/strict, 18/20 Go.
+
+  '
+stderr: null
+exit_code: 0
+evidence_paths:
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/adjudication/adjudication_matrix.tsv
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/adjudication/adjudication_matrix.json
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/corpus/results_webpki.tsv
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/corpus/results_certvalidator.tsv
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/corpus/results_external.tsv
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/corpus/results_external.env.json
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/masked_pathlen/masked_pathlen.tsv
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/presentation_order/presentation_order.tsv
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/rfc_locators.tsv
+limits: 'Four cores are a cohort, not an ecosystem survey; OpenSSL source was not inspected; no revocation, policy processing, name constraints,
+  deeper chains than two intermediates, or non-pinned verification time was tested; native Linux/x86-64 and other cores were not executed.
+
+  '
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: D-x509
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+model_fit_scope: 13 model-fit cells; pyca divergences are signature-class and inadmissible as path_len cells.
+conformance_classification: contested/unresolved; no RFC 5280 violation established; fnd-2026-0016 remains candidate.

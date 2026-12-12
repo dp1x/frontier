@@ -194,7 +194,14 @@ def walk(path: list[Node]) -> Outcome:
         # --- step (m): NOT guarded on self-issued --------------------------
         clamped = False
         after_m = after_l
-        note_m = "(m) absent: no pathLenConstraint"
+        # "Present but not binding" is not "absent".  An earlier version of this
+        # note reported every no-op clamp as "(m) absent: no pathLenConstraint",
+        # which was measured on B2_si_pl1 -- a certificate that carries
+        # pathLenConstraint=1 and whose budget is already 1.  That is the exact
+        # conflation of absent / present-but-inert that the corpus is built to
+        # keep apart, so the two states get different labels.
+        note_m = ("(m) present, not binding" if node.pathlen is not None
+                  else "(m) absent: no pathLenConstraint")
         if node.pathlen is not None and node.pathlen < after_l:
             after_m = node.pathlen
             clamped = True

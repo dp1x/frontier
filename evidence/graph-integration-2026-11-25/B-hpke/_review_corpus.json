@@ -1,0 +1,42 @@
+{
+  "corpus_path": "C:\\Users\\Dhane\\frontier-execution\\2026-11-25\\evidence\\hpke\\circl_vectors_rfc9180.json",
+  "n_vectors": 128,
+  "n_export_only": 32,
+  "n_supported": 96,
+  "n_reproduced": 128,
+  "appendix_a11": {
+    "vector": "RFC 9180 A.1.1",
+    "checks": {
+      "enc": true,
+      "shared_secret": true,
+      "key_schedule_context": true,
+      "secret": true,
+      "key": true,
+      "base_nonce": true,
+      "exporter_secret": true,
+      "decap_equals_encap": true,
+      "ct_seq0": true,
+      "export_empty_ctx": true
+    },
+    "all_pass": true
+  },
+  "by_mode": {
+    "0": {
+      "total": 32,
+      "reproduced": 32
+    },
+    "1": {
+      "total": 32,
+      "reproduced": 32
+    },
+    "2": {
+      "total": 32,
+      "reproduced": 32
+    },
+    "3": {
+      "total": 32,
+      "reproduced": 32
+    }
+  },
+  "failures": []
+}

@@ -1,0 +1,20 @@
+# ciborium 0.2.2 canonical comparator counterexample {-129: 1, 1000: 0}
+# RFC 8949 4.2.1: a21903e800388001   (1000 first: 0x19 < 0x38)
+# RFC 8949 4.2.3: a23880011903e800   (-129 first: 2 bytes < 3 bytes)
+
+## Driver output (evidence/cbor/libdrivers/ciborium, mode=canonical)
+pairs [[-129,1],[1000,0]] -> OK:a21903e800388001
+pairs [[1000,0],[-129,1]] -> OK:a21903e800388001
+
+## Window probe against 1000
+-128 vs 1000 -> OK:a2387f011903e800
+-129 vs 1000 -> OK:a21903e800388001
+-256 vs 1000 -> OK:a21903e80038ff01
+-257 vs 1000 -> OK:a21903e80039010001
+
+## Root cause: ciborium-0.2.2/src/value/integer.rs canonical_len
+# i8::try_from(-129) fails, so the i16/u16 branch returns 3; the preferred
+# encoding of -129..-256 is 38 xx (2 bytes), so the comparator over-claims
+# the length by one and the equal-length tie-break ('positive is higher')
+# then puts 1000 first. -257 is genuinely 3 bytes (39 01 00), so the
+# defect window is exactly -256..-129.

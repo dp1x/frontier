@@ -1,0 +1,158 @@
+id: rev-2026-0032
+type: review
+status: complete
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'Independent adversarial review returned REVISE: headline duplicate-label differential reproduced, but the a0 sub-claim was withdrawn,
+  the §9 application-check limitation was corrected, and §3 was made the primary rule.'
+epistemic_status: interpretation
+provenance:
+  created_by:
+    kind: model-agent
+    role: evidence-graph drafter
+    model: grok-build
+    tool: team E draft assembly from reviews/cose-review.md and evidence/cose-review
+  sources:
+  - evidence/graph-integration-2026-11-25/E-cose/cose-review.md
+  - evidence/graph-integration-2026-11-25/E-cose/cose.md
+  - evidence/graph-integration-2026-11-25/E-cose/rfc9052.txt
+  - evidence/graph-integration-2026-11-25/E-cose/audit.log
+  - evidence/graph-integration-2026-11-25/E-cose/quote_check.log
+  - evidence/graph-integration-2026-11-25/E-cose/cbor2_confounder.log
+  - evidence/graph-integration-2026-11-25/E-cose/tbs_check.log
+  parent: null
+  generation: 0
+links:
+  findings:
+  - fnd-2026-0020
+  - fnd-2026-0014
+  observations:
+  - obs-2026-0082
+  - obs-2026-0083
+  - obs-2026-0042
+  reproducers:
+  - rpr-2026-0025
+  specifications:
+  - spc-2026-0005
+role: independent adversarial critic
+verdict: supports
+independent: true
+attempts_disproof: true
+source_verdict: REVISE
+verdict_scope: 'Graph verdict supports the empirical differential only. The source review verdict was REVISE, and its normative and documentation
+  objections are preserved below; it is not a PASS of the report as originally written.
+
+  '
+summary_of_reproduction: 'Reviewer regenerated 32 fixtures in both Python environments (identical SHA-256
+
+  94b7112f...a261), parsed all 32 with an independent CBOR decoder, verified all 32
+
+  signatures under cryptography 50.0.1, re-ran all 32 pycose and 32 go-cose cells,
+
+  rebuilt the mission Go driver and wrote a separate Go probe (32/32 agreement), and
+
+  recomputed all 64 Sig_structure comparisons with 0 disagreements. RFC 9052 text was
+
+  149835 bytes, SHA-256 01eecd7f...0a45; all quotations used were found verbatim.
+
+  '
+normative_text:
+  primary_rule_section: RFC 9052 §3
+  primary_rule_verbatim: 'Labels in each of the maps MUST be unique.  When processing messages,
+
+    if a label appears multiple times, the message MUST be rejected as
+
+    malformed.
+
+    '
+  supporting_rule_section: RFC 9052 §9, third bullet
+  supporting_rule_verbatim: 'Applications MUST NOT generate messages with the same label used
+
+    twice as a key in a single map.  Applications MUST NOT parse and
+
+    process messages with the same label used twice as a key in a
+
+    single map.
+
+    '
+  framing: '§3 is the primary rule because it is unconditional for messages and covers both header buckets. §9 is support only; its scope bullet
+    ("The restriction applies to the encoding of the Sig_structure, the Enc_structure, and the MAC_structure") makes its reach arguable, and D6/D7
+    rest on §3 alone. No violation is claimed beyond these exact sentences.
+
+    '
+objections:
+- 'REV-OBJ-1 (substantive): the a0/b'''' sub-claim was withdrawn; §3/§4.4 empty-map text favours pycose, not a deviation.'
+- 'REV-OBJ-2 (substantive): ''no application-level check is possible'' corrected; phdr_encoded exposes raw protected bytes.'
+- 'REV-OBJ-3 (framing): §3 primary, §9 support; D4 error-name grouping was a factual slip.'
+- 'REV-OBJ-4 (confounder): cbor2 6.1.4 container shim reproduces duplicate acceptance; 5.6.5 semantics are not the cause.'
+- 'REV-OBJ-5 (documentation): D5/B2 compound, M7 control is M4t, and 10/13 processed is distinct from 7/13 verify True.'
+objection_details:
+- id: REV-OBJ-1
+  severity: substantive
+  claim: 'The report''s a0/b'''' sub-claim was not established by the quoted RFC text and was probably backwards. §3 calls the zero-length byte
+    string "the version used in the serialization structures for cryptographic computation"; §4.4 says "If there are no protected attributes,
+    a zero-length byte string is used". C5 is a non-conformant sender; B3 is conformant; pycose''s normalisation is not a §3 deviation.
+
+    '
+  resolution: 'Sub-claim withdrawn from the finding candidate. Recorded only as an unresolved empty-map question; no a0 finding is proposed and
+    go-cose masks those cells behind algorithm not found.
+
+    '
+- id: REV-OBJ-2
+  severity: substantive
+  claim: '"No application-level check is possible" overstated the limitation: msg.phdr_encoded returns the received protected bytes verbatim (a201270127
+    for D1), so a caller can re-parse and reject; unprotected duplicates are exposed only collapsed and the caller still holds the original message
+    bytes.
+
+    '
+  resolution: 'Corrected claim retained: pycose implements neither §9 enforcement mechanism (parse failure or passing all keys to the application)
+    and nothing in its API signals that a duplicate may be present.
+
+    '
+- id: REV-OBJ-3
+  severity: framing
+  claim: 'The verdict was labelled §9 nonconformance although §9''s scope bullet is arguable; §3''s MUST-reject is not. §8.4''s D4 error-name
+    grouping was also a factual slip (D4 names key 4, not key 1).
+
+    '
+  resolution: '§3 is primary and §9 supporting in all proposed artifacts; no D4 error detail is carried into the finding.
+
+    '
+- id: REV-OBJ-4
+  severity: confounder
+  claim: 'The matrix cells required cbor2 5.6.5 because pycose 1.1.0 decodes nothing under cbor2 6.1.4 (tuple/frozendict container mismatch).
+    This alone leaves a version confounder.
+
+    '
+  resolution: 'cbor2_confounder.log evidence retained: under 6.1.4 with cbor2.loads wrapped only for tuple->list and frozendict->dict, D1/D2/D7/M7
+    still decode, collapse and verify True, B1 fails, C5 fails, B3 succeeds. cbor2 6.1.4''s allow_duplicate_keys=False raises Duplicate map key:
+    1; pycose does not use that path. Acceptance is not an artefact of 5.6.5 duplicate semantics.
+
+    '
+- id: REV-OBJ-5
+  severity: documentation
+  claim: 'Corpus caveats were missing: D5/B2 repeat by decoded value but not bytes and also use non-minimal 0x1801; M7''s functional control is
+    M4t, not a declared twin; 10/13 processed must not be conflated with 7/13 verify True.
+
+    '
+  resolution: 'Both counts and both caveats are stated in the observation and finding candidate.
+
+    '
+limitations_preserved:
+- Two implementations only (pycose, go-cose); no third stack tested.
+- 'One key, curve and algorithm family: Ed25519/EdDSA; D3''s ES256 path raises AttributeError and is not explored.'
+- No independent reproduction of the corrected report after revisions; no deterministic verification artifact; no promotion.
+- No global novelty or upstream-status claim.
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: E-cose
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+tested_versions:
+  pycose: 1.1.0
+  cbor2: 5.6.5 (and 6.1.4 container-shim probe)
+  go-cose: v1.3.0
+parse_vs_verify_counts: 10/13 duplicate-bearing fixtures parsed and processed by pycose; 7/13 returned verify_signature() is True; go-cose rejected
+  13/13.
+empty_map_question: a0/b'' sub-claim withdrawn; normative text in RFC 9052 sections 3 and 4.4 favors pycose; unresolved, no finding.

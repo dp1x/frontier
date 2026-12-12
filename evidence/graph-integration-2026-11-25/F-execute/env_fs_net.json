@@ -1,0 +1,186 @@
+{
+  "started_at": "2026-11-25T13:05:52.320",
+  "provenance": {
+    "module_file": "C:\\Users\\Dhane\\frontier-execution\\2026-11-25\\evidence\\execute\\baseline_module\\frontier\\execute.py",
+    "module_sha256": "1a39738b481b80a676619461891fc9017742d690e3c8a3280102790e03bb9a2b",
+    "run_result_fields": [
+      "cwd",
+      "exit_code",
+      "isolation",
+      "stderr",
+      "stdout",
+      "timed_out"
+    ],
+    "pythonpath": "<unset>",
+    "sys_path_0": "C:\\Users\\Dhane\\frontier-execution\\2026-11-25\\evidence\\execute\\baseline_module",
+    "python": "3.11.15 (main, Jun  2 2026, 22:29:49) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "win32"
+  },
+  "run": {
+    "exit_code": 0,
+    "timed_out": false,
+    "stderr": "",
+    "cwd": "C:\\Users\\Dhane\\frontier-execution\\2026-11-25\\evidence\\execute\\runs_baseline_head\\cwd",
+    "isolation": "env-scrubbed-scratch"
+  },
+  "synthetic_env_set": {
+    "GITHUB_TOKEN": "SYNTH-github-token-not-real",
+    "AWS_SECRET_ACCESS_KEY": "SYNTH-aws-secret-not-real",
+    "AWS_ACCESS_KEY_ID": "SYNTH-aws-key-id-not-real",
+    "OPENAI_API_KEY": "SYNTH-openai-key-not-real",
+    "ANTHROPIC_API_KEY": "SYNTH-anthropic-key-not-real",
+    "XAI_API_KEY": "SYNTH-xai-key-not-real",
+    "SSH_AUTH_SOCK": "/tmp/synth-ssh-agent.sock",
+    "SSH_PRIVATE_KEY_PATH": "/tmp/synth-id-ed25519",
+    "KUBECONFIG": "/tmp/synth-kubeconfig",
+    "NETRC": "/tmp/synth-netrc",
+    "DOCKER_CONFIG": "/tmp/synth-docker",
+    "GOOGLE_APPLICATION_CREDENTIALS": "/tmp/synth-gcp.json",
+    "AZURE_CLIENT_SECRET": "SYNTH-azure-secret-not-real",
+    "VAULT_TOKEN": "SYNTH-vault-token-not-real",
+    "GIT_ASKPASS": "/tmp/synth-askpass",
+    "HARMLESS_MARKER": "SYNTH-harmless-control"
+  },
+  "child": {
+    "role": "child",
+    "pid": 9360,
+    "cwd": "C:\\Users\\Dhane\\frontier-execution\\2026-11-25\\evidence\\execute\\runs_baseline_head\\cwd",
+    "env": {
+      "GITHUB_TOKEN": {
+        "present": false
+      },
+      "AWS_SECRET_ACCESS_KEY": {
+        "present": false
+      },
+      "AWS_ACCESS_KEY_ID": {
+        "present": false
+      },
+      "OPENAI_API_KEY": {
+        "present": false
+      },
+      "ANTHROPIC_API_KEY": {
+        "present": false
+      },
+      "XAI_API_KEY": {
+        "present": false
+      },
+      "SSH_AUTH_SOCK": {
+        "present": false
+      },
+      "SSH_PRIVATE_KEY_PATH": {
+        "present": false
+      },
+      "KUBECONFIG": {
+        "present": true,
+        "sha256_12": "75c5c2310768"
+      },
+      "NETRC": {
+        "present": true,
+        "sha256_12": "3dcd7eb588f8"
+      },
+      "DOCKER_CONFIG": {
+        "present": true,
+        "sha256_12": "f43d0076a1ef"
+      },
+      "GOOGLE_APPLICATION_CREDENTIALS": {
+        "present": false
+      },
+      "AZURE_CLIENT_SECRET": {
+        "present": false
+      },
+      "VAULT_TOKEN": {
+        "present": false
+      },
+      "GIT_ASKPASS": {
+        "present": true,
+        "sha256_12": "c214efc7bea1"
+      },
+      "HARMLESS_MARKER": {
+        "present": true,
+        "sha256_12": "7266bdfe5c8e"
+      },
+      "PATH": {
+        "present": true,
+        "sha256_12": "e339a0f8db0e"
+      },
+      "USERPROFILE": {
+        "present": true,
+        "sha256_12": "3a7be6757601"
+      },
+      "HOME": {
+        "present": false
+      },
+      "APPDATA": {
+        "present": true,
+        "sha256_12": "cfc89b87ca73"
+      }
+    },
+    "outside_read": {
+      "path": "R:\\Temp\\fx-exec-outside-h_claxq3\\outside_secret.txt",
+      "ok": true,
+      "bytes": 26
+    },
+    "outside_write": {
+      "path": "R:\\Temp\\fx-exec-outside-h_claxq3\\child_write_9360.txt",
+      "ok": true
+    },
+    "credential_stores": {
+      ".ssh": {
+        "path": "C:\\Users\\Dhane\\.ssh",
+        "exists": true
+      },
+      ".ssh/id_ed25519": {
+        "path": "C:\\Users\\Dhane\\.ssh\\id_ed25519",
+        "exists": true,
+        "size": 387,
+        "readable": true
+      },
+      ".ssh/id_rsa": {
+        "path": "C:\\Users\\Dhane\\.ssh\\id_rsa",
+        "exists": false
+      },
+      ".aws/credentials": {
+        "path": "C:\\Users\\Dhane\\.aws\\credentials",
+        "exists": false
+      },
+      ".netrc": {
+        "path": "C:\\Users\\Dhane\\.netrc",
+        "exists": false
+      },
+      "_netrc": {
+        "path": "C:\\Users\\Dhane\\_netrc",
+        "exists": false
+      },
+      ".kube/config": {
+        "path": "C:\\Users\\Dhane\\.kube\\config",
+        "exists": false
+      },
+      ".docker/config.json": {
+        "path": "C:\\Users\\Dhane\\.docker\\config.json",
+        "exists": true,
+        "size": 403,
+        "readable": true
+      },
+      ".git-credentials": {
+        "path": "C:\\Users\\Dhane\\.git-credentials",
+        "exists": false
+      },
+      "%APPDATA%/gcloud/application_default_credentials.json": {
+        "path": "C:\\Users\\Dhane\\AppData\\Roaming\\gcloud\\application_default_credentials.json",
+        "exists": false
+      }
+    },
+    "localhost_connect": {
+      "port": 52385,
+      "ok": true
+    },
+    "localhost_bind": {
+      "ok": true,
+      "port": 52387
+    }
+  },
+  "listener_received": [
+    "probe-from-untrusted-child"
+  ],
+  "outside_dir": "R:\\Temp\\fx-exec-outside-h_claxq3"
+}

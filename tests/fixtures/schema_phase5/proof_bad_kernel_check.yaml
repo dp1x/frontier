@@ -1,0 +1,39 @@
+id: prf-2026-9005
+type: proof
+status: verified
+created_at: '2026-01-01T00:00:00Z'
+updated_at: '2026-01-01T00:00:00Z'
+summary: Fixture proof with malformed kernel bookkeeping and theorem name
+epistemic_status: verified_conclusion
+provenance:
+  created_by:
+    kind: deterministic-tool
+  sources:
+  - formal/lean-toolchain
+  generation: 0
+links:
+  findings: []
+title: Fixture proof
+theorem_statements:
+  unnumbered_theorem: 'A theorem name outside the observed T<n>_ shape'
+kernel_check:
+  toolchain: leanprover/lean4:v4.22.0
+  toolchain_commit: ba2cbbf09d4978f416e0ebd1fceeebc2c4138c05
+  build_command: lake build
+  build_log: formal/build_output.log
+  build_status: success
+  build_output_tail: Build completed successfully.
+  sorries: none
+  axioms_introduced: 0
+  total_axioms_used:
+  - propext
+  warnings: 0
+  warning_detail: none
+spec_citations:
+- FIPS 203 Section 7.2: confirmed
+scope_disclosure: Fixture scope
+reproducer: Fixture reproduction route
+follow_up:
+- Fixture follow-up work
+disclosure: public
+limitations: Fixture limitations

@@ -19,6 +19,7 @@ from typing import Any
 import yaml
 
 from frontier.ids import ArtifactId, IdError
+from frontier.schema_validation import validate_artifact_schemas
 
 EPISTEMIC_STATUSES = frozenset(
     {
@@ -43,7 +44,24 @@ ENVELOPE_FIELDS = (
     "links",
 )
 
-DOMAINS = frozenset({"cryptography", "compilers", "formal", "interop"})
+# Closed vocabulary of mission domains. Adding one is an explicit change here
+# and in localdocs/schemas/mission.schema.json; tests/test_domain_allowlist.py
+# fails when the two lists drift apart.
+DOMAINS = frozenset(
+    {
+        "cryptography",
+        "compilers",
+        "formal",
+        "interop",
+        "networking",
+        "operating-systems",
+        "distributed-systems",
+        "security",
+        "protocols",
+        "systems",
+        "numeric-computing",
+    }
+)
 
 MISSION_TERMINAL = frozenset(
     {
@@ -131,8 +149,11 @@ class RepoValidationResult:
 
 def _validate_mission(doc: dict, did: str) -> list[str]:
     errors: list[str] = []
-    if doc.get("domain") not in DOMAINS:
-        errors.append(f"{did}: unknown domain {doc.get('domain')!r}")
+    domain = doc.get("domain")
+    # A non-string value is invalid, not a crash: frozenset membership raises
+    # TypeError on an unhashable list, which a YAML artifact can carry.
+    if not isinstance(domain, str) or domain not in DOMAINS:
+        errors.append(f"{did}: unknown domain {domain!r}")
     budget = doc.get("budget")
     if not isinstance(budget, dict):
         errors.append(f"{did}: mission requires a budget object")
@@ -288,8 +309,12 @@ def _iter_yaml_docs(root: Path):
                 yield rel, doc
 
 
-def validate_repo(root: Path) -> RepoValidationResult:
-    """Validate the whole repository research state."""
+def validate_repo(root: Path, *, strict_schemas: bool = False) -> RepoValidationResult:
+    """Validate the whole repository research state.
+
+    ``strict_schemas=True`` ignores the legacy compatibility allowlist and
+    reports every JSON Schema failure.
+    """
     root = Path(root)
     errors: list[str] = []
     warnings: list[str] = []
@@ -325,6 +350,7 @@ def validate_repo(root: Path) -> RepoValidationResult:
     errors.extend(check_evidence_committed_claims(root, docs))
     errors.extend(check_epistemic_status_consistency(docs))
     errors.extend(check_superseded_authority(docs))
+    errors.extend(validate_artifact_schemas(root, strict=strict_schemas).errors)
 
     return RepoValidationResult(ok=not errors, errors=errors, warnings=warnings)
 

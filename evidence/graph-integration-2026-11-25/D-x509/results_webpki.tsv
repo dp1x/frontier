@@ -1,0 +1,21 @@
+case_id	impl	verdict	reason_class	detail	oracle
+c01_pl0_ee	cryptography50/webpki	ACCEPT	-		ACCEPT
+c02_pl1_ee	cryptography50/webpki	ACCEPT	-		ACCEPT
+c03_pl2_ee	cryptography50/webpki	ACCEPT	-		ACCEPT
+c04_pl0_ca_target	cryptography50/webpki	REJECT	key_usage	validation failed: EE keyUsage must not assert keyCertSign (encountered processing <Certificate(subject=<Name(CN=ICB-K pl0)>, ...)>)	ACCEPT
+c05_pl0_violation	cryptography50/webpki	REJECT	path_len	validation failed: candidates exhausted: path length constraint violated	REJECT
+c06_pl1_too_long	cryptography50/webpki	REJECT	path_len	validation failed: candidates exhausted: path length constraint violated	REJECT
+c07_pathlen_increase	cryptography50/webpki	ACCEPT	-		ACCEPT
+c08_nolen_then_pl0	cryptography50/webpki	ACCEPT	-		ACCEPT
+c09_nolen_then_violation	cryptography50/webpki	ACCEPT	-		ACCEPT
+c10_pair1_nonself	cryptography50/webpki	REJECT	path_len	validation failed: candidates exhausted: path length constraint violated	REJECT
+c11_pair1_selfissued	cryptography50/webpki	REJECT	signature	validation failed: candidates exhausted: signature does not match	ACCEPT
+c12_pair2_nonself	cryptography50/webpki	REJECT	path_len	validation failed: candidates exhausted: path length constraint violated	REJECT
+c13_pair2_selfissued	cryptography50/webpki	REJECT	signature	validation failed: candidates exhausted: signature does not match	REJECT
+c14_selfissued_pl0_ee	cryptography50/webpki	ACCEPT	-		ACCEPT
+c15_selfissued_pl1_ca_target	cryptography50/webpki	REJECT	key_usage	validation failed: EE keyUsage must not assert keyCertSign (encountered processing <Certificate(subject=<Name(CN=ICD-C pl0)>, ...)>)	ACCEPT
+c16_downstream_does_not_rescue	cryptography50/webpki	REJECT	path_len	validation failed: candidates exhausted: path length constraint violated	REJECT
+c20_slot_sensitivity_pl2	cryptography50/webpki	ACCEPT	-		ACCEPT
+c17_anchor_constrained	cryptography50/webpki	REJECT	path_len	validation failed: candidates exhausted: path length constraint violated	ACCEPT
+c18_keycertsign_control	cryptography50/webpki	REJECT	path_len	validation failed: candidates exhausted: path length constraint violated	REJECT
+c19_bc_noncritical_control	cryptography50/webpki	REJECT	path_len	validation failed: candidates exhausted: path length constraint violated	REJECT

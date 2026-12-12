@@ -1,0 +1,81 @@
+id: rev-2026-0033
+type: review
+status: complete
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: Independent adversarial security review returned REVISE; all evidence-integrity defects were repaired, with residual scope limits preserved.
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: independent-security-reviewer
+    model: not recorded in reviews/execute-review.md
+    tool: Read-only review in wt/execute; independent probes in scratch; reviewer report at reviews/execute-review.md.
+  sources:
+  - evidence/graph-integration-2026-11-25/F-execute/execute-review.md
+  - evidence/graph-integration-2026-11-25/F-execute/execute.md
+  - evidence/graph-integration-2026-11-25/F-execute/34_probe_guard.log
+  - evidence/graph-integration-2026-11-25/F-execute/32_patch_identity.log
+  parent: null
+  generation: 1
+links:
+  observations:
+  - obs-2026-0084
+  - obs-2026-0085
+  implementations:
+  - imp-2026-0028
+  reproducers:
+  - rpr-2026-0026
+  verifications:
+  - vrf-2026-0021
+role: independent security reviewer (adversarial, non-synthesizer)
+verdict: disputes
+review_outcome: REVISE
+verdict_note: The review.schema.json verdict enum is supports/disputes/inconclusive and has no REVISE value. `disputes` is the schema-valid encoding
+  of "revision required before verified"; the report's original outcome is preserved verbatim in review_outcome.
+independent: true
+attempts_disproof: true
+objections:
+- 'D-1: probes used parents[3] and silently imported the canonical editable install when PYTHONPATH was unset; fixed runs could report baseline
+  numbers.'
+- 'D-2: localdocs/security.md and the module docstring overclaimed the boundary.'
+- 'D-3: beacon-absence assertions could pass vacuously if the grandchild never started.'
+- 'D-4: reports/execute.patch differed from git diff by one character.'
+- 'D-5: _assign_to_job was outside try/finally.'
+- 'D-6: tree_kill="process-group" asserted before killpg; killpg after reap.'
+- 'D-7: "bounded by timeout_s alone" ignored the 5 s kill grace.'
+- 'D-8: breakaway escape stated as a property although the reviewer measured the opposite.'
+reproduced_by_reviewer:
+- Baseline overrun 10.67 s and 20.92 s for timeout_s=1; beacons written.
+- Fixed 1.03 s and no beacons once the worktree module was actually imported.
+- 10/10 tests passed pre-repair; 5/10 failed against HEAD; full suite 246 passed.
+- Four leaked credential pointers, readable ~/.ssh/id_ed25519 (387 B) and ~/.docker/config.json (403 B), arbitrary outside-cwd read/write and
+  localhost connect/bind reproduced.
+- 25/25 runs reported the workload interpreter inside the job; breakaway under run_command stayed in the job and was killed.
+repair_resolution:
+  D-1: parents[2]; activate() prints USING/USING_SHA256, inserts the requested src at sys.path[0], and aborts on wrong or missing module; all
+    run sets re-recorded with provenance blocks.
+  D-2: Module docstring and localdocs/security.md rewritten to env-name scrub plus tree kill, with filesystem/network/credential files explicitly
+    unrestricted.
+  D-3: Grandchild start beacon asserted before done-beacon absence; no-kill control test and kill-disabled meta-run added; probe marks cases invalid
+    when no grandchild started; t10 uses timeout_s=3.
+  D-4: 'Patch regenerated with git diff --output and verified IDENTICAL: 20,944 bytes, sha256 fe50a0af... (raw/32_patch_identity.log).'
+  D-5: Assignment moved inside the guarded block.
+  D-6: tree_kill documented as the installed mechanism, not a verified kill; POSIX PGID-after-reap hazard recorded as unresolved.
+  D-7: Docstring and report now say timeout_s plus a bounded kill grace.
+  D-8: Breakaway restated as unverified; reviewer measurement recorded.
+residual:
+- POSIX unexecuted locally; breakaway/setsid unmeasured; job-assignment race not forced.
+- REVISE repairs evidence integrity and documentation; they do not promote a finding and do not create a sandbox.
+evidence_paths:
+- C:\Users\Dhane\frontier-execution\2026-11-25\reviews\execute-review.md
+- C:\Users\Dhane\frontier-execution\2026-11-25\reports\execute.md
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\34_probe_guard.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\32_patch_identity.log
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: F-execute
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+provenance_scope: Only runs_baseline_head, runs_fixed_nopath, runs_fixed_pypath with USING/USING_SHA256 provenance; earlier runs superseded.

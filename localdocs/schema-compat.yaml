@@ -1,0 +1,950 @@
+version: 2
+policy: default-only
+description: 'Explicit per-artifact, per-error exceptions for legacy documents. Fingerprint = "<json path>:
+  <validator>@<first 8 hex digits of SHA-256(error.message)>". Default frontier validate suppresses only
+  the listed exact errors for the listed artifact; --strict-schemas and tools/validate_schemas.py --strict
+  ignore this file. Every listed fingerprint must still occur (stale entries fail closed), and every current
+  error in a listed artifact must be listed (new errors fail closed). Unknown IDs, malformed or duplicate
+  fingerprints and empty reasons are errors.'
+exceptions:
+  exp-2026-0015:
+    reason: 'Legacy schema drift: compute location github-actions (preferred) or local scratch outside
+      schema enum'
+    errors:
+    - '$.compute_decision.location: enum@89b9090c'
+  exp-2026-0017:
+    reason: 'Legacy schema drift: compute location github-actions + local outside schema enum'
+    errors:
+    - '$.compute_decision.location: enum@26772057'
+  exp-2026-0023:
+    reason: 'Legacy schema drift: missing required field commands; missing required field compute_decision;
+      legacy status executed'
+    errors:
+    - '$.status: enum@1556567b'
+    - '$: required@1ada3e33'
+    - '$: required@bb5451da'
+  exp-2026-0024:
+    reason: 'Legacy schema drift: missing required field commands; missing required field compute_decision;
+      legacy status executed'
+    errors:
+    - '$.status: enum@1556567b'
+    - '$: required@1ada3e33'
+    - '$: required@bb5451da'
+  exp-2026-0025:
+    reason: 'Legacy schema drift: missing required field commands; missing required field compute_decision;
+      design has legacy type dict'
+    errors:
+    - '$.design: type@0ac0dde6'
+    - '$: required@1ada3e33'
+    - '$: required@bb5451da'
+  exp-2026-0026:
+    reason: 'Legacy schema drift: missing required field commands; missing required field compute_decision;
+      design has legacy type dict'
+    errors:
+    - '$.design: type@9174aa69'
+    - '$: required@1ada3e33'
+    - '$: required@bb5451da'
+  exp-2026-0027:
+    reason: 'Legacy schema drift: missing required field commands; missing required field compute_decision;
+      design has legacy type dict'
+    errors:
+    - '$.design: type@9cb9632f'
+    - '$: required@1ada3e33'
+    - '$: required@bb5451da'
+  exp-2026-0028:
+    reason: 'Legacy schema drift: missing required field commands; missing required field compute_decision;
+      design has legacy type dict'
+    errors:
+    - '$.design: type@08bbf020'
+    - '$: required@1ada3e33'
+    - '$: required@bb5451da'
+  exp-2026-0030:
+    reason: 'Legacy schema drift: missing required field design; missing required field commands; missing
+      required field compute_decision'
+    errors:
+    - '$: required@1ada3e33'
+    - '$: required@59932bbc'
+    - '$: required@bb5451da'
+  exp-2026-0031:
+    reason: 'Legacy schema drift: missing required field design; missing required field commands; missing
+      required field compute_decision; legacy status completed'
+    errors:
+    - '$.status: enum@6d07964a'
+    - '$: required@1ada3e33'
+    - '$: required@59932bbc'
+    - '$: required@bb5451da'
+  exp-2026-0032:
+    reason: 'Legacy schema drift: missing required field commands; missing required field compute_decision;
+      design has legacy type dict; legacy status completed'
+    errors:
+    - '$.design: type@0a7b7bb2'
+    - '$.status: enum@6d07964a'
+    - '$: required@1ada3e33'
+    - '$: required@bb5451da'
+  exp-2026-0033:
+    reason: 'Legacy schema drift: missing required field design; missing required field commands; missing
+      required field compute_decision'
+    errors:
+    - '$: required@1ada3e33'
+    - '$: required@59932bbc'
+    - '$: required@bb5451da'
+  exp-2026-0036:
+    reason: 'Legacy schema drift: missing required field design; missing required field commands; missing
+      required field compute_decision; legacy status completed'
+    errors:
+    - '$.status: enum@6d07964a'
+    - '$: required@1ada3e33'
+    - '$: required@59932bbc'
+    - '$: required@bb5451da'
+  exp-2026-0037:
+    reason: 'Legacy schema drift: missing required field design; missing required field commands; missing
+      required field compute_decision'
+    errors:
+    - '$: required@1ada3e33'
+    - '$: required@59932bbc'
+    - '$: required@bb5451da'
+  exp-2026-0038:
+    reason: 'Legacy schema drift: missing required field design; missing required field commands; missing
+      required field compute_decision'
+    errors:
+    - '$: required@1ada3e33'
+    - '$: required@59932bbc'
+    - '$: required@bb5451da'
+  exp-2026-0039:
+    reason: 'Legacy schema drift: missing required field design; missing required field commands; missing
+      required field compute_decision; legacy status completed; supersedes has fewer fields than the schema
+      requires'
+    errors:
+    - '$.status: enum@6d07964a'
+    - '$.supersedes: minProperties@81942a5a'
+    - '$: required@1ada3e33'
+    - '$: required@59932bbc'
+    - '$: required@bb5451da'
+  exp-2026-0040:
+    reason: 'Legacy schema drift: missing required field design; missing required field commands; missing
+      required field compute_decision; legacy status completed'
+    errors:
+    - '$.status: enum@6d07964a'
+    - '$: required@1ada3e33'
+    - '$: required@59932bbc'
+    - '$: required@bb5451da'
+  fnd-2026-0003:
+    reason: 'Legacy schema drift: legacy classification formal-verification'
+    errors:
+    - '$.classification: enum@f5e22f2f'
+  fnd-2026-0004:
+    reason: 'Legacy schema drift: legacy classification formal-verification'
+    errors:
+    - '$.classification: enum@f5e22f2f'
+  fnd-2026-0005:
+    reason: 'Legacy schema drift: legacy classification implementation-spec-compliance'
+    errors:
+    - '$.classification: enum@d2b54406'
+  fnd-2026-0006:
+    reason: 'Legacy schema drift: legacy classification formal-verification'
+    errors:
+    - '$.classification: enum@f5e22f2f'
+  fnd-2026-0007:
+    reason: 'Legacy schema drift: legacy classification implementation-spec-compliance'
+    errors:
+    - '$.classification: enum@d2b54406'
+  fnd-2026-0008:
+    reason: 'Legacy schema drift: legacy classification implementation-spec-compliance'
+    errors:
+    - '$.classification: enum@d2b54406'
+  fnd-2026-0010:
+    reason: 'Legacy schema drift: legacy classification implementation-spec-compliance'
+    errors:
+    - '$.classification: enum@d2b54406'
+  fnd-2026-0011:
+    reason: 'Legacy schema drift: legacy classification environment-capability-gap'
+    errors:
+    - '$.classification: enum@aec96e2b'
+  fnd-2026-0012:
+    reason: 'Legacy schema drift: missing required field statement; legacy classification environment-capability-gap;
+      legacy status hypothesis'
+    errors:
+    - '$.classification: enum@aec96e2b'
+    - '$.status: enum@bf2a4030'
+    - '$: required@9f0c2f4e'
+  fnd-2026-0013:
+    reason: 'Legacy schema drift: limitations has legacy type list'
+    errors:
+    - '$.limitations: type@b320e5b2'
+  fnd-2026-0014:
+    reason: 'Legacy schema drift: missing required field statement; missing required field disclosure;
+      legacy classification {''primary'': "WITHDRAWN 2026-10-02. Was ''SPEC_VIOLATION per RFC 9052 se...;
+      legacy status withdrawn'
+    errors:
+    - '$.classification: enum@375bf056'
+    - '$.status: enum@7e6ec781'
+    - '$: required@9f0c2f4e'
+    - '$: required@a869e52a'
+  fnd-2026-0015:
+    reason: 'Legacy schema drift: missing required field statement; missing required field disclosure;
+      legacy classification {''primary'': ''candidate - not established. Both ciphersuites are byte-e...;
+      legacy status candidate'
+    errors:
+    - '$.classification: enum@f96c6cc6'
+    - '$.status: enum@57232e63'
+    - '$: required@9f0c2f4e'
+    - '$: required@a869e52a'
+  fnd-2026-0016:
+    reason: 'Legacy schema drift: missing required field statement; missing required field disclosure;
+      legacy classification conformance-observation; legacy status candidate'
+    errors:
+    - '$.classification: enum@21274f8f'
+    - '$.status: enum@57232e63'
+    - '$: required@9f0c2f4e'
+    - '$: required@a869e52a'
+  hyp-2026-0002:
+    reason: 'Legacy schema drift: legacy status refuted'
+    errors:
+    - '$.status: enum@ba07890f'
+  hyp-2026-0014:
+    reason: 'Legacy schema drift: falsifiable_predictions[1] has legacy type dict; falsifiable_predictions[2]
+      has legacy type dict; falsifiable_predictions[3] has legacy type dict'
+    errors:
+    - '$.falsifiable_predictions[1]: type@48bcc11b'
+    - '$.falsifiable_predictions[2]: type@b2ce0ff6'
+    - '$.falsifiable_predictions[3]: type@33c0f5e1'
+  hyp-2026-0028:
+    reason: 'Legacy schema drift: missing required field statement; missing required field falsifiable_predictions'
+    errors:
+    - '$: required@46306df7'
+    - '$: required@9f0c2f4e'
+  hyp-2026-0029:
+    reason: 'Legacy schema drift: missing required field statement; missing required field falsifiable_predictions;
+      legacy status active'
+    errors:
+    - '$.status: enum@2bda2956'
+    - '$: required@46306df7'
+    - '$: required@9f0c2f4e'
+  hyp-2026-0030:
+    reason: 'Legacy schema drift: missing required field statement; missing required field falsifiable_predictions;
+      legacy status active'
+    errors:
+    - '$.status: enum@2bda2956'
+    - '$: required@46306df7'
+    - '$: required@9f0c2f4e'
+  hyp-2026-0031:
+    reason: 'Legacy schema drift: missing required field statement; missing required field falsifiable_predictions;
+      legacy status active'
+    errors:
+    - '$.status: enum@2bda2956'
+    - '$: required@46306df7'
+    - '$: required@9f0c2f4e'
+  hyp-2026-0032:
+    reason: 'Legacy schema drift: missing required field statement; missing required field falsifiable_predictions;
+      legacy status active'
+    errors:
+    - '$.status: enum@2bda2956'
+    - '$: required@46306df7'
+    - '$: required@9f0c2f4e'
+  hyp-2026-0033:
+    reason: 'Legacy schema drift: missing required field statement; missing required field falsifiable_predictions;
+      legacy status active'
+    errors:
+    - '$.status: enum@2bda2956'
+    - '$: required@46306df7'
+    - '$: required@9f0c2f4e'
+  hyp-2026-0034:
+    reason: 'Legacy schema drift: missing required field statement; missing required field falsifiable_predictions'
+    errors:
+    - '$: required@46306df7'
+    - '$: required@9f0c2f4e'
+  hyp-2026-0035:
+    reason: 'Legacy schema drift: missing required field statement; missing required field falsifiable_predictions;
+      legacy status pending'
+    errors:
+    - '$.status: enum@957552c3'
+    - '$: required@46306df7'
+    - '$: required@9f0c2f4e'
+  msn-2026-0008:
+    reason: 'Legacy schema drift: constraints[2] has legacy type dict; constraints[5] has legacy type
+      dict'
+    errors:
+    - '$.constraints[2]: type@ebae0e7f'
+    - '$.constraints[5]: type@154567ea'
+  msn-2026-0009:
+    reason: 'Legacy schema drift: constraints[2] has legacy type dict; constraints[3] has legacy type
+      dict; constraints[5] has legacy type dict'
+    errors:
+    - '$.constraints[2]: type@d17d221d'
+    - '$.constraints[3]: type@3c1ea92b'
+    - '$.constraints[5]: type@aac24dc9'
+  msn-2026-0010:
+    reason: 'Legacy schema drift: constraints[4] has legacy type dict'
+    errors:
+    - '$.constraints[4]: type@fed17d10'
+  msn-2026-0011:
+    reason: 'Legacy schema drift: constraints[3] has legacy type dict; legacy status verified_conclusion'
+    errors:
+    - '$.constraints[3]: type@fed17d10'
+    - '$.status: enum@bd6cee8b'
+  msn-2026-0012:
+    reason: 'Legacy schema drift: missing required field dependencies; legacy status verified_conclusion'
+    errors:
+    - '$.status: enum@bd6cee8b'
+    - '$: required@b32fef18'
+  msn-2026-0013:
+    reason: 'Legacy schema drift: constraints[3] has legacy type dict'
+    errors:
+    - '$.constraints[3]: type@e16b63c5'
+  msn-2026-0014:
+    reason: 'Legacy schema drift: constraints[0] has legacy type dict; constraints[4] has legacy type
+      dict'
+    errors:
+    - '$.constraints[0]: type@a74b7348'
+    - '$.constraints[4]: type@e16b63c5'
+  msn-2026-0017:
+    reason: 'Legacy schema drift: artifacts[0] has legacy type dict; artifacts[1] has legacy type dict;
+      artifacts[2] has legacy type dict; artifacts[3] has legacy type dict; artifacts[4] has legacy type
+      dict; +3 more'
+    errors:
+    - '$.artifacts[0]: type@86eb718e'
+    - '$.artifacts[1]: type@3c1321d5'
+    - '$.artifacts[2]: type@e471b687'
+    - '$.artifacts[3]: type@28c18927'
+    - '$.artifacts[4]: type@04e6eee4'
+    - '$.artifacts[5]: type@834bf44a'
+    - '$.artifacts[6]: type@ad600dd1'
+    - '$.artifacts[7]: type@5639af3b'
+  msn-2026-0018:
+    reason: 'Legacy schema drift: artifacts[0] has legacy type dict; artifacts[1] has legacy type dict;
+      artifacts[2] has legacy type dict; artifacts[3] has legacy type dict; artifacts[4] has legacy type
+      dict'
+    errors:
+    - '$.artifacts[0]: type@8bbc04d5'
+    - '$.artifacts[1]: type@ec287c2b'
+    - '$.artifacts[2]: type@9998e1b2'
+    - '$.artifacts[3]: type@693a6eb6'
+    - '$.artifacts[4]: type@91e48e6b'
+  msn-2026-0019:
+    reason: 'Legacy schema drift: artifacts[0] has legacy type dict; artifacts[1] has legacy type dict;
+      artifacts[2] has legacy type dict; artifacts[3] has legacy type dict; artifacts[4] has legacy type
+      dict; +4 more'
+    errors:
+    - '$.artifacts[0]: type@ad5ca3d8'
+    - '$.artifacts[1]: type@5bbc2c48'
+    - '$.artifacts[2]: type@b15437fd'
+    - '$.artifacts[3]: type@e75640fa'
+    - '$.artifacts[4]: type@d0571e7f'
+    - '$.artifacts[5]: type@33893281'
+    - '$.artifacts[6]: type@5711684d'
+    - '$.artifacts[7]: type@71660361'
+    - '$.artifacts[8]: type@c78ca652'
+  msn-2026-0020:
+    reason: 'Legacy schema drift: missing required field candidate_targets'
+    errors:
+    - '$: required@7fb4915e'
+  msn-2026-0021:
+    reason: 'Legacy schema drift: acceptance_criteria[4] has legacy type dict; constraints[3] has legacy
+      type dict'
+    errors:
+    - '$.acceptance_criteria[4]: type@abd55493'
+    - '$.constraints[3]: type@956f0b55'
+  msn-2026-0022:
+    reason: 'Legacy schema drift: desired_evidence_level enum value verified_conclusion outside schema
+      vocabulary'
+    errors:
+    - '$.desired_evidence_level: enum@12531106'
+  msn-2026-0023:
+    reason: 'Legacy schema drift: acceptance_criteria[0] has legacy type dict; acceptance_criteria[1]
+      has legacy type dict; acceptance_criteria[2] has legacy type dict; acceptance_criteria[3] has legacy
+      type dict; acceptance_criteria[4] has legacy type dict; +4 more'
+    errors:
+    - '$.acceptance_criteria[0]: type@f5dfe0dd'
+    - '$.acceptance_criteria[1]: type@c6149eaf'
+    - '$.acceptance_criteria[2]: type@17106077'
+    - '$.acceptance_criteria[3]: type@56a7745a'
+    - '$.acceptance_criteria[4]: type@9e94b899'
+    - '$.acceptance_criteria[6]: type@a81881fc'
+    - '$.acceptance_criteria[7]: type@af2f8f1d'
+    - '$.desired_evidence_level: enum@12531106'
+    - '$.status: enum@426e4c46'
+  msn-2026-0024:
+    reason: 'Legacy schema drift: missing required field desired_evidence_level; missing required field
+      candidate_targets; missing required field dependencies; legacy status completed'
+    errors:
+    - '$.status: enum@426e4c46'
+    - '$: required@5f40646d'
+    - '$: required@7fb4915e'
+    - '$: required@b32fef18'
+  msn-2026-0025:
+    reason: 'Legacy schema drift: missing required field desired_evidence_level; missing required field
+      candidate_targets; missing required field dependencies'
+    errors:
+    - '$: required@5f40646d'
+    - '$: required@7fb4915e'
+    - '$: required@b32fef18'
+  obs-2026-0017:
+    reason: 'Legacy schema drift: exit_code has legacy type str'
+    errors:
+    - '$.exit_code: type@6e13b4a7'
+  obs-2026-0019:
+    reason: 'Legacy schema drift: environment.where parent orchestrator outside schema enum'
+    errors:
+    - '$.environment.where: enum@da6854e0'
+  obs-2026-0020:
+    reason: 'Legacy schema drift: environment.where parent orchestrator outside schema enum'
+    errors:
+    - '$.environment.where: enum@da6854e0'
+  obs-2026-0022:
+    reason: 'Legacy schema drift: environment.where parent orchestrator outside schema enum'
+    errors:
+    - '$.environment.where: enum@da6854e0'
+  obs-2026-0023:
+    reason: 'Legacy schema drift: environment.where github-actions + local outside schema enum'
+    errors:
+    - '$.environment.where: enum@a1fc9135'
+  obs-2026-0027:
+    reason: 'Legacy schema drift: missing required field statement; missing required field where'
+    errors:
+    - '$.environment: required@83d44663'
+    - '$: required@9f0c2f4e'
+  obs-2026-0028:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment'
+    errors:
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0029:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment'
+    errors:
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0030:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment'
+    errors:
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0031:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment'
+    errors:
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0032:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment'
+    errors:
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0033:
+    reason: 'Legacy schema drift: missing required field statement; missing required field where; missing
+      required field isolation; legacy status pending'
+    errors:
+    - '$.environment: required@83d44663'
+    - '$.environment: required@94d9f6b2'
+    - '$.status: enum@03333057'
+    - '$: required@9f0c2f4e'
+  obs-2026-0034:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status open'
+    errors:
+    - '$.status: enum@5f1f6456'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0035:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status open'
+    errors:
+    - '$.status: enum@5f1f6456'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0036:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status open'
+    errors:
+    - '$.status: enum@5f1f6456'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0037:
+    reason: 'Legacy schema drift: missing required field statement; missing required field where; missing
+      required field isolation'
+    errors:
+    - '$.environment: required@83d44663'
+    - '$.environment: required@94d9f6b2'
+    - '$: required@9f0c2f4e'
+  obs-2026-0038:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment'
+    errors:
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0039:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment'
+    errors:
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0040:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment'
+    errors:
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0041:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment'
+    errors:
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0042:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0043:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0049:
+    reason: 'Legacy schema drift: environment has legacy type str; legacy status current'
+    errors:
+    - '$.environment: type@d816ebae'
+    - '$.status: enum@16d9b6bf'
+  obs-2026-0050:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment'
+    errors:
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0051:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0052:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0053:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0054:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0055:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0056:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0057:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0058:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0059:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0060:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0061:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0063:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0064:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current; supersedes has fewer fields than the schema requires'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$.supersedes: minProperties@81942a5a'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0065:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current; supersedes has fewer fields than the schema requires'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$.supersedes: minProperties@81942a5a'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0066:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current; supersedes has fewer fields than the schema requires'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$.supersedes: minProperties@81942a5a'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0067:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current; supersedes has fewer fields than the schema requires'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$.supersedes: minProperties@81942a5a'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0068:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current; supersedes has fewer fields than the schema requires'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$.supersedes: minProperties@81942a5a'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0069:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment;
+      legacy status current; supersedes has fewer fields than the schema requires'
+    errors:
+    - '$.status: enum@16d9b6bf'
+    - '$.supersedes: minProperties@81942a5a'
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  obs-2026-0070:
+    reason: 'Legacy schema drift: missing required field statement; missing required field environment'
+    errors:
+    - '$: required@1d5b149e'
+    - '$: required@9f0c2f4e'
+  rev-2026-0002:
+    reason: 'Legacy schema drift: missing required field role; missing required field independent; legacy
+      status completed; verdict enum value SUPPORT_WITH_MAGNITUDE_CORRECTION outside schema vocabulary'
+    errors:
+    - '$.status: enum@03e3d1ea'
+    - '$.verdict: enum@96833320'
+    - '$: required@55d46f73'
+    - '$: required@9ac2322b'
+  rev-2026-0003:
+    reason: 'Legacy schema drift: missing required field role; missing required field independent; legacy
+      status support; verdict enum value support outside schema vocabulary'
+    errors:
+    - '$.status: enum@8aa80974'
+    - '$.verdict: enum@f1f09484'
+    - '$: required@55d46f73'
+    - '$: required@9ac2322b'
+  rev-2026-0004:
+    reason: 'Legacy schema drift: missing required field role; missing required field independent; legacy
+      status support; verdict enum value support outside schema vocabulary'
+    errors:
+    - '$.status: enum@8aa80974'
+    - '$.verdict: enum@f1f09484'
+    - '$: required@55d46f73'
+    - '$: required@9ac2322b'
+  rev-2026-0005:
+    reason: 'Legacy schema drift: missing required field role; missing required field independent; legacy
+      status support; verdict enum value support outside schema vocabulary'
+    errors:
+    - '$.status: enum@8aa80974'
+    - '$.verdict: enum@f1f09484'
+    - '$: required@55d46f73'
+    - '$: required@9ac2322b'
+  rev-2026-0006:
+    reason: 'Legacy schema drift: missing required field role; missing required field independent; legacy
+      status support; verdict enum value support outside schema vocabulary'
+    errors:
+    - '$.status: enum@8aa80974'
+    - '$.verdict: enum@f1f09484'
+    - '$: required@55d46f73'
+    - '$: required@9ac2322b'
+  rev-2026-0009:
+    reason: 'Legacy schema drift: missing required field role; missing required field verdict; missing
+      required field independent; legacy status open'
+    errors:
+    - '$.status: enum@c1450e4c'
+    - '$: required@55d46f73'
+    - '$: required@6ad9f145'
+    - '$: required@9ac2322b'
+  rev-2026-0012:
+    reason: 'Legacy schema drift: legacy status open; verdict enum value partial_support outside schema
+      vocabulary'
+    errors:
+    - '$.status: enum@c1450e4c'
+    - '$.verdict: enum@9e449c45'
+  rev-2026-0013:
+    reason: 'Legacy schema drift: legacy status open; verdict enum value partial_support outside schema
+      vocabulary'
+    errors:
+    - '$.status: enum@c1450e4c'
+    - '$.verdict: enum@9e449c45'
+  rev-2026-0014:
+    reason: 'Legacy schema drift: missing required field role; missing required field independent; legacy
+      status completed; verdict enum value PARTIAL_SUPPORT outside schema vocabulary'
+    errors:
+    - '$.status: enum@03e3d1ea'
+    - '$.verdict: enum@697edb2b'
+    - '$: required@55d46f73'
+    - '$: required@9ac2322b'
+  rev-2026-0015:
+    reason: 'Legacy schema drift: missing required field role; missing required field independent; legacy
+      status completed; verdict enum value SUPPORT outside schema vocabulary'
+    errors:
+    - '$.status: enum@03e3d1ea'
+    - '$.verdict: enum@186e2154'
+    - '$: required@55d46f73'
+    - '$: required@9ac2322b'
+  rev-2026-0016:
+    reason: 'Legacy schema drift: missing required field role; missing required field independent; legacy
+      status current; verdict enum value SUPPORT outside schema vocabulary'
+    errors:
+    - '$.status: enum@4ae4ce52'
+    - '$.verdict: enum@186e2154'
+    - '$: required@55d46f73'
+    - '$: required@9ac2322b'
+  rev-2026-0017:
+    reason: 'Legacy schema drift: objections[0] has legacy type dict; objections[1] has legacy type dict;
+      objections[2] has legacy type dict; objections[3] has legacy type dict; objections[4] has legacy
+      type dict; +3 more'
+    errors:
+    - '$.objections[0]: type@c8c6e725'
+    - '$.objections[1]: type@ad1f7e38'
+    - '$.objections[2]: type@8c0643d1'
+    - '$.objections[3]: type@01b662e9'
+    - '$.objections[4]: type@6bb94bfb'
+    - '$.objections[5]: type@7e572127'
+    - '$.objections[6]: type@0239058f'
+    - '$.objections[7]: type@68701e44'
+  rev-2026-0019:
+    reason: 'Legacy schema drift: missing required field role; missing required field independent; legacy
+      status completed; verdict enum value supports_with_correction outside schema vocabulary'
+    errors:
+    - '$.status: enum@03e3d1ea'
+    - '$.verdict: enum@0001e3e8'
+    - '$: required@55d46f73'
+    - '$: required@9ac2322b'
+  rev-2026-0020:
+    reason: 'Legacy schema drift: missing required field role; verdict enum value support_with_scope_reduction
+      outside schema vocabulary'
+    errors:
+    - '$.verdict: enum@3abd6db7'
+    - '$: required@55d46f73'
+  rev-2026-0021:
+    reason: 'Legacy schema drift: missing required field role; missing required field independent; verdict
+      enum value do_not_promote_reclassify outside schema vocabulary'
+    errors:
+    - '$.verdict: enum@f9032186'
+    - '$: required@55d46f73'
+    - '$: required@9ac2322b'
+  rev-2026-0022:
+    reason: 'Legacy schema drift: missing required field role; missing required field verdict; missing
+      required field independent'
+    errors:
+    - '$: required@55d46f73'
+    - '$: required@6ad9f145'
+    - '$: required@9ac2322b'
+  rev-2026-0023:
+    reason: 'Legacy schema drift: missing required field role; missing required field verdict; missing
+      required field independent; legacy status current; supersedes has fewer fields than the schema requires'
+    errors:
+    - '$.status: enum@4ae4ce52'
+    - '$.supersedes: minProperties@81942a5a'
+    - '$: required@55d46f73'
+    - '$: required@6ad9f145'
+    - '$: required@9ac2322b'
+  rev-2026-0024:
+    reason: 'Legacy schema drift: missing required field role; missing required field verdict; missing
+      required field independent; legacy status current; supersedes has fewer fields than the schema requires'
+    errors:
+    - '$.status: enum@4ae4ce52'
+    - '$.supersedes: minProperties@81942a5a'
+    - '$: required@55d46f73'
+    - '$: required@6ad9f145'
+    - '$: required@9ac2322b'
+  rev-2026-0025:
+    reason: 'Legacy schema drift: missing required field role; missing required field verdict; legacy
+      status completed'
+    errors:
+    - '$.status: enum@03e3d1ea'
+    - '$: required@55d46f73'
+    - '$: required@6ad9f145'
+  rev-2026-0026:
+    reason: 'Legacy schema drift: missing required field role; missing required field verdict; missing
+      required field independent; legacy status completed'
+    errors:
+    - '$.status: enum@03e3d1ea'
+    - '$: required@55d46f73'
+    - '$: required@6ad9f145'
+    - '$: required@9ac2322b'
+  rpr-2026-0007:
+    reason: 'Legacy schema drift: missing required field path; missing required field reproduction_commands;
+      legacy status recorded'
+    errors:
+    - '$.status: enum@7b9384c1'
+    - '$: required@86c82bce'
+    - '$: required@e2b9957c'
+  rpr-2026-0008:
+    reason: 'Legacy schema drift: missing required field path; missing required field reproduction_commands'
+    errors:
+    - '$: required@86c82bce'
+    - '$: required@e2b9957c'
+  rpr-2026-0009:
+    reason: 'Legacy schema drift: missing required field path; missing required field reproduction_commands;
+      legacy status verified'
+    errors:
+    - '$.status: enum@9f085f74'
+    - '$: required@86c82bce'
+    - '$: required@e2b9957c'
+  rpr-2026-0010:
+    reason: 'Legacy schema drift: missing required field path; missing required field reproduction_commands'
+    errors:
+    - '$: required@86c82bce'
+    - '$: required@e2b9957c'
+  rpr-2026-0011:
+    reason: 'Legacy schema drift: missing required field path; missing required field reproduction_commands'
+    errors:
+    - '$: required@86c82bce'
+    - '$: required@e2b9957c'
+  rpr-2026-0012:
+    reason: 'Legacy schema drift: missing required field path; missing required field reproduction_commands'
+    errors:
+    - '$: required@86c82bce'
+    - '$: required@e2b9957c'
+  rpr-2026-0013:
+    reason: 'Legacy schema drift: missing required field path; missing required field reproduction_commands;
+      legacy status verified'
+    errors:
+    - '$.status: enum@9f085f74'
+    - '$: required@86c82bce'
+    - '$: required@e2b9957c'
+  rpr-2026-0014:
+    reason: 'Legacy schema drift: missing required field path; missing required field reproduction_commands;
+      legacy status verified'
+    errors:
+    - '$.status: enum@9f085f74'
+    - '$: required@86c82bce'
+    - '$: required@e2b9957c'
+  rpr-2026-0015:
+    reason: 'Legacy schema drift: missing required field path; missing required field reproduction_commands;
+      legacy status current'
+    errors:
+    - '$.status: enum@8cd05fee'
+    - '$: required@86c82bce'
+    - '$: required@e2b9957c'
+  rpr-2026-0017:
+    reason: 'Legacy schema drift: missing required field path; missing required field reproduction_commands;
+      legacy status current'
+    errors:
+    - '$.status: enum@8cd05fee'
+    - '$: required@86c82bce'
+    - '$: required@e2b9957c'
+  rpr-2026-0018:
+    reason: 'Legacy schema drift: missing required field path; missing required field reproduction_commands;
+      legacy status recorded'
+    errors:
+    - '$.status: enum@7b9384c1'
+    - '$: required@86c82bce'
+    - '$: required@e2b9957c'
+  vrf-2026-0008:
+    reason: 'Legacy schema drift: missing required field method; missing required field result; missing
+      required field environment'
+    errors:
+    - '$: required@1d5b149e'
+    - '$: required@68d7d9b5'
+    - '$: required@dfe13f48'
+  vrf-2026-0009:
+    reason: 'Legacy schema drift: missing required field environment'
+    errors:
+    - '$: required@1d5b149e'
+  vrf-2026-0010:
+    reason: 'Legacy schema drift: missing required field result; missing required field environment; legacy
+      status verified'
+    errors:
+    - '$.status: enum@70f0da04'
+    - '$: required@1d5b149e'
+    - '$: required@68d7d9b5'
+  vrf-2026-0011:
+    reason: 'Legacy schema drift: missing required field environment'
+    errors:
+    - '$: required@1d5b149e'
+  vrf-2026-0012:
+    reason: 'Legacy schema drift: missing required field environment'
+    errors:
+    - '$: required@1d5b149e'
+  vrf-2026-0013:
+    reason: 'Legacy schema drift: missing required field result; missing required field environment'
+    errors:
+    - '$: required@1d5b149e'
+    - '$: required@68d7d9b5'
+  vrf-2026-0014:
+    reason: 'Legacy schema drift: missing required field method; missing required field result; missing
+      required field environment; legacy status verified'
+    errors:
+    - '$.status: enum@70f0da04'
+    - '$: required@1d5b149e'
+    - '$: required@68d7d9b5'
+    - '$: required@dfe13f48'
+  vrf-2026-0015:
+    reason: 'Legacy schema drift: missing required field method; missing required field result; missing
+      required field environment; legacy status verified'
+    errors:
+    - '$.status: enum@70f0da04'
+    - '$: required@1d5b149e'
+    - '$: required@68d7d9b5'
+    - '$: required@dfe13f48'
+  vrf-2026-0016:
+    reason: 'Legacy schema drift: missing required field result; missing required field environment; legacy
+      status current'
+    errors:
+    - '$.status: enum@8ff10f76'
+    - '$: required@1d5b149e'
+    - '$: required@68d7d9b5'
+  vrf-2026-0017:
+    reason: 'Legacy schema drift: missing required field result; missing required field environment; legacy
+      status current'
+    errors:
+    - '$.status: enum@8ff10f76'
+    - '$: required@1d5b149e'
+    - '$: required@68d7d9b5'
+  vrf-2026-0018:
+    reason: 'Legacy schema drift: missing required field result; missing required field environment; legacy
+      status current'
+    errors:
+    - '$.status: enum@8ff10f76'
+    - '$: required@1d5b149e'
+    - '$: required@68d7d9b5'
+  vrf-2026-0019:
+    reason: 'Legacy schema drift: missing required field method; missing required field result; missing
+      required field environment; legacy status completed'
+    errors:
+    - '$.status: enum@73c26c03'
+    - '$: required@1d5b149e'
+    - '$: required@68d7d9b5'
+    - '$: required@dfe13f48'

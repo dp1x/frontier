@@ -1,0 +1,40 @@
+fixture_id	group	library	library_version	spec_rule	outcome	spec_verdict	decode_ok	verify_ok	effective_alg	wire_protected_entries	effective_phdr_len	cbor_protected_pairs	cbor_protected_duplicate_keys	cbor_unprotected_pairs	cbor_unprotected_duplicate_keys	tbs_equals_raw_basis	tbs_equals_declared_basis	error
+C1	control	coset	0.4.2	none	ACCEPT	N/A	True	True	Some(Assigned(EdDSA))	1	1	1	0	0	0	True	True	
+C2	control	coset	0.4.2	none	ACCEPT	N/A	True	True	Some(Assigned(EdDSA))	2	2	2	0	0	0	True	True	
+C3	control	coset	0.4.2	none	ACCEPT	N/A	True	True	Some(Assigned(EdDSA))	1	1	1	0	1	0	True	True	
+C4	control	coset	0.4.2	none	ACCEPT	N/A	True	True	None	0	0	0	0	1	0	True	True	
+C5	control	coset	0.4.2	none	ACCEPT	N/A	True	True	None	0	0	0	0	1	0	True	True	
+D1	duplicate	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			2	-1	2	1	0	0	False	False	duplicate map key
+D2	duplicate	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			2	-1	2	1	0	0	False	False	duplicate map key
+D3	duplicate	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			2	-1	2	1	0	0	False	False	duplicate map key
+D4	duplicate	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			3	-1	3	1	0	0	False	False	duplicate map key
+D5	duplicate	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			2	-1	2	1	0	0	False	False	duplicate map key
+D6	duplicate	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			0	-1	0	0	2	1	False	False	duplicate map key
+D7	duplicate	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			1	-1	1	0	2	1	False	False	duplicate map key
+A1	alias	coset	0.4.2	none	ACCEPT	N/A	True	True	Some(Assigned(EdDSA))	2	2	2	0	0	0	True	True	
+A2	alias	coset	0.4.2	none	ACCEPT	N/A	True	True	Some(Assigned(ES256))	2	2	2	0	0	0	True	True	
+A3	alias	coset	0.4.2	none	ACCEPT	N/A	True	True	None	1	1	1	0	0	0	True	True	
+X1	cross_bucket	coset	0.4.2	rfc9052-s3-cross-bucket-should	ACCEPT	N/A	True	True	Some(Assigned(EdDSA))	1	1	1	0	1	0	True	True	
+X2	cross_bucket	coset	0.4.2	rfc9052-s3-cross-bucket-should	ACCEPT	N/A	True	True	Some(Assigned(EdDSA))	1	1	1	0	1	0	True	True	
+X3	cross_bucket	coset	0.4.2	rfc9052-s3-cross-bucket-should	ACCEPT	N/A	True	True	Some(Assigned(EdDSA))	2	2	2	0	1	0	True	True	
+X4	cross_bucket	coset	0.4.2	rfc9052-s3-cross-bucket-should	ACCEPT	N/A	True	True	None	1	1	1	0	2	0	True	True	
+B1	rebinding	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			2	-1	2	1	0	0	False	False	duplicate map key
+B2	rebinding	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			2	-1	2	1	0	0	False	False	duplicate map key
+B3	rebinding	coset	0.4.2	none	SIGNATURE_REJECTED	N/A	True	False	None	0	0	0	0	1	0	True	False	ed25519_verify:signature error: Verification equation was not satisfied
+M1	malformed	coset	0.4.2	none	DECODE_REJECT	N/A	False			0	-1	0	0	0	0	False	False	got int, expected map
+M2	malformed	coset	0.4.2	none	DECODE_REJECT	N/A	False			0	-1	0	0	0	0	False	False	decode CBOR failure: Io(EndOfFile)
+M3	malformed	coset	0.4.2	none	DECODE_REJECT	N/A	False			1	-1	1	0	0	0	False	False	got bstr, expected int/tstr
+M4	malformed	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			2	-1	2	1	0	0	False	False	duplicate map key
+M5	malformed	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			2	-1	2	1	0	0	False	False	duplicate map key
+M6	malformed	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			3	-1	3	1	0	0	False	False	duplicate map key
+M7	malformed	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	REJECTED_UNATTRIBUTED	False			2	-1	2	1	0	0	False	False	expected value in IANA or private use range
+M4t	malformed_twin	coset	0.4.2	none	DECODE_REJECT	N/A	False			1	-1	1	0	0	0	False	False	expected value in IANA or private use range
+M5t	malformed_twin	coset	0.4.2	none	ACCEPT	N/A	True	True	Some(Text("not-an-alg"))	1	1	1	0	0	0	True	True	
+M6t	malformed_twin	coset	0.4.2	none	DECODE_REJECT	N/A	False			2	-1	2	0	0	0	False	False	got int, expected bstr
+E1	edge_duplicate	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			3	-1	3	2	0	0	False	False	duplicate map key
+E2	edge_duplicate	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			2	-1	2	1	0	0	False	False	duplicate map key
+E3	edge_duplicate	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			2	-1	2	1	0	0	False	False	duplicate map key
+E4	edge_duplicate	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False			1	-1	1	0	2	1	False	False	duplicate map key
+E5	edge_nested	coset	0.4.2	none	ACCEPT	N/A	True	True	Some(Assigned(EdDSA))	2	2	2	0	0	0	True	True	
+E6	edge_nested_control	coset	0.4.2	none	ACCEPT	N/A	True	True	Some(Assigned(EdDSA))	2	2	2	0	0	0	True	True	
+E7	edge_malformed_duplicate	coset	0.4.2	rfc9052-s9-single-map-duplicate	DECODE_REJECT	REJECTED_UNATTRIBUTED	False			2	-1	2	1	0	0	False	False	expected value in IANA or private use range

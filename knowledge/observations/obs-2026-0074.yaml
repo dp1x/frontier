@@ -1,0 +1,62 @@
+id: obs-2026-0074
+type: observation
+status: recorded
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'Source-level weaknesses in the FORMAL-208 gate: a dead pre-repair PIPESTATUS build-exit check, no diff of regenerated axioms.txt, tag-only
+  Mathlib pin, unpinned elan installer, schema-invalid vrf-2026-0017, and a frozen counterexample step that is not coupled to EkCheck.lean.'
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: team-A-formal evidence-graph drafter
+    model: null
+    tool: transcription of report and adversarial source audit
+  sources:
+  - evidence/graph-integration-2026-11-25/A-formal/syn01.md
+  - evidence/graph-integration-2026-11-25/A-formal/syn01.patch
+  - evidence/graph-integration-2026-11-25/A-formal/syn01-review.md
+  - evidence/graph-integration-2026-11-25/A-formal/formal.yml
+  - evidence/graph-integration-2026-11-25/A-formal/axioms.txt
+  - evidence/graph-integration-2026-11-25/A-formal/lakefile.lean
+  - evidence/graph-integration-2026-11-25/A-formal/lean-toolchain
+  - evidence/graph-integration-2026-11-25/A-formal/vrf-2026-0017.yaml
+  - evidence/graph-integration-2026-11-25/A-formal/verification.schema.json
+  - evidence/graph-integration-2026-11-25/A-formal/README.md
+  parent: msn-2026-0021
+  generation: 1
+links:
+  missions:
+  - msn-2026-0021
+  verifications:
+  - vrf-2026-0017
+  reviews:
+  - rev-2026-0025
+  findings:
+  - fnd-2026-0003
+statement: 'Observations, not proof that the committed axiom transcript is wrong. (1) The pre-repair workflow ran `lake build 2>&1 | tee build.log`,
+  then `echo "BUILD_EXIT=${PIPESTATUS[0]}"`, then `test ${PIPESTATUS[0]} -eq 0`; the intervening echo resets PIPESTATUS, so the test sees the
+  echo''s status. The reviewer reproduced `BUILD_EXIT=1` followed by `REACHED_AFTER_TEST` and `SCRIPT_EXIT=0` under Git Bash. The staged workflow
+  now captures the exit status before the echo. (2) The workflow regenerates `formal/axioms.txt` and uploads it but never diffs it against the
+  committed file. (3) `lakefile.lean` pins Mathlib to the movable tag `v4.22.0` and the manifest is gitignored; the resolved commit and olean
+  cache are not pinned. (4) The elan installer is fetched and executed without checksum or signature. (5) `vrf-2026-0017` is schema-invalid: `status:
+  current` is outside the enum, and required `result` and `environment` are absent; it contains one lint command and external run IDs, but no
+  Lean command. (6) The added `Formal/EkParamCounterexample.lean` step compiles a frozen snapshot that imports nothing from `EkCheck.lean`, so
+  a future repair of the model would not fail that step. No GitHub Actions run was performed for this operation; gate claims are source-level
+  plus the reviewer''s local shell reproduction.'
+environment:
+  where: local
+  isolation: Operation workspace; source inspection and Git Bash shell-semantics probe; no workflow_dispatch, push, or CI execution.
+  cwd: null
+  versions:
+    shell: Git Bash under Windows 11
+    lean_toolchain: leanprover/lean4:v4.22.0
+stdout: null
+stderr: null
+exit_code: null
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: A-formal
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'

@@ -1,0 +1,19 @@
+id: rpt-2026-9004
+type: report
+status: final
+created_at: '2026-01-01T00:00:00Z'
+updated_at: '2026-01-01T00:00:00Z'
+summary: Fixture report with malformed link and supersession relationships
+epistemic_status: interpretation
+provenance:
+  created_by:
+    kind: deterministic-tool
+  sources:
+  - https://example.invalid/source
+  generation: 0
+links:
+  findings:
+  - not-an-artifact-id
+supersedes:
+  cites:
+  - rpt-2026-0001

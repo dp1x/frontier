@@ -1,0 +1,20 @@
+id: spc-2026-9006
+type: specification
+status: current
+created_at: '2026-01-01T00:00:00Z'
+updated_at: '2026-01-01T00:00:00Z'
+summary: Fixture specification with malformed normative record blocks
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: deterministic-tool
+  sources:
+  - https://example.invalid/source
+  generation: 0
+links:
+  targets: []
+document_identity:
+  title: Fixture normative source
+normative_propositions:
+- id: fixture-p1
+  locator: Section 1

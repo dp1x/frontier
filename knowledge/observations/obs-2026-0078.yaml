@@ -1,0 +1,107 @@
+id: obs-2026-0078
+type: observation
+status: recorded
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'X-Wing combiner half survives independently: 3/3 draft-11 Appendix C KATs and 10/10 recorded vectors with pyca primitives, no CIRCL
+  HPKE.'
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: phase3-team-B-hpke
+    model: null
+    tool: evidence/hpke/xwing_check.py re-run and separability analysis
+  sources:
+  - evidence/graph-integration-2026-11-25/B-hpke/xwing_check.json
+  - evidence/graph-integration-2026-11-25/B-hpke/draft-connolly-cfrg-xwing-kem-11.txt
+  - evidence/graph-integration-2026-11-25/B-hpke/_review_xwing.json
+  - evidence/graph-integration-2026-11-25/B-hpke/hpke-review.md
+  - knowledge/experiments/exp-2026-0023.yaml
+  - knowledge/observations/obs-2026-0031.yaml
+  parent: null
+  generation: 0
+links:
+  experiments:
+  - exp-2026-0023
+  observations:
+  - obs-2026-0030
+  - obs-2026-0031
+  findings:
+  - fnd-2026-0008
+  reviews:
+  - rev-2026-0029
+  reproducers:
+  - rpr-2026-0022
+supersedes:
+  corrects:
+  - fnd-2026-0008
+statement: 'exp-2026-0023 concerns the X-Wing KEM combiner, not HPKE. Its inputs
+
+  (ss_M, ss_X, ct_X, pk_X) are upstream of the HPKE key schedule, so the
+
+  HPKE oracle defect cannot change the combiner result and vice versa.
+
+
+  xwing_check.json reports appendix_c.n_vectors=3 with all three rows
+
+  PASS (pk=1216, ct=1120, ss=32, eseed=64; pk equals pk_M||pk_X and the
+
+  recomputed SHA3-256 combiner equals the published ss), and
+
+  recorded_vectors.n_vectors=10 with all ten rows PASS (pk_X, ct_X, ss_X,
+
+  ss_M and recomputed combiner match the recorded values). The 48-cell
+
+  mutation matrix remains consistent with the input-sensitive combiner
+
+  formula. All recomputation used pyca ML-KEM-768, X25519 and SHA3-256;
+
+  no CIRCL HPKE code is involved.
+
+
+  Residual limitations, recorded rather than repaired: the recorded
+
+  encapsulation path uses CIRCL EncapsulateDerand because pyca 50.0.1 does
+
+  not expose ML-KEM EncapsDerand, so the 10/10 is decapsulation and
+
+  combiner recomputation rather than independent derandomized
+
+  encapsulation. The KAT anchor is draft-11 Appendix C while the finding
+
+  is scoped to draft-10; draft-10 was not re-fetched in this execution.
+
+  X-Wing is an IETF draft, not an RFC, and no X-Wing HPKE vectors are
+
+  claimed here. This observation supports reproduction of draft vectors,
+
+  not a standards-conformance promotion.
+
+  '
+environment:
+  where: local
+  isolation: pyca-only recomputation from preserved operation evidence; no repository edits
+  cwd: C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke
+  versions:
+    python: 3.11.15
+    cryptography: 50.0.1
+    draft: connolly-cfrg-xwing-kem-11
+evidence_paths:
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\xwing_check.json
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\xwing_check.py
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\draft-connolly-cfrg-xwing-kem-11.txt
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke-review\_review_xwing.json
+stdout: appendix_c 3/3 PASS; recorded_vectors 10/10 PASS.
+stderr: null
+exit_code: 0
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: B-hpke
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+deviation_count_note: 11 tabulated structural deviations plus one unlisted Nh consequence (declared KDF 0x0002 => Nh=48, recorded exporter_secret
+  32 bytes).
+circl_scope: Unmodified CIRCL HPKE ran 3/10 vectors; export comparison is against the recorded Python py_exporter, not a recorded circl_export.
+xwing_scope: Draft-11 Appendix C combiner KAT reproduction with CIRCL EncapsulateDerand; not draft-10 X-Wing-in-HPKE conformance.

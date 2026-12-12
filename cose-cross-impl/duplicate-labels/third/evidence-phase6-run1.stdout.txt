@@ -1,0 +1,22 @@
+fixtures=39 library=coset 0.4.2
+driver=C:\Users\Dhane\frontier\operations\worktrees\phase6-closure\cose-cross-impl\duplicate-labels\third\bin\coset-driver.exe
+outputs=third\evidence-phase6-run1\coset_matrix.jsonl,third\evidence-phase6-run1\coset_matrix.tsv,third\evidence-phase6-run1\coset_driver_raw.jsonl
+  D1  cbor_dups=1/0 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  D2  cbor_dups=1/0 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  D3  cbor_dups=1/0 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  D4  cbor_dups=1/0 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  D5  cbor_dups=1/0 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  D6  cbor_dups=0/1 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  D7  cbor_dups=0/1 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  B1  cbor_dups=1/0 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  B2  cbor_dups=1/0 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  M4  cbor_dups=1/0 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  M5  cbor_dups=1/0 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  M6  cbor_dups=1/0 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  M7  cbor_dups=1/0 coset_decode=False outcome=DECODE_REJECT verdict=REJECTED_UNATTRIBUTED error=expected value in IANA or private use range
+  E1  cbor_dups=2/0 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  E2  cbor_dups=1/0 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  E3  cbor_dups=1/0 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  E4  cbor_dups=0/1 coset_decode=False outcome=DECODE_REJECT verdict=CONFORMANT error=duplicate map key
+  E7  cbor_dups=1/0 coset_decode=False outcome=DECODE_REJECT verdict=REJECTED_UNATTRIBUTED error=expected value in IANA or private use range
+outcome_counts={'ACCEPT': 15, 'DECODE_REJECT': 23, 'SIGNATURE_REJECTED': 1}

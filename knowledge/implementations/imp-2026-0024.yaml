@@ -6,7 +6,6 @@ updated_at: "2026-09-29T00:00:00Z"
 summary: "Python pycose 1.1.0 by Timothy Claeys. Implements COSE_Sign1/Encrypt0/Mac0 + multi-recipient variants. Adapter-mediated probes show insertion order preserved for tested tstr-only protected maps and a descending int-only protected map; existing mixed-key matrix vectors are confounded by registered-label normalization (obs-2026-0045). See fnd-2026-0014 for the bounded conformance concern; other versions, message classes, and unprotected-header behavior are not established."
 epistemic_status: verified_conclusion
 provenance:
-provenance:
   created_by:
     kind: model-agent
     role: implementation-archaeologist
@@ -42,8 +41,7 @@ independence:
   independence_basis: "independent language (Python), independent author, independent codebase"
 canonical_mode:
   supported: "unknown (not established by cited source inspection)"
-  note: "A Qwen transcript in ai-io/pycose_deterministic_cbor/turn_2_output_qwen.md claims a canonical=True path; a later transcript retracts/downgrades source-dependent conclusions after retrieval failure. Neither transcript is independently verified evidence."
-  note: "The existence and applicability of cbor2 canonical=True to pycose's protected-header path, and whether it implements RFC 8949 §4.2.1 ordering, require source-level verification; do not treat this field as confirmation of a pycose canonical mode."
+  note: "A Qwen transcript in ai-io/pycose_deterministic_cbor/turn_2_output_qwen.md claims a canonical=True path; a later transcript retracts/downgrades source-dependent conclusions after retrieval failure. Neither transcript is independently verified evidence. The existence and applicability of cbor2 canonical=True to pycose's protected-header path, and whether it implements RFC 8949 §4.2.1 ordering, require source-level verification; do not treat this field as confirmation of a pycose canonical mode."
 specification:
   primary: "RFC 9052 (COSE: Structures and Process)"
   secondary: "RFC 8152 (legacy), RFC 9053 (algorithms), RFC 9338 (countersignatures)"

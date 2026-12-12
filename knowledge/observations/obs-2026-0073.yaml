@@ -1,0 +1,66 @@
+id: obs-2026-0073
+type: observation
+status: recorded
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'SYN-01 kernel-checks okKey_all : forall k : Nat, okKey k (zeroEk k) in a Mathlib-free Lean 4.22 extraction of the FORMAL-208 model,
+  including k = 0 and k = 5, with axiom inventory [propext, Quot.sound].'
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: team-A-formal evidence-graph drafter
+    model: null
+    tool: transcription of the SYN-01 Lean run and independent reviewer re-run
+  sources:
+  - evidence/graph-integration-2026-11-25/A-formal/EkParamCounterexample.lean
+  - evidence/graph-integration-2026-11-25/A-formal/lean_check.txt
+  - evidence/graph-integration-2026-11-25/A-formal/syn01.md
+  - evidence/graph-integration-2026-11-25/A-formal/syn01-review.md
+  - evidence/graph-integration-2026-11-25/A-formal/EkCheck.lean
+  - evidence/graph-integration-2026-11-25/A-formal/ByteEncode.lean
+  - evidence/graph-integration-2026-11-25/A-formal/fips203.pdf
+  parent: msn-2026-0021
+  generation: 1
+links:
+  missions:
+  - msn-2026-0021
+  findings:
+  - fnd-2026-0003
+  proofs:
+  - prf-2026-0003
+  verifications:
+  - vrf-2026-0017
+  reviews:
+  - rev-2026-0025
+statement: 'In Lean 4.22.0, the standalone extraction proves `okKey_all (k : Nat) : okKey k (zeroEk k)`, so `okKey_five : okKey 5 (zeroEk 5)`
+  and the `k = 0` case are both inhabitants. `Ek 5` is `Fin (384*5+32) -> Nat`, i.e. a 1952-byte key type; the approved encapsulation-key lengths
+  are 800/1184/1568 for k = 2/3/4 (FIPS 203 Table 3, PDF p.48). `#print axioms` reports only `[propext, Quot.sound]`; the transcript records no
+  `sorryAx`, `Classical.choice`, or `native_decide`. The extraction replaces `Finset.sum` with a structurally recursive `wsum`; the reviewer confirmed
+  semantic equality from the source''s `wsum_succ`, and showed the same theorem survives a deliberately wrong constant-zero `wsum`. This is a
+  fact about the model''s signature (`k : Nat`, `EkTypeCheck := True`), not evidence that the byte/bit model misstates FIPS 203 for k in {2,3,4}.
+  The original Mathlib build and the CI workflow were not run locally.'
+environment:
+  where: local
+  isolation: Isolated operation workspace; standalone core Lean via elan; no Mathlib cache, no network access for the check, no CI run.
+  cwd: C:\Users\Dhane\frontier-execution\2026-11-25\evidence\syn01
+  versions:
+    lean_toolchain: leanprover/lean4:v4.22.0
+    extracted_source_commit: f961b7d
+stdout: 'okKey_all (k : Nat) : okKey k (zeroEk k)
+
+  okKey_five : okKey 5 (zeroEk 5)
+
+  ''okKey_all'' depends on axioms: [propext, Quot.sound]
+
+  ''okKey_five'' depends on axioms: [propext, Quot.sound]
+
+  '
+stderr: null
+exit_code: 0
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: A-formal
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'

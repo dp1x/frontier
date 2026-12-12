@@ -1,24 +1,18 @@
 id: msn-2026-0021
 type: mission
 status: verified
-created_at: "2026-10-04T08:00:00Z"
-updated_at: "2026-10-17T13:30:00Z"
-summary: >
-  FORMAL-208 - re-scope the FIPS 203 section 7.2 encapsulation-key formalization
-  honestly, after FORMAL-205 (msn-2026-0007) was terminalized `verified` on a
-  false claim. The committed model has no bounded byte-array type: every byte
-  array is a total `Nat -> Nat` (infinite, lengthless), the parameter `p` of
-  `isValidKey` is provably unused (the Lean build log says so), and the corpus
-  hypothesis `forall i, seg B i < 3329` is FALSE for legitimate ML-KEM keys.
-  The index arithmetic is verified (segment 256k begins at byte 384k, the first
-  seed byte); the counterexample itself was demonstrated in a throwaway
-  core-only probe OUTSIDE the corpus, so it is not yet committed evidence. It
-  shows a valid k=2 key (bytes 0x01 0x0D at offset 768, inside the 32-byte rho
-  seed region FIPS 203 leaves unchecked) violates the hypothesis. So Eq (7.1)
-  was never an instance of FORMAL-203's roundtrip theorem. Objective: introduce
-  a bounded-index model that makes section 7.2 step 1 (type check) and step 2
-  (Eq 7.1 over the 384k prefix, EXCLUDING the rho seed) stateable, and prove
-  both directions.
+created_at: '2026-10-04T08:00:00Z'
+updated_at: '2026-10-17T13:30:00Z'
+summary: 'FORMAL-208 - re-scope the FIPS 203 section 7.2 encapsulation-key formalization honestly, after FORMAL-205 (msn-2026-0007) was terminalized
+  `verified` on a false claim. The committed model has no bounded byte-array type: every byte array is a total `Nat -> Nat` (infinite, lengthless),
+  the parameter `p` of `isValidKey` is provably unused (the Lean build log says so), and the corpus hypothesis `forall i, seg B i < 3329` is FALSE
+  for legitimate ML-KEM keys. The index arithmetic is verified (segment 256k begins at byte 384k, the first seed byte); the counterexample itself
+  was demonstrated in a throwaway core-only probe OUTSIDE the corpus, so it is not yet committed evidence. It shows a valid k=2 key (bytes 0x01
+  0x0D at offset 768, inside the 32-byte rho seed region FIPS 203 leaves unchecked) violates the hypothesis. So Eq (7.1) was never an instance
+  of FORMAL-203''s roundtrip theorem. Objective: introduce a bounded-index model that makes section 7.2 step 1 (type check) and step 2 (Eq 7.1
+  over the 384k prefix, EXCLUDING the rho seed) stateable, and prove both directions.
+
+  '
 epistemic_status: hypothesis
 provenance:
   created_by:
@@ -27,68 +21,56 @@ provenance:
     model: grok-4.1
     tool: synthesis of five independent Track A audits (spec extraction, model audit, overclaim hunt, divergence map, Lean feasibility probe)
   sources:
-    - localdocs/refs/fips203.pdf#section-7.2-step-2-eq-7.1
-    - formal/Formal/ByteEncode.lean
-    - formal/Formal/LengthCheck.lean
-    - formal/Formal/ValidKey.lean
-    - formal/build_output_r3.log
-    - missions/completed/msn-2026-0007.yaml
-    - knowledge/process-findings/audit-2026-10-03/audit-formal-203-204-205.md
+  - localdocs/refs/fips203.pdf#section-7.2-step-2-eq-7.1
+  - formal/Formal/ByteEncode.lean
+  - formal/Formal/LengthCheck.lean
+  - formal/Formal/ValidKey.lean
+  - formal/build_output_r3.log
+  - missions/completed/msn-2026-0007.yaml
+  - knowledge/process-findings/audit-2026-10-03/audit-formal-203-204-205.md
   parent: msn-2026-0007
   generation: 2
 links:
-  specifications: [spc-2026-0001]
-  targets: [tgt-2026-0001]
-  reviews: [rev-2026-0025]
-  verifications: [vrf-2026-0017]
+  specifications:
+  - spc-2026-0001
+  targets:
+  - tgt-2026-0001
+  reviews:
+  - rev-2026-0025
+  verifications:
+  - vrf-2026-0017
 title: FORMAL-208 - Faithful bounded-index model of FIPS 203 s7.2 (Type check + Eq 7.1 over the 384k prefix)
-objective: >
-  Establish, with kernel-checked proofs, a model of the FIPS 203 section 7.2
-  "Encapsulation key check" that is faithful to the specification's own
-  statement, namely BOTH:
-
-  (a) step 1 (Type check): ek is an array of bytes of length 384k + 32 for the
-      parameter set's k, and
-  (b) step 2 (Modulus check): Eq (7.1)
-      test = ByteEncode_12(ByteDecode_12(ek[0:384k]))
-      rejects when test != ek[0:384k] - over the 384k PREFIX ONLY, which by
-      FIPS 203 Algorithm 13 line 19 and Algorithm 14 line 3 EXCLUDES the
-      32-byte rho seed at ek[384k:384k+32].
-
-  The corpus currently proves neither. This mission does NOT retro-fit
-  FORMAL-203/204/205; it adds the model they lacked and preserves the
-  correction history of why they were insufficient.
-
-  Explicitly IN scope: the bounded byte index (y < 384k), the bounded
-  coefficient index (i < 256k), parameter dependence (k = 2, 3, 4 must be
-  distinguishable), and a statement that the seed region is unconstrained by
-  Eq (7.1).
-
-  Explicitly OUT of scope: NTT, K-PKE.Encrypt/Decrypt, ML-KEM.KeyGen
-  correctness, and the SP 800-227 external-assurance mechanism.
+objective: "Establish, with kernel-checked proofs, a model of the FIPS 203 section 7.2 \"Encapsulation key check\" that is faithful to the specification's\
+  \ own statement, namely BOTH:\n(a) step 1 (Type check): ek is an array of bytes of length 384k + 32 for the\n    parameter set's k, and\n(b)\
+  \ step 2 (Modulus check): Eq (7.1)\n    test = ByteEncode_12(ByteDecode_12(ek[0:384k]))\n    rejects when test != ek[0:384k] - over the 384k\
+  \ PREFIX ONLY, which by\n    FIPS 203 Algorithm 13 line 19 and Algorithm 14 line 3 EXCLUDES the\n    32-byte rho seed at ek[384k:384k+32].\n\
+  \nThe corpus currently proves neither. This mission does NOT retro-fit FORMAL-203/204/205; it adds the model they lacked and preserves the correction\
+  \ history of why they were insufficient.\nExplicitly IN scope: the bounded byte index (y < 384k), the bounded coefficient index (i < 256k),\
+  \ parameter dependence (k = 2, 3, 4 must be distinguishable), and a statement that the seed region is unconstrained by Eq (7.1).\nExplicitly\
+  \ OUT of scope: NTT, K-PKE.Encrypt/Decrypt, ML-KEM.KeyGen correctness, and the SP 800-227 external-assurance mechanism.\n"
 domain: formal
-scope: >
-  A new Lean module formal/Formal/EkCheck.lean (plus an `import` line in
-  formal/Formal.lean) providing: a bounded-index byte-array view; the
-  parameter-dependent section 7.2 predicate; an accept direction; a reject
-  direction; and a kernel-checked counterexample showing the corpus hypothesis
-  is false for legitimate keys.
+scope: 'A new Lean module formal/Formal/EkCheck.lean (plus an `import` line in formal/Formal.lean) providing: a bounded-index byte-array view;
+  the parameter-dependent section 7.2 predicate; an accept direction; a reject direction; and a kernel-checked counterexample showing the corpus
+  hypothesis is false for legitimate keys.
+
+  '
 constraints:
 - Pinned Lean toolchain v4.22.0 + Mathlib4 v4.22.0 (rev 79e94a093aff4a60fb1b1f92d9681e407124c2ca).
 - Deterministic verifier is the Lean kernel via .github/workflows/formal.yml. NEVER run `lake build` locally (re-downloads ~5.5 GB).
 - Zero `sorry`, zero file-introduced axioms. `#print axioms` output MUST be committed as an artifact.
-- A new module is silently skipped by CI unless it is imported from formal/Formal.lean (verified empirically: lean_lib builds the import closure of the root module, not a filesystem glob).
+- A new module is silently skipped by CI unless it is imported from formal/Formal.lean (verified empirically: lean_lib builds the import closure
+    of the root module, not a filesystem glob).
 - Every normative claim carries an exact locator.
 desired_evidence_level: verified
-candidate_targets: [tgt-2026-0001]
+candidate_targets:
+- tgt-2026-0001
 dependencies: []
 compute:
   expected_class: medium
-  notes: >
-    The mathematics is SMALL (a feasibility probe machine-checked ~90 lines of
-    new proof text, core-only, in 1.6 s). The cost is ITERATION: Mathlib
-    oleans are absent locally and CI round trips are ~8-15 min each. Budget
-    3-5 CI runs. Per AGENTS.md this is medium -> GitHub Actions.
+  notes: 'The mathematics is SMALL (a feasibility probe machine-checked ~90 lines of new proof text, core-only, in 1.6 s). The cost is ITERATION:
+    Mathlib oleans are absent locally and CI round trips are ~8-15 min each. Budget 3-5 CI runs. Per AGENTS.md this is medium -> GitHub Actions.
+
+    '
 budget:
   max_attempts: 5
   max_independent_reviews: 2
@@ -98,8 +80,10 @@ budget:
 acceptance_criteria:
 - formal/Formal/EkCheck.lean is committed AND imported from formal/Formal.lean (otherwise CI reports green on an unchecked file - verified defect).
 - A theorem states Eq (7.1) over a byte index bounded by 384k, with the coefficient index bounded by 256k.
-- A REJECT theorem exists alongside the ACCEPT theorem. An accept-only theorem is satisfiable by a hypothesis nobody can inhabit - that is the FORMAL-205 vacuity failure repeated one level down.
-- A kernel-checked counterexample demonstrates the old corpus hypothesis `forall i, seg B i < 3329` is FALSE for a legitimate k=2 key (proving Eq (7.1) was never an instance of enc_dec_eq).
+- A REJECT theorem exists alongside the ACCEPT theorem. An accept-only theorem is satisfiable by a hypothesis nobody can inhabit - that is the
+  FORMAL-205 vacuity failure repeated one level down.
+- A kernel-checked counterexample demonstrates the old corpus hypothesis `forall i, seg B i < 3329` is FALSE for a legitimate k=2 key (proving
+  Eq (7.1) was never an instance of enc_dec_eq).
 - The parameter `k` is load-bearing: distinct k must yield distinct admissible byte counts.
 - .github/workflows/formal.yml runs green and the run ID is recorded here.
 - A committed `#print axioms` transcript bounds the axiom inventory.
@@ -108,148 +92,145 @@ stopping_conditions:
 - Kernel-accepted proofs for both directions plus adversarial review supporting the scope.
 - Budget exhausted.
 artifacts:
-  - knowledge/reviews/rev-2026-0019.yaml
-  - knowledge/reviews/rev-2026-0025.yaml
-  - knowledge/observations/obs-2026-0049.yaml
-  - knowledge/observations/obs-2026-0067.yaml
-  - knowledge/reports/rpt-2026-0018.yaml
-  - knowledge/verifications/vrf-2026-0017.yaml
-  - formal/axioms.txt
+- knowledge/reviews/rev-2026-0019.yaml
+- knowledge/reviews/rev-2026-0025.yaml
+- knowledge/observations/obs-2026-0049.yaml
+- knowledge/observations/obs-2026-0067.yaml
+- knowledge/reports/rpt-2026-0018.yaml
+- knowledge/verifications/vrf-2026-0017.yaml
+- formal/axioms.txt
 session_progress_2026_10_04:
-  ekcheck_module: >
-    CREATED and committed: formal/Formal/EkCheck.lean (~700 lines, 51 theorems),
-    imported from formal/Formal.lean so CI's lean_lib cannot silently skip it.
-    Verified: zero sorry / admit / native_decide / file-introduced axioms, and
-    the numeric claims machine-checked by the committed core-only probe
-    formal/ekcheck_arith_probe.lean.
-  KERNEL_CHECK_RESULT: >
-    FAILED. GitHub Actions run 37221348965 (workflow formal-verify, commit
-    8c99e73) ran `lake build` with Mathlib and the module does NOT compile.
-    Approximately 30 errors, all in EkCheck.lean, of several kinds: `omega could
-    not prove the goal` (with Lean supplying a concrete counterexample, e.g. at
-    line 209 with a := k), `tactic 'rewrite' failed, did not find instance of
-    the pattern`, `'show' tactic failed, pattern`, `Application type mismatch`,
-    and `tactic 'rfl' failed`.
-    This REFUTES the implementing agent's claim that the module "resolves
-    cleanly under the Lean front end". That claim was false: a front-end-only
-    check is not a type check, and the agent reported the weaker check as if it
-    were the stronger one.
-  what_this_means_for_the_mission: >
-    The DESIGN is unrefuted -- the bounded `Ek k : Fin (384 * k + 32) -> Nat` type
-    is the right repair, `k` is load-bearing, and the T1/T2 pairing with an
-    inhabitation witness is the right anti-vacuity structure. What is refuted is
-    the PROOFS as written. They must be repaired against real Lean feedback, and
-    the mission's budget (max_compute_runs: 5) has now consumed one run.
-    A record that says "51 theorems written" without saying "the kernel rejects
-    them" would be exactly the scope inflation this repository exists to catch.
+  ekcheck_module: 'CREATED and committed: formal/Formal/EkCheck.lean (~700 lines, 51 theorems), imported from formal/Formal.lean so CI''s lean_lib
+    cannot silently skip it. Verified: zero sorry / admit / native_decide / file-introduced axioms, and the numeric claims machine-checked by
+    the committed core-only probe formal/ekcheck_arith_probe.lean.
+
+    '
+  KERNEL_CHECK_RESULT: 'FAILED. GitHub Actions run 37221348965 (workflow formal-verify, commit 8c99e73) ran `lake build` with Mathlib and the
+    module does NOT compile. Approximately 30 errors, all in EkCheck.lean, of several kinds: `omega could not prove the goal` (with Lean supplying
+    a concrete counterexample, e.g. at line 209 with a := k), `tactic ''rewrite'' failed, did not find instance of the pattern`, `''show'' tactic
+    failed, pattern`, `Application type mismatch`, and `tactic ''rfl'' failed`. This REFUTES the implementing agent''s claim that the module "resolves
+    cleanly under the Lean front end". That claim was false: a front-end-only check is not a type check, and the agent reported the weaker check
+    as if it were the stronger one.
+
+    '
+  what_this_means_for_the_mission: 'The DESIGN is unrefuted -- the bounded `Ek k : Fin (384 * k + 32) -> Nat` type is the right repair, `k` is
+    load-bearing, and the T1/T2 pairing with an inhabitation witness is the right anti-vacuity structure. What is refuted is the PROOFS as written.
+    They must be repaired against real Lean feedback, and the mission''s budget (max_compute_runs: 5) has now consumed one run. A record that
+    says "51 theorems written" without saying "the kernel rejects them" would be exactly the scope inflation this repository exists to catch.
+
+    '
   required_theorems_delivered:
-    - "T1 eq7_1_accept: Eq (7.1) at every y < 384k, given the BOUNDED hypothesis forall i < nCoeff k, seg < 3329"
-    - "T2 eq7_1_reject: the paired anti-vacuity direction, given some i < nCoeff k with 3329 < seg"
-    - "T3 step1: the bounded index makes the section 7.2 type check hold BY CONSTRUCTION rather than as a proposition; k is load-bearing via step1_length_injective and step1_length_load_bearing_examples"
-    - "T4 counterexample and seed_region_unconstrained: the 32-byte rho seed is not inspected by Eq (7.1)"
+  - 'T1 eq7_1_accept: Eq (7.1) at every y < 384k, given the BOUNDED hypothesis forall i < nCoeff k, seg < 3329'
+  - 'T2 eq7_1_reject: the paired anti-vacuity direction, given some i < nCoeff k with 3329 < seg'
+  - 'T3 step1: the bounded index makes the section 7.2 type check hold BY CONSTRUCTION rather than as a proposition; k is load-bearing via step1_length_injective
+    and step1_length_load_bearing_examples'
+  - 'T4 counterexample and seed_region_unconstrained: the 32-byte rho seed is not inspected by Eq (7.1)'
   anti_vacuity_measures:
-    - eq7_1_hypothesis_inhabited: >
-        an explicit witness that T1's hypothesis is satisfiable, so T1 is not a
-        theorem about an empty class
-    - >
-        T1 and T2 ship together, as the mission's critical_constraint requires.
-        An accept-only theorem would be satisfiable by an uninhabited hypothesis,
-        which is the FORMAL-205 failure repeated one level down.
+  - eq7_1_hypothesis_inhabited: 'an explicit witness that T1''s hypothesis is satisfiable, so T1 is not a theorem about an empty class
+
+      '
+  - 'T1 and T2 ship together, as the mission''s critical_constraint requires. An accept-only theorem would be satisfiable by an uninhabited hypothesis,
+    which is the FORMAL-205 failure repeated one level down.
+
+    '
   still_unmet_acceptance_criteria:
-    - >
-      THE KERNEL DOES NOT ACCEPT THE PROOFS. GitHub Actions run 37221348965
-      failed with ~30 errors in EkCheck.lean. This is the binding acceptance
-      criterion and it is NOT met.
-    - >
-      formal/axioms.txt is NOT committed. That transcript can only be produced
-      by a successful build of a module importing Formal.EkCheck; producing it
-      any other way would fabricate a build artifact.
-    - >
-      No independent non-synthesizer adversarial review of the new module. The
-      corpus's existing proofs were not re-audited against it.
-    - >
-      The implementing agent's front-end-only verification claim was REFUTED by
-      CI. A weaker check was reported as a stronger one, which is a process
-      defect as well as a technical one.
-  mission_state: >
-    ACTIVE. Real progress, but the binding requirement is a kernel-accepted
-    proof and that is not yet met.
+  - 'THE KERNEL DOES NOT ACCEPT THE PROOFS. GitHub Actions run 37221348965 failed with ~30 errors in EkCheck.lean. This is the binding acceptance
+    criterion and it is NOT met.
+
+    '
+  - 'formal/axioms.txt is NOT committed. That transcript can only be produced by a successful build of a module importing Formal.EkCheck; producing
+    it any other way would fabricate a build artifact.
+
+    '
+  - 'No independent non-synthesizer adversarial review of the new module. The corpus''s existing proofs were not re-audited against it.
+
+    '
+  - 'The implementing agent''s front-end-only verification claim was REFUTED by CI. A weaker check was reported as a stronger one, which is a
+    process defect as well as a technical one.
+
+    '
+  mission_state: 'ACTIVE. Real progress, but the binding requirement is a kernel-accepted proof and that is not yet met.
+
+    '
 design_record:
-  status: >
-    DESIGNED, NOT YET IMPLEMENTED. A feasibility probe machine-checked the new
-    index lemmas core-only (no Mathlib) in 1.6 s with zero errors, but that
-    probe transcribes `wsum` by structural recursion instead of via
-    `Finset.sum`, so it is NOT evidence that the Mathlib-dependent module
-    compiles. No Lean source is committed by this session, because committing
-    an unverified file with `sorry` would violate the zero-sorry rule.
-  recommended_model: >
-    Do NOT retro-fit ByteEncode.lean. Add a new module that introduces the
-    bounded-index view, keeping ~85% of the existing corpus reusable unchanged
-    (the wsum / extract_wsum / eqOfBits_gen / bit arithmetic induction chain is
-    domain-independent). Reject Mathlib `Vector` (no expressive power beyond
-    core `Fin`; machinery for appearance) and reject the Sigma/subtype route
-    (the same proposition with a wrapper - and msn-2026-0007 already failed by
-    delivering a predicate where a dependent type was specified).
+  status: 'DESIGNED, NOT YET IMPLEMENTED. A feasibility probe machine-checked the new index lemmas core-only (no Mathlib) in 1.6 s with zero errors,
+    but that probe transcribes `wsum` by structural recursion instead of via `Finset.sum`, so it is NOT evidence that the Mathlib-dependent module
+    compiles. No Lean source is committed by this session, because committing an unverified file with `sorry` would violate the zero-sorry rule.
+
+    '
+  recommended_model: 'Do NOT retro-fit ByteEncode.lean. Add a new module that introduces the bounded-index view, keeping ~85% of the existing
+    corpus reusable unchanged (the wsum / extract_wsum / eqOfBits_gen / bit arithmetic induction chain is domain-independent). Reject Mathlib
+    `Vector` (no expressive power beyond core `Fin`; machinery for appearance) and reject the Sigma/subtype route (the same proposition with a
+    wrapper - and msn-2026-0007 already failed by delivering a predicate where a dependent type was specified).
+
+    '
   required_theorems:
-    - "T1 eq7_1_accept: the Eq (7.1) equality for y < 384k, given forall i < 256k, seg B i < 3329"
-    - "T2 eq7_1_reject: exists y < 384k with encByte (dec B) y != B y, given some i < 256k with seg B i >= 3329 - the anti-vacuity half"
-    - "T3 step1: the type check, with k load-bearing"
-    - "T4 counterexample: a legitimate k=2 key violating the OLD unbounded corpus hypothesis"
-  critical_constraint: >
-    T1 and T2 MUST ship together. An accept-only theorem is satisfiable by a
-    hypothesis nobody can inhabit - that is the FORMAL-205 vacuity failure
-    repeated one level down, and it is exactly how the current corpus reads.
+  - 'T1 eq7_1_accept: the Eq (7.1) equality for y < 384k, given forall i < 256k, seg B i < 3329'
+  - 'T2 eq7_1_reject: exists y < 384k with encByte (dec B) y != B y, given some i < 256k with seg B i >= 3329 - the anti-vacuity half'
+  - 'T3 step1: the type check, with k load-bearing'
+  - 'T4 counterexample: a legitimate k=2 key violating the OLD unbounded corpus hypothesis'
+  critical_constraint: 'T1 and T2 MUST ship together. An accept-only theorem is satisfiable by a hypothesis nobody can inhabit - that is the FORMAL-205
+    vacuity failure repeated one level down, and it is exactly how the current corpus reads.
+
+    '
   quantified_vacuity_argument:
-    established_by: "Track A role A4 (adversarial overclaim hunter), independently re-verified by the orchestrator against the FIPS 203 text and by direct index arithmetic"
-    claim: >
-      The corpus hypothesis `forall i, seg B i < 3329` is not merely
-      occasionally false for legitimate keys - it is false for about 99% of
-      them, which makes FORMAL-203's biconditional VACUOUS on exactly the class
-      of objects the specification is about.
-    arithmetic: >
-      Segment i occupies bits [12i, 12i+12), so segment 256k begins at exactly
-      byte 384k - the FIRST byte of the 32-byte rho seed. Verified directly:
-      for k=2, segment 512 starts at byte 768, which is precisely
-      ek[384k] = ek[768]. Eq (7.1) constrains segments 0..256k-1 only
-      (0..511 for k=2); the corpus hypothesis constrains segments
-      0,1,2,... forever, including the 22 seed-region segments 512..533.
-    consequence: >
-      The rho seed is pseudorandom, so each seed segment is uniform on
-      [0, 4096). P(one segment >= q) = 767/4096 = 18.7%; over 22 segments,
-      P(all canonical) = 0.0104. So for ~99% of genuine ML-KEM-512 keys the
-      hypothesis is FALSE while Eq (7.1) HOLDS - the biconditional is then
-      satisfied with both sides false. The theorem stays true (FORMAL-203 is
-      sound) but yields nothing: Eq (7.1) can neither be derived from it nor be
-      used to characterise valid keys.
-    implication_for_this_mission: >
-      This is the strongest argument for the T1+T2 pairing. A theorem whose
-      hypothesis is false for 99% of its intended domain is formally correct
-      and practically useless - a failure mode that no `lake build` green
-      signal and no theorem-count review would ever catch. The bounded
-      hypothesis `forall i, i < 256k` is the fix, and T2 is what proves the
-      bound is load-bearing rather than decorative.
+    established_by: Track A role A4 (adversarial overclaim hunter), independently re-verified by the orchestrator against the FIPS 203 text and
+      by direct index arithmetic
+    claim: 'The corpus hypothesis `forall i, seg B i < 3329` is not merely occasionally false for legitimate keys - it is false for about 99%
+      of them, which makes FORMAL-203''s biconditional VACUOUS on exactly the class of objects the specification is about.
+
+      '
+    arithmetic: 'Segment i occupies bits [12i, 12i+12), so segment 256k begins at exactly byte 384k - the FIRST byte of the 32-byte rho seed.
+      Verified directly: for k=2, segment 512 starts at byte 768, which is precisely ek[384k] = ek[768]. Eq (7.1) constrains segments 0..256k-1
+      only (0..511 for k=2); the corpus hypothesis constrains segments 0,1,2,... forever, including the 22 seed-region segments 512..533.
+
+      '
+    consequence: 'The rho seed is pseudorandom, so each seed segment is uniform on [0, 4096). P(one segment >= q) = 767/4096 = 18.7%; over 22
+      segments, P(all canonical) = 0.0104. So for ~99% of genuine ML-KEM-512 keys the hypothesis is FALSE while Eq (7.1) HOLDS - the biconditional
+      is then satisfied with both sides false. The theorem stays true (FORMAL-203 is sound) but yields nothing: Eq (7.1) can neither be derived
+      from it nor be used to characterise valid keys.
+
+      '
+    implication_for_this_mission: 'This is the strongest argument for the T1+T2 pairing. A theorem whose hypothesis is false for 99% of its intended
+      domain is formally correct and practically useless - a failure mode that no `lake build` green signal and no theorem-count review would
+      ever catch. The bounded hypothesis `forall i, i < 256k` is the fix, and T2 is what proves the bound is load-bearing rather than decorative.
+
+      '
   additional_findings_from_role_A4:
-    - "`canonicalRoundtrip` (T1 of FORMAL-203) was attacked hardest and SURVIVED: it is sound, non-vacuous, and its generalisation to an infinite F is a legitimate strengthening, because the direction is per-coefficient. Its header gloss is accurate. This must not be re-litigated."
-    - "The B0 counterexample arithmetic was confirmed by hand, bit by bit: 1 + 256 + 1024 + 2048 = 3329. The little-endian bit layout and 12-bit segment framing are faithfully modelled."
-    - "`minimalCounterexample` is OVERSTATED in its own header: it never asserts `seg B0 0 = 3329` (3329 is derivable but not stated), and 'minimal' is unproven - `B0 := fun y => 1` also fails with a single nonzero byte and a strictly smaller support."
-    - "`reject_on_overflow` (ByteEncode.lean:381) has an unused hypothesis `hB`, confirmed by the compiler. Not a soundness problem, but any composition routed through it must supply a hypothesis it does not consume."
-    - "Every FIPS 203 page locator in the three .lean headers was independently CONFIRMED correct (s7.2 + Eq 7.1 = printed p.36/PDF p.45; Alg 5/6 = p.22/p.31; Alg 3/4 = p.20/p.29; d=12 = pp.21-22; sizes 800/1184/1568 = Table 3 p.39). The fabrications were in quoted SENTENCES, never in page numbers - a sharper diagnostic than 'the citation is wrong'."
-    - "The axiom/trust audit came back CLEAN: zero sorry, zero admitted, zero native_decide, zero file-introduced axioms. The `decide` calls in minimalCounterexample are genuine kernel-checked closed computations on concrete Nats, not vacuous."
-    - "The `#print axioms` inventory is NOT committed anywhere in the repository; every hit is a synthesizer restatement. The cited .scratch/formal-203-r2/axiom_check.lean is gitignored and gone. Recorded as an evidence-chain gap; the toolchain commit ba2cbbf09... IS independently confirmed from the compiler's own .trace records."
-  effort_estimate: >
-    1.5-3 days, replacing the prior "roughly one day". The mathematics is
-    small (~90 lines of new proof text, demonstrated by probe); the cost is
-    iteration against a Mathlib-olean-free local tree at ~8-15 min per CI round
-    trip, budget 3-5 runs. Upper bound 1 week if the reject theorem resists in
-    the Mathlib context.
+  - '`canonicalRoundtrip` (T1 of FORMAL-203) was attacked hardest and SURVIVED: it is sound, non-vacuous, and its generalisation to an infinite
+    F is a legitimate strengthening, because the direction is per-coefficient. Its header gloss is accurate. This must not be re-litigated.'
+  - 'The B0 counterexample arithmetic was confirmed by hand, bit by bit: 1 + 256 + 1024 + 2048 = 3329. The little-endian bit layout and 12-bit
+    segment framing are faithfully modelled.'
+  - '`minimalCounterexample` is OVERSTATED in its own header: it never asserts `seg B0 0 = 3329` (3329 is derivable but not stated), and ''minimal''
+    is unproven - `B0 := fun y => 1` also fails with a single nonzero byte and a strictly smaller support.'
+  - '`reject_on_overflow` (ByteEncode.lean:381) has an unused hypothesis `hB`, confirmed by the compiler. Not a soundness problem, but any composition
+    routed through it must supply a hypothesis it does not consume.'
+  - Every FIPS 203 page locator in the three .lean headers was independently CONFIRMED correct (s7.2 + Eq 7.1 = printed p.36/PDF p.45; Alg 5/6
+    = p.22/p.31; Alg 3/4 = p.20/p.29; d=12 = pp.21-22; sizes 800/1184/1568 = Table 3 p.39). The fabrications were in quoted SENTENCES, never in
+    page numbers - a sharper diagnostic than 'the citation is wrong'.
+  - 'The axiom/trust audit came back CLEAN: zero sorry, zero admitted, zero native_decide, zero file-introduced axioms. The `decide` calls in
+    minimalCounterexample are genuine kernel-checked closed computations on concrete Nats, not vacuous.'
+  - The `#print axioms` inventory is NOT committed anywhere in the repository; every hit is a synthesizer restatement. The cited .scratch/formal-203-r2/axiom_check.lean
+    is gitignored and gone. Recorded as an evidence-chain gap; the toolchain commit ba2cbbf09... IS independently confirmed from the compiler's
+    own .trace records.
+  effort_estimate: '1.5-3 days, replacing the prior "roughly one day". The mathematics is small (~90 lines of new proof text, demonstrated by
+    probe); the cost is iteration against a Mathlib-olean-free local tree at ~8-15 min per CI round trip, budget 3-5 runs. Upper bound 1 week
+    if the reject theorem resists in the Mathlib context.
+
+    '
 follow_ups: []
 notes_path: knowledge/notes/msn-2026-0021.md
 blocked_reason: null
-terminal_reason: >
-  Verified 2026-10-17. Kernel-accepted build of Formal/EkCheck.lean on main:
-  CI run 39024541620 (commit 668ce73) and corrected run 39033020854 (commit fc960c2)
-  after the okKey byte-bound conjunction repair. Axiom inventory committed in
-  formal/axioms.txt from run 39033020854 (propext, Classical.choice, Quot.sound
-  only). Independent adversarial review rev-2026-0025 supports the T1-T4 scope;
-  defect okKey (implication instead of conjunction) was repaired in commit 487347e.
-  Verification: vrf-2026-0017.
+terminal_reason: 'Verified 2026-10-17. Kernel-accepted build of Formal/EkCheck.lean on main: CI run 39024541620 (commit 668ce73) and corrected
+  run 39033020854 (commit fc960c2) after the okKey byte-bound conjunction repair. Axiom inventory committed in formal/axioms.txt from run 39033020854
+  (propext, Classical.choice, Quot.sound only). Independent adversarial review rev-2026-0025 supports the T1-T4 scope; defect okKey (implication
+  instead of conjunction) was repaired in commit 487347e. Verification: vrf-2026-0017.'
+correction_2026_11_25:
+  reason: The verified mission's formal model is a conservative superset over Nat k; the gate also had a dead build-exit check and no transcript
+    diff. No implementation defect was established.
+  corrected_by:
+  - fnd-2026-0018
+  - obs-2026-0074
+  - rpr-2026-0021
+  status_unchanged: true
+  source: frontier-graph-integration-2026-11-25

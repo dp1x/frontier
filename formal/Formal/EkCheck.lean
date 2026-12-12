@@ -910,4 +910,223 @@ theorem eq7_1_prefix_depends_on_k :
       nCoeff 2 < nCoeff 3 ∧ nCoeff 3 < nCoeff 4 ∧ nCoeff 2 ≠ nCoeff 3 := by
   norm_num [nCoeff]
 
+/-! ## FIPS 203 parameter domain: k ∈ {2, 3, 4}
+
+Every predicate above is parameter-generic in `k : Nat`.  FIPS 203 approves
+exactly three parameter sets (Table 2, printed p.39 / PDF p.48; footnote to
+Algorithm 13, PDF p.38: "the module dimension k ∈ {2,3,4}"), and §7.2 step 1
+speaks of "the value of k specified by the relevant parameter set".  The
+generic predicates also admit out-of-domain `k`: the Phase 5 extraction
+`Formal/EkParamCounterexample.lean` kernel-checks `okKey k (zeroEk k)` for
+EVERY `k`, including `k = 0` and `k = 5`.
+
+This section adds the missing admissibility hypothesis as a SCOPED wrapper.
+`okKey` itself is unchanged, so the historical statements about it remain
+true and the counterexample stays visible (`old_model_admits_zero_not_repaired`
+below).  Nothing here is a repair of the byte/bit model; the domain conjunct
+is a missing hypothesis, not a bug in `eq7_1`.
+-/
+
+/-- The approved ML-KEM parameter sets, as a predicate on `k`. -/
+def AdmissibleK (k : Nat) : Prop := k = 2 ∨ k = 3 ∨ k = 4
+
+/-- The §7.2 check restricted to the approved parameter sets: an admissible
+`k` AND a key that passes both the type check and Eq (7.1). -/
+def CheckedKey (k : Nat) (ek : Ek k) : Prop := AdmissibleK k ∧ okKey k ek
+
+theorem admissibleK_two : AdmissibleK 2 := by unfold AdmissibleK; decide
+theorem admissibleK_three : AdmissibleK 3 := by unfold AdmissibleK; decide
+theorem admissibleK_four : AdmissibleK 4 := by unfold AdmissibleK; decide
+
+theorem not_admissibleK_zero : ¬ AdmissibleK 0 := by unfold AdmissibleK; decide
+theorem not_admissibleK_five : ¬ AdmissibleK 5 := by unfold AdmissibleK; decide
+
+theorem checkedKey_of_admissible (k : Nat) (hk : AdmissibleK k) (ek : Ek k)
+    (hok : okKey k ek) : CheckedKey k ek := ⟨hk, hok⟩
+
+theorem not_checkedKey_of_not_admissible (k : Nat) (hk : ¬ AdmissibleK k)
+    (ek : Ek k) : ¬ CheckedKey k ek := fun h => hk h.1
+
+/-- An admitted `k` has one of FIPS 203 Table 3's encapsulation-key byte
+lengths.  The converse is also proved below, because the three lengths are
+pairwise distinct (`step1_length_injective`). -/
+theorem admissibleK_canonical_length (k : Nat) (hk : AdmissibleK k) :
+    384 * k + 32 = 800 ∨ 384 * k + 32 = 1184 ∨ 384 * k + 32 = 1568 := by
+  rcases hk with rfl | rfl | rfl <;> norm_num
+
+/-- Admissibility is exactly "the byte count is one of the three lengths
+LengthCheck assigns to `MLKEMParam`".  This is the theorem linking this
+file's `Nat` parameter to `Fips203.Length.MLKEMParam`; neither direction is
+assumed. -/
+theorem admissibleK_iff_canonicalLength (k : Nat) :
+    AdmissibleK k ↔ ∃ p : MLKEMParam, 384 * k + 32 = canonicalLength p := by
+  constructor
+  · intro hk
+    unfold AdmissibleK at hk
+    rcases hk with rfl | rfl | rfl
+    · exact ⟨.k2, rfl⟩
+    · exact ⟨.k3, rfl⟩
+    · exact ⟨.k4, rfl⟩
+  · rintro ⟨p, hp⟩
+    unfold AdmissibleK
+    cases p
+    · left
+      rw [canonicalLength_k2] at hp
+      omega
+    · right; left
+      rw [canonicalLength_k3] at hp
+      omega
+    · right; right
+      rw [canonicalLength_k4] at hp
+      omega
+
+/-! ## Positive instances for k = 2 / 3 / 4 and negative ones for k = 0 / 5 -/
+
+/-- The all-zero key at parameter `k`. -/
+def zeroEk (k : Nat) : Ek k := fun _ => 0
+
+theorem zeroEk_bytes (k : Nat) (y : Nat) : ekBytes k (zeroEk k) y = 0 := by
+  unfold ekBytes zeroEk
+  split <;> rfl
+
+theorem zeroEk_bytes_fun (k : Nat) : ekBytes k (zeroEk k) = (fun _ => 0) := by
+  funext y
+  exact zeroEk_bytes k y
+
+theorem gbit_zero (p : Nat) : gbit (fun _ => 0) p = 0 := by
+  unfold gbit
+  exact bit_zero (p % 8)
+
+theorem seg_zero (i : Nat) : seg (fun _ => 0) i = 0 :=
+  seg_eq_zero_of_bits_zero (fun j => gbit_zero (12 * i + j))
+
+theorem zeroEk_seg (k : Nat) (i : Nat) : ekSeg k (zeroEk k) i = 0 := by
+  unfold ekSeg
+  rw [zeroEk_bytes_fun k]
+  exact seg_zero i
+
+/-- The all-zero key passes §7.2 for EVERY `k : Nat` -- this is the
+out-of-domain statement the extraction records; it is kept here so that the
+scoped statement below is visibly a restriction, not a rewrite. -/
+theorem zeroEk_ok (k : Nat) : okKey k (zeroEk k) := by
+  refine ⟨step1_type_check k (zeroEk k), ?_, ?_⟩
+  · intro y
+    rw [zeroEk_bytes]
+    omega
+  · refine eq7_1_of_seg_bound k (zeroEk k) ?_ ?_
+    · intro y
+      rw [zeroEk_bytes]
+      omega
+    · intro i hi
+      rw [zeroEk_seg]
+      omega
+
+theorem checkedKey_zeroEk_of_admissible (k : Nat) (hk : AdmissibleK k) :
+    CheckedKey k (zeroEk k) := ⟨hk, zeroEk_ok k⟩
+
+theorem checkedKey_two : CheckedKey 2 (zeroEk 2) :=
+  checkedKey_zeroEk_of_admissible 2 admissibleK_two
+
+theorem checkedKey_three : CheckedKey 3 (zeroEk 3) :=
+  checkedKey_zeroEk_of_admissible 3 admissibleK_three
+
+theorem checkedKey_four : CheckedKey 4 (zeroEk 4) :=
+  checkedKey_zeroEk_of_admissible 4 admissibleK_four
+
+theorem not_checkedKey_zero : ¬ CheckedKey 0 (zeroEk 0) :=
+  not_checkedKey_of_not_admissible 0 not_admissibleK_zero (zeroEk 0)
+
+theorem not_checkedKey_five : ¬ CheckedKey 5 (zeroEk 5) :=
+  not_checkedKey_of_not_admissible 5 not_admissibleK_five (zeroEk 5)
+
+/-- The old model admits both out-of-domain values; the scoped domain does
+not.  Both conjuncts are kernel-checked, so the historical counterexample is
+preserved rather than hidden by the restriction. -/
+theorem old_model_admits_zero_not_repaired :
+    okKey 0 (zeroEk 0) ∧ ¬ CheckedKey 0 (zeroEk 0) :=
+  ⟨zeroEk_ok 0, not_checkedKey_zero⟩
+
+theorem old_model_admits_five_not_repaired :
+    okKey 5 (zeroEk 5) ∧ ¬ CheckedKey 5 (zeroEk 5) :=
+  ⟨zeroEk_ok 5, not_checkedKey_five⟩
+
+/-! ## Relationship to the Mathlib-free extraction
+
+`Formal/EkParamCounterexample.lean` is the standalone, Mathlib-free copy of
+these predicates in which `wsum` is the structurally recursive positional sum
+`wsumRec` below rather than the `Finset.sum` used here.  It is deliberately
+NOT imported: it declares `bit`, `seg`, `dec`, ... in the ROOT namespace, so
+an import would leak those names into every module that imports this one
+(recorded in the Phase 5 independent review, syn01-review.md §2.2).
+
+What IS bridged, kernel-checked below: `wsumRec` is the same function as
+`wsum` (`wsumRec_eq_wsum`), hence the extraction's `seg`, `dec`, `encByte`,
+`eq7_1` and `okKey` coincide pointwise with this file's
+(`okKeyRec_iff`), and so do its `CheckedKey` wrappers (`checkedKeyRec_iff`).
+What is NOT bridged: no theorem below mentions the extraction file or its
+constants; the identity of `wsumRec` with the extraction's `wsum` rests on
+their having the same two defining equations, by inspection.
+-/
+
+/-- The extraction's positional sum: the same structural recursion. -/
+def wsumRec (G : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | N + 1 => wsumRec G N + G N * 2 ^ N
+
+theorem wsumRec_eq_wsum (G : Nat → Nat) (N : Nat) : wsumRec G N = wsum G N := by
+  induction N with
+  | zero => simp [wsumRec, wsum]
+  | succ n ih => simp only [wsumRec, ih, wsum_succ]
+
+theorem segRec_eq_seg (B : Nat → Nat) (i : Nat) :
+    wsumRec (fun j => gbit B (12 * i + j)) 12 = seg B i := by
+  unfold seg
+  exact wsumRec_eq_wsum _ 12
+
+theorem decRec_eq_dec (B : Nat → Nat) (i : Nat) :
+    wsumRec (fun j => gbit B (12 * i + j)) 12 % 3329 = dec B i := by
+  unfold dec
+  rw [segRec_eq_seg]
+
+theorem encByteRec_eq_encByte (F : Nat → Nat) (y : Nat) :
+    wsumRec (fun t => ebit F (8 * y + t)) 8 = encByte F y := by
+  unfold encByte
+  exact wsumRec_eq_wsum _ 8
+
+/-- The extraction's `eq7_1`, with its `wsum` made explicit as `wsumRec`. -/
+def eq7_1Rec (k : Nat) (ek : Ek k) : Prop :=
+  ∀ y, y < 384 * k ->
+    wsumRec (fun t =>
+      ebit (fun i => wsumRec (fun j => gbit (ekBytes k ek) (12 * i + j)) 12 % 3329)
+        (8 * y + t)) 8 = ekBytes k ek y
+
+/-- The extraction's `okKey`, with its `wsum` made explicit as `wsumRec`. -/
+def okKeyRec (k : Nat) (ek : Ek k) : Prop :=
+  EkTypeCheck k ek ∧ (∀ y, ekBytes k ek y < 256) ∧ eq7_1Rec k ek
+
+theorem eq7_1Rec_iff (k : Nat) (ek : Ek k) : eq7_1Rec k ek ↔ eq7_1 k ek := by
+  have hdec : (fun i => wsumRec (fun j => gbit (ekBytes k ek) (12 * i + j)) 12 % 3329)
+      = (fun i => dec (ekBytes k ek) i) := by
+    funext i
+    exact decRec_eq_dec (ekBytes k ek) i
+  unfold eq7_1Rec eq7_1
+  rw [hdec]
+  constructor <;> intro h y hy
+  · rw [← encByteRec_eq_encByte]
+    exact h y hy
+  · rw [encByteRec_eq_encByte]
+    exact h y hy
+
+theorem okKeyRec_iff (k : Nat) (ek : Ek k) : okKeyRec k ek ↔ okKey k ek := by
+  unfold okKeyRec okKey
+  rw [eq7_1Rec_iff]
+
+/-- The extraction's scoped predicate, with its `wsum` made explicit. -/
+def CheckedKeyRec (k : Nat) (ek : Ek k) : Prop := AdmissibleK k ∧ okKeyRec k ek
+
+theorem checkedKeyRec_iff (k : Nat) (ek : Ek k) :
+    CheckedKeyRec k ek ↔ CheckedKey k ek := by
+  unfold CheckedKeyRec CheckedKey
+  rw [okKeyRec_iff]
+
 end Fips203.EkCheck

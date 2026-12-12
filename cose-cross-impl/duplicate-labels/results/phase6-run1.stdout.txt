@@ -1,0 +1,67 @@
+fixtures: 32   libraries: ['go-cose', 'pycose']   cells: 64
+fixture group                       go-cose                pycose
+-----------------------------------------------------------------
+C1      control                      ACCEPT         DECODE_REJECT
+C2      control                      ACCEPT         DECODE_REJECT
+C3      control                      ACCEPT         DECODE_REJECT
+C4      control          SIGNATURE_REJECTED         DECODE_REJECT
+C5      control          SIGNATURE_REJECTED         DECODE_REJECT
+D1      duplicate          DECODE_REJECT/OK    DECODE_REJECT/VIOL
+D2      duplicate          DECODE_REJECT/OK    DECODE_REJECT/VIOL
+D3      duplicate          DECODE_REJECT/OK    DECODE_REJECT/VIOL
+D4      duplicate          DECODE_REJECT/OK    DECODE_REJECT/VIOL
+D5      duplicate          DECODE_REJECT/OK    DECODE_REJECT/VIOL
+D6      duplicate          DECODE_REJECT/OK    DECODE_REJECT/VIOL
+D7      duplicate          DECODE_REJECT/OK    DECODE_REJECT/VIOL
+A1      alias                        ACCEPT         DECODE_REJECT
+A2      alias            SIGNATURE_REJECTED         DECODE_REJECT
+A3      alias            SIGNATURE_REJECTED         DECODE_REJECT
+X1      cross_bucket                 ACCEPT         DECODE_REJECT
+X2      cross_bucket                 ACCEPT         DECODE_REJECT
+X3      cross_bucket                 ACCEPT         DECODE_REJECT
+X4      cross_bucket     SIGNATURE_REJECTED         DECODE_REJECT
+B1      rebinding          DECODE_REJECT/OK    DECODE_REJECT/VIOL
+B2      rebinding          DECODE_REJECT/OK    DECODE_REJECT/VIOL
+B3      rebinding        SIGNATURE_REJECTED         DECODE_REJECT
+M1      malformed             DECODE_REJECT         DECODE_REJECT
+M2      malformed             DECODE_REJECT         DECODE_REJECT
+M3      malformed             DECODE_REJECT         DECODE_REJECT
+M4      malformed          DECODE_REJECT/OK    DECODE_REJECT/VIOL
+M5      malformed          DECODE_REJECT/OK    DECODE_REJECT/VIOL
+M6      malformed          DECODE_REJECT/OK    DECODE_REJECT/VIOL
+M7      malformed          DECODE_REJECT/OK    DECODE_REJECT/VIOL
+M4t     malformed_twin    SIGNATURE_REJECTED         DECODE_REJECT
+M5t     malformed_twin    SIGNATURE_REJECTED         DECODE_REJECT
+M6t     malformed_twin         DECODE_REJECT         DECODE_REJECT
+
+Per-library outcome counts:
+  go-cose: {'ACCEPT': 7, 'SIGNATURE_REJECTED': 8, 'DECODE_REJECT': 17}
+  pycose: {'DECODE_REJECT': 32}
+
+Duplicate-bearing fixtures (spec_rule = rfc9052-s9-single-map-duplicate):
+  pycose     D1  DECODE_REJECT       REJECTED_UNATTRIBUTED alg=- phdr 2->0 tbs_raw=False
+  pycose     D2  DECODE_REJECT       REJECTED_UNATTRIBUTED alg=- phdr 2->0 tbs_raw=False
+  pycose     D3  DECODE_REJECT       REJECTED_UNATTRIBUTED alg=- phdr 2->0 tbs_raw=False
+  pycose     D4  DECODE_REJECT       REJECTED_UNATTRIBUTED alg=- phdr 3->0 tbs_raw=False
+  pycose     D5  DECODE_REJECT       REJECTED_UNATTRIBUTED alg=- phdr 2->0 tbs_raw=False
+  pycose     D6  DECODE_REJECT       REJECTED_UNATTRIBUTED alg=- phdr 0->0 tbs_raw=False
+  pycose     D7  DECODE_REJECT       REJECTED_UNATTRIBUTED alg=- phdr 1->0 tbs_raw=False
+  pycose     B1  DECODE_REJECT       REJECTED_UNATTRIBUTED alg=- phdr 2->0 tbs_raw=False
+  pycose     B2  DECODE_REJECT       REJECTED_UNATTRIBUTED alg=- phdr 2->0 tbs_raw=False
+  pycose     M4  DECODE_REJECT       REJECTED_NOT_ATTRIBUTABLE alg=- phdr 2->0 tbs_raw=False
+  pycose     M5  DECODE_REJECT       REJECTED_NOT_ATTRIBUTABLE alg=- phdr 2->0 tbs_raw=False
+  pycose     M6  DECODE_REJECT       REJECTED_NOT_ATTRIBUTABLE alg=- phdr 3->0 tbs_raw=False
+  pycose     M7  DECODE_REJECT       REJECTED_UNATTRIBUTED alg=- phdr 2->0 tbs_raw=False
+  go-cose    D1  DECODE_REJECT       CONFORMANT     alg=- phdr 2->0 tbs_raw=False
+  go-cose    D2  DECODE_REJECT       CONFORMANT     alg=- phdr 2->0 tbs_raw=False
+  go-cose    D3  DECODE_REJECT       CONFORMANT     alg=- phdr 2->0 tbs_raw=False
+  go-cose    D4  DECODE_REJECT       CONFORMANT     alg=- phdr 3->0 tbs_raw=False
+  go-cose    D5  DECODE_REJECT       CONFORMANT     alg=- phdr 2->0 tbs_raw=False
+  go-cose    D6  DECODE_REJECT       CONFORMANT     alg=- phdr 0->0 tbs_raw=False
+  go-cose    D7  DECODE_REJECT       CONFORMANT     alg=- phdr 1->0 tbs_raw=False
+  go-cose    B1  DECODE_REJECT       CONFORMANT     alg=- phdr 2->0 tbs_raw=False
+  go-cose    B2  DECODE_REJECT       CONFORMANT     alg=- phdr 2->0 tbs_raw=False
+  go-cose    M4  DECODE_REJECT       CONFORMANT     alg=- phdr 2->0 tbs_raw=False
+  go-cose    M5  DECODE_REJECT       CONFORMANT     alg=- phdr 2->0 tbs_raw=False
+  go-cose    M6  DECODE_REJECT       CONFORMANT     alg=- phdr 3->0 tbs_raw=False
+  go-cose    M7  DECODE_REJECT       CONFORMANT     alg=- phdr 2->0 tbs_raw=False

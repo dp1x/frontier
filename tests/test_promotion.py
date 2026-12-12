@@ -21,7 +21,7 @@ def test_verified_finding_requires_full_chain():
 def test_can_promote_when_chain_and_independent_review_exist():
     finding = {
         "id": "fnd-2026-0001",
-        "status": "under-review",
+        "status": "verified_conclusion",
         "classification": "implementation-spec-mismatch",
         "disclosure": "public",
         "links": {
@@ -55,6 +55,32 @@ def test_can_promote_when_chain_and_independent_review_exist():
         },
     }
     assert can_promote_finding(finding, objects) is True
+
+
+def test_under_review_with_green_links_is_not_promotable():
+    """Green links alone do not assert that a finding is an established result."""
+    finding = {
+        "id": "fnd-2026-0001",
+        "status": "under-review",
+        "links": {
+            "experiments": ["exp-2026-0001"],
+            "observations": ["obs-2026-0001"],
+            "reproducers": ["rpr-2026-0001"],
+            "reviews": ["rev-2026-0001"],
+            "verifications": ["vrf-2026-0001"],
+        },
+    }
+    objects = {
+        "rev-2026-0001": {
+            "independent": True,
+            "status": "complete",
+            "verdict": "supports",
+            "role": "adversarial-critic",
+        },
+        "vrf-2026-0001": {"method": "executable", "status": "pass", "result": "pass"},
+        "rpr-2026-0001": {"status": "reproduced"},
+    }
+    assert can_promote_finding(finding, objects) is False
 
 
 def test_synthesizer_review_alone_cannot_promote():

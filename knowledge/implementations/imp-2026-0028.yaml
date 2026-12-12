@@ -1,0 +1,77 @@
+id: imp-2026-0028
+type: implementation
+status: current
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: Implementation of bounded wait and descendant-tree termination in frontier.execute, with honest reporting of the installed mechanism
+  and corrected boundary documentation.
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: execute-implementation-drafter
+    model: grok-build
+    tool: Read-only inspection of the applied patch, worktree source, tests, docs and operation reports.
+  sources:
+  - evidence/graph-integration-2026-11-25/F-execute/execute.patch
+  - evidence/graph-integration-2026-11-25/F-execute/execute.py
+  - evidence/graph-integration-2026-11-25/F-execute/test_execute.py
+  - evidence/graph-integration-2026-11-25/F-execute/security.md
+  - evidence/graph-integration-2026-11-25/F-execute/execute.md
+  parent: null
+  generation: 1
+links:
+  observations:
+  - obs-2026-0084
+  - obs-2026-0085
+  reviews:
+  - rev-2026-0033
+  reproducers:
+  - rpr-2026-0026
+  verifications:
+  - vrf-2026-0021
+status_schema_note: localdocs/schemas has no implementation.schema.json; status `current` follows the existing convention in phase3/wt/knowledge/implementations/.
+environment:
+  where: local
+  isolation: env-name scrub + process-tree kill only; filesystem, network and credential files unrestricted; not a sandbox
+  versions:
+    baseline_module_sha256: 1a39738b481b80a676619461891fc9017742d690e3c8a3280102790e03bb9a2b
+    fixed_module_sha256: 9a79ad369dc8196351054cf5fb0d3c7ef880783e848524f1bae1b92990fedaf9
+    patch_bytes: 20944
+    patch_sha256: fe50a0af264673c8e84a49189a31be822401e2391f456769bc459eb58ba26a98
+    base_commit: f961b7d
+implementation:
+  component: frontier.execute
+  diff_stat: 3 files changed, 429 insertions(+), 30 deletions(-)
+  changes:
+  - Windows Job Object with JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE and TerminateJobObject; assignment moved inside the try/finally block.
+  - POSIX start_new_session plus killpg; documented as installed mechanism, not a verified kill when killpg fails.
+  - stdout/stderr captured through temp files so a descendant cannot hold the parent in communicate(); stdin is DEVNULL.
+  - Tree kill in finally also on normal completion; RunResult.tree_kill reports job-object, process-group or none.
+  - Deny-list extended for netrc, askpass, kube and docker_ pointers (15/15 synthetic names blocked in measured runs).
+  - Module docstring and localdocs/security.md rewritten to state the measured boundary.
+  behavior_changes:
+  - Descendants die after successful commands as well as timeouts.
+  - Wait is timeout_s plus a bounded kill grace (_KILL_GRACE_S = 5 s), not timeout_s alone.
+  - Capture consumes temp disk rather than pipes; child stdin receives EOF.
+  - Six-positional RunResult construction remains compatible; tree_kill defaults to "none" when no mechanism is installed.
+  not_in_scope:
+  - No filesystem, network, credential-file or privilege confinement.
+  - No POSIX execution on this host; no forced job-assignment race; no breakaway or setsid escape survey.
+  residual_risks:
+  - killpg after reap on POSIX has an unmeasured PID-reuse window.
+  - The venv python.exe launcher is the process assigned to the job; 25/25 reviewer runs kept the interpreter in the job, but the race was not
+    forced.
+evidence_paths:
+- C:\Users\Dhane\frontier-execution\2026-11-25\reports\execute.patch
+- C:\Users\Dhane\frontier-execution\2026-11-25\phase3\wt\src\frontier\execute.py
+- C:\Users\Dhane\frontier-execution\2026-11-25\phase3\wt\tests\test_execute.py
+- C:\Users\Dhane\frontier-execution\2026-11-25\phase3\wt\localdocs\security.md
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\32_patch_identity.log
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: F-execute
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+provenance_scope: Only runs_baseline_head, runs_fixed_nopath, runs_fixed_pypath with USING/USING_SHA256 provenance; earlier runs superseded.

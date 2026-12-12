@@ -256,11 +256,31 @@ def test_self_issued_skips_the_decrement_but_still_clamps(corpus):
     assert si_frame.final_max_path_length == si_frame.pathlen
 
 
+def test_a_present_but_non_binding_constraint_is_not_labelled_absent(corpus):
+    """A no-op clamp must not be reported as an absent pathLenConstraint.
+
+    B2's self-issued certificate carries pathLenConstraint=1 and the budget
+    entering it is already 1, so step (m) changes nothing. The trace used to
+    label that "(m) absent: no pathLenConstraint", which conflates the two
+    states this corpus exists to separate: a reviewer reading the trace would
+    conclude the field was missing from a certificate that has it.
+    """
+    _, certs, _ = corpus
+    frames = walk(_nodes(certs, ("b_anc", "B_pred", "B_si", "B_d_si", "B_ee_si"))).frames
+    si_frame = next(f for f in frames if f.label == "B_si")
+
+    assert si_frame.pathlen == 1
+    assert si_frame.clamped is False
+    assert "absent" not in si_frame.note
+    assert "not binding" in si_frame.note
+
+
 def test_the_final_certificate_is_never_touched(corpus):
     """RFC 5280 6.1 restricts step (3) to certificates 1..n-1.
 
     The final certificate contributes nothing: not a decrement, not a clamp.
     """
+
     _, certs, _ = corpus
     outcome = walk(_nodes(certs, ("c_anc", "C_si", "C_d_si", "C_ee_si")))
     final = outcome.frames[-1]

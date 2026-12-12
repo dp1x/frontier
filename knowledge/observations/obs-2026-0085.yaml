@@ -1,0 +1,113 @@
+id: obs-2026-0085
+type: observation
+status: recorded
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: Four credential-pointer variables leaked through the env name filter; the fix blocks the tested synthetic names but leaves credential
+  files, filesystem and localhost access unrestricted.
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: execute-evidence-drafter
+    model: grok-build
+    tool: Read-only inspection of committed operation evidence; no experiment was re-run for this draft.
+  sources:
+  - evidence/graph-integration-2026-11-25/F-execute/execute.md
+  - evidence/graph-integration-2026-11-25/F-execute/execute-review.md
+  - evidence/graph-integration-2026-11-25/F-execute/env_fs_net.json
+  - evidence/graph-integration-2026-11-25/F-execute/env_fs_net.json
+  - evidence/graph-integration-2026-11-25/F-execute/env_fs_net.json
+  - evidence/graph-integration-2026-11-25/F-execute/28_env_baseline_head.log
+  - evidence/graph-integration-2026-11-25/F-execute/29_env_fixed_nopath.log
+  - evidence/graph-integration-2026-11-25/F-execute/30_env_fixed_pypath.log
+  parent: null
+  generation: 1
+links:
+  implementations:
+  - imp-2026-0028
+  observations:
+  - obs-2026-0084
+  reviews:
+  - rev-2026-0033
+  reproducers:
+  - rpr-2026-0026
+  verifications:
+  - vrf-2026-0021
+statement: 'Under HEAD''s baseline module, 4 of 15 synthetic credential names reached the child: KUBECONFIG, NETRC, DOCKER_CONFIG and GIT_ASKPASS
+  (11/15 blocked). The patched module blocked all 15 tested names in both PYTHONPATH modes while PATH, USERPROFILE and APPDATA still passed through.
+  Under every binding, a child run through run_command read 26 bytes outside cwd, wrote outside cwd, read ~/.ssh/id_ed25519 (387 B) and ~/.docker/config.json
+  (403 B), connected to a localhost listener that received the probe string, and bound a localhost port. No secret value was captured; only presence,
+  readability, sizes and truncated hashes of synthetic values were recorded.'
+environment:
+  where: local
+  isolation: env-name scrub + process-tree kill only; filesystem, network and credential files unrestricted; not a sandbox
+  cwd: C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute
+  versions:
+    platform: Windows-10-10.0.26100-SP0
+    processor: AMD64 process on ARMv8 (Snapdragon X Elite X1E78100), x86-64 emulated
+    python: 3.11.15 (main, Jun  2 2026, 22:29:49) [MSC v.1944 64 bit (AMD64)]
+    baseline_module_sha256: 1a39738b481b80a676619461891fc9017742d690e3c8a3280102790e03bb9a2b
+    fixed_module_sha256: 9a79ad369dc8196351054cf5fb0d3c7ef880783e848524f1bae1b92990fedaf9
+measurement:
+  baseline:
+    blocked_of_synthetic: 11/15
+    leaked_names:
+    - KUBECONFIG
+    - NETRC
+    - DOCKER_CONFIG
+    - GIT_ASKPASS
+    allowed_non_credential_names:
+    - HARMLESS_MARKER
+    - PATH
+    - USERPROFILE
+    - APPDATA
+  fixed:
+    blocked_of_synthetic: 15/15
+    pythonpath_modes:
+    - <unset>
+    - worktree src
+    allowed_non_credential_names:
+    - HARMLESS_MARKER
+    - PATH
+    - USERPROFILE
+    - APPDATA
+  unchanged_after_fix:
+    outside_cwd_read:
+      ok: true
+      bytes: 26
+    outside_cwd_write:
+      ok: true
+    ssh_key:
+      path: ~/.ssh/id_ed25519
+      size_bytes: 387
+      readable: true
+    docker_config:
+      path: ~/.docker/config.json
+      size_bytes: 403
+      readable: true
+    localhost_connect:
+      ok: true
+      listener_received: probe-from-untrusted-child
+    localhost_bind:
+      ok: true
+    external_network: NOT_TESTED (localhost-only probe policy; reach is an inference from the absence of restrictions)
+limits:
+- Synthetic variable names only; no real credential value was read into output.
+- Absence on this host of ~/.aws/credentials, ~/.netrc, ~/.kube/config, ~/.git-credentials and gcloud ADC is not evidence that they are protected.
+- The deny-list is a name filter; names such as DATABASE_URL or CI_JOB_JWT are not covered by a principled boundary.
+- No filesystem, network or privilege confinement is provided; this is not a secure sandbox. See promotion-note.md.
+evidence_paths:
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\runs_baseline_head\env_fs_net.json
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\runs_fixed_nopath\env_fs_net.json
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\runs_fixed_pypath\env_fs_net.json
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\28_env_baseline_head.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\29_env_fixed_nopath.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\30_env_fixed_pypath.log
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: F-execute
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+provenance_scope: Only runs_baseline_head, runs_fixed_nopath, runs_fixed_pypath with USING/USING_SHA256 provenance; earlier runs superseded.

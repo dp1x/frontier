@@ -1,0 +1,90 @@
+id: obs-2026-0075
+type: observation
+status: recorded
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: Recorded HPKE Base-mode oracle is a custom key schedule, not RFC 9180 section 4/5.1; 12 enumerated deviations against the exact normative
+  text.
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: phase3-team-B-hpke
+    model: null
+    tool: reading RFC 9180 primary text and replaying the recorded schedule
+  sources:
+  - evidence/graph-integration-2026-11-25/B-hpke/rfc9180.txt
+  - evidence/graph-integration-2026-11-25/B-hpke/rfc9180_excerpts.txt
+  - evidence/graph-integration-2026-11-25/B-hpke/replay_recorded_hpke.json
+  - evidence/graph-integration-2026-11-25/B-hpke/hpke.md
+  - evidence/graph-integration-2026-11-25/B-hpke/hpke-review.md
+  - knowledge/experiments/exp-2026-0024.yaml
+  - knowledge/observations/obs-2026-0032.yaml
+  - knowledge/reports/rpt-2026-0017.yaml
+  parent: null
+  generation: 0
+links:
+  experiments:
+  - exp-2026-0024
+  - exp-2026-0023
+  observations:
+  - obs-2026-0032
+  - obs-2026-0076
+  findings:
+  - fnd-2026-0008
+  reports:
+  - rpt-2026-0007
+  - rpt-2026-0008
+  - rpt-2026-0017
+  reviews:
+  - rev-2026-0029
+  reproducers:
+  - rpr-2026-0022
+supersedes:
+  corrects:
+  - exp-2026-0024
+  - obs-2026-0032
+  - rpt-2026-0017
+statement: "The HPKE Base-mode construction recorded in exp-2026-0024 and obs-2026-0032\nis not the key schedule in RFC 9180. Exact normative\
+  \ text used for the\ncomparison (RFC 9180 sections 4, 5, 5.1, 5.3, 7.2, 7.3):\n\n  LabeledExpand(prk, label, info, L):\n    labeled_info = concat(I2OSP(L,\
+  \ 2), \"HPKE-v1\", suite_id, label, info)\n  suite_id = concat(\"HPKE\", I2OSP(kem_id, 2), I2OSP(kdf_id, 2), I2OSP(aead_id, 2))\n  key_schedule_context\
+  \ = concat(mode, psk_id_hash, info_hash)\n  secret = LabeledExtract(shared_secret, \"secret\", psk)\n  exporter_secret = LabeledExpand(secret,\
+  \ \"exp\", key_schedule_context, Nh)\n  Context.Export(exporter_context, L) = LabeledExpand(self.exporter_secret, \"sec\", exporter_context,\
+  \ L)\n  mode_base = 0x00; 0x0001 = HKDF-SHA256 (Nh=32); 0x0002 = HKDF-SHA384 (Nh=48)\n\nRFC 9180 contains no label-length prefix and no info-length\
+  \ prefix in\nlabeled_info. The recorded construction uses a 16-byte \"KEM\"||0x647A||\n\"KDF\"||0x0002||\"AEAD\"||0x0001 suite_id, an empty\
+  \ psk_id_hash, no\ninfo_hash and no mode byte, an enc-prefixed 1,173-byte\nkey_schedule_context, Extract(zero, ss) in place of LabeledExtract,\n\
+  TLS-style label/info length prefixes, a second Extract for the\nexporter_secret, and export label \"exp\" instead of \"sec\". Applying the\n\
+  section 5.1 formula to the draft's 0x647A codepoint with HKDF-SHA256 and\nAES-128-GCM yields 48504b45647a00010001; RFC 9180 itself defines no\n\
+  X-Wing KEM.\n\nThe independent reviewer counted 11 tabulated deviations plus one\nunlisted consequence: declaring KDF 0x0002 fixes Nh=48 while\
+  \ the\nrecorded exporter_secret is 32 bytes. Total: 12 enumerated deviations.\nAnnotated input lengths in exp-2026-0024 are also wrong: measured\n\
+  info/aad/pt/exp_ctx are 37/20/54/13 bytes, not 32/18/52/14; the\nciphertext is 70 bytes. rpt-2026-0017 records the defect but repeats\n1,166\
+  \ bytes for the context; the actual inputs give 1,173.\n\nThis is an oracle defect in a historical experiment harness, not a\nstandards violation\
+  \ by a shipped implementation. No implementation is\nclaimed to violate RFC 9180 on the basis of this observation.\n"
+environment:
+  where: local
+  isolation: read-only comparison of preserved evidence; no repository edits
+  cwd: C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke
+  versions:
+    python: 3.11.15
+    cryptography: 50.0.1
+    go: 1.27.3
+    circl: v1.6.5
+evidence_paths:
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\rfc9180.txt
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\rfc9180_excerpts.txt
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\replay_recorded_hpke.json
+- C:\Users\Dhane\frontier-execution\2026-11-25\reports\hpke.md
+- C:\Users\Dhane\frontier-execution\2026-11-25\reviews\hpke-review.md
+stdout: 12 deviations verified against the fetched RFC text; see replay_recorded_hpke.json summary.
+stderr: null
+exit_code: null
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: B-hpke
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+deviation_count_note: 11 tabulated structural deviations plus one unlisted Nh consequence (declared KDF 0x0002 => Nh=48, recorded exporter_secret
+  32 bytes).
+circl_scope: Unmodified CIRCL HPKE ran 3/10 vectors; export comparison is against the recorded Python py_exporter, not a recorded circl_export.
+xwing_scope: Draft-11 Appendix C combiner KAT reproduction with CIRCL EncapsulateDerand; not draft-10 X-Wing-in-HPKE conformance.

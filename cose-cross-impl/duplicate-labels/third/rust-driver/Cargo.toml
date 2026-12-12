@@ -1,0 +1,11 @@
+[package]
+name = "coset-driver"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# Pinned to the exact crates.io release fetched into teams/B-cose/evidence.
+coset = "=0.4.2"
+ciborium = "=0.2.2"
+ed25519-dalek = "=2.1.1"

@@ -1,0 +1,41 @@
+{
+  "n_vectors": 3,
+  "rows": [
+    {
+      "id": "vec-00000001",
+      "circl_enc_equals_audit_enc": true,
+      "rfc_reproduces_circl_ct": true,
+      "rfc_reproduces_circl_export": true,
+      "circl_ct_equals_recorded_ct": false,
+      "circl_export_equals_recorded_export": false,
+      "circl_ct_hex": "4dde6148e2ad83b1b4859e36e1ea441b8807002fed48051324220ed9f0c4c6bb8f22147e9c282cb0a6bbce696e51577f5f04b9c83ef22894f142b47dad4c4ab94dd81ae0a9d5",
+      "recorded_ct_hex": "cedef1e3537245ed1245c3dd3bfe5f197e77276cbdfe08017f76c381c1c19d29472b62d125cc60131ed1ee46e3b75fe8915324a19d9e0c05135746d67053b45722741d8ce48a",
+      "circl_export_hex": "18c34123d5ff84c8832249892ae99066d64d872c4dcca85110c4ef6f67f88e83",
+      "recorded_export_hex": "fc7a1b15eb01fdb6e45d0fd3f3a8572ee3ef9484b677dd524d114c67042ab468"
+    },
+    {
+      "id": "vec-00000002",
+      "circl_enc_equals_audit_enc": true,
+      "rfc_reproduces_circl_ct": true,
+      "rfc_reproduces_circl_export": true,
+      "circl_ct_equals_recorded_ct": false,
+      "circl_export_equals_recorded_export": false,
+      "circl_ct_hex": "6922e0bac97095134178fcf025a3c59628937ecc6a73209fa0eb6ad54ae6c18ef98196cc3312047cab2d539a4f187bb030a67040bc6a1c0b9ec41f012adfabadbd16deec7f62",
+      "recorded_ct_hex": "920ad1a25cd59eadfdf47c4319179d260ba2fc0ed00e84c65d14d50684eaa12605c838a8e3e86e9305fa4e2d90338aaecda3701e0abbfb1153665000aad4e5be516729e89d50",
+      "circl_export_hex": "b1a5bbeb651258278256b0e8ef2d6af2fd13be70d3c6f031b9523a3a1889dc44",
+      "recorded_export_hex": "a94cf6a32b4d5152374acfb6995a9c287855ce1eb095559d51129e183f7938e7"
+    },
+    {
+      "id": "vec-00000003",
+      "circl_enc_equals_audit_enc": true,
+      "rfc_reproduces_circl_ct": true,
+      "rfc_reproduces_circl_export": true,
+      "circl_ct_equals_recorded_ct": false,
+      "circl_export_equals_recorded_export": false,
+      "circl_ct_hex": "7e503a862b722af9b803de7f29adfa14a7bdc096446d538b5e87d0eaa6e26a127b6baa3ea4726850a60de07d7ff5ce56e8eecd55be1e5097759361e884ed03ef5c0fe70ebdbf",
+      "recorded_ct_hex": "69e4915cc7c0250f00f433c41e6d4610c9dcb9e83348df56da5a8bf6b9b274e2f8c587d7ca7fe8e8ac581b4bdc8d467fb96c317c3444016693e4da80c41c23b3af603d1eab95",
+      "circl_export_hex": "9d0bae50c1d23fa8bd6ae6481a6f41e8521b2a5c568c304c142d7d6f16d9b135",
+      "recorded_export_hex": "3655978f293afdcf1f33bfdb1d5743c73f050f904cd77581dd3d09324e2d46a5"
+    }
+  ]
+}

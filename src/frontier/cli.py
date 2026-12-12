@@ -30,8 +30,8 @@ def _existing_ids(root: Path) -> list[str]:
     return ids
 
 
-def _cmd_validate(root: Path) -> int:
-    result = validate_repo(root)
+def _cmd_validate(root: Path, *, strict_schemas: bool = False) -> int:
+    result = validate_repo(root, strict_schemas=strict_schemas)
     for warning in result.warnings:
         print(f"warning: {warning}")
     if result.ok:
@@ -65,8 +65,13 @@ def main(argv: list[str] | None = None) -> int:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     subparsers.add_parser("status", parents=[common], help="human-facing status report")
-    subparsers.add_parser(
+    validate_parser = subparsers.add_parser(
         "validate", parents=[common], help="validate the repository research state"
+    )
+    validate_parser.add_argument(
+        "--strict-schemas",
+        action="store_true",
+        help="fail on every JSON Schema error; ignore localdocs/schema-compat.yaml",
     )
     next_parser = subparsers.add_parser(
         "next-id", parents=[common], help="allocate the next artifact id"
@@ -81,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
         print(collect_status(root)["markdown"])
         return 0
     if args.command == "validate":
-        return _cmd_validate(root)
+        return _cmd_validate(root, strict_schemas=args.strict_schemas)
     if args.command == "next-id":
         return _cmd_next_id(root, args.artifact_type, args.year)
     parser.error(f"unknown command: {args.command}")

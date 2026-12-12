@@ -1,0 +1,154 @@
+{
+  "appendix_c": {
+    "n_vectors": 3,
+    "rows": [
+      {
+        "vector": 0,
+        "field_lengths": {
+          "seed": 32,
+          "sk": 32,
+          "pk": 1216,
+          "eseed": 64,
+          "ct": 1120,
+          "ss": 32
+        },
+        "pk_equals_pkM_pkX": true,
+        "ss_recomputed_equals_published": true,
+        "status": "PASS"
+      },
+      {
+        "vector": 1,
+        "field_lengths": {
+          "seed": 32,
+          "sk": 32,
+          "pk": 1216,
+          "eseed": 64,
+          "ct": 1120,
+          "ss": 32
+        },
+        "pk_equals_pkM_pkX": true,
+        "ss_recomputed_equals_published": true,
+        "status": "PASS"
+      },
+      {
+        "vector": 2,
+        "field_lengths": {
+          "seed": 32,
+          "sk": 32,
+          "pk": 1216,
+          "eseed": 64,
+          "ct": 1120,
+          "ss": 32
+        },
+        "pk_equals_pkM_pkX": true,
+        "ss_recomputed_equals_published": true,
+        "status": "PASS"
+      }
+    ]
+  },
+  "recorded_vectors": {
+    "n_vectors": 10,
+    "rows": [
+      {
+        "id": "vec-00000001",
+        "pk_x_matches_recorded": true,
+        "ct_x_matches_recorded": true,
+        "ct_x_equals_x25519_eseed": true,
+        "ss_x_matches_recorded": true,
+        "ss_m_matches_recorded": true,
+        "ss_recomputed_equals_recorded": true,
+        "status": "PASS"
+      },
+      {
+        "id": "vec-00000002",
+        "pk_x_matches_recorded": true,
+        "ct_x_matches_recorded": true,
+        "ct_x_equals_x25519_eseed": true,
+        "ss_x_matches_recorded": true,
+        "ss_m_matches_recorded": true,
+        "ss_recomputed_equals_recorded": true,
+        "status": "PASS"
+      },
+      {
+        "id": "vec-00000003",
+        "pk_x_matches_recorded": true,
+        "ct_x_matches_recorded": true,
+        "ct_x_equals_x25519_eseed": true,
+        "ss_x_matches_recorded": true,
+        "ss_m_matches_recorded": true,
+        "ss_recomputed_equals_recorded": true,
+        "status": "PASS"
+      },
+      {
+        "id": "vec-00000004",
+        "pk_x_matches_recorded": true,
+        "ct_x_matches_recorded": true,
+        "ct_x_equals_x25519_eseed": true,
+        "ss_x_matches_recorded": true,
+        "ss_m_matches_recorded": true,
+        "ss_recomputed_equals_recorded": true,
+        "status": "PASS"
+      },
+      {
+        "id": "vec-00000005",
+        "pk_x_matches_recorded": true,
+        "ct_x_matches_recorded": true,
+        "ct_x_equals_x25519_eseed": true,
+        "ss_x_matches_recorded": true,
+        "ss_m_matches_recorded": true,
+        "ss_recomputed_equals_recorded": true,
+        "status": "PASS"
+      },
+      {
+        "id": "vec-00000006",
+        "pk_x_matches_recorded": true,
+        "ct_x_matches_recorded": true,
+        "ct_x_equals_x25519_eseed": true,
+        "ss_x_matches_recorded": true,
+        "ss_m_matches_recorded": true,
+        "ss_recomputed_equals_recorded": true,
+        "status": "PASS"
+      },
+      {
+        "id": "vec-00000007",
+        "pk_x_matches_recorded": true,
+        "ct_x_matches_recorded": true,
+        "ct_x_equals_x25519_eseed": true,
+        "ss_x_matches_recorded": true,
+        "ss_m_matches_recorded": true,
+        "ss_recomputed_equals_recorded": true,
+        "status": "PASS"
+      },
+      {
+        "id": "vec-00000008",
+        "pk_x_matches_recorded": true,
+        "ct_x_matches_recorded": true,
+        "ct_x_equals_x25519_eseed": true,
+        "ss_x_matches_recorded": true,
+        "ss_m_matches_recorded": true,
+        "ss_recomputed_equals_recorded": true,
+        "status": "PASS"
+      },
+      {
+        "id": "vec-00000009",
+        "pk_x_matches_recorded": true,
+        "ct_x_matches_recorded": true,
+        "ct_x_equals_x25519_eseed": true,
+        "ss_x_matches_recorded": true,
+        "ss_m_matches_recorded": true,
+        "ss_recomputed_equals_recorded": true,
+        "status": "PASS"
+      },
+      {
+        "id": "vec-00000010",
+        "pk_x_matches_recorded": true,
+        "ct_x_matches_recorded": true,
+        "ct_x_equals_x25519_eseed": true,
+        "ss_x_matches_recorded": true,
+        "ss_m_matches_recorded": true,
+        "ss_recomputed_equals_recorded": true,
+        "status": "PASS"
+      }
+    ]
+  }
+}

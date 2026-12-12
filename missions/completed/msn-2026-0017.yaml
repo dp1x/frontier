@@ -33,7 +33,6 @@ why_the_verified_state_is_withdrawn: >
   Two further missions (msn-2026-0018, msn-2026-0019) descend from this one and
   inherited the same dead authority. They are superseded on the same grounds.
 summary: "CBOR (RFC 8949) §4.2 cross-implementation conformance matrix — cohort expansion. Build on the msn-2026-0015/0016 cleanroom oracle + vector generator + matrix runner framework by adding three lineage-independent implementations: Rust ciborium (Well-Typed/RustCrypto lineage), Haskell cborg (Well-Typed academic lineage), and JavaScript cbor-x (dentsu-dev lineage). Determine implementation lineage, upstream ancestry, authorship overlaps, shared test-vector provenance, shared generated fixtures, and specification lineage for every cohort member before interpreting cross-implementation results. Re-run the full 8-axis adversarial vector matrix (111 vectors × canonical+default modes) across all four implementations. Validate the research instrument (generator, serializer, cleanroom oracle, adapters, runner, comparator, canonicalization logic, mutation logic, expected-value construction) using RFC 8949 Appendix C material, published reference vectors, independent round-trip invariants, and positive/negative controls. Investigate every disagreement; classify each as implementation bug, specification ambiguity, documented mode difference, unsupported feature, or oracle/instrument problem. Promote fnd-2026-0013 if the expanded cohort confirms the canonical-mode byte-exact match across independent lineages; preserve unsupported/incomparable cells honestly."
-epistemic_status: hypothesis
 provenance:
   created_by:
     kind: model-agent
@@ -212,7 +211,7 @@ follow_ups:
   - "Opportunity scan after terminalization for next mission domain."
 notes_path: knowledge/notes/msn-2026-0017.md
 blocked_reason: null
-terminal_reason: |
+terminal_reason_original_2026_08_31: |
   Mission terminalized as verified. 3-lineage canonical-mode byte-exact
   agreement established:
 

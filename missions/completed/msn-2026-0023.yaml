@@ -109,7 +109,6 @@ artifacts:
   - crypto/png-critical-chunk/harness/libspng_decode.c
 notes_path: knowledge/notes/msn-2026-0023.md
 blocked_reason: null
-terminal_reason: null
 
 what_is_established_so_far:
   normative: >

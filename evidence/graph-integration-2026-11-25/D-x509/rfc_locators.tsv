@@ -1,0 +1,14 @@
+section	lf_line_start	lf_line_end	page	byte_start	byte_end	opening	closing
+6.1 self-issued definition	4100	4107	74	186521	187034	A certificate is self-issued if the same DN appears in the subject	not counted when evaluating path length or name constraints.
+6.1 step (3) excludes the final certificate	4109	4114	74	187039	187413	This section presents the algorithm in four basic steps: (1)	Step (3) is performed for all certificates in the path except the final certificate.
+6.1 trust anchor is not a path member	4074	4076	73	185337	185510	When the trust anchor is provided in the form of a self-signed certificate	is not included as part of the prospective certification path.
+6.1.1 (k) max_path_length initialisation	4431	4435	80	200110	200398	max_path_length:  this integer is initialized to n	field within the basic constraints extension of a CA certificate.
+6.1.4 (l) decrement	4836	4838	87	218734	218885	(l)  If the certificate was not self-issued, verify that	max_path_length by 1.
+6.1.4 (m) clamp	4840	4842	87	218893	219059	(m)  If pathLenConstraint is present in the certificate and is	of pathLenConstraint.
+6.1 equivalence obligation	3997	4000	72	181677	181837	A conforming implementation MUST include an X.509 path processing procedure	functionally equivalent to the external behavior of this algorithm.
+6 preamble same results	219	222	4	12178	12358	These procedures are based upon the ISO/IEC/ITU-T definition.	required to use the specified procedures.
+6 preamble constraints clause	3965	3968	71	180568	180720	The algorithm requires the public key of the CA, the CA's name	constraints upon the set of paths that may be validated using this key.
+6.2 MAY augment	4995	5004	90	225273	225932	An implementation MAY augment the algorithm presented in Section 6.1	defines the minimum conditions for a path to be considered valid.
+6.2 anchor extensions free to process	5018	5019	90	226751	226887	Implementations that use self-signed certificates to specify trust	anchor information are free to process or ignore such information.
+4.2.1.9 non-self-issued intermediates	2162	2168	39	99880	100268	In this case, it gives the maximum number of non-self-issued	but it can be a CA certificate.)
+4.2.1.9 absent field	2171	2172	39	100500	100564	Where pathLenConstraint does not appear, no limit is imposed.	Where pathLenConstraint does not appear, no limit is imposed.

@@ -1,0 +1,1850 @@
+diff --git a/crypto/x509-pathlen/minimal_matrix.py b/crypto/x509-pathlen/minimal_matrix.py
+index 1f9db67..f7ef3b7 100644
+--- a/crypto/x509-pathlen/minimal_matrix.py
++++ b/crypto/x509-pathlen/minimal_matrix.py
+@@ -104,10 +104,12 @@ def run_certvalidator(anchor, path_certs, at_time):
+     try:
+         ctx = _CVContext(trust_roots=[anchor.cert_asn1], moment=at_time,
+                          allow_fetching=False)
+-        # ValidationPath(anchor) PREPENDS the anchor, so the anchor ends up at
+-        # the END of the list.  Appending the chain in anchor-first order then
+-        # yields anchor, cert1, cert2, ... which is the order certvalidator's
+-        # validate.py expects: it walks from the trust anchor at index 0.
++        # ValidationPath(anchor) PREPENDS the anchor, so it ends up at index 0.
++        # Appending the chain in anchor-first order then yields anchor, cert1,
++        # cert2, ... which is the order certvalidator's validate.py expects: it
++        # walks from the trust anchor at index 0.  (An earlier version of this
++        # comment said "END of the list"; prepend inserts at position 0, and the
++        # code was right while the comment was not.)
+         path = _CVPath(anchor.cert_asn1)
+         for c in path_certs:
+             path.append(c.cert_asn1)
+@@ -224,6 +226,12 @@ def main() -> int:
+             indent=2,
+         ),
+         encoding="utf-8",
++        # LF regardless of platform.  ``write_text`` defaults to os.linesep
++        # translation, so regenerating this file on Windows rewrote every line
++        # and produced a whole-file diff against the committed copy even when
++        # every verdict was identical -- measured on 2026-11-25, where the
++        # regenerated matrix was JSON-identical and byte-different.
++        newline="\n",
+     )
+ 
+     print(f"{'case':<14} {'H1':<7} {'H2':<7} {'disc':<5} {'crypto':<9} "
+diff --git a/crypto/x509-pathlen/minimal_oracle.py b/crypto/x509-pathlen/minimal_oracle.py
+index 55632f1..e14cfad 100644
+--- a/crypto/x509-pathlen/minimal_oracle.py
++++ b/crypto/x509-pathlen/minimal_oracle.py
+@@ -194,7 +194,14 @@ def walk(path: list[Node]) -> Outcome:
+         # --- step (m): NOT guarded on self-issued --------------------------
+         clamped = False
+         after_m = after_l
+-        note_m = "(m) absent: no pathLenConstraint"
++        # "Present but not binding" is not "absent".  An earlier version of this
++        # note reported every no-op clamp as "(m) absent: no pathLenConstraint",
++        # which was measured on B2_si_pl1 -- a certificate that carries
++        # pathLenConstraint=1 and whose budget is already 1.  That is the exact
++        # conflation of absent / present-but-inert that the corpus is built to
++        # keep apart, so the two states get different labels.
++        note_m = ("(m) present, not binding" if node.pathlen is not None
++                  else "(m) absent: no pathLenConstraint")
+         if node.pathlen is not None and node.pathlen < after_l:
+             after_m = node.pathlen
+             clamped = True
+diff --git a/tests/test_x509_minimal_corpus.py b/tests/test_x509_minimal_corpus.py
+index 9b37a19..935b5c8 100644
+--- a/tests/test_x509_minimal_corpus.py
++++ b/tests/test_x509_minimal_corpus.py
+@@ -256,11 +256,31 @@ def test_self_issued_skips_the_decrement_but_still_clamps(corpus):
+     assert si_frame.final_max_path_length == si_frame.pathlen
+ 
+ 
++def test_a_present_but_non_binding_constraint_is_not_labelled_absent(corpus):
++    """A no-op clamp must not be reported as an absent pathLenConstraint.
++
++    B2's self-issued certificate carries pathLenConstraint=1 and the budget
++    entering it is already 1, so step (m) changes nothing. The trace used to
++    label that "(m) absent: no pathLenConstraint", which conflates the two
++    states this corpus exists to separate: a reviewer reading the trace would
++    conclude the field was missing from a certificate that has it.
++    """
++    _, certs, _ = corpus
++    frames = walk(_nodes(certs, ("b_anc", "B_pred", "B_si", "B_d_si", "B_ee_si"))).frames
++    si_frame = next(f for f in frames if f.label == "B_si")
++
++    assert si_frame.pathlen == 1
++    assert si_frame.clamped is False
++    assert "absent" not in si_frame.note
++    assert "not binding" in si_frame.note
++
++
+ def test_the_final_certificate_is_never_touched(corpus):
+     """RFC 5280 6.1 restricts step (3) to certificates 1..n-1.
+ 
+     The final certificate contributes nothing: not a decrement, not a clamp.
+     """
++
+     _, certs, _ = corpus
+     outcome = walk(_nodes(certs, ("c_anc", "C_si", "C_d_si", "C_ee_si")))
+     final = outcome.frames[-1]
+diff --git a/crypto/x509-pathlen/impl_drivers.py b/crypto/x509-pathlen/impl_drivers.py
+new file mode 100644
+index 0000000..676874f
+--- /dev/null
++++ b/crypto/x509-pathlen/impl_drivers.py
+@@ -0,0 +1,450 @@
++"""Shared drivers for the four validation cores used by the pathLen matrix.
++
++The inherited adapters (`adapter_webpki.py`, `adapter_certvalidator.py`) each
++embed their own driver.  Adding two more cores that way would have produced four
++slightly different call conventions and four slightly different reason
++classifiers, which is how a matrix stops being comparable.  This module holds
++one driver per core and one classifier per core, and every runner imports them.
++
++Cores and what they actually are:
++
++  cryptography  pyca/cryptography 50.0.1's in-tree Rust crate
++                (cryptography-x509-verification 0.50.1).  Driven through
++                ``build_server_verifier``, so the target must carry a
++                subjectAltName and must not assert keyCertSign; those are
++                server-policy obligations, not path-length rules, and cells
++                rejected for them are classified as such rather than being
++                read as path-length results.
++  certvalidator wbond/certvalidator 0.11.1, a pure-Python transcription of
++                RFC 5280 6.1.  ``validate_path`` only -- the TLS hostname layer
++                is deliberately not consulted.
++  openssl       the ``openssl verify`` CLI.  Configuration matters here: the
++                default policy and ``-x509_strict`` are different code paths,
++                so both are measured and reported separately.
++  go            Go's ``crypto/x509`` via a small stdlib-only program
++                (``go_verify.go``).  ``ExtKeyUsageAny`` and no DNSName, so the
++                result is the path check rather than a TLS policy check.
++
++Every driver returns ``(verdict, detail)`` where ``verdict`` is ``ACCEPT``,
++``REJECT``, ``NOT_RUN`` or ``BLOCKED``, and the caller derives the reason class
++with the matching classifier.  A driver never decides a reason class itself: the
++class is a property of the message, and keeping the two apart is what lets a
++reviewer re-classify the recorded text.
++"""
++
++from __future__ import annotations
++
++import json
++import os
++import re
++import shutil
++import subprocess
++import tempfile
++from datetime import datetime
++from pathlib import Path
++
++DETAIL_CAP = 400
++
++# ---------------------------------------------------------------------------
++# Reason classes
++# ---------------------------------------------------------------------------
++#
++# Only `path_len` is admissible as path-length evidence.  The remaining classes
++# exist so that an inadmissible cell can be *named* as a different rejection
++# instead of being reported as an unexplained one.
++
++PATH_LEN = "path_len"
++SIGNATURE = "signature"
++KEY_USAGE = "key_usage"
++CA_STATUS = "ca_status"
++NAME = "name"
++POLICY = "policy"
++VALIDITY = "validity"
++TRUST_ANCHOR = "trust_anchor"
++OTHER = "other"
++
++#: OpenSSL `openssl verify` error codes, from `openssl verify -help` and the
++#: X509_V_ERR_* enumeration.  Recorded numerically as well as textually because
++#: the text is localised in some builds.
++OPENSSL_CODES = {
++    2: "unable to get issuer certificate",
++    7: "certificate signature failure",
++    9: "certificate is not yet valid",
++    10: "certificate has expired",
++    18: "self-signed certificate",
++    19: "self-signed certificate in certificate chain",
++    20: "unable to get local issuer certificate",
++    21: "unable to verify the first certificate",
++    22: "certificate chain too long",
++    23: "certificate revoked",
++    24: "invalid CA certificate",
++    25: "path length constraint exceeded",
++    26: "unsupported certificate purpose",
++    32: "subject key identifier mismatch",
++    34: "unhandled critical extension",
++    35: "key usage does not include certificate signing",
++    37: "invalid non-critical extension",
++}
++
++_CODE_CLASS = {
++    7: SIGNATURE,
++    24: CA_STATUS,
++    25: PATH_LEN,
++    26: POLICY,
++    35: KEY_USAGE,
++    34: OTHER,
++    37: OTHER,
++    2: TRUST_ANCHOR,
++    20: TRUST_ANCHOR,
++    21: TRUST_ANCHOR,
++    19: TRUST_ANCHOR,
++    9: VALIDITY,
++    10: VALIDITY,
++}
++
++
++def _low(text: str) -> str:
++    return " ".join(text.split()).lower()
++
++
++def classify_pyca(detail: str) -> str:
++    low = _low(detail)
++    if "path length" in low or "pathlen" in low:
++        return PATH_LEN
++    if "signature" in low:
++        return SIGNATURE
++    if "keyusage" in low or "key_cert_sign" in low or "keycertsign" in low:
++        return KEY_USAGE
++    if "subjectaltname" in low or "subject alt" in low:
++        return NAME
++    if "eku" in low or "extended key usage" in low:
++        return POLICY
++    if "basic" in low and "constraint" in low:
++        return CA_STATUS
++    if "expired" in low or "not yet valid" in low or "validity" in low:
++        return VALIDITY
++    if "unknown authority" in low or "unknown issuer" in low:
++        return TRUST_ANCHOR
++    return OTHER
++
++
++def classify_certvalidator(detail: str) -> str:
++    low = _low(detail)
++    if "path length" in low or "pathlen" in low:
++        return PATH_LEN
++    if "self-issued" in low or "self_issued" in low:
++        return OTHER
++    if "signature" in low:
++        return SIGNATURE
++    if "key usage" in low or "key_usage" in low or "keycertsign" in low:
++        return KEY_USAGE
++    if "not a ca" in low or "basic constraints" in low or "not ca" in low:
++        return CA_STATUS
++    if "hostname" in low or "subjectaltname" in low or "common name" in low:
++        return NAME
++    if "not valid for" in low or "expired" in low or "not yet valid" in low:
++        return VALIDITY
++    if "unable to get local issuer" in low or "unknown" in low and "issuer" in low:
++        return TRUST_ANCHOR
++    return OTHER
++
++
++_OPENSSL_ERR = re.compile(r"error (\d+) at (\d+) depth lookup: (.*)")
++
++
++def classify_openssl(detail: str) -> str:
++    """Classify from the numeric code, falling back to the message text.
++
++    The numeric code is the primary signal: OpenSSL's prose is stable in the
++    English build but the code is the API contract.
++    """
++    match = _OPENSSL_ERR.search(detail)
++    if match:
++        code = int(match.group(1))
++        if code in _CODE_CLASS:
++            return _CODE_CLASS[code]
++        return OTHER
++    low = _low(detail)
++    if "path length" in low:
++        return PATH_LEN
++    if "signature" in low:
++        return SIGNATURE
++    return OTHER
++
++
++def classify_go(detail: str) -> str:
++    low = _low(detail)
++    if "too many intermediates for path length constraint" in low:
++        return PATH_LEN
++    if "invalid signature" in low or "signature algorithm" in low:
++        return SIGNATURE
++    if "not authorized to sign other certificates" in low:
++        return KEY_USAGE
++    if "certificate signed by unknown authority" in low:
++        return TRUST_ANCHOR
++    if "incompatible key usage" in low:
++        return POLICY
++    if "expired or is not yet valid" in low:
++        return VALIDITY
++    if "is a ca certificate" in low:
++        return OTHER
++    return OTHER
++
++
++# ---------------------------------------------------------------------------
++# cryptography (pyca, in-tree Rust core)
++# ---------------------------------------------------------------------------
++
++
++def run_cryptography(anchor_der: bytes, chain_ders: list[bytes],
++                     at_time: datetime) -> tuple[str, str]:
++    from cryptography import x509
++    from cryptography.x509.verification import DNSName, PolicyBuilder, Store
++
++    try:
++        anchor = x509.load_der_x509_certificate(anchor_der)
++        chain = [x509.load_der_x509_certificate(d) for d in chain_ders]
++        policy = (PolicyBuilder().store(Store([anchor])).time(at_time)
++                  .build_server_verifier(DNSName("example.invalid")))
++        policy.verify(chain[-1], chain[:-1])
++        return "ACCEPT", ""
++    except Exception as exc:  # noqa: BLE001 - the message IS the observation
++        return "REJECT", " ".join(str(exc).split())[:DETAIL_CAP]
++
++
++# ---------------------------------------------------------------------------
++# certvalidator (wbond, pure Python)
++# ---------------------------------------------------------------------------
++
++
++def run_certvalidator(anchor_der: bytes, chain_ders: list[bytes],
++                      at_time: datetime) -> tuple[str, str]:
++    """certvalidator's SINGLE-PATH validator, applied to the path given.
++
++    ``validate_path`` walks the ``ValidationPath`` it is handed, in order, and
++    checks each certificate's signature against the previous certificate
++    (``validate.py:299-301``).  The caller therefore supplies the path, and the
++    caller's order is the path order: a reversed list is not a certification
++    path and will be rejected for a signature reason.  That is a precondition,
++    not a behaviour of certvalidator -- see :func:`run_certvalidator_builder`
++    for the component that builds paths itself.
++    """
++    try:
++        from asn1crypto import x509 as asn1_x509
++        from certvalidator import validate_path as cv_validate_path
++        from certvalidator.context import ValidationContext
++        from certvalidator.path import ValidationPath
++    except ImportError as exc:  # pragma: no cover - reported, not hidden
++        return "NOT_RUN", f"certvalidator import failed: {exc}"
++
++    try:
++        anchor = asn1_x509.Certificate.load(anchor_der)
++        ctx = ValidationContext(trust_roots=[anchor], moment=at_time,
++                                allow_fetching=False)
++        # ValidationPath(anchor) prepends the anchor, so it sits at index 0;
++        # appending the chain in anchor-first order then yields anchor, cert1, ...
++        # which is the order certvalidator's validate.py walks.
++        path = ValidationPath(anchor)
++        for der in chain_ders:
++            path.append(asn1_x509.Certificate.load(der))
++        cv_validate_path(ctx, path)
++        return "ACCEPT", ""
++    except Exception as exc:  # noqa: BLE001
++        return "REJECT", " ".join(str(exc).split())[:DETAIL_CAP]
++
++
++def run_certvalidator_builder(anchor_der: bytes, chain_ders: list[bytes],
++                              at_time: datetime) -> tuple[str, str]:
++    """certvalidator's PATH BUILDER, given an unordered set of intermediates.
++
++    ``CertificateValidator`` calls ``certificate_registry.build_paths()`` with an
++    *unordered* intermediate list and validates every candidate path it builds,
++    preferring a non-signature exception when all of them fail
++    (``certvalidator/__init__.py:96-138``).  This is the component an
++    order-sensitivity claim is about; ``validate_path`` is not, because it never
++    builds anything.
++
++    ``validate_usage(set())`` still runs ``_validate_path()`` first and then a
++    usage check with no required usages, so the verdict is the path verdict.
++    """
++    try:
++        from asn1crypto import x509 as asn1_x509
++        from certvalidator import CertificateValidator
++        from certvalidator.context import ValidationContext
++    except ImportError as exc:  # pragma: no cover - reported, not hidden
++        return "NOT_RUN", f"certvalidator import failed: {exc}"
++
++    try:
++        anchor = asn1_x509.Certificate.load(anchor_der)
++        ctx = ValidationContext(trust_roots=[anchor], moment=at_time,
++                                allow_fetching=False)
++        intermediates = [asn1_x509.Certificate.load(d) for d in chain_ders[:-1]]
++        leaf = asn1_x509.Certificate.load(chain_ders[-1])
++        CertificateValidator(leaf, intermediate_certs=intermediates,
++                             validation_context=ctx).validate_usage(set())
++        return "ACCEPT", ""
++    except Exception as exc:  # noqa: BLE001
++        return "REJECT", " ".join(str(exc).split())[:DETAIL_CAP]
++
++
++# ---------------------------------------------------------------------------
++# OpenSSL CLI
++# ---------------------------------------------------------------------------
++
++
++def openssl_available() -> tuple[bool, str]:
++    exe = shutil.which("openssl")
++    if not exe:
++        return False, "openssl not on PATH"
++    try:
++        out = subprocess.run([exe, "version"], capture_output=True, text=True,
++                             timeout=30)
++        return True, out.stdout.strip() or out.stderr.strip()
++    except Exception as exc:  # noqa: BLE001
++        return False, f"openssl version failed: {exc}"
++
++
++def run_openssl(workdir: Path, anchor_der: bytes, chain_ders: list[bytes],
++                at_time: datetime, strict: bool = False) -> tuple[str, str, str]:
++    """Verify one chain with the ``openssl verify`` CLI.
++
++    ``-purpose any`` removes the TLS-purpose check, which is not the rule under
++    test.  ``-no-CApath``/``-no-CAstore`` keep the ambient trust store out of
++    the result, so the only trust input is the case's own anchor.
++    """
++    exe = shutil.which("openssl")
++    if not exe:
++        return "NOT_RUN", "openssl not on PATH", ""
++    workdir.mkdir(parents=True, exist_ok=True)
++    anchor_pem = workdir / "anchor.pem"
++    anchor_pem.write_bytes(_pem(anchor_der))
++    inter_pem = workdir / "intermediates.pem"
++    inter_pem.write_bytes(b"".join(_pem(d) for d in chain_ders[:-1]))
++    leaf_pem = workdir / "leaf.pem"
++    leaf_pem.write_bytes(_pem(chain_ders[-1]))
++
++    cmd = [exe, "verify", "-CAfile", str(anchor_pem),
++           "-untrusted", str(inter_pem),
++           "-attime", str(int(at_time.timestamp())),
++           "-purpose", "any", "-no-CApath", "-no-CAstore"]
++    if strict:
++        cmd.append("-x509_strict")
++    cmd.append(str(leaf_pem))
++
++    try:
++        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
++    except Exception as exc:  # noqa: BLE001
++        return "BLOCKED", f"openssl verify failed to run: {exc}", " ".join(cmd)
++
++    text = " ".join((proc.stdout + " " + proc.stderr).split())
++    verdict = "ACCEPT" if proc.returncode == 0 else "REJECT"
++    return verdict, f"exit={proc.returncode} {text}"[:DETAIL_CAP], " ".join(cmd)
++
++
++def _pem(der: bytes) -> bytes:
++    import base64
++
++    body = base64.encodebytes(der).replace(b"\n", b"")
++    lines = [body[i:i + 64] for i in range(0, len(body), 64)]
++    return (b"-----BEGIN CERTIFICATE-----\n" + b"\n".join(lines)
++            + b"\n-----END CERTIFICATE-----\n")
++
++
++# ---------------------------------------------------------------------------
++# Go crypto/x509
++# ---------------------------------------------------------------------------
++
++
++def go_available() -> tuple[bool, str]:
++    exe = shutil.which("go")
++    if not exe:
++        return False, "go not on PATH"
++    try:
++        out = subprocess.run([exe, "version"], capture_output=True, text=True,
++                             timeout=60)
++        return True, out.stdout.strip() or out.stderr.strip()
++    except Exception as exc:  # noqa: BLE001
++        return False, f"go version failed: {exc}"
++
++
++def run_go_batch(cases: list[dict], go_src: Path,
++                 at_time: datetime) -> tuple[dict[str, tuple[str, str]], str]:
++    """Run every case through one invocation of the Go verifier.
++
++    ``cases`` is a list of ``{"id", "anchor_der", "chain_ders"}``.  The batch
++    shape is deliberate: compiling and starting one Go program per case would
++    add a minute of wall clock for no additional information.
++    """
++    exe = shutil.which("go")
++    if not exe:
++        return {c["id"]: ("NOT_RUN", "go not on PATH") for c in cases}, ""
++
++    workdir = Path(tempfile.mkdtemp(prefix="x509-go-"))
++    try:
++        spec = {"verify_time": at_time.isoformat(), "cases": []}
++        for case in cases:
++            names = []
++            anchor_name = f"{case['id']}__anchor.der"
++            (workdir / anchor_name).write_bytes(case["anchor_der"])
++            chain_names = []
++            for index, der in enumerate(case["chain_ders"]):
++                name = f"{case['id']}__c{index}.der"
++                (workdir / name).write_bytes(der)
++                chain_names.append(name)
++            names.extend(chain_names)
++            spec["cases"].append({"id": case["id"], "anchor": anchor_name,
++                                  "path": chain_names})
++        spec_path = workdir / "spec.json"
++        spec_path.write_text(json.dumps(spec), encoding="utf-8")
++
++        proc = subprocess.run([exe, "run", str(go_src), str(spec_path),
++                               str(workdir)],
++                              capture_output=True, text=True, timeout=300)
++        if proc.returncode != 0:
++            detail = " ".join((proc.stdout + " " + proc.stderr).split())[:DETAIL_CAP]
++            return ({c["id"]: ("BLOCKED", f"go run failed: {detail}")
++                     for c in cases}, " ".join(proc.args))
++        results: dict[str, tuple[str, str]] = {}
++        for line in proc.stdout.splitlines():
++            line = line.strip()
++            if not line:
++                continue
++            row = json.loads(line)
++            detail = row.get("error", "")
++            if row.get("reason"):
++                detail = f"{detail} [{row['reason']}]"
++            if row.get("cert_cn"):
++                digest = (row.get("cert_sha256") or "")[:16]
++                detail = f"{detail} cert={row['cert_cn']}#{digest}"
++            results[row["id"]] = (row["verdict"], " ".join(detail.split())[:DETAIL_CAP])
++        for case in cases:
++            results.setdefault(case["id"], ("BLOCKED", "no output from go verifier"))
++        return results, " ".join(proc.args)
++    finally:
++        shutil.rmtree(workdir, ignore_errors=True)
++
++
++def tool_version(cmd: str) -> str:
++    exe = shutil.which(cmd)
++    if not exe:
++        return f"{cmd}: not found"
++    try:
++        out = subprocess.run([exe, "version"], capture_output=True, text=True,
++                             timeout=60)
++        return " ".join((out.stdout + out.stderr).split())[:200]
++    except Exception as exc:  # noqa: BLE001
++        return f"{cmd}: version failed: {exc}"
++
++
++def env_fingerprint() -> dict:
++    import platform
++    import sys
++
++    return {
++        "python": sys.version.split()[0],
++        "platform": platform.platform(),
++        "openssl_cli": tool_version("openssl"),
++        "go": tool_version("go"),
++        "goos": os.environ.get("GOOS", ""),
++        "goarch": os.environ.get("GOARCH", ""),
++    }
+diff --git a/crypto/x509-pathlen/adapter_external.py b/crypto/x509-pathlen/adapter_external.py
+new file mode 100644
+index 0000000..fbeed71
+--- /dev/null
++++ b/crypto/x509-pathlen/adapter_external.py
+@@ -0,0 +1,118 @@
++"""Run the 20-case corpus through OpenSSL and Go, alongside the two cores.
++
++Why this adapter exists
++-----------------------
++`fnd-2026-0016` is scoped to the two cores that had been executed
++(pyca/cryptography and certvalidator) and states explicitly that OpenSSL and Go
++were NOT measured.  A scope statement that says "unmeasured" is honest but it
++leaves the classification resting on two cores, so the cheap remaining step is
++to measure the two most widely deployed cores that are available offline.
++
++Two OpenSSL configurations are recorded separately, because they are different
++code paths and a configuration effect must not be reported as an implementation
++difference:
++
++  openssl-default   ``openssl verify`` with its default policy
++  openssl-strict    the same plus ``-x509_strict``
++
++The oracle column is the Frontier oracle's verdict for the same case, read from
++``oracle.json``.  It is a comparison column, never an input to the verdict.
++
++Usage::
++
++    python crypto/x509-pathlen/adapter_external.py <corpus-dir>
++"""
++
++from __future__ import annotations
++
++import json
++import sys
++from datetime import datetime
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++
++import impl_drivers as drv  # noqa: E402
++
++
++def main() -> int:
++    root = Path(sys.argv[1]) if len(sys.argv) > 1 else None
++    if root is None or not (root / "manifest.json").is_file():
++        print("usage: adapter_external.py <corpus-dir>  (needs manifest.json)",
++              file=sys.stderr)
++        return 2
++
++    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
++    oracle = {c["id"]: c for c in
++              json.loads((root / "oracle.json").read_text(encoding="utf-8"))}
++    at_time = datetime.fromisoformat(manifest["verify_time"])
++    certs = {p.stem: p.read_bytes() for p in (root / "certs").glob("*.der")}
++
++    go_cases = [{"id": c["id"], "anchor_der": certs[c["anchor"]],
++                 "chain_ders": [certs[label] for label in c["path"]]}
++                for c in manifest["cases"]]
++    go_results, go_cmd = drv.run_go_batch(go_cases, HERE / "go_verify.go", at_time)
++
++    rows = ["case_id\timpl\tconfig\tverdict\treason_class\tdetail\toracle"]
++    commands = [f"go: {go_cmd}"]
++    for case in manifest["cases"]:
++        cid = case["id"]
++        anchor_der = certs[case["anchor"]]
++        chain_ders = [certs[label] for label in case["path"]]
++        expected = "ACCEPT" if oracle[cid]["accepted"] else "REJECT"
++
++        for strict in (False, True):
++            verdict, detail, cmd = drv.run_openssl(
++                root / "openssl_work" / cid, anchor_der, chain_ders, at_time,
++                strict=strict)
++            commands.append(f"{cid} {'strict' if strict else 'default'}: {cmd}")
++            cls = drv.classify_openssl(detail) if verdict == "REJECT" else "-"
++            rows.append("\t".join([cid, "openssl", "strict" if strict else "default",
++                                   verdict, cls, detail.replace("\t", " "),
++                                   expected]))
++
++        verdict, detail = go_results[cid]
++        cls = drv.classify_go(detail) if verdict == "REJECT" else "-"
++        rows.append("\t".join([cid, "go", "ExtKeyUsageAny", verdict, cls,
++                               detail.replace("\t", " "), expected]))
++
++    (root / "results_external.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
++    (root / "results_external.commands.txt").write_text(
++        "\n".join(commands) + "\n", encoding="utf-8")
++    (root / "results_external.env.json").write_text(
++        json.dumps(drv.env_fingerprint(), indent=2), encoding="utf-8")
++
++    cells: dict[tuple[str, str], tuple[str, str, str]] = {}
++    for line in rows[1:]:
++        cid, impl, config, verdict, cls, _detail, expected = line.split("\t")
++        key = "openssl-strict" if (impl == "openssl" and config == "strict") else (
++            "openssl-default" if impl == "openssl" else "go")
++        cells[(cid, key)] = (verdict, cls, expected)
++
++    print(f"{'case':<30} {'oracle':<7} {'openssl':<8} {'class':<10} "
++          f"{'ossl-str':<9} {'class':<10} {'go':<8} {'class':<10}")
++    print("-" * 94)
++    for case in manifest["cases"]:
++        cid = case["id"]
++        d = cells[(cid, "openssl-default")]
++        s = cells[(cid, "openssl-strict")]
++        g = cells[(cid, "go")]
++        print(f"{cid:<30} {d[2]:<7} {d[0]:<8} {d[1]:<10} {s[0]:<9} {s[1]:<10} "
++              f"{g[0]:<8} {g[1]:<10}")
++
++    total = len(manifest["cases"])
++    print()
++    for key in ("openssl-default", "openssl-strict", "go"):
++        count = sum(int(cells[(case["id"], key)][0] == cells[(case["id"], key)][2])
++                    for case in manifest["cases"])
++        print(f"{key:<16} {count}/{total} agree with the Frontier oracle")
++        pathlen = [case["id"] for case in manifest["cases"]
++                   if cells[(case["id"], key)][1] == drv.PATH_LEN]
++        print(f"{'':<16} path_len rejections {len(pathlen)} {pathlen}")
++    print("\nfull per-cell record: results_external.tsv")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/crypto/x509-pathlen/adjudication_matrix.py b/crypto/x509-pathlen/adjudication_matrix.py
+new file mode 100644
+index 0000000..a8d53ea
+--- /dev/null
++++ b/crypto/x509-pathlen/adjudication_matrix.py
+@@ -0,0 +1,450 @@
++"""Adjudication matrix: the three contested pathLen families, four cores.
++
++The inherited evidence covers the 20-case corpus and an 8-case minimal
++counterfactual on two cores.  The questions that were left open were specific:
++
++  * the trust-anchor sweep over ``pathLenConstraint`` in {absent, 1, 0}, which
++    rev-2026-0021 records as "DESIGNED and specified ... but was NOT EXECUTED";
++  * the self-issued T1..T5 family, which had been run only through Go and
++    OpenSSL;
++  * whether the discriminating minimal case C2_si_pl0 behaves the same way on
++    cores that were not part of the original cohort.
++
++This module answers them in one place, with one driver set (``impl_drivers``) so
++that a cell is comparable across cores.  Three families:
++
++  MIN     the 8 minimal_chain cases, with the two competing oracles' verdicts.
++  ANCHOR  one chain per anchor constraint, where the three anchors share a KEY
++          and a DN and differ ONLY in the BasicConstraints pathLenConstraint
++          value.  The ICA and EE DER are therefore byte-identical across the
++          three cells of a depth, so "the anchor's own constraint" is the only
++          variable at DER level -- which is what the earlier review said was
++          missing.
++  T       the committed T1..T5 self-issued family (crypto/x509-pathlen/
++          selfissued/certs), loaded from committed DER and checked against the
++          committed manifest hashes before use.
++
++Expected verdicts come from RFC 5280 6.1 as transcribed in ``minimal_oracle``,
++not from any implementation.  The anchor family's expectation is the 6.1
++baseline: the anchor "is not included as part of the prospective certification
++path", so no anchor constraint can change the verdict and all six cells are
++expected ACCEPT.
++
++Usage::
++
++    python crypto/x509-pathlen/adjudication_matrix.py --out <dir>
++"""
++
++from __future__ import annotations
++
++import argparse
++import datetime as dt
++import hashlib
++import json
++import sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++
++import impl_drivers as drv  # noqa: E402
++from cryptography import x509  # noqa: E402
++from cryptography.hazmat.primitives import hashes, serialization  # noqa: E402
++from cryptography.hazmat.primitives.asymmetric import ec  # noqa: E402
++from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID  # noqa: E402
++from minimal_chain import build as build_minimal  # noqa: E402
++from minimal_oracle import Node, walk, walk_H2  # noqa: E402
++
++NOT_BEFORE = dt.datetime(2024, 1, 1, tzinfo=dt.UTC)
++NOT_AFTER = dt.datetime(2035, 1, 1, tzinfo=dt.UTC)
++VERIFY_TIME = dt.datetime(2025, 6, 1, 12, 0, 0, tzinfo=dt.UTC)
++SEED = 20261125
++
++_P256_ORDER = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
++
++
++def _key(tag: str) -> ec.EllipticCurvePrivateKey:
++    width = (_P256_ORDER.bit_length() + 7) // 8
++    value = int.from_bytes(hashlib.shake_256(f"{SEED}:{tag}".encode()).digest(width), "big")
++    while value == 0 or value >= _P256_ORDER:
++        value = int.from_bytes(
++            hashlib.shake_256(f"{SEED}:{tag}:retry".encode()).digest(width), "big")
++    return ec.derive_private_key(value, ec.SECP256R1())
++
++
++# ---------------------------------------------------------------------------
++# Family ANCHOR
++# ---------------------------------------------------------------------------
++
++
++def _issue(subject_cn: str, issuer_cn: str, subject_key, signing_key,
++           *, ca: bool, pathlen: int | None, serial: int,
++           issuer_der: bytes | None = None, san: bool = False) -> bytes:
++    """Build one certificate, with the extensions every core requires.
++
++    The AuthorityKeyIdentifier is not decoration.  Both pyca's crate and
++    ``openssl verify -x509_strict`` reject a chain whose non-anchor certificates
++    lack it ("2.5.29.35: Certificate is missing required extension" and
++    "error 85 ... Missing Authority Key Identifier"), and the first version of
++    this sweep omitted it.  That made every sweep cell an artifact of the
++    harness rather than a pathLen measurement -- the same defect
++    ``minimal_chain``'s docstring records from an earlier corpus.
++    """
++    builder = (
++        x509.CertificateBuilder()
++        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, subject_cn)]))
++        .issuer_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, issuer_cn)]))
++        .public_key(subject_key.public_key())
++        .serial_number(serial)
++        .not_valid_before(NOT_BEFORE)
++        .not_valid_after(NOT_AFTER)
++        .add_extension(x509.BasicConstraints(ca=ca, path_length=pathlen), critical=True)
++        .add_extension(x509.KeyUsage(
++            digital_signature=not ca, content_commitment=not ca,
++            key_encipherment=not ca, data_encipherment=False, key_agreement=False,
++            key_cert_sign=ca, crl_sign=ca, encipher_only=False, decipher_only=False),
++            critical=True)
++        .add_extension(
++            x509.SubjectKeyIdentifier.from_public_key(subject_key.public_key()),
++            critical=False)
++    )
++    if issuer_der is None:
++        # Self-signed: its own key is the authority.
++        builder = builder.add_extension(
++            x509.AuthorityKeyIdentifier.from_issuer_public_key(
++                subject_key.public_key()), critical=False)
++    else:
++        issuer_ski = x509.load_der_x509_certificate(issuer_der).extensions \
++            .get_extension_for_class(x509.SubjectKeyIdentifier).value
++        builder = builder.add_extension(
++            x509.AuthorityKeyIdentifier.from_issuer_subject_key_identifier(issuer_ski),
++            critical=False)
++    if san:
++        builder = builder.add_extension(
++            x509.SubjectAlternativeName([x509.DNSName("example.invalid")]),
++            critical=False)
++        builder = builder.add_extension(
++            x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
++    return builder.sign(private_key=signing_key, algorithm=hashes.SHA256()
++                        ).public_bytes(serialization.Encoding.DER)
++
++
++def build_anchor_family() -> list[dict]:
++    """Three anchors differing in pathLenConstraint and serial, and nothing else.
++
++    The anchor KEY and DN are shared, so its SubjectKeyIdentifier -- and
++    therefore every AKI derived from it -- is identical across variants, and the
++    ICA and EE DER are byte-identical across the three anchor cells of a depth.
++    What differs between the three anchors is ``pathLenConstraint``, the serial
++    (1000 / 1001 / 1002, so they are three distinct certificates under RFC 5280
++    4.1.2.2 rather than one certificate with two encodings), and the signature
++    over the resulting TBS.  The serial is not path-validation-relevant; it is
++    distinct because two certificates with one issuer DN and one serial is a
++    defect in its own right.
++    """
++    k_root = _key("anchor-root")
++    k_ica = _key("anchor-ica")
++    k_ica2 = _key("anchor-ica2")
++    k_ee1 = _key("anchor-ee1")
++    k_ee2 = _key("anchor-ee2")
++
++    anchors = {}
++    for label, pathlen, serial in (("absent", None, 1000), ("pl1", 1, 1001),
++                                   ("pl0", 0, 1002)):
++        anchors[label] = _issue("Sweep Root", "Sweep Root", k_root, k_root,
++                                ca=True, pathlen=pathlen, serial=serial)
++
++    ica = _issue("Sweep ICA", "Sweep Root", k_ica, k_root,
++                 ca=True, pathlen=None, serial=2001, issuer_der=anchors["absent"])
++    ica2 = _issue("Sweep ICA2", "Sweep ICA", k_ica2, k_ica,
++                  ca=True, pathlen=None, serial=2002, issuer_der=ica)
++    ee_1int = _issue("Sweep EE 1int", "Sweep ICA", k_ee1, k_ica,
++                     ca=False, pathlen=None, serial=3001, issuer_der=ica, san=True)
++    ee_2int = _issue("Sweep EE 2int", "Sweep ICA2", k_ee2, k_ica2,
++                     ca=False, pathlen=None, serial=3002, issuer_der=ica2, san=True)
++
++    # The chain certificates are built once and reused by all three anchor
++    # cells, so their DER cannot vary with the anchor's constraint.  The three
++    # anchor certificates carry distinct serials and differ in BasicConstraints
++    # pathLenConstraint; no other path-validation-relevant field varies.
++    for label, der in anchors.items():
++        parsed = x509.load_der_x509_certificate(der)
++        bc = parsed.extensions.get_extension_for_class(x509.BasicConstraints).value
++        assert bc.ca is True and bc.path_length == (
++            None if label == "absent" else int(label[2:])), label
++        assert parsed.subject == parsed.issuer, label
++    return _anchor_cases(anchors, ica, ica2, ee_1int, ee_2int)
++
++
++def _anchor_cases(anchors, ica, ica2, ee_1int, ee_2int) -> list[dict]:
++    cases = []
++    for label in ("absent", "pl1", "pl0"):
++        for depth, chain in (("1int", [ica, ee_1int]),
++                             ("2int", [ica, ica2, ee_2int])):
++            cases.append({
++                "family": "ANCHOR",
++                "id": f"S_{label}_{depth}",
++                "anchor_der": anchors[label],
++                "chain_ders": chain,
++                "expected": "ACCEPT",
++                "expected_reason": "6.1: the trust anchor is not part of the path",
++                "h2": "-",
++                "h3": "-",
++                "note": f"anchor pathLen={'absent' if label == 'absent' else label[2:]}, "
++                        f"{depth[0]} intermediate(s)",
++            })
++    return cases
++
++
++# ---------------------------------------------------------------------------
++# Family MIN
++# ---------------------------------------------------------------------------
++
++
++def walk_count_all(path: list[Node]) -> bool:
++    """A third reading: NO self-issued exemption at all (call it H3).
++
++    Every certificate except the final one consumes a slot, self-issued or not,
++    and 6.1.4 (m) still clamps.  This is not a reading of RFC 5280 -- 6.1 [A]
++    says self-issued certificates "are not counted when evaluating path length"
++    -- but it is the reading that two measured cores implement, and pyca's crate
++    states the choice in source (lib.rs, NOTE(ww): "implementations widely
++    ignore this requirement ... We choose to do the same").  Modelling it makes
++    the matrix able to say WHICH reading a core implements instead of only
++    whether it agrees with H1.
++    """
++    n = len(path)
++    if n == 0:
++        return False
++    budget = n
++    for index, node in enumerate(path):
++        if index + 1 == n:
++            break
++        if budget <= 0:
++            return False
++        budget -= 1
++        if node.pathlen is not None and node.pathlen < budget:
++            budget = node.pathlen
++    return True
++
++
++def build_min_family() -> list[dict]:
++    _, certs, cases = build_minimal()
++    out = []
++    for case in cases:
++        nodes = [Node(label=certs[label].label, subject=certs[label].subject,
++                      issuer=certs[label].issuer, ca=certs[label].ca,
++                      pathlen=certs[label].pathlen) for label in case.path]
++        h1, h2 = walk(nodes), walk_H2(nodes)
++        out.append({
++            "family": "MIN",
++            "id": case.case_id,
++            "anchor_der": certs[case.anchor].der,
++            "chain_ders": [certs[label].der for label in case.path],
++            "expected": "ACCEPT" if h1.accepted else "REJECT",
++            "expected_reason": f"H1: {h1.reason}",
++            "h2": "ACCEPT" if h2.accepted else "REJECT",
++            "h3": "ACCEPT" if walk_count_all(nodes) else "REJECT",
++            "note": case.isolates,
++        })
++    return out
++
++
++# ---------------------------------------------------------------------------
++# Family T (committed DER)
++# ---------------------------------------------------------------------------
++
++
++T_CASES = (
++    ("T1", "R", ["C0", "EE_T1"], "ACCEPT",
++     "R -> C(pl0) -> EE: nothing follows the constrained CA"),
++    ("T2", "R", ["C0", "IC", "EE_T2"], "REJECT",
++     "R -> C(pl0) -> I_C -> EE: a CA follows pathlen:0"),
++    ("T3", "R", ["C0", "S_none", "EE_T3"], "ACCEPT",
++     "R -> C(pl0) -> S(self-issued, no pathlen) -> EE: self-issued does not count"),
++    ("T4", "R", ["C2", "S0", "IS0", "EE_T4"], "REJECT",
++     "R -> C(pl2) -> S(pl0, self-issued) -> I_S -> EE: S's own clamp still binds"),
++    ("T5", "R", ["C2", "S1", "IS1", "EE_T5"], "ACCEPT",
++     "R -> C(pl2) -> S(pl1, self-issued) -> I_S -> EE: one slot available"),
++)
++
++
++def build_t_family() -> tuple[list[dict], list[str]]:
++    base = HERE / "selfissued"
++    manifest = json.loads((base / "manifest.json").read_text(encoding="utf-8"))
++    problems: list[str] = []
++    der: dict[str, bytes] = {}
++    for path, expected_hash in manifest["files"].items():
++        data = (base / path).read_bytes()
++        got = hashlib.sha256(data).hexdigest()
++        if got != expected_hash:
++            problems.append(f"{path}: sha256 {got} != manifest {expected_hash}")
++        # Only the DER is loaded for verification; the PEM twins share the stem
++        # and would otherwise overwrite the byte source under test.
++        if path.endswith(".der"):
++            der[Path(path).stem] = data
++
++    cases = []
++    for case_id, anchor, path, expected, note in T_CASES:
++        nodes = []
++        for label in path:
++            cert = x509.load_der_x509_certificate(der[label])
++            bc = cert.extensions.get_extension_for_class(x509.BasicConstraints).value
++            nodes.append(Node(label=label,
++                              subject=cert.subject.rfc4514_string(),
++                              issuer=cert.issuer.rfc4514_string(),
++                              ca=bc.ca, pathlen=bc.path_length))
++        h1 = walk(nodes)
++        declared = "ACCEPT" if h1.accepted else "REJECT"
++        if declared != expected:
++            problems.append(f"{case_id}: README expects {expected}, H1 oracle says "
++                            f"{declared} ({h1.reason})")
++        cases.append({
++            "family": "T",
++            "id": case_id,
++            "anchor_der": der[anchor],
++            "chain_ders": [der[label] for label in path],
++            "expected": expected,
++            "expected_reason": note,
++            "h2": "ACCEPT" if walk_H2(nodes).accepted else "REJECT",
++            "h3": "ACCEPT" if walk_count_all(nodes) else "REJECT",
++            "note": note,
++        })
++    return cases, problems
++
++
++# ---------------------------------------------------------------------------
++# Runner
++# ---------------------------------------------------------------------------
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--out", default=str(HERE / "_adjudication"))
++    args = parser.parse_args()
++    out = Path(args.out)
++    out.mkdir(parents=True, exist_ok=True)
++
++    t_cases, t_problems = build_t_family()
++    cases = build_anchor_family() + build_min_family() + t_cases
++
++    go_results, go_cmd = drv.run_go_batch(cases, HERE / "go_verify.go", VERIFY_TIME)
++    openssl_ok, openssl_version = drv.openssl_available()
++    go_ok, go_version = drv.go_available()
++
++    rows = []
++    for case in cases:
++        meta = {k: case[k] for k in ("family", "id", "expected",
++                                     "expected_reason", "h2", "h3", "note")}
++        for config in ("default", "strict"):
++            verdict, detail, cmd = drv.run_openssl(
++                out / "openssl_work" / f"{case['family']}_{case['id']}", case["anchor_der"],
++                case["chain_ders"], VERIFY_TIME, strict=(config == "strict"))
++            cls = drv.classify_openssl(detail) if verdict == "REJECT" else "-"
++            rows.append({**meta, "impl": "openssl", "config": config,
++                         "verdict": verdict, "class": cls, "detail": detail,
++                         "command": cmd})
++        verdict, detail = go_results[case["id"]]
++        rows.append({**meta, "impl": "go", "config": "ExtKeyUsageAny",
++                     "verdict": verdict,
++                     "class": drv.classify_go(detail) if verdict == "REJECT" else "-",
++                     "detail": detail, "command": go_cmd})
++        verdict, detail = drv.run_cryptography(case["anchor_der"], case["chain_ders"],
++                                               VERIFY_TIME)
++        rows.append({**meta, "impl": "cryptography", "config": "server-policy",
++                     "verdict": verdict,
++                     "class": drv.classify_pyca(detail) if verdict == "REJECT" else "-",
++                     "detail": detail, "command": "PolicyBuilder.build_server_verifier"})
++        verdict, detail = drv.run_certvalidator(case["anchor_der"], case["chain_ders"],
++                                                VERIFY_TIME)
++        rows.append({**meta, "impl": "certvalidator", "config": "validate_path",
++                     "verdict": verdict,
++                     "class": drv.classify_certvalidator(detail)
++                     if verdict == "REJECT" else "-",
++                     "detail": detail, "command": "certvalidator.validate_path"})
++
++    # TSV
++    columns = ["family", "id", "impl", "config", "verdict", "class", "expected",
++               "h2", "h3", "detail", "expected_reason", "note"]
++    lines = ["\t".join(columns)]
++    for row in rows:
++        lines.append("\t".join(str(row[c]).replace("\t", " ") for c in columns))
++    (out / "adjudication_matrix.tsv").write_text("\n".join(lines) + "\n",
++                                                 encoding="utf-8")
++    (out / "adjudication_matrix.json").write_text(json.dumps({
++        "generated_by": "crypto/x509-pathlen/adjudication_matrix.py",
++        "verify_time": VERIFY_TIME.isoformat(),
++        "env": drv.env_fingerprint(),
++        "openssl_available": openssl_ok,
++        "openssl_version": openssl_version,
++        "go_available": go_ok,
++        "go_version": go_version,
++        "go_command": go_cmd,
++        "t_family_manifest_problems": t_problems,
++        "rows": rows,
++    }, indent=2), encoding="utf-8")
++
++    # Console: one block per family, one line per case.
++    display = {
++        (row["family"], row["id"], row["impl"], row["config"]):
++            ("ACCEPT" if row["verdict"] == "ACCEPT"
++             else f"{row['verdict']}({row['class']})")
++        for row in rows
++    }
++
++    cores = (("cryptography", "server-policy"), ("certvalidator", "validate_path"),
++             ("openssl", "default"), ("openssl", "strict"), ("go", "ExtKeyUsageAny"))
++    for family in ("ANCHOR", "MIN", "T"):
++        print(f"\n=== {family} ===")
++        print(f"{'case':<12} {'exp':<7} {'pyca':<16} {'certval':<16} "
++              f"{'ossl':<16} {'ossl-strict':<16} {'go':<16}")
++        for case in [c for c in cases if c["family"] == family]:
++            cells = [display[(family, case["id"], impl, config)]
++                     for impl, config in cores]
++            print(f"{case['id']:<12} {case['expected']:<7} "
++                  + " ".join(f"{value:<16}" for value in cells))
++
++    print(f"\nopenssl: {openssl_version}")
++    print(f"go: {go_version}")
++
++    # Model fit over MIN+T, where the trust anchor is unconstrained and the only
++    # question is the path-length counting rule.  The anchor family is excluded
++    # because every core there answers a different question (does the anchor's
++    # own constraint bind) whose 6.1 answer is "no".
++    pathlen_cases = [c for c in cases if c["family"] in ("MIN", "T")]
++    print(f"\n=== which counting rule does each core implement? "
++          f"({len(pathlen_cases)} MIN+T cells) ===")
++    print(f"{'impl':<16} {'H1 (6.1 literal)':<18} {'H2 (m exempt)':<16} "
++          f"{'H3 (count all)':<16} cells that differ from H1")
++    for impl, config in (("cryptography", "server-policy"),
++                         ("certvalidator", "validate_path"),
++                         ("openssl", "default"), ("openssl", "strict"),
++                         ("go", "ExtKeyUsageAny")):
++        by_id = {row["id"]: row for row in rows
++                 if row["impl"] == impl and row["config"] == config
++                 and row["family"] in ("MIN", "T")}
++        fits = {"h1": 0, "h2": 0, "h3": 0}
++        diff = []
++        for case in pathlen_cases:
++            got = by_id[case["id"]]["verdict"]
++            fits["h1"] += int(got == case["expected"])
++            fits["h2"] += int(got == case["h2"])
++            fits["h3"] += int(got == case["h3"])
++            if got != case["expected"]:
++                diff.append(f"{case['id']}={got}({by_id[case['id']]['class']})")
++        label = f"{impl}/{config}" if impl == "openssl" else impl
++        print(f"{label:<16} {fits['h1']:>2}/{len(pathlen_cases):<14} "
++              f"{fits['h2']:>2}/{len(pathlen_cases):<12} "
++              f"{fits['h3']:>2}/{len(pathlen_cases):<12} "
++              f"{', '.join(diff) if diff else '-'}")
++
++    if t_problems:
++        print("\nT-family manifest/oracle problems:")
++        for problem in t_problems:
++            print(f"  ! {problem}")
++    print(f"\nwritten to {out}")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/crypto/x509-pathlen/probe_presentation_order.py b/crypto/x509-pathlen/probe_presentation_order.py
+new file mode 100644
+index 0000000..e657937
+--- /dev/null
++++ b/crypto/x509-pathlen/probe_presentation_order.py
+@@ -0,0 +1,196 @@
++"""Does any core's verdict depend on the order of the supplied intermediates?
++
++Why this probe exists, and the error it first made
++--------------------------------------------------
++On every self-issued cell of both corpora, pyca/cryptography rejects with reason
++class ``signature`` ("candidates exhausted: signature does not match").  A
++self-issued certificate has, by definition, the same DN in subject and issuer, so
++its predecessor shares its subject DN and every certificate issued by the
++re-issued key names a DN that both satisfy.  A path builder that resolves an
++issuer by DN alone has two candidates and only one holds the signing key.
++
++The first version of this probe reversed the intermediate list for all four
++cores and reported that certvalidator changed verdict.  That reading was WRONG,
++and an independent review caught it.  ``certvalidator.validate_path`` does not
++build paths: it walks the ``ValidationPath`` the caller hands it, in order, and
++checks each certificate's signature against the previous one
++(``validate.py:299-301``).  Reversing the intermediates produces
++``[anchor, reversed intermediates, target]``, which is not a certification path
++at all, so the signature rejection is the expected response to an invalid input
++-- not evidence about certvalidator.  The low-level call is kept in this probe
++under an explicit name so the mistake stays visible and cannot be re-derived.
++
++The component an order-sensitivity claim is about is the PATH BUILDER, so this
++probe drives certvalidator twice:
++
++  certvalidator-builder       ``CertificateValidator``, unordered intermediates
++  certvalidator-validate_path ``validate_path``, caller-ordered path
++
++For pyca, ``ServerVerifier.verify(target, intermediates)`` takes an unordered
++intermediate list and builds paths itself, so the same probe is valid for it.
++OpenSSL and Go are invoked with the same unordered set in both orders.
++
++Reading the output: a verdict change between forward and reversed orders is only
++interpretable for a core that builds paths.  For the caller-ordered driver a
++change is expected and means nothing.
++
++Usage::
++
++    python crypto/x509-pathlen/probe_presentation_order.py --out <dir>
++"""
++
++from __future__ import annotations
++
++import argparse
++import datetime as dt
++import hashlib
++import json
++import sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++
++import impl_drivers as drv  # noqa: E402
++from minimal_chain import build as build_minimal  # noqa: E402
++
++VERIFY_TIME = dt.datetime(2025, 6, 1, 12, 0, 0, tzinfo=dt.UTC)
++
++T_CASES = {
++    "T3": ("R", ["C0", "S_none", "EE_T3"]),
++    "T4": ("R", ["C2", "S0", "IS0", "EE_T4"]),
++    "T5": ("R", ["C2", "S1", "IS1", "EE_T5"]),
++}
++
++#: The first four build paths from an unordered intermediate set; the last walks
++#: the caller's path in order and is kept only to keep revision 1's mistake
++#: visible.
++CORES = ("cryptography", "certvalidator-builder", "certvalidator-validate_path",
++         "openssl", "go")
++
++
++def load_t() -> dict[str, bytes]:
++    base = HERE / "selfissued"
++    manifest = json.loads((base / "manifest.json").read_text(encoding="utf-8"))
++    out = {}
++    for path, expected in manifest["files"].items():
++        if not path.endswith(".der"):
++            continue
++        data = (base / path).read_bytes()
++        if hashlib.sha256(data).hexdigest() != expected:
++            raise SystemExit(f"committed DER hash mismatch for {path}")
++        out[Path(path).stem] = data
++    return out
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--out", default=str(HERE / "_presentation_order"))
++    args = parser.parse_args()
++    out = Path(args.out)
++    out.mkdir(parents=True, exist_ok=True)
++
++    _, certs, min_cases = build_minimal()
++    t_der = load_t()
++
++    cases = []
++    for case in min_cases:
++        if any(certs[label].self_issued for label in case.path):
++            cases.append({
++                "id": case.case_id,
++                "anchor_der": certs[case.anchor].der,
++                "intermediates": [certs[label].der for label in case.path[:-1]],
++                "target_der": certs[case.path[-1]].der,
++                "note": case.isolates,
++            })
++    for case_id, (anchor, path) in T_CASES.items():
++        cases.append({
++            "id": case_id,
++            "anchor_der": t_der[anchor],
++            "intermediates": [t_der[label] for label in path[:-1]],
++            "target_der": t_der[path[-1]],
++            "note": "committed selfissued DER",
++        })
++
++    def ordered(case: dict, order: str) -> list[bytes]:
++        inter = list(case["intermediates"])
++        if order == "reversed":
++            inter = list(reversed(inter))
++        return inter + [case["target_der"]]
++
++    go_cases = [{"id": f"{case['id']}_{order}", "anchor_der": case["anchor_der"],
++                 "chain_ders": ordered(case, order)}
++                for case in cases for order in ("forward", "reversed")]
++    go_results, _ = drv.run_go_batch(go_cases, HERE / "go_verify.go", VERIFY_TIME)
++
++    rows = []
++    for case in cases:
++        for order in ("forward", "reversed"):
++            chain = ordered(case, order)
++            for impl in CORES:
++                if impl == "cryptography":
++                    verdict, detail = drv.run_cryptography(case["anchor_der"], chain,
++                                                           VERIFY_TIME)
++                    cls = drv.classify_pyca
++                elif impl == "certvalidator-builder":
++                    verdict, detail = drv.run_certvalidator_builder(case["anchor_der"],
++                                                                    chain, VERIFY_TIME)
++                    cls = drv.classify_certvalidator
++                elif impl == "certvalidator-validate_path":
++                    verdict, detail = drv.run_certvalidator(case["anchor_der"], chain,
++                                                            VERIFY_TIME)
++                    cls = drv.classify_certvalidator
++                elif impl == "openssl":
++                    verdict, detail, _cmd = drv.run_openssl(
++                        out / "openssl_work" / f"{case['id']}_{order}",
++                        case["anchor_der"], chain, VERIFY_TIME)
++                    cls = drv.classify_openssl
++                else:
++                    verdict, detail = go_results[f"{case['id']}_{order}"]
++                    cls = drv.classify_go
++                rows.append({
++                    "id": case["id"], "impl": impl, "order": order,
++                    "verdict": verdict,
++                    "class": cls(detail) if verdict == "REJECT" else "-",
++                    "detail": detail,
++                })
++
++    slim = [{k: r[k] for k in ("id", "impl", "order", "verdict", "class", "detail")}
++            for r in rows]
++    (out / "presentation_order.json").write_text(json.dumps({
++        "verify_time": VERIFY_TIME.isoformat(),
++        "env": drv.env_fingerprint(),
++        "note": (
++            "Order is only interpretable for cores that build paths: "
++            "cryptography, certvalidator-builder, OpenSSL and Go. "
++            "certvalidator-validate_path takes a caller-ordered path; a reversed "
++            "input is not a certification path and its rejection is expected."
++        ),
++        "rows": slim,
++    }, indent=2), encoding="utf-8")
++    (out / "presentation_order.tsv").write_text(
++        "case\timpl\torder\tverdict\tclass\tdetail\n"
++        + "\n".join("\t".join([r["id"], r["impl"], r["order"], r["verdict"],
++                               r["class"], r["detail"].replace("\t", " ")])
++                    for r in slim) + "\n",
++        encoding="utf-8")
++
++    print(f"{'case':<12} {'impl':<30} {'forward':<18} {'reversed':<18} changed")
++    print("-" * 92)
++    for case in cases:
++        for impl in CORES:
++            fwd = next(r for r in rows if r["id"] == case["id"] and r["impl"] == impl
++                       and r["order"] == "forward")
++            rev = next(r for r in rows if r["id"] == case["id"] and r["impl"] == impl
++                       and r["order"] == "reversed")
++            def cell(r):
++                return "ACCEPT" if r["verdict"] == "ACCEPT" else f"{r['verdict']}({r['class']})"
++            print(f"{case['id']:<12} {impl:<30} {cell(fwd):<18} {cell(rev):<18} "
++                  f"{'YES' if cell(fwd) != cell(rev) else '.'}")
++        print()
++    print(f"written to {out}")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/crypto/x509-pathlen/probe_masked_pathlen.py b/crypto/x509-pathlen/probe_masked_pathlen.py
+new file mode 100644
+index 0000000..d7ab1c1
+--- /dev/null
++++ b/crypto/x509-pathlen/probe_masked_pathlen.py
+@@ -0,0 +1,190 @@
++"""Show that pyca's `signature` class on self-issued cells masks a pathLen verdict.
++
++The question
++------------
++pyca/cryptography rejects `A2_si_pl0`, `B2_si_pl1`, `C2_si_pl0` and `T3` with
++"candidates exhausted: signature does not match".  Its *verdict* set matches the
++count-all model (H3) on all 13 MIN+T cells, but the recorded reason class makes
++those cells inadmissible as path-length evidence.  Is the rejection a path-length
++rejection that is being reported as a signature failure, or is construction
++genuinely failing?
++
++Why a perturbation answers it
++-----------------------------
++pyca orders candidate issuers by AKI/SKI likeliness (``lib.rs:402-418``) and, when
++every candidate fails, reports the LAST error (``lib.rs:551-566``).  On a
++self-issued chain the predecessor and the re-issue share a DN, so there are two
++candidates for the re-issue's children: the correct parent (matching AKI) and a
++sibling (not matching).  If the correct parent's chain fails at the path-length
++check and the sibling then fails at the signature check, the reported error is
++the signature one.
++
++That predicts a specific, testable effect: rebuild the one certificate whose AKI
++provides the ordering hint, change nothing else, replace the keyIdentifier with
++20 random bytes, re-sign with the TRUE issuer's key, and pyca should report the
++path-length error instead.  The rebuilt certificate is still issued by the same
++key -- verified explicitly -- so a rejection cannot be blamed on a broken chain.
++
++Two controls, both necessary:
++
++  baseline          the unmodified chain
++  rebuilt-correct   the same rebuild with the ORIGINAL keyIdentifier
++                    (shows that rebuilding the certificate changes nothing)
++  rebuilt-random    the rebuild with 20 random bytes
++                    (the only difference from the control is the hint)
++
++`D2_si_nolen` is the negative control: the same DN collision, no path-length
++violation under either reading, so the perturbation must leave it accepted.
++
++Usage::
++
++    python crypto/x509-pathlen/probe_masked_pathlen.py --out <dir>
++"""
++
++from __future__ import annotations
++
++import argparse
++import datetime as dt
++import json
++import os
++import sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++
++import impl_drivers as drv  # noqa: E402
++from cryptography import x509  # noqa: E402
++from cryptography.hazmat.primitives import hashes, serialization  # noqa: E402
++from cryptography.hazmat.primitives.asymmetric import ec  # noqa: E402
++from minimal_chain import build as build_minimal  # noqa: E402
++
++VERIFY_TIME = dt.datetime(2025, 6, 1, 12, 0, 0, tzinfo=dt.UTC)
++
++#: case id -> (certificate whose AKI is perturbed, its true issuer, H1 verdict)
++CASES = (
++    ("A2_si_pl0", "A_ee_si", "A_si", "ACCEPT"),
++    ("B2_si_pl1", "B_d_si", "B_si", "ACCEPT"),
++    ("C2_si_pl0", "C_d_si", "C_si", "REJECT"),
++    ("D2_si_nolen", "D_d_si", "D_si", "ACCEPT"),
++)
++
++
++def rebuild(child, issuer, key_identifier: bytes) -> tuple[bytes, bool]:
++    """Rebuild ``child`` with a chosen AKI keyIdentifier, signed by ``issuer``.
++
++    Every other field is copied from the parsed certificate, so the rebuilt
++    certificate differs from the original only in that value and in the
++    signature over the changed TBS.  Returns (DER, signature_verifies).
++    """
++    cert = child.cert
++    builder = (
++        x509.CertificateBuilder()
++        .subject_name(cert.subject)
++        .issuer_name(cert.issuer)
++        .public_key(cert.public_key())
++        .serial_number(cert.serial_number)
++        .not_valid_before(cert.not_valid_before_utc)
++        .not_valid_after(cert.not_valid_after_utc)
++    )
++    for extension in cert.extensions:
++        if isinstance(extension.value, x509.AuthorityKeyIdentifier):
++            value = x509.AuthorityKeyIdentifier(
++                key_identifier=key_identifier,
++                authority_cert_issuer=None,
++                authority_cert_serial_number=None,
++            )
++        else:
++            value = extension.value
++        builder = builder.add_extension(value, critical=extension.critical)
++
++    rebuilt = builder.sign(issuer.private_key, hashes.SHA256())
++    try:
++        issuer.cert.public_key().verify(
++            rebuilt.signature, rebuilt.tbs_certificate_bytes,
++            ec.ECDSA(rebuilt.signature_hash_algorithm))
++        verifies = True
++    except Exception:  # noqa: BLE001 - a False here invalidates the experiment
++        verifies = False
++    return rebuilt.public_bytes(serialization.Encoding.DER), verifies
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--out", default=str(HERE / "_masked_pathlen"))
++    args = parser.parse_args()
++    out = Path(args.out)
++    out.mkdir(parents=True, exist_ok=True)
++
++    _, certs, cases = build_minimal()
++    by_id = {case.case_id: case for case in cases}
++
++    rows = []
++    for case_id, child_label, issuer_label, h1 in CASES:
++        case = by_id[case_id]
++        anchor = certs[case.anchor].der
++        labels = list(case.path)
++        index = labels.index(child_label)
++        child, issuer = certs[child_label], certs[issuer_label]
++
++        original_aki = child.cert.extensions.get_extension_for_class(
++            x509.AuthorityKeyIdentifier).value.key_identifier
++        if original_aki is None:
++            raise SystemExit(f"{case_id}: {child_label} has no AKI keyIdentifier")
++
++        variants = {"baseline": None, "rebuilt-correct": original_aki,
++                    "rebuilt-random": os.urandom(20)}
++        for variant, key_id in variants.items():
++            chain = [certs[label].der for label in labels]
++            verifies = None
++            if key_id is not None:
++                der, verifies = rebuild(child, issuer, key_id)
++                if not verifies:
++                    raise SystemExit(
++                        f"{case_id}/{variant}: rebuilt certificate does not verify "
++                        "under its true issuer; the experiment is invalid")
++                chain[index] = der
++            verdict, detail = drv.run_cryptography(anchor, chain, VERIFY_TIME)
++            rows.append({
++                "case": case_id, "variant": variant, "h1": h1,
++                "perturbed": child_label, "issuer": issuer_label,
++                "verdict": verdict,
++                "class": drv.classify_pyca(detail) if verdict == "REJECT" else "-",
++                "signature_verifies": verifies,
++                "detail": detail,
++            })
++
++    (out / "masked_pathlen.json").write_text(json.dumps({
++        "verify_time": VERIFY_TIME.isoformat(),
++        "env": drv.env_fingerprint(),
++        "note": (
++            "Only the perturbed certificate's AKI keyIdentifier changes between "
++            "rebuilt-correct and rebuilt-random; the rebuilt certificate's "
++            "signature verifies under its true issuer in every case."
++        ),
++        "rows": rows,
++    }, indent=2), encoding="utf-8")
++    (out / "masked_pathlen.tsv").write_text(
++        "case\tvariant\tverdict\tclass\tsignature_verifies\tdetail\n"
++        + "\n".join("\t".join([r["case"], r["variant"], r["verdict"], r["class"],
++                               str(r["signature_verifies"]),
++                               r["detail"].replace("\t", " ")]) for r in rows) + "\n",
++        encoding="utf-8")
++
++    print(f"{'case':<14} {'H1':<7} {'baseline':<18} {'rebuilt-correct':<18} "
++          f"{'rebuilt-random':<20} sig?")
++    print("-" * 92)
++    for case_id, _child_label, _issuer, h1 in CASES:
++        cells = {r["variant"]: r for r in rows if r["case"] == case_id}
++        def cell(r):
++            return "ACCEPT" if r["verdict"] == "ACCEPT" else f"{r['verdict']}({r['class']})"
++        print(f"{case_id:<14} {h1:<7} {cell(cells['baseline']):<18} "
++              f"{cell(cells['rebuilt-correct']):<18} "
++              f"{cell(cells['rebuilt-random']):<20} "
++              f"{cells['rebuilt-random']['signature_verifies']}")
++    print(f"\nwritten to {out}")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/crypto/x509-pathlen/rfc_locators.py b/crypto/x509-pathlen/rfc_locators.py
+new file mode 100644
+index 0000000..508f0ce
+--- /dev/null
++++ b/crypto/x509-pathlen/rfc_locators.py
+@@ -0,0 +1,138 @@
++"""Byte-accurate locators for the RFC 5280 quotations used by the x509 report.
++
++Why this exists
++---------------
++The first version of the report cited ``str.splitlines()`` indices as "file
++lines".  RFC 5280's text contains 151 form-feed (``\\x0c``) page breaks, and
++``str.splitlines()`` splits on those as well as on ``\\n``, so every index was
++inflated -- by 73 lines at section 6.1 and by 89 by section 6.2.  A locator that
++resolves to the wrong place is the same defect class this repository treats as a
++false citation, and ``tests/test_x509_pathlen_citations.py`` cannot catch it
++because it checks only that the fragment is present somewhere.
++
++This module recomputes every locator from the raw bytes:
++
++  * ``lf_line``  -- 1-based line number counting ONLY ``\\n``;
++  * ``page``     -- 1-based printed page, derived from form feeds;
++  * ``bytes``    -- [start, end) offsets of the matched span in the raw file.
++
++Matching is whitespace-insensitive (the RFC re-wraps at column 68) but
++otherwise literal, so a match is evidence the text is present and a locator is
++evidence of where.
++
++Usage::
++
++    python crypto/x509-pathlen/rfc_locators.py --rfc <rfc5280.txt> [--out <tsv>]
++"""
++
++from __future__ import annotations
++
++import argparse
++import re
++import sys
++from pathlib import Path
++
++#: (section, opening words, closing words).  The opening words must be unique in
++#: the document; the closing words bound the quotation.  Both are verbatim from
++#: the hash-verified text, apart from whitespace collapsing.
++QUOTATIONS = (
++    ("6.1 self-issued definition",
++     "A certificate is self-issued if the same DN appears in the subject",
++     "not counted when evaluating path length or name constraints."),
++    ("6.1 step (3) excludes the final certificate",
++     "This section presents the algorithm in four basic steps: (1)",
++     "Step (3) is performed for all certificates in the path except the final certificate."),
++    ("6.1 trust anchor is not a path member",
++     "When the trust anchor is provided in the form of a self-signed certificate",
++     "is not included as part of the prospective certification path."),
++    ("6.1.1 (k) max_path_length initialisation",
++     "max_path_length:  this integer is initialized to n",
++     "field within the basic constraints extension of a CA certificate."),
++    ("6.1.4 (l) decrement",
++     "(l)  If the certificate was not self-issued, verify that",
++     "max_path_length by 1."),
++    ("6.1.4 (m) clamp",
++     "(m)  If pathLenConstraint is present in the certificate and is",
++     "of pathLenConstraint."),
++    ("6.1 equivalence obligation",
++     "A conforming implementation MUST include an X.509 path processing procedure",
++     "functionally equivalent to the external behavior of this algorithm."),
++    ("6 preamble same results",
++     "These procedures are based upon the ISO/IEC/ITU-T definition.",
++     "required to use the specified procedures."),
++    ("6 preamble constraints clause",
++     "The algorithm requires the public key of the CA, the CA's name",
++     "constraints upon the set of paths that may be validated using this key."),
++    ("6.2 MAY augment",
++     "An implementation MAY augment the algorithm presented in Section 6.1",
++     "defines the minimum conditions for a path to be considered valid."),
++    ("6.2 anchor extensions free to process",
++     "Implementations that use self-signed certificates to specify trust",
++     "anchor information are free to process or ignore such information."),
++    ("4.2.1.9 non-self-issued intermediates",
++     "In this case, it gives the maximum number of non-self-issued",
++     "but it can be a CA certificate.)"),
++    ("4.2.1.9 absent field",
++     "Where pathLenConstraint does not appear, no limit is imposed.",
++     "Where pathLenConstraint does not appear, no limit is imposed."),
++)
++
++
++def _pattern(opening: str, closing: str) -> re.Pattern[str]:
++    """Whitespace-insensitive matcher from the opening words to the closing words.
++
++    No whitespace is required at the joins: the RFC's line breaks are arbitrary,
++    and the character after an opening phrase is often punctuation
++    ("...initialized to n,"), so requiring a space there would reject a text that
++    is present -- the same class of mistake as the splitlines() locators.
++    """
++    def words(text: str) -> str:
++        return r"\s+".join(re.escape(w) for w in text.split())
++
++    if opening == closing:
++        return re.compile(words(opening), re.DOTALL)
++    return re.compile(words(opening) + r".{0,4000}?" + words(closing), re.DOTALL)
++
++
++def locate(text: str, opening: str, closing: str) -> tuple[int, int] | None:
++    match = _pattern(opening, closing).search(text)
++    if match is None:
++        return None
++    return match.start(), match.end()
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--rfc", required=True)
++    parser.add_argument("--out")
++    args = parser.parse_args()
++
++    raw = Path(args.rfc).read_bytes()
++    text = raw.decode("utf-8")
++    print(f"rfc bytes={len(raw)} lf_lines={text.count(chr(10))} "
++          f"form_feeds={text.count(chr(12))} splitlines_entries={len(text.splitlines())}")
++    print(f"{'section':<44} {'lf_lines':>11} {'page':>5} {'bytes':>18}")
++
++    rows = ["section\tlf_line_start\tlf_line_end\tpage\tbyte_start\tbyte_end\topening\tclosing"]
++    problems = 0
++    for section, opening, closing in QUOTATIONS:
++        span = locate(text, opening, closing)
++        if span is None:
++            print(f"{section:<44} NOT FOUND")
++            problems += 1
++            continue
++        start, end = span
++        lf_start = text.count("\n", 0, start) + 1
++        lf_end = text.count("\n", 0, end) + 1
++        page = text.count("\x0c", 0, start) + 1
++        print(f"{section:<44} {f'{lf_start}-{lf_end}':>11} {page:>5} {start:>8}..{end:<8}")
++        rows.append(f"{section}\t{lf_start}\t{lf_end}\t{page}\t{start}\t{end}\t"
++                    f"{opening}\t{closing}")
++
++    if args.out:
++        Path(args.out).write_text("\n".join(rows) + "\n", encoding="utf-8")
++    return 1 if problems else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/crypto/x509-pathlen/go_verify.go b/crypto/x509-pathlen/go_verify.go
+new file mode 100644
+index 0000000..d7bee34
+--- /dev/null
++++ b/crypto/x509-pathlen/go_verify.go
+@@ -0,0 +1,176 @@
++// Command go_verify runs Go's crypto/x509 path validation over a case manifest.
++//
++// It exists so the Frontier pathLen matrix can include Go without a per-case
++// process: one invocation validates every case and prints one JSON object per
++// line.  Inputs are DER (PEM is also accepted), so the bytes validated are the
++// same bytes the Python adapters use.
++//
++// Options that would turn this into a different experiment are deliberately
++// absent:
++//
++//   - ExtKeyUsageAny and no DNSName, so the result is the RFC 5280 path check
++//     rather than Go's TLS server policy.  Go's server policy also requires a
++//     SAN and forbids keyCertSign on a leaf, neither of which is a path-length
++//     rule.
++//   - CurrentTime is pinned to the manifest's verify time, so validity windows
++//     cannot decide a cell.
++//
++// The trust anchor is added to Roots only.  Go's Verify takes the anchor from
++// Roots and never returns it as a path member, so the anchor's own
++// pathLenConstraint is only consulted if Go chooses to consult it.
++package main
++
++import (
++	"crypto/sha256"
++	"crypto/x509"
++	"encoding/json"
++	"encoding/pem"
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++	"time"
++)
++
++type caseSpec struct {
++	ID     string   `json:"id"`
++	Anchor string   `json:"anchor"`
++	Path   []string `json:"path"`
++}
++
++type spec struct {
++	VerifyTime string     `json:"verify_time"`
++	Cases      []caseSpec `json:"cases"`
++}
++
++type result struct {
++	ID         string   `json:"id"`
++	Verdict    string   `json:"verdict"`
++	Error      string   `json:"error,omitempty"`
++	Reason     string   `json:"reason,omitempty"`
++	CertCN     string   `json:"cert_cn,omitempty"`
++	CertSHA256 string   `json:"cert_sha256,omitempty"`
++	Chain      []string `json:"chain,omitempty"`
++}
++
++func load(dir, name string) (*x509.Certificate, error) {
++	raw, err := os.ReadFile(filepath.Join(dir, name))
++	if err != nil {
++		return nil, err
++	}
++	if block, _ := pem.Decode(raw); block != nil {
++		raw = block.Bytes
++	}
++	return x509.ParseCertificate(raw)
++}
++
++func fingerprint(c *x509.Certificate) string {
++	sum := sha256.Sum256(c.Raw)
++	return fmt.Sprintf("%x", sum)
++}
++
++// reason names the Go error class, so the reason-class classifier in Python has
++// a structured signal in addition to the message text.
++func reason(err error) string {
++	switch e := err.(type) {
++	case x509.CertificateInvalidError:
++		return fmt.Sprintf("CertificateInvalidError(%d)", int(e.Reason))
++	case x509.UnknownAuthorityError:
++		return "UnknownAuthorityError"
++	case x509.HostnameError:
++		return "HostnameError"
++	case x509.UnhandledCriticalExtension:
++		return "UnhandledCriticalExtension"
++	case x509.InsecureAlgorithmError:
++		return "InsecureAlgorithmError"
++	case x509.ConstraintViolationError:
++		return "ConstraintViolationError"
++	case x509.SystemRootsError:
++		return "SystemRootsError"
++	default:
++		return "other"
++	}
++}
++
++func main() {
++	if len(os.Args) != 3 {
++		fmt.Fprintln(os.Stderr, "usage: go_verify <spec.json> <cert-dir>")
++		os.Exit(2)
++	}
++	specPath, certDir := os.Args[1], os.Args[2]
++
++	raw, err := os.ReadFile(specPath)
++	if err != nil {
++		fmt.Fprintln(os.Stderr, "spec:", err)
++		os.Exit(2)
++	}
++	var s spec
++	if err := json.Unmarshal(raw, &s); err != nil {
++		fmt.Fprintln(os.Stderr, "spec:", err)
++		os.Exit(2)
++	}
++	at, err := time.Parse(time.RFC3339, s.VerifyTime)
++	if err != nil {
++		fmt.Fprintln(os.Stderr, "verify_time:", err)
++		os.Exit(2)
++	}
++
++	enc := json.NewEncoder(os.Stdout)
++	for _, c := range s.Cases {
++		res := result{ID: c.ID}
++		anchor, err := load(certDir, c.Anchor)
++		if err != nil {
++			res.Verdict, res.Error = "BLOCKED", "anchor load: "+err.Error()
++			_ = enc.Encode(res)
++			continue
++		}
++		chain := make([]*x509.Certificate, 0, len(c.Path))
++		loadErr := ""
++		for _, name := range c.Path {
++			cert, err := load(certDir, name)
++			if err != nil {
++				loadErr = "chain load: " + err.Error()
++				break
++			}
++			chain = append(chain, cert)
++		}
++		if loadErr != "" || len(chain) == 0 {
++			res.Verdict, res.Error = "BLOCKED", loadErr
++			_ = enc.Encode(res)
++			continue
++		}
++
++		roots := x509.NewCertPool()
++		roots.AddCert(anchor)
++		inter := x509.NewCertPool()
++		for _, cert := range chain[:len(chain)-1] {
++			inter.AddCert(cert)
++		}
++		opts := x509.VerifyOptions{
++			Roots:         roots,
++			Intermediates: inter,
++			CurrentTime:   at,
++			KeyUsages:     []x509.ExtKeyUsage{x509.ExtKeyUsageAny},
++		}
++		chains, err := chain[len(chain)-1].Verify(opts)
++		if err != nil {
++			res.Verdict = "REJECT"
++			res.Error = err.Error()
++			res.Reason = reason(err)
++			if ci, ok := err.(x509.CertificateInvalidError); ok && ci.Cert != nil {
++				res.CertCN = ci.Cert.Subject.CommonName
++				res.CertSHA256 = fingerprint(ci.Cert)
++			}
++		} else {
++			res.Verdict = "ACCEPT"
++			for _, ch := range chains {
++				parts := make([]string, 0, len(ch))
++				for _, cert := range ch {
++					parts = append(parts, cert.Subject.CommonName+"|"+fingerprint(cert))
++				}
++				res.Chain = append(res.Chain, strings.Join(parts, " -> "))
++			}
++		}
++		_ = enc.Encode(res)
++	}
++}

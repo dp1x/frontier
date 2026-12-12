@@ -86,7 +86,34 @@ every rule here.  That residue is irreducibly human and is named as such in
 ``docs`` below and in ``docs/gate_limits.md``.
 
 Exit codes: ``0`` allow, ``1`` refuse, ``2`` tool error.  Network failure alone
-never produces ``1``.
+never produces ``1``.  These meanings are unchanged by the added semantics
+fields below.
+
+Semantics of the outputs (Phase 5)
+----------------------------------
+``decision=ALLOW`` still means only "no blocking citation-attribution rule
+fired".  It can be vacuous: in this corpus every in-scope ALLOW had
+``claims_seen=0`` and ``claims_live=0``.  It is not scientific validation,
+not evidence-chain eligibility, and never promotion authorization.  JSON adds:
+
+``scope``
+    ``normative-claim-attribution``: clause attribution and check provenance
+    only, not the truth of the technical conclusion.
+``validation_stage``
+    ``VALIDATION_PASS`` only when a live normative claim was inspected and no
+    rule refused; ``RECORD_CHECK_ONLY`` when only check records were inspected;
+    ``NO_LIVE_CLAIMS`` for an ALLOW with neither; ``BLOCKED`` for REFUSE;
+    ``NOT_ELIGIBLE`` for an out-of-scope type.
+``promotion_authorization``
+    Always ``authorized: false``.  This tool never authorizes a status change.
+``ladder_eligibility``
+    Advisory result from ``frontier.promotion.ladder_readiness`` (missing
+    evidence, claim blockers, review state).  ``ELIGIBLE_FOR_PROMOTION`` still
+    means eligible, not authorized.
+
+The text report keeps the historical "promotion allowed" line for existing
+consumers and adds an explicit scope warning.  An unknown ``--finding`` ID is
+now a tool error (exit 2) rather than a vacuous exit 0.
 
 Hard limits, stated up front
 ----------------------------
@@ -134,7 +161,7 @@ from typing import Any
 import yaml
 
 TOOL_NAME = "promotion_gate"
-TOOL_VERSION = "1.0.0"
+TOOL_VERSION = "1.1.0"  # additive output semantics; decisions and exits unchanged
 
 EXIT_ALLOW = 0
 EXIT_REFUSE = 1
@@ -200,6 +227,17 @@ _truncate = VERIFY._truncate
 _quote_probe_sentences = VERIFY._quote_probe_sentences
 
 FIXTURE_PATH = HERE / "fixtures" / "rfc_sections.yaml"
+
+# Advisory only. The promotion ladder is a separate authority; the gate loads
+# it to explain eligibility, never to turn ALLOW into authorization.
+try:
+    PROMOTION = _load_sibling(
+        "frontier_promotion_gate_helper", HERE.parent / "src" / "frontier" / "promotion.py"
+    )
+    PROMOTION_LOAD_ERROR = ""
+except Exception as exc:  # a missing helper must not invalidate citation checks
+    PROMOTION = None
+    PROMOTION_LOAD_ERROR = str(exc)
 
 
 # --------------------------------------------------------------------------
@@ -268,6 +306,47 @@ GATED_TYPES = frozenset({"finding", "specification", "report"})
 ALLOW = "ALLOW"
 REFUSE = "REFUSE"
 NA = "NOT-APPLICABLE"
+
+# Explicit stage vocabulary. VALIDATION_PASS is reserved for checks that
+# actually ran; a silent ALLOW is named, not quietly upgraded to a pass.
+GATE_SCOPE = "normative-claim-attribution"
+STAGE_VALIDATION_PASS = "VALIDATION_PASS"
+STAGE_RECORD_CHECK_ONLY = "RECORD_CHECK_ONLY"
+STAGE_NO_LIVE_CLAIMS = "NO_LIVE_CLAIMS"
+STAGE_BLOCKED = "BLOCKED"
+STAGE_NOT_ELIGIBLE = "NOT_ELIGIBLE"
+
+SEMANTICS = {
+    "scope": GATE_SCOPE,
+    "decision": {
+        ALLOW: "no blocking citation-attribution rule fired; may be vacuous",
+        REFUSE: "at least one blocking citation-attribution rule fired",
+        NA: "artifact type is not a claim-making type gated by this tool",
+    },
+    "validation_stage": {
+        STAGE_VALIDATION_PASS: "a live normative claim was inspected and no rule refused",
+        STAGE_RECORD_CHECK_ONLY: "only check records were inspected; no live claim was located",
+        STAGE_NO_LIVE_CLAIMS: "ALLOW with zero live claims and zero check records",
+        STAGE_BLOCKED: "one or more REFUSE rules fired",
+        STAGE_NOT_ELIGIBLE: "out of scope for the normative-claim gate",
+    },
+    "scientific_validation": False,
+    "promotion_authorization": "never granted by this tool",
+    "exit_codes": {
+        "0": "no blocking refusal under the selected exit policy",
+        "1": "blocking refusal under the selected exit policy",
+        "2": "tool error, unknown --finding ID, internal exception, or fixture drift",
+    },
+}
+
+
+def promotion_authorization() -> dict[str, Any]:
+    """The gate never authorizes promotion; keep a fresh dict per response."""
+    return {
+        "authorized": False,
+        "basis": "citation-gate-only",
+        "meaning": "ALLOW is not scientific validation or a status transition",
+    }
 UNVERIFIABLE = "UNVERIFIABLE"
 
 
@@ -1121,12 +1200,33 @@ class ArtifactGateResult:
     # (an I-D, FIPS PDF, or a source file).  These have no deterministic
     # section locator, so the gate can only demand a recorded human check.
     nonlocal_claims: int = 0
+    records_seen: int = 0
+    ladder: dict[str, Any] | None = None
 
     @property
     def blocking(self) -> list[RuleOutcome]:
         return [r for r in self.reasons if r.severity == REFUSE]
 
+    @property
+    def validation_stage(self) -> str:
+        if not self.in_scope:
+            return STAGE_NOT_ELIGIBLE
+        if self.decision == REFUSE:
+            return STAGE_BLOCKED
+        if self.live_claims:
+            return STAGE_VALIDATION_PASS
+        if self.records_seen:
+            return STAGE_RECORD_CHECK_ONLY
+        return STAGE_NO_LIVE_CLAIMS
+
     def to_dict(self) -> dict[str, Any]:
+        ladder = self.ladder or {
+            "stage": "UNKNOWN",
+            "eligible": False,
+            "missing_evidence": [],
+            "claim_blockers": [],
+            "review": {"status": "UNKNOWN"},
+        }
         return {
             "artifact": self.artifact_id,
             "path": self.path,
@@ -1139,6 +1239,10 @@ class ArtifactGateResult:
             "claims_non_rfc_source": self.nonlocal_claims,
             "unverifiable": self.unverifiable,
             "reasons": [r.to_dict() for r in self.reasons],
+            "scope": GATE_SCOPE,
+            "validation_stage": self.validation_stage,
+            "promotion_authorization": promotion_authorization(),
+            "ladder_eligibility": ladder,
         }
 
 
@@ -1433,6 +1537,7 @@ def evaluate_artifact(
     result.live_claims = len(live)
 
     records, problems = collect_check_records(art, by_id)
+    result.records_seen = len(records)
     for problem in problems:
         result.reasons.append(RuleOutcome(G7_INCOMPLETE_RECORD, REFUSE, problem))
 
@@ -1773,10 +1878,16 @@ def run_corpus(
     timeout: float = 25.0,
     strict: bool = False,
     today: date | None = None,
+    objects_out: dict[str, dict] | None = None,
 ) -> tuple[list[ArtifactGateResult], SourceStore, list[str]]:
     today = today or datetime.now(UTC).date()
     artifacts, broken, by_id = load_corpus(root)
     store = SourceStore(online=online, timeout=timeout)
+    if objects_out is not None:
+        objects_out.clear()
+        objects_out.update(
+            {a.id: a.doc for a in artifacts if a.id and isinstance(a.doc, dict)}
+        )
 
     if artifact_ids:
         selected = []
@@ -1832,6 +1943,10 @@ def blocking_results(
 # --------------------------------------------------------------------------
 
 
+def _ladder_stage(result: ArtifactGateResult) -> str:
+    return (result.ladder or {}).get("stage", "UNKNOWN")
+
+
 def render_report(
     results: Sequence[ArtifactGateResult],
     *,
@@ -1847,6 +1962,10 @@ def render_report(
         "rule: a normative claim cannot be promoted unless the exact cited "
         "specification clause has been independently checked against the "
         "authoritative source during verification"
+    )
+    lines.append(
+        f"scope: {GATE_SCOPE}; scientific_validation=false; "
+        "promotion_authorization=none; ladder_eligibility=advisory-only"
     )
     lines.append(
         f"mode: {'online' if online else 'offline (recorded RFC fixture)'}   "
@@ -1878,7 +1997,12 @@ def render_report(
             lines.append(f"  {result.artifact_id}  ({result.path})")
             lines.append(f"    status={result.status}  "
                          f"normative claims: {result.live_claims} live / "
-                         f"{result.claims_located} located in cited clause")
+                         f"{result.claims_located} located in cited clause  "
+                         f"validation_stage={result.validation_stage}")
+            lines.append(
+                f"    ladder_eligibility={_ladder_stage(result)}"
+                "  promotion_authorization=none"
+            )
             for reason in result.blocking:
                 lines.append(f"    [{reason.rule}] {reason.detail}")
                 if reason.evidence:
@@ -1891,12 +2015,25 @@ def render_report(
             lines.append("")
 
     if allowed:
-        lines.append("== ALLOWED (has normative claims)")
+        lines.append("== ALLOWED (has normative claims; gate result only)")
         for result in sorted(allowed, key=lambda r: r.artifact_id):
             lines.append(
                 f"  {result.artifact_id}  status={result.status}  "
                 f"claims={result.live_claims} located={result.claims_located} "
-                f"unverifiable={result.unverifiable}"
+                f"unverifiable={result.unverifiable}  "
+                f"validation_stage={result.validation_stage}  "
+                f"ladder_eligibility={_ladder_stage(result)}"
+            )
+        lines.append("")
+
+    if quiet:
+        lines.append("== ALLOWED WITH NO LIVE NORMATIVE CLAIMS (vacuous gate result)")
+        for result in sorted(quiet, key=lambda r: r.artifact_id):
+            lines.append(
+                f"  {result.artifact_id}  status={result.status}  "
+                f"claims_seen={result.claims_seen} records_seen={result.records_seen}  "
+                f"validation_stage={result.validation_stage}  "
+                f"ladder_eligibility={_ladder_stage(result)}"
             )
         lines.append("")
 
@@ -1929,12 +2066,25 @@ def results_json(
     today: date,
     blocking: Sequence[ArtifactGateResult],
 ) -> dict[str, Any]:
+    ladder_counts: dict[str, int] = defaultdict(int)
+    for result in results:
+        ladder_counts[(result.ladder or {}).get("stage", "UNKNOWN")] += 1
     return {
         "tool": TOOL_NAME,
         "version": TOOL_VERSION,
         "online": online,
         "recheck_days": recheck_days,
         "today": today.isoformat(),
+        "scope": GATE_SCOPE,
+        "semantics": SEMANTICS,
+        "promotion_authorization": promotion_authorization(),
+        "ladder_eligibility": {
+            "authoritative": False,
+            "counts_by_stage": dict(sorted(ladder_counts.items())),
+            "eligible_for_promotion": len(
+                [r for r in results if (r.ladder or {}).get("eligible") is True]
+            ),
+        },
         "summary": {
             "evaluated": len(results),
             "refused": len([r for r in results if r.decision == REFUSE]),
@@ -2530,17 +2680,69 @@ def detect_root(explicit: str | None) -> Path:
     return here.parent
 
 
+def unresolved_finding_args(
+    requested: Sequence[str] | None, results: Sequence[ArtifactGateResult]
+) -> list[str]:
+    """IDs/paths that selected no artifact, so a vacuous ALLOW must not result."""
+    out: list[str] = []
+    for wanted in requested or []:
+        match = any(
+            r.artifact_id == wanted
+            or r.path == wanted
+            or Path(r.path).name == wanted
+            for r in results
+        )
+        if not match:
+            out.append(wanted)
+    return out
+
+
+def attach_ladder_results(
+    results: Sequence[ArtifactGateResult], objects: dict[str, dict]
+) -> None:
+    """Add advisory ladder state; never change the gate decision or exit code."""
+    for result in results:
+        doc = objects.get(result.artifact_id) or {}
+        if not result.in_scope or doc.get("type") != "finding":
+            result.ladder = {
+                "stage": STAGE_NOT_ELIGIBLE,
+                "eligible": False,
+                "missing_evidence": [],
+                "claim_blockers": ["not-a-finding-or-out-of-gate-scope"],
+                "review": {"status": "NOT_APPLICABLE"},
+            }
+        elif PROMOTION is None:
+            result.ladder = {
+                "stage": "UNKNOWN",
+                "eligible": False,
+                "missing_evidence": [],
+                "claim_blockers": [f"promotion-helper-unavailable:{PROMOTION_LOAD_ERROR}"],
+                "review": {"status": "UNKNOWN"},
+            }
+        else:
+            result.ladder = PROMOTION.ladder_readiness(doc, objects)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="promotion_gate.py",
         description=(
             "Refuse promotion of an artifact whose normative claims lack an "
-            "independent, recorded, in-window check of the exact cited clause."
+            "independent, recorded, in-window check of the exact cited clause. "
+            "Scope: normative-claim attribution only; ALLOW is neither "
+            "scientific validation nor promotion authorization."
+        ),
+        epilog=(
+            "Exit codes are unchanged: 0 no blocking refusal, 1 refusal, 2 tool "
+            "error. JSON adds scope, validation_stage, promotion_authorization "
+            "and advisory ladder_eligibility. An unknown --finding ID is exit 2."
         ),
     )
     scope = parser.add_mutually_exclusive_group()
-    scope.add_argument("--finding", action="append", metavar="ID", default=None,
-                       help="evaluate specific artifact id or path (repeatable)")
+    scope.add_argument(
+        "--finding", action="append", metavar="ID", default=None,
+        help="evaluate specific artifact id or path; repeatable; unknown ID is exit 2",
+    )
     scope.add_argument("--all", action="store_true", help="evaluate the whole corpus")
     parser.add_argument("--online", action="store_true",
                         help="fetch cited sources live instead of the recorded fixture")
@@ -2551,7 +2753,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--today", metavar="YYYY-MM-DD", default=None,
                         help="override today's date (deterministic runs)")
     parser.add_argument("--timeout", type=float, default=25.0, help="per-request timeout (s)")
-    parser.add_argument("--json", action="store_true", help="emit JSON on stdout")
+    parser.add_argument(
+        "--json", action="store_true",
+        help="emit JSON on stdout with explicit scope, validation_stage, "
+             "promotion_authorization and advisory ladder_eligibility",
+    )
     parser.add_argument("--report", metavar="PATH", help="write the text report to PATH")
     parser.add_argument("--selftest", action="store_true", help="run fixtures and exit")
     parser.add_argument("--selftest-network", action="store_true",
@@ -2584,6 +2790,7 @@ def main(argv: list[str] | None = None) -> int:
         date.fromisoformat(args.today) if args.today else datetime.now(UTC).date()
     )
 
+    objects: dict[str, dict] = {}
     try:
         results, store, notes = run_corpus(
             root,
@@ -2593,11 +2800,23 @@ def main(argv: list[str] | None = None) -> int:
             timeout=args.timeout,
             strict=args.strict,
             today=today,
+            objects_out=objects,
         )
     except Exception as exc:  # a gate that crashes must not look like a pass
         print(f"{TOOL_NAME}: internal error: {exc}", file=sys.stderr)
         return EXIT_ERROR
 
+    missing_ids = unresolved_finding_args(args.finding, results)
+    if missing_ids:
+        print(
+            f"{TOOL_NAME}: no artifact matched --finding "
+            + ", ".join(missing_ids)
+            + "; refusing to report a vacuous ALLOW",
+            file=sys.stderr,
+        )
+        return EXIT_ERROR
+
+    attach_ladder_results(results, objects)
     blocking = blocking_results(results, strict=args.strict or bool(args.finding))
 
     if args.json:
@@ -2640,6 +2859,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{TOOL_NAME}: fixture integrity: {note}", file=sys.stderr)
         return EXIT_REFUSE
     print(f"{TOOL_NAME}: promotion allowed for all {len(results)} evaluated artifact(s)")
+    print(
+        f"{TOOL_NAME}: scope={GATE_SCOPE}; ALLOW is not scientific validation "
+        "and does not authorize promotion (see validation_stage / "
+        "promotion_authorization / ladder_eligibility)",
+        file=sys.stderr,
+    )
     return EXIT_ALLOW
 
 

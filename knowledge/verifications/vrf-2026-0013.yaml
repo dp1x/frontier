@@ -50,8 +50,6 @@ verification_execution:
     test: "cargo test --release --test integration_tests check_sign_with_test_vectors"
     result: "3 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out"
     ciphersuite_2: "frost-ed25519"
-    test: "cargo test --release --test integration_tests check_sign_with_test_vectors"
-    result: "3 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out"
     total: "6 KAT tests passed across both ciphersuites"
   run_2:
     timestamp: "2026-08-31T02:55:00Z"
@@ -61,8 +59,6 @@ verification_execution:
     test: "cargo test --release --test integration_tests"
     result: "30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out"
     ciphersuite_2: "frost-ed25519"
-    test: "cargo test --release --test integration_tests"
-    result: "30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out"
     total: "60 integration tests passed across both ciphersuites"
 verification_criteria:
   criterion_1:

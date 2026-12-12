@@ -1,0 +1,81 @@
+id: rev-2026-0030
+type: review
+status: complete
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'Independent adversarial review of the CBOR ordering repair returned REVISE: instrument repair confirmed, section 4.2.3 attribution narrowed,
+  ciborium counterexample required.'
+epistemic_status: interpretation
+provenance:
+  created_by:
+    kind: model-agent
+    role: integration-team-C transcribing the independent adversarial reviewer
+    model: null
+    tool: reviews/cbor-review.md
+  sources:
+  - evidence/graph-integration-2026-11-25/C-cbor/cbor-review.md
+  - evidence/graph-integration-2026-11-25/C-cbor/cbor.md
+  parent: null
+  generation: 0
+links:
+  findings:
+  - fnd-2026-0013
+  observations:
+  - obs-2026-0047
+  experiments:
+  - exp-2026-0030
+  reviews:
+  - rev-2026-0018
+role: adversarial, non-synthesizer, read-only
+verdict: disputes
+independent: true
+attempts_disproof: true
+outcome: REVISE
+review_snapshot: 'The reviewer re-ran 16 ordering vectors, 7 raw vectors and 24 tests. The repaired report added min_neg129_vs_1000 and control_reverse_ordered_ints,
+  giving 18 ordering vectors and 26 passing tests; the REVISE scope corrections are preserved in the repaired report and are what this record
+  carries forward.
+
+  '
+corrected_scope:
+  supported:
+  - 'The oracle defect is repaired as an instrument: the corpus discriminates section 4.2.1 from section 4.2.3 and the blind historical vector
+    set is quantified exactly.'
+  - cbor2 6.1.4 canonical = section 4.2.3 on the measured discriminating vectors and reviewer boundary probes.
+  - cbor-x 1.6.9 has no canonical mode; unmeasured cells are NOT_TESTED, never PASS.
+  withdrawn:
+  - Every implementation that offers a canonical form implements section 4.2.3.
+  - ciborium 0.2.2 implements section 4.2.3 without the [-256, -129] caveat.
+  - The committed 555-cell matrix is fully reproducible; only its 222 cbor2 cells reproduce.
+  separate:
+  - 'ciborium canonical_len defect: {-129: 1, 1000: 0} -> a21903e800388001, section 4.2.3 requires a23880011903e800.'
+objections:
+- General section 4.2.3 attribution in report section 8.1 and recommended claim in section 14.1 overstate the evidence.
+- Corpus omitted a key in [-256, -129] and had no reverse-ordered equal-length integer control.
+- Report section 7.2 said the committed matrix was reproducible without the 222/555 qualifier.
+- Report section 12.4 chased a text 23/24-byte hypothesis; the real defect is the integer branch.
+- cbor-x Map-versus-JavaScript-object scope note was missing.
+- Parser and re-encoder share comparators; the RFC printed example is the only external anchor.
+required_revisions_recorded_as_applied:
+- Counterexample vector min_neg129_vs_1000 added and measured (ciborium canonical now MIXED).
+- control_reverse_ordered_ints added; length-only sorts are rejected.
+- Historical matrix reproducibility and independence caveats corrected in reports/cbor.md.
+evidence:
+- C:/Users/Dhane/frontier-execution/2026-11-25/reviews/cbor-review.md
+- C:/Users/Dhane/frontier-execution/2026-11-25/reports/cbor.md
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/cbor/ciborium_counterexample.txt
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/cbor/ordering_matrix.json
+related_proposed_artifacts:
+  corrected_ordering_observation: obs-2026-0079
+  ciborium_defect_observation: obs-2026-0080
+  reproduction: rpr-2026-0023
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: C-cbor
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+ciborium_scope: Matches section 4.2.3 on 11/12 measured discriminating vectors; canonical_len defect window is [-256, -129].
+reproducibility_scope: 222/555 historical cells reproduce; 333 cbor-x/ciborium cells are ERROR without retired drivers.
+integration_scope: Instrument repair only; committed vectors and old matrix unchanged.
+authority_limitations: links.findings includes fnd-2026-0013 as the rejected target being corrected; it is not a live authority for the corrected
+  interpretation.

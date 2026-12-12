@@ -1,0 +1,65 @@
+fixture_id	group	library	library_version	spec_rule	outcome	spec_verdict	decode_ok	effective_alg	wire_protected_entries	effective_phdr_len	tbs_equals_raw_basis	tbs_equals_declared_basis	error
+C1	control	pycose	1.1.0	none	ACCEPT	N/A	True	EdDSA	1	1	True	True	
+C2	control	pycose	1.1.0	none	ACCEPT	N/A	True	EdDSA	2	2	True	True	
+C3	control	pycose	1.1.0	none	ACCEPT	N/A	True	EdDSA	1	1	True	True	
+C4	control	pycose	1.1.0	none	ACCEPT	N/A	True	EdDSA	0	0	True	True	
+C5	control	pycose	1.1.0	none	SIGNATURE_REJECTED	N/A	True	EdDSA	0	0	False	False	
+D1	duplicate	pycose	1.1.0	rfc9052-s9-single-map-duplicate	ACCEPT	NONCONFORMANT	True	EdDSA	2	1	True	True	
+D2	duplicate	pycose	1.1.0	rfc9052-s9-single-map-duplicate	ACCEPT	NONCONFORMANT	True	EdDSA	2	1	True	True	
+D3	duplicate	pycose	1.1.0	rfc9052-s9-single-map-duplicate	VERIFY_REJECT	NONCONFORMANT	True	Es256	2	1	True	True	AttributeError: 'OKPKey' object has no attribute 'y'
+D4	duplicate	pycose	1.1.0	rfc9052-s9-single-map-duplicate	ACCEPT	NONCONFORMANT	True	EdDSA	3	2	True	True	
+D5	duplicate	pycose	1.1.0	rfc9052-s9-single-map-duplicate	ACCEPT	NONCONFORMANT	True	EdDSA	2	1	True	True	
+D6	duplicate	pycose	1.1.0	rfc9052-s9-single-map-duplicate	ACCEPT	NONCONFORMANT	True	EdDSA	0	0	True	True	
+D7	duplicate	pycose	1.1.0	rfc9052-s9-single-map-duplicate	ACCEPT	NONCONFORMANT	True	EdDSA	1	1	True	True	
+A1	alias	pycose	1.1.0	none	ACCEPT	N/A	True	EdDSA	2	1	True	True	
+A2	alias	pycose	1.1.0	none	ACCEPT	N/A	True	EdDSA	2	1	True	True	
+A3	alias	pycose	1.1.0	none	ACCEPT	N/A	True	EdDSA	1	1	True	True	
+X1	cross_bucket	pycose	1.1.0	rfc9052-s3-cross-bucket-should	VERIFY_REJECT	N/A	True		1	1	True	True	CoseException: MALFORMED: different values for the same header parameters in the header buckets
+X2	cross_bucket	pycose	1.1.0	rfc9052-s3-cross-bucket-should	VERIFY_REJECT	N/A	True		1	1	True	True	CoseException: MALFORMED: different values for the same header parameters in the header buckets
+X3	cross_bucket	pycose	1.1.0	rfc9052-s3-cross-bucket-should	ACCEPT	N/A	True	EdDSA	2	2	True	True	
+X4	cross_bucket	pycose	1.1.0	rfc9052-s3-cross-bucket-should	ACCEPT	N/A	True	EdDSA	1	1	True	True	
+B1	rebinding	pycose	1.1.0	rfc9052-s9-single-map-duplicate	SIGNATURE_REJECTED	NONCONFORMANT	True	EdDSA	2	1	True	False	
+B2	rebinding	pycose	1.1.0	rfc9052-s9-single-map-duplicate	SIGNATURE_REJECTED	NONCONFORMANT	True	EdDSA	2	1	True	False	
+B3	rebinding	pycose	1.1.0	none	ACCEPT	N/A	True	EdDSA	0	0	False	True	
+M1	malformed	pycose	1.1.0	none	DECODE_REJECT	N/A	False		0	0	False	False	TypeError: protected header should be of type 'dict'
+M2	malformed	pycose	1.1.0	none	DECODE_REJECT	N/A	False		0	0	False	False	CBORDecodeEOF: premature end of stream (expected to read 1 bytes, got 0 instead)
+M3	malformed	pycose	1.1.0	none	VERIFY_REJECT	N/A	True	None	1	1	True	True	AttributeError: 'NoneType' object has no attribute 'verify'
+M4	malformed	pycose	1.1.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	REJECTED_NOT_ATTRIBUTABLE	False		2	0	False	False	CoseException: Unknown COSE attribute with value: [CoseAlgorithm - 9999]
+M5	malformed	pycose	1.1.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	REJECTED_NOT_ATTRIBUTABLE	False		2	0	False	False	CoseException: Unknown COSE attribute with value: [CoseAlgorithm - not-an-alg]
+M6	malformed	pycose	1.1.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	REJECTED_NOT_ATTRIBUTABLE	False		3	0	False	False	ValueError: KID should be a byte string
+M7	malformed	pycose	1.1.0	rfc9052-s9-single-map-duplicate	ACCEPT	NONCONFORMANT	True	EdDSA	2	1	True	True	
+M4t	malformed_twin	pycose	1.1.0	none	DECODE_REJECT	N/A	False		1	0	False	False	CoseException: Unknown COSE attribute with value: [CoseAlgorithm - 9999]
+M5t	malformed_twin	pycose	1.1.0	none	DECODE_REJECT	N/A	False		1	0	False	False	CoseException: Unknown COSE attribute with value: [CoseAlgorithm - not-an-alg]
+M6t	malformed_twin	pycose	1.1.0	none	DECODE_REJECT	N/A	False		2	0	False	False	ValueError: KID should be a byte string
+C1	control	go-cose	1.3.0	none	ACCEPT	N/A	True	-8	1	1	True	True	
+C2	control	go-cose	1.3.0	none	ACCEPT	N/A	True	-8	2	2	True	True	
+C3	control	go-cose	1.3.0	none	ACCEPT	N/A	True	-8	1	1	True	True	
+C4	control	go-cose	1.3.0	none	SIGNATURE_REJECTED	N/A	True		0	0	True	True	algorithm not found
+C5	control	go-cose	1.3.0	none	SIGNATURE_REJECTED	N/A	True		0	0	True	True	algorithm not found
+D1	duplicate	go-cose	1.3.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False		2	0	False	False	cbor: invalid protected header: cbor: found duplicate map key "1" at map element index 1
+D2	duplicate	go-cose	1.3.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False		2	0	False	False	cbor: invalid protected header: cbor: found duplicate map key "1" at map element index 1
+D3	duplicate	go-cose	1.3.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False		2	0	False	False	cbor: invalid protected header: cbor: found duplicate map key "1" at map element index 1
+D4	duplicate	go-cose	1.3.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False		3	0	False	False	cbor: invalid protected header: cbor: found duplicate map key "4" at map element index 2
+D5	duplicate	go-cose	1.3.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False		2	0	False	False	cbor: invalid protected header: cbor: found duplicate map key "1" at map element index 1
+D6	duplicate	go-cose	1.3.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False		0	0	False	False	cbor: invalid unprotected header: cbor: found duplicate map key "1" at map element index 1
+D7	duplicate	go-cose	1.3.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False		1	0	False	False	cbor: invalid unprotected header: cbor: found duplicate map key "4" at map element index 1
+A1	alias	go-cose	1.3.0	none	ACCEPT	N/A	True	-8	2	2	True	True	
+A2	alias	go-cose	1.3.0	none	SIGNATURE_REJECTED	N/A	True	-7	2	2	True	True	algorithm mismatch: verifier EdDSA: header ES256
+A3	alias	go-cose	1.3.0	none	SIGNATURE_REJECTED	N/A	True		1	1	True	True	algorithm not found
+X1	cross_bucket	go-cose	1.3.0	rfc9052-s3-cross-bucket-should	ACCEPT	N/A	True	-8	1	1	True	True	
+X2	cross_bucket	go-cose	1.3.0	rfc9052-s3-cross-bucket-should	ACCEPT	N/A	True	-8	1	1	True	True	
+X3	cross_bucket	go-cose	1.3.0	rfc9052-s3-cross-bucket-should	ACCEPT	N/A	True	-8	2	2	True	True	
+X4	cross_bucket	go-cose	1.3.0	rfc9052-s3-cross-bucket-should	SIGNATURE_REJECTED	N/A	True		1	1	True	True	algorithm not found
+B1	rebinding	go-cose	1.3.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False		2	0	False	False	cbor: invalid protected header: cbor: found duplicate map key "1" at map element index 1
+B2	rebinding	go-cose	1.3.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False		2	0	False	False	cbor: invalid protected header: cbor: found duplicate map key "1" at map element index 1
+B3	rebinding	go-cose	1.3.0	none	SIGNATURE_REJECTED	N/A	True		0	0	True	False	algorithm not found
+M1	malformed	go-cose	1.3.0	none	DECODE_REJECT	N/A	False		0	0	False	False	cbor: invalid protected header: cbor: protected header: require map type
+M2	malformed	go-cose	1.3.0	none	DECODE_REJECT	N/A	False		0	0	False	False	cbor: invalid protected header: unexpected EOF
+M3	malformed	go-cose	1.3.0	none	DECODE_REJECT	N/A	False		1	0	False	False	cbor: invalid protected header: cbor: header label: require int / tstr type
+M4	malformed	go-cose	1.3.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False		2	0	False	False	cbor: invalid protected header: cbor: found duplicate map key "1" at map element index 1
+M5	malformed	go-cose	1.3.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False		2	0	False	False	cbor: invalid protected header: cbor: found duplicate map key "1" at map element index 1
+M6	malformed	go-cose	1.3.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False		3	0	False	False	cbor: invalid protected header: cbor: found duplicate map key "4" at map element index 2
+M7	malformed	go-cose	1.3.0	rfc9052-s9-single-map-duplicate	DECODE_REJECT	CONFORMANT	False		2	0	False	False	cbor: invalid protected header: cbor: found duplicate map key "1" at map element index 1
+M4t	malformed_twin	go-cose	1.3.0	none	SIGNATURE_REJECTED	N/A	True	9999	1	1	True	True	algorithm mismatch: verifier EdDSA: header Algorithm(9999)
+M5t	malformed_twin	go-cose	1.3.0	none	SIGNATURE_REJECTED	N/A	True		1	1	True	True	Algorithm("not-an-alg")
+M6t	malformed_twin	go-cose	1.3.0	none	DECODE_REJECT	N/A	False		2	0	False	False	cbor: invalid protected header: protected header: header parameter: kid: require bstr type

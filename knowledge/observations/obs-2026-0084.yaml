@@ -1,0 +1,215 @@
+id: obs-2026-0084
+type: observation
+status: recorded
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: Before the fix, timeout_s was a lower bound and descendants survived; after the tree-kill fix, wall time and descendant lifetime are
+  bounded on the measured Windows host.
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: execute-evidence-drafter
+    model: grok-build
+    tool: Read-only inspection of committed operation evidence; no experiment was re-run for this draft.
+  sources:
+  - evidence/graph-integration-2026-11-25/F-execute/execute.md
+  - evidence/graph-integration-2026-11-25/F-execute/execute-review.md
+  - evidence/graph-integration-2026-11-25/F-execute/descendants.json
+  - evidence/graph-integration-2026-11-25/F-execute/descendants.json
+  - evidence/graph-integration-2026-11-25/F-execute/descendants.json
+  - evidence/graph-integration-2026-11-25/F-execute/25_descendants_baseline_head.log
+  - evidence/graph-integration-2026-11-25/F-execute/26_descendants_fixed_nopath.log
+  - evidence/graph-integration-2026-11-25/F-execute/27_descendants_fixed_pypath.log
+  - evidence/graph-integration-2026-11-25/F-execute/24_startup_latency.log
+  parent: null
+  generation: 1
+links:
+  implementations:
+  - imp-2026-0028
+  observations:
+  - obs-2026-0085
+  reviews:
+  - rev-2026-0033
+  reproducers:
+  - rpr-2026-0026
+  verifications:
+  - vrf-2026-0021
+statement: On Windows 11 26100 (x86-64 process emulated on ARM64, Python 3.11.15), HEAD's run_command returned after 10.531 s, 10.453 s and 10.469
+  s for timeout_s=1, 1 and 3 respectively when a descendant held the output pipe, and after 20.500 s with a 20 s grandchild; valid cases recorded
+  grandchild_started=true and grandchild_wrote=true, including after normal completion. The patched module returned in 1.016-1.047 s at timeout_s=1
+  and 3.031-3.032 s at timeout_s=3 with grandchild_started=true, grandchild_wrote=false and valid=true in every measured case. A start beacon
+  and a no-kill control make the missing done beacons non-vacuous.
+environment:
+  where: local
+  isolation: env-name scrub + process-tree kill only; filesystem, network and credential files unrestricted; not a sandbox
+  cwd: C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute
+  versions:
+    platform: Windows-10-10.0.26100-SP0
+    processor: AMD64 process on ARMv8 (Snapdragon X Elite X1E78100), x86-64 emulated
+    python: 3.11.15 (main, Jun  2 2026, 22:29:49) [MSC v.1944 64 bit (AMD64)]
+    baseline_module_file: C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\baseline_module\frontier\execute.py
+    baseline_module_sha256: 1a39738b481b80a676619461891fc9017742d690e3c8a3280102790e03bb9a2b
+    fixed_module_file: C:\Users\Dhane\frontier-execution\2026-11-25\phase3\wt\src\frontier\execute.py
+    fixed_module_sha256: 9a79ad369dc8196351054cf5fb0d3c7ef880783e848524f1bae1b92990fedaf9
+    pythonpath_modes:
+    - <unset>
+    - C:\Users\Dhane\frontier-execution\2026-11-25\wt\execute\src
+measurement:
+  baseline:
+    provenance: PYTHONPATH unset; HEAD module snapshot; every JSON case carries a provenance block.
+    cases:
+      t1_timeout_inherit:
+        timeout_s: 1
+        wall_s: 10.531
+        exit_code: 124
+        grandchild_started: true
+        grandchild_wrote: true
+        valid: true
+      t2_timeout_null:
+        timeout_s: 1
+        wall_s: 10.453
+        exit_code: 124
+        grandchild_started: true
+        grandchild_wrote: true
+        valid: true
+      t3_no_timeout_control:
+        timeout_s: 30
+        wall_s: 10.454
+        exit_code: 0
+        grandchild_started: true
+        grandchild_wrote: true
+        valid: true
+      t6_timeout_pipe_20:
+        timeout_s: 1
+        wall_s: 20.5
+        exit_code: 124
+        grandchild_started: true
+        grandchild_wrote: true
+        valid: true
+      t7_timeout_closed:
+        timeout_s: 1
+        wall_s: 1.031
+        exit_code: 124
+        grandchild_alive_after_return: true
+        grandchild_wrote: true
+        valid: true
+      t9_base_python_grandchild:
+        timeout_s: 1
+        wall_s: 1.031
+        exit_code: 124
+        grandchild_alive_after_return: true
+        grandchild_wrote: true
+        valid: true
+      t10_timeout_inherit_3s:
+        timeout_s: 3
+        wall_s: 10.469
+        exit_code: 124
+        grandchild_started: true
+        grandchild_wrote: true
+        valid: true
+  fixed_nopath:
+    provenance: PYTHONPATH unset; worktree module; printed USING_SHA256 9a79ad36...
+    cases:
+      t1_timeout_inherit:
+        timeout_s: 1
+        wall_s: 1.016
+        exit_code: 124
+        grandchild_started: true
+        grandchild_wrote: false
+        valid: true
+        tree_kill: job-object
+      t2_timeout_null:
+        timeout_s: 1
+        wall_s: 1.016
+        exit_code: 124
+        grandchild_started: true
+        grandchild_wrote: false
+        valid: true
+        tree_kill: job-object
+      t3_no_timeout_control:
+        timeout_s: 30
+        wall_s: 1.188
+        exit_code: 0
+        grandchild_started: true
+        grandchild_wrote: false
+        valid: true
+        tree_kill: job-object
+      t6_timeout_pipe_20:
+        timeout_s: 1
+        wall_s: 1.032
+        exit_code: 124
+        grandchild_started: true
+        grandchild_wrote: false
+        valid: true
+        tree_kill: job-object
+      t10_timeout_inherit_3s:
+        timeout_s: 3
+        wall_s: 3.031
+        exit_code: 124
+        grandchild_started: true
+        grandchild_wrote: false
+        valid: true
+        tree_kill: job-object
+  fixed_pypath:
+    provenance: PYTHONPATH set to worktree src; same module SHA-256 as fixed_nopath.
+    cases:
+      t1_timeout_inherit:
+        timeout_s: 1
+        wall_s: 1.031
+        exit_code: 124
+        grandchild_started: true
+        grandchild_wrote: false
+        valid: true
+        tree_kill: job-object
+      t3_no_timeout_control:
+        timeout_s: 30
+        wall_s: 1.171
+        exit_code: 0
+        grandchild_started: true
+        grandchild_wrote: false
+        valid: true
+        tree_kill: job-object
+      t6_timeout_pipe_20:
+        timeout_s: 1
+        wall_s: 1.047
+        exit_code: 124
+        grandchild_started: true
+        grandchild_wrote: false
+        valid: true
+        tree_kill: job-object
+      t10_timeout_inherit_3s:
+        timeout_s: 3
+        wall_s: 3.032
+        exit_code: 124
+        grandchild_started: true
+        grandchild_wrote: false
+        valid: true
+        tree_kill: job-object
+  validity_controls:
+    warm_startup_s:
+      min: 0.656
+      max: 0.828
+      n: 8
+      cold_start_s: 2.23
+    invalid_cases_excluded: true
+    no_kill_control: test_no_kill_control_beacon_is_written proves the done beacon appears without the kill path.
+limits:
+- POSIX branch not executed locally; no WSL distribution and no Docker on this host.
+- One host, one Python build, x64 emulated on ARM64; absolute milliseconds are not representative.
+- A never-exiting descendant was not run; unbounded hang is inferred from the pipe mechanism and measured overruns.
+- This observation does not establish a security boundary or any finding; see promotion-note.md.
+evidence_paths:
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\runs_baseline_head\descendants.json
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\runs_fixed_nopath\descendants.json
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\runs_fixed_pypath\descendants.json
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\25_descendants_baseline_head.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\26_descendants_fixed_nopath.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\execute\raw\27_descendants_fixed_pypath.log
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: F-execute
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+provenance_scope: Only runs_baseline_head, runs_fixed_nopath, runs_fixed_pypath with USING/USING_SHA256 provenance; earlier runs superseded.

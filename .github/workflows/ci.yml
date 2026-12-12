@@ -35,6 +35,9 @@ jobs:
         # fields. This was never wired in, which is why a two-byte "{}" stub sat
         # in knowledge/indices undetected through an entire session.
         run: python tools/lint_artifacts.py
+      - name: Schema validation
+        # Default compatibility mode; --strict is intentionally not a CI gate.
+        run: python tools/validate_schemas.py
       - name: Promotion gate selftest
         # The gate is the instrument that decides whether a finding may be
         # promoted. Its selftest exercises nine refusal modes plus one ALLOW

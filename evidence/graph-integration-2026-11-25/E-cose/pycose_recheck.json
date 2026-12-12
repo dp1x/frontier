@@ -1,0 +1,290 @@
+[
+ {
+  "id": "C1",
+  "group": "control",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653143a10127405763312d756e697175652d70726f7465637465642d616c67",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "C2",
+  "group": "control",
+  "decode": true,
+  "phdr_len": 2,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653146a2012704410140581b63322d756e697175652d70726f7465637465642d616c672d6b6964",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "C3",
+  "group": "control",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653143a10127405063332d73706c69742d6275636b657473",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "C4",
+  "group": "control",
+  "decode": true,
+  "phdr_len": 0,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653140405263342d756e70726f7465637465642d616c67",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "C5",
+  "group": "control",
+  "decode": true,
+  "phdr_len": 0,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653140404f63352d656d7074792d6d61702d6130",
+  "verify": false,
+  "tbs_is_wire_basis": false
+ },
+ {
+  "id": "D1",
+  "group": "duplicate",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653145a201270127404f64312d6475702d616c672d73616d65",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "D2",
+  "group": "duplicate",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653145a20126012740581e64322d6475702d616c672d636f6e666c6963742d6c6173742d6564647361",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "D3",
+  "group": "duplicate",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "ES256",
+  "tbs": "846a5369676e61747572653145a20127012640581e64332d6475702d616c672d636f6e666c6963742d6c6173742d6573323536",
+  "verify": "RAISE AttributeError: 'OKPKey' object has no attribute 'y'",
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "D4",
+  "group": "duplicate",
+  "decode": true,
+  "phdr_len": 2,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653149a30127044101044102405464342d6475702d6b69642d70726f746563746564",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "D5",
+  "group": "duplicate",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653146a2012618012740581964352d6475702d616c672d6e6f6e6d696e696d616c2d6b6579",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "D6",
+  "group": "duplicate",
+  "decode": true,
+  "phdr_len": 0,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653140405664362d6475702d616c672d756e70726f746563746564",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "D7",
+  "group": "duplicate",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653143a10127405664372d6475702d6b69642d756e70726f746563746564",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "A1",
+  "group": "alias",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653148a2012763616c672740581861312d696e742d616e642d747374722d616c672d73616d65",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "A2",
+  "group": "alias",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653148a2012663616c6727405761322d696e742d65733235362d747374722d6564647361",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "A3",
+  "group": "alias",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653146a163616c6727405061332d747374722d616c672d6f6e6c79",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "X1",
+  "group": "cross_bucket",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "ERR CoseException",
+  "tbs": "846a5369676e61747572653143a1012740581878312d616c672d626f74682d6275636b6574732d73616d65",
+  "verify": "RAISE CoseException: MALFORMED: different values for the same header parameters in the header buckets",
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "X2",
+  "group": "cross_bucket",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "ERR CoseException",
+  "tbs": "846a5369676e61747572653143a1012740581c78322d616c672d626f74682d6275636b6574732d636f6e666c696374",
+  "verify": "RAISE CoseException: MALFORMED: different values for the same header parameters in the header buckets",
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "X3",
+  "group": "cross_bucket",
+  "decode": true,
+  "phdr_len": 2,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653146a20127044101405378332d6b69642d626f74682d6275636b657473",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "X4",
+  "group": "cross_bucket",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653144a104410140581c78342d6b69642d63726f73732d616c672d756e70726f746563746564",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "B1",
+  "group": "rebinding",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653145a20127012740581f62312d6475702d7472616e736d69747465642d7369676e65642d6465647570",
+  "verify": false,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "B2",
+  "group": "rebinding",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653146a2012718012740582262322d6e6f6e6d696e696d616c2d6475702d7369676e65642d63616e6f6e6963616c",
+  "verify": false,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "B3",
+  "group": "rebinding",
+  "decode": true,
+  "phdr_len": 0,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e6174757265314040581e62332d656d7074792d6d61702d7369676e65642d656d7074792d62737472",
+  "verify": true,
+  "tbs_is_wire_basis": false
+ },
+ {
+  "id": "M1",
+  "group": "malformed",
+  "decode": false,
+  "err": "TypeError: protected header should be of type 'dict'"
+ },
+ {
+  "id": "M2",
+  "group": "malformed",
+  "decode": false,
+  "err": "CBORDecodeEOF: premature end of stream (expected to read 1 bytes, got 0 instead)"
+ },
+ {
+  "id": "M3",
+  "group": "malformed",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "ERR AttributeError",
+  "tbs": "846a5369676e61747572653144a1410127404d6d332d627374722d6c6162656c",
+  "verify": "RAISE AttributeError: 'NoneType' object has no attribute 'verify'",
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "M4",
+  "group": "malformed",
+  "decode": false,
+  "err": "CoseException: Unknown COSE attribute with value: [CoseAlgorithm - 9999]"
+ },
+ {
+  "id": "M5",
+  "group": "malformed",
+  "decode": false,
+  "err": "CoseException: Unknown COSE attribute with value: [CoseAlgorithm - not-an-alg]"
+ },
+ {
+  "id": "M6",
+  "group": "malformed",
+  "decode": false,
+  "err": "ValueError: KID should be a byte string"
+ },
+ {
+  "id": "M7",
+  "group": "malformed",
+  "decode": true,
+  "phdr_len": 1,
+  "alg": "EDDSA",
+  "tbs": "846a5369676e61747572653147a20119270f012740546d372d6475702d696e76616c69642d6669727374",
+  "verify": true,
+  "tbs_is_wire_basis": true
+ },
+ {
+  "id": "M4t",
+  "group": "malformed_twin",
+  "decode": false,
+  "err": "CoseException: Unknown COSE attribute with value: [CoseAlgorithm - 9999]"
+ },
+ {
+  "id": "M5t",
+  "group": "malformed_twin",
+  "decode": false,
+  "err": "CoseException: Unknown COSE attribute with value: [CoseAlgorithm - not-an-alg]"
+ },
+ {
+  "id": "M6t",
+  "group": "malformed_twin",
+  "decode": false,
+  "err": "ValueError: KID should be a byte string"
+ }
+]

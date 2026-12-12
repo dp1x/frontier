@@ -1,0 +1,85 @@
+id: rpr-2026-0022
+type: reproducer
+status: reproduced
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'Reproducer for the RFC 9180 reference: A.1.1 plus 128 bundled CFRG vectors, 32-vector cryptography cross-check, and the recorded-vs-RFC
+  replay.'
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: phase3-team-B-hpke
+    model: null
+    tool: preserved evidence/hpke runner scripts and reviewer re-run outputs
+  sources:
+  - evidence/graph-integration-2026-11-25/B-hpke/rfc9180_ref.py
+  - evidence/graph-integration-2026-11-25/B-hpke/corpus_check.py
+  - evidence/graph-integration-2026-11-25/B-hpke/crosscheck_cryptography.py
+  - evidence/graph-integration-2026-11-25/B-hpke/corpus_check.log
+  - evidence/graph-integration-2026-11-25/B-hpke/crosscheck_cryptography.log
+  - evidence/graph-integration-2026-11-25/B-hpke/replay_recorded_hpke.json
+  - evidence/graph-integration-2026-11-25/B-hpke/manifest.tsv
+  - evidence/graph-integration-2026-11-25/B-hpke/_review_corpus.json
+  parent: null
+  generation: 0
+links:
+  experiments:
+  - exp-2026-0024
+  observations:
+  - obs-2026-0032
+  - obs-2026-0076
+  - obs-2026-0075
+  findings:
+  - fnd-2026-0008
+  reviews:
+  - rev-2026-0029
+  reproducers:
+  - rpr-2026-0008
+supersedes:
+  corrects:
+  - rpr-2026-0008
+path: C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke
+reproduction_commands:
+- cd C:/Users/Dhane/frontier-execution/2026-11-25/evidence/hpke
+- $env:PYTHONDONTWRITEBYTECODE = "1"; $py = "C:/Users/Dhane/frontier/.venv/Scripts/python.exe"
+- '& $py -B corpus_check.py            # expect n_reproduced=128, n_supported=96, n_export_only=32, appendix_a11.all_pass=true'
+- '& $py -B crosscheck_cryptography.py # expect n_pass=32, rfc_a11_vs_cryptography.status=PASS'
+- '& $py -B xwing_check.py             # expect appendix_c 3/3 PASS and recorded_vectors 10/10 PASS'
+- '# replay_recorded_hpke.py and circl_hpke_check.py require the offline Go helper rebuild documented in reports/hpke.md section 15; expect n_fields_matching_rfc=0
+  and CIRCL ct/export != recorded.'
+- '# Reviewer re-runs are preserved in C:/Users/Dhane/frontier-execution/2026-11-25/evidence/hpke-review/ (_review_*.json).'
+reproduced_on:
+- where: local
+  date: '2026-11-25'
+  environment: Windows 11 ARM64; Python 3.11.15; cryptography 50.0.1; Go 1.27.3; CIRCL v1.6.5 from local module cache
+  reviewer: independent reviewer re-ran all five scripts with identical counters
+result:
+  n_vectors: 128
+  n_reproduced: 128
+  n_full_field: 96
+  n_export_only_partial_field: 32
+  appendix_a11_checks: 10/10 true
+  cryptography_crosscheck: 32/32 PASS (empty AAD; API limitation)
+  recorded_vs_rfc: 0/10 field equality; 0/10 RFC opens of recorded ciphertext
+  limitation: RFC corpus is the CIRCL-bundled CFRG file, cross-checked against the RFC text for A.1.1 only; 32 export-only vectors have empty
+    key/base_nonce.
+evidence_paths:
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\rfc9180_ref.py
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\corpus_check.py
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\corpus_check.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\crosscheck_cryptography.py
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\crosscheck_cryptography.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\replay_recorded_hpke.py
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\replay_recorded_hpke.json
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\manifest.tsv
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: B-hpke
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+deviation_count_note: 11 tabulated structural deviations plus one unlisted Nh consequence (declared KDF 0x0002 => Nh=48, recorded exporter_secret
+  32 bytes).
+circl_scope: Unmodified CIRCL HPKE ran 3/10 vectors; export comparison is against the recorded Python py_exporter, not a recorded circl_export.
+xwing_scope: Draft-11 Appendix C combiner KAT reproduction with CIRCL EncapsulateDerand; not draft-10 X-Wing-in-HPKE conformance.

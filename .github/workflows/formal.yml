@@ -27,30 +27,48 @@ jobs:
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
       - name: Build (kernel check)
         working-directory: formal
+        shell: bash
         run: |
-          elan toolchain install $(cat lean-toolchain)
+          set -euo pipefail
+          elan toolchain install "$(cat lean-toolchain)"
           # no lake-manifest.json is committed: resolve deps, then fetch mathlib
           # olean cache (building mathlib from source would exceed runner limits)
           lake update
           lake exe cache get!
+          set +e
           lake build 2>&1 | tee build.log
-          echo "BUILD_EXIT=${PIPESTATUS[0]}"
-          test ${PIPESTATUS[0]} -eq 0
+          build_exit=${PIPESTATUS[0]}
+          set -e
+          echo "BUILD_EXIT=${build_exit}"
+          test "${build_exit}" -eq 0
           ! grep -q "declaration uses 'sorry'" build.log
           ! grep -qi "error" build.log
+      - name: Frozen parameter-domain counterexample and scoped domain check
+        working-directory: formal
+        shell: bash
+        run: |
+          set -euo pipefail
+          elan run "$(cat lean-toolchain)" lean Formal/EkParamCounterexample.lean 2>&1 | tee admissible_domain_axioms.txt
+          grep -Fq "'okKey_five' depends on axioms: [propext, Quot.sound]" admissible_domain_axioms.txt
+          grep -Fq "'Fips203Domain.checkedKey_four' depends on axioms: [propext, Quot.sound]" admissible_domain_axioms.txt
+          grep -Fq "'Fips203Domain.not_checkedKey_five' does not depend on any axioms" admissible_domain_axioms.txt
+          ! grep -Fq "sorryAx" admissible_domain_axioms.txt
+          ! grep -Fq "Lean.ofReduceBool" admissible_domain_axioms.txt
+          ! grep -Fq "Lean.trustCompiler" admissible_domain_axioms.txt
       - name: Generate axiom transcript
         working-directory: formal
+        shell: bash
         run: |
-          printf '%s\n' \
-            'import Formal.EkCheck' \
-            '#print axioms Fips203.EkCheck.eq7_1_accept' \
-            '#print axioms Fips203.EkCheck.eq7_1_reject' \
-            '#print axioms Fips203.EkCheck.old_hypothesis_false_k2' \
-            '#print axioms Fips203.EkCheck.unbounded_reencode_disagrees_at_768' \
-            '#print axioms Fips203.EkCheck.seed_region_unconstrained' \
-            '#print axioms Fips203.EkCheck.step1_length_injective' \
-            '#print axioms Fips203.EkCheck.okKey_iff_eq7_1' > /tmp/ax.lean
+          set -euo pipefail
+          cp axioms.txt axioms.committed.txt
+          # The print list is derived from EkCheck.lean so the transcript covers
+          # every theorem/lemma, not a hand-maintained sample.
+          python print_axioms.py > /tmp/ax.lean
           lake env lean /tmp/ax.lean > axioms.txt 2>&1
+          diff -u axioms.committed.txt axioms.txt
+          # Reject forbidden axioms and anything outside the allowed inventory
+          # even if the committed transcript was regenerated from a bad build.
+          python check_axioms.py axioms.txt
           cat axioms.txt
       - uses: actions/upload-artifact@v4
         with:
@@ -60,3 +78,7 @@ jobs:
         with:
           name: lean_axioms
           path: formal/axioms.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lean_admissible_domain_axioms
+          path: formal/admissible_domain_axioms.txt

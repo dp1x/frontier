@@ -1,0 +1,974 @@
+diff --git a/.github/workflows/formal.yml b/.github/workflows/formal.yml
+index a8942ec..94cf60f 100644
+--- a/.github/workflows/formal.yml
++++ b/.github/workflows/formal.yml
+@@ -34,10 +34,15 @@ jobs:
+           lake update
+           lake exe cache get!
+           lake build 2>&1 | tee build.log
+-          echo "BUILD_EXIT=${PIPESTATUS[0]}"
+-          test ${PIPESTATUS[0]} -eq 0
++          build_exit=${PIPESTATUS[0]}
++          echo "BUILD_EXIT=${build_exit}"
++          test "${build_exit}" -eq 0
+           ! grep -q "declaration uses 'sorry'" build.log
+           ! grep -qi "error" build.log
++      - name: Frozen parameter-domain counterexample (core Lean, no Mathlib)
++        working-directory: formal
++        run: |
++          elan run $(cat lean-toolchain) lean Formal/EkParamCounterexample.lean
+       - name: Generate axiom transcript
+         working-directory: formal
+         run: |
+diff --git a/crypto/x509-pathlen/minimal_matrix.py b/crypto/x509-pathlen/minimal_matrix.py
+index 1f9db67..f7ef3b7 100644
+--- a/crypto/x509-pathlen/minimal_matrix.py
++++ b/crypto/x509-pathlen/minimal_matrix.py
+@@ -104,10 +104,12 @@ def run_certvalidator(anchor, path_certs, at_time):
+     try:
+         ctx = _CVContext(trust_roots=[anchor.cert_asn1], moment=at_time,
+                          allow_fetching=False)
+-        # ValidationPath(anchor) PREPENDS the anchor, so the anchor ends up at
+-        # the END of the list.  Appending the chain in anchor-first order then
+-        # yields anchor, cert1, cert2, ... which is the order certvalidator's
+-        # validate.py expects: it walks from the trust anchor at index 0.
++        # ValidationPath(anchor) PREPENDS the anchor, so it ends up at index 0.
++        # Appending the chain in anchor-first order then yields anchor, cert1,
++        # cert2, ... which is the order certvalidator's validate.py expects: it
++        # walks from the trust anchor at index 0.  (An earlier version of this
++        # comment said "END of the list"; prepend inserts at position 0, and the
++        # code was right while the comment was not.)
+         path = _CVPath(anchor.cert_asn1)
+         for c in path_certs:
+             path.append(c.cert_asn1)
+@@ -224,6 +226,12 @@ def main() -> int:
+             indent=2,
+         ),
+         encoding="utf-8",
++        # LF regardless of platform.  ``write_text`` defaults to os.linesep
++        # translation, so regenerating this file on Windows rewrote every line
++        # and produced a whole-file diff against the committed copy even when
++        # every verdict was identical -- measured on 2026-11-25, where the
++        # regenerated matrix was JSON-identical and byte-different.
++        newline="\n",
+     )
+ 
+     print(f"{'case':<14} {'H1':<7} {'H2':<7} {'disc':<5} {'crypto':<9} "
+diff --git a/crypto/x509-pathlen/minimal_oracle.py b/crypto/x509-pathlen/minimal_oracle.py
+index 55632f1..e14cfad 100644
+--- a/crypto/x509-pathlen/minimal_oracle.py
++++ b/crypto/x509-pathlen/minimal_oracle.py
+@@ -194,7 +194,14 @@ def walk(path: list[Node]) -> Outcome:
+         # --- step (m): NOT guarded on self-issued --------------------------
+         clamped = False
+         after_m = after_l
+-        note_m = "(m) absent: no pathLenConstraint"
++        # "Present but not binding" is not "absent".  An earlier version of this
++        # note reported every no-op clamp as "(m) absent: no pathLenConstraint",
++        # which was measured on B2_si_pl1 -- a certificate that carries
++        # pathLenConstraint=1 and whose budget is already 1.  That is the exact
++        # conflation of absent / present-but-inert that the corpus is built to
++        # keep apart, so the two states get different labels.
++        note_m = ("(m) present, not binding" if node.pathlen is not None
++                  else "(m) absent: no pathLenConstraint")
+         if node.pathlen is not None and node.pathlen < after_l:
+             after_m = node.pathlen
+             clamped = True
+diff --git a/localdocs/schemas/mission.schema.json b/localdocs/schemas/mission.schema.json
+index 458d830..d5ed50b 100644
+--- a/localdocs/schemas/mission.schema.json
++++ b/localdocs/schemas/mission.schema.json
+@@ -28,7 +28,11 @@
+     "supersedes": {"$ref": "#/$defs/supersedes"},
+     "title": {"type": "string", "minLength": 3},
+     "objective": {"type": "string", "minLength": 10},
+-    "domain": {"enum": ["cryptography", "compilers", "formal", "interop"]},
++    "domain": {
++      "enum": ["cryptography", "compilers", "formal", "interop",
++               "networking", "operating-systems", "distributed-systems",
++               "security", "protocols", "systems", "numeric-computing"]
++    },
+     "scope": {"type": "string"},
+     "constraints": {"type": "array", "items": {"type": "string"}},
+     "desired_evidence_level": {
+diff --git a/localdocs/security.md b/localdocs/security.md
+index c053123..3dc475a 100644
+--- a/localdocs/security.md
++++ b/localdocs/security.md
+@@ -16,15 +16,25 @@ and — separately — the confidentiality of embargoed security findings.
+ - **Trusted zone:** orchestration code (`src/frontier`), repo validators, the
+   human. These may read credentials.
+ - **Untrusted zone:** everything a mission downloads, clones, generates, or
+-  compiles. These never see secrets and run only in disposable workspaces.
++  compiles. These run only in disposable workspaces, with a scrubbed
++  *environment* and a killed descendant tree — but they are **not confined**.
++  Measured 2026-11-25 (`reports/execute.md`): a child run through
++  `frontier.execute.run_command` read `~/.ssh/id_ed25519` and
++  `~/.docker/config.json`, read and wrote outside its `cwd`, and connected to
++  and bound localhost. Assume such a child can read any file the human can read.
+ 
+ ## Local execution rules
+ 
+ 1. Untrusted commands run via `frontier.execute.run_command` inside a scratch
+    workspace, never from the repo checkout.
+-2. Environment scrubbing strips credential-bearing variables (tokens, API keys,
+-   SSH/browser/cloud session material) before spawn; the child gets `PATH`,
+-   `SYSTEMROOT`, `TEMP`, `FRONTIER_*` and little else.
++2. Environment scrubbing removes credential-bearing variable *names* (tokens,
++   API keys, SSH/browser/cloud session material) before spawn. It is a name
++   filter, not a boundary: `PATH`, `USERPROFILE`, `APPDATA` and every
++   non-matching variable still pass through, so a child can locate credential
++   files without any environment pointer. Timeouts and normal completion kill
++   the whole descendant tree (Job Object on Windows, process group on POSIX);
++   filesystem, network and credential-file access remain unrestricted until
++   real isolation (rule 3) is provisioned.
+ 3. Prefer stronger isolation when available (container, dedicated low-privilege
+    user, VM). Record which mechanism was used in the experiment artifact.
+    Until one is provisioned on this host, env-scrubbed scratch is the floor,
+diff --git a/missions/completed/msn-2026-0023.yaml b/missions/completed/msn-2026-0023.yaml
+index f7687ec..b703b0e 100644
+--- a/missions/completed/msn-2026-0023.yaml
++++ b/missions/completed/msn-2026-0023.yaml
+@@ -109,7 +109,6 @@ artifacts:
+   - crypto/png-critical-chunk/harness/libspng_decode.c
+ notes_path: knowledge/notes/msn-2026-0023.md
+ blocked_reason: null
+-terminal_reason: null
+ 
+ what_is_established_so_far:
+   normative: >
+diff --git a/src/frontier/execute.py b/src/frontier/execute.py
+index 3186d86..67c6ffe 100644
+--- a/src/frontier/execute.py
++++ b/src/frontier/execute.py
+@@ -1,19 +1,40 @@
+-"""Execution of untrusted commands inside isolated scratch workspaces.
++"""Execution of untrusted commands inside scratch workspaces.
+ 
+-Generated code and cloned targets never see credentials: the child environment
+-is deny-list scrubbed before spawn (tokens, API keys, cloud/SSH/browser session
+-material). Commands must be passed as argument vectors — never shell strings.
++The boundary is narrow, and it is not a sandbox:
++
++* the child *environment* is deny-list scrubbed before spawn (tokens, API keys,
++  cloud/SSH/browser session material) — variable names only;
++* the command runs as its own process group (POSIX ``start_new_session``) or
++  inside a Job Object (Windows), and the whole descendant tree is terminated on
++  timeout and on exit.
++
++Everything else is unrestricted: the child runs with the caller's identity and
++can read credential files (``~/.ssh/id_ed25519`` was measured readable), write
++anywhere the caller can, and open sockets. ``scrub_env`` is a name filter, not a
++credential boundary.
++
++Output is captured through files rather than pipes because a detached descendant
++that inherits a pipe keeps the parent blocked in ``communicate()`` well past the
++timeout; with files the wait is bounded by ``timeout_s`` plus a bounded kill
++grace (``_KILL_GRACE_S``). Commands must be passed as argument vectors — never
++shell strings.
+ """
+ 
+ from __future__ import annotations
+ 
++import ctypes
+ import os
++import signal
+ import subprocess
++import tempfile
+ from dataclasses import dataclass
+ from pathlib import Path
+ 
+ ISOLATION = "env-scrubbed-scratch"
+ 
++#: Seconds to wait for the tree to die after a timeout before giving up on it.
++_KILL_GRACE_S = 5
++
+ _DENY_SUBSTRINGS = (
+     "token",
+     "secret",
+@@ -23,6 +44,9 @@ _DENY_SUBSTRINGS = (
+     "apikey",
+     "keytab",
+     "passfile",
++    # measured gaps: pointers to credential material that survived the list
++    "netrc",
++    "askpass",
+ )
+ _DENY_PREFIXES = (
+     "aws_",
+@@ -32,8 +56,50 @@ _DENY_PREFIXES = (
+     "ssh_",
+     "vault_",
+     "pgpass",
++    "kube",
++    "docker_",
+ )
+ 
++# Windows Job Object constants (winnt.h).
++_JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
++_JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
++
++
++class _IO_COUNTERS(ctypes.Structure):
++    _fields_ = [
++        ("ReadOperationCount", ctypes.c_uint64),
++        ("WriteOperationCount", ctypes.c_uint64),
++        ("OtherOperationCount", ctypes.c_uint64),
++        ("ReadTransferCount", ctypes.c_uint64),
++        ("WriteTransferCount", ctypes.c_uint64),
++        ("OtherTransferCount", ctypes.c_uint64),
++    ]
++
++
++class _JOBOBJECT_BASIC_LIMIT_INFORMATION(ctypes.Structure):
++    _fields_ = [
++        ("PerProcessUserTimeLimit", ctypes.c_int64),
++        ("PerJobUserTimeLimit", ctypes.c_int64),
++        ("LimitFlags", ctypes.c_uint32),
++        ("MinimumWorkingSetSize", ctypes.c_size_t),
++        ("MaximumWorkingSetSize", ctypes.c_size_t),
++        ("ActiveProcessLimit", ctypes.c_uint32),
++        ("Affinity", ctypes.c_size_t),
++        ("PriorityClass", ctypes.c_uint32),
++        ("SchedulingClass", ctypes.c_uint32),
++    ]
++
++
++class _JOBOBJECT_EXTENDED_LIMIT_INFORMATION(ctypes.Structure):
++    _fields_ = [
++        ("BasicLimitInformation", _JOBOBJECT_BASIC_LIMIT_INFORMATION),
++        ("IoInfo", _IO_COUNTERS),
++        ("ProcessMemoryLimit", ctypes.c_size_t),
++        ("JobMemoryLimit", ctypes.c_size_t),
++        ("PeakProcessMemoryUsed", ctypes.c_size_t),
++        ("PeakJobMemoryUsed", ctypes.c_size_t),
++    ]
++
+ 
+ @dataclass(frozen=True)
+ class RunResult:
+@@ -43,6 +109,10 @@ class RunResult:
+     timed_out: bool
+     isolation: str
+     cwd: str
++    #: Tree-kill mechanism installed for this run: "job-object", "process-group"
++    #: or "none". Records the mechanism, not a verified kill; a failing POSIX
++    #: killpg is not distinguished from a successful one.
++    tree_kill: str = "none"
+ 
+ 
+ def scrub_env(env: dict[str, str]) -> dict[str, str]:
+@@ -58,30 +128,155 @@ def scrub_env(env: dict[str, str]) -> dict[str, str]:
+     return clean
+ 
+ 
++def _kernel32() -> ctypes.WinDLL:
++    return ctypes.WinDLL("kernel32", use_last_error=True)
++
++
++def _create_kill_on_close_job() -> int | None:
++    """Create a Job Object that kills its members when the last handle closes."""
++    if os.name != "nt":
++        return None
++    try:
++        k32 = _kernel32()
++        k32.CreateJobObjectW.restype = ctypes.c_void_p
++        k32.CreateJobObjectW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p]
++        job = k32.CreateJobObjectW(None, None)
++        if not job:
++            return None
++        info = _JOBOBJECT_EXTENDED_LIMIT_INFORMATION()
++        info.BasicLimitInformation.LimitFlags = _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
++        k32.SetInformationJobObject.restype = ctypes.c_int
++        k32.SetInformationJobObject.argtypes = [
++            ctypes.c_void_p,
++            ctypes.c_int,
++            ctypes.c_void_p,
++            ctypes.c_uint32,
++        ]
++        ok = k32.SetInformationJobObject(
++            ctypes.c_void_p(job),
++            _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION,
++            ctypes.byref(info),
++            ctypes.sizeof(info),
++        )
++        if not ok:
++            k32.CloseHandle(ctypes.c_void_p(job))
++            return None
++        return int(job)
++    except (AttributeError, OSError):
++        return None
++
++
++def _assign_to_job(job: int, proc: subprocess.Popen) -> bool:
++    handle = getattr(proc, "_handle", None)
++    if not handle:
++        return False
++    k32 = _kernel32()
++    k32.AssignProcessToJobObject.restype = ctypes.c_int
++    k32.AssignProcessToJobObject.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
++    return bool(k32.AssignProcessToJobObject(ctypes.c_void_p(job), ctypes.c_void_p(int(handle))))
++
++
++def _terminate_tree(proc: subprocess.Popen, job: int | None) -> None:
++    """Kill the command and every descendant that is still in its group/job."""
++    if job is not None:
++        k32 = _kernel32()
++        k32.TerminateJobObject.restype = ctypes.c_int
++        k32.TerminateJobObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
++        k32.TerminateJobObject(ctypes.c_void_p(job), 124)
++    if os.name != "nt":
++        try:
++            os.killpg(proc.pid, signal.SIGKILL)
++            return
++        except (ProcessLookupError, PermissionError):
++            pass
++    if proc.poll() is None:
++        proc.kill()
++
++
++def _close_job(job: int | None) -> None:
++    if job is None:
++        return
++    k32 = _kernel32()
++    k32.CloseHandle.restype = ctypes.c_int
++    k32.CloseHandle.argtypes = [ctypes.c_void_p]
++    k32.CloseHandle(ctypes.c_void_p(job))
++
++
++def _read_capture(path: Path) -> str:
++    try:
++        return path.read_text(encoding="utf-8", errors="replace")
++    except OSError:
++        return ""
++
++
+ def run_command(argv: list[str], cwd: Path, timeout_s: int) -> RunResult:
+-    """Run ``argv`` in ``cwd`` with a scrubbed environment and timeout."""
++    """Run ``argv`` in ``cwd`` with a scrubbed environment and timeout.
++
++    On return no descendant of ``argv`` is left running: the process group
++    (POSIX) or Job Object (Windows) is terminated on timeout and closed on exit.
++    """
+     if isinstance(argv, str):
+         raise TypeError("argv must be a sequence of arguments, never a shell string")
+     arg_list = [str(arg) for arg in argv]
+     workdir = Path(cwd)
+     env = scrub_env(dict(os.environ))
+-    try:
+-        completed = subprocess.run(  # noqa: S603 - argv is explicit, shell=False
+-            arg_list,
+-            cwd=str(workdir),
+-            env=env,
+-            capture_output=True,
+-            text=True,
+-            encoding="utf-8",
+-            errors="replace",
+-            timeout=timeout_s,
+-            check=False,
+-            shell=False,
+-        )
+-    except subprocess.TimeoutExpired as exc:
+-        stdout = exc.stdout or ""
+-        if isinstance(stdout, bytes):
+-            stdout = stdout.decode("utf-8", errors="replace")
++
++    popen_kwargs: dict[str, object] = {
++        "cwd": str(workdir),
++        "env": env,
++        "stdin": subprocess.DEVNULL,
++        "shell": False,
++    }
++    if os.name == "nt":
++        # Give the tree its own group; the Job Object below is the real boundary.
++        popen_kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
++    else:
++        popen_kwargs["start_new_session"] = True
++
++    timed_out = False
++    tree_kill = "process-group" if os.name != "nt" else "none"
++    job = _create_kill_on_close_job()
++
++    with tempfile.TemporaryDirectory(
++        prefix="frontier-exec-", ignore_cleanup_errors=True
++    ) as capture_dir:
++        out_path = Path(capture_dir) / "stdout"
++        err_path = Path(capture_dir) / "stderr"
++        with out_path.open("wb") as out_file, err_path.open("wb") as err_file:
++            try:
++                proc = subprocess.Popen(  # noqa: S603 - argv is explicit, shell=False
++                    arg_list,
++                    stdout=out_file,
++                    stderr=err_file,
++                    **popen_kwargs,  # type: ignore[arg-type]
++                )
++            except BaseException:
++                _close_job(job)
++                raise
++            try:
++                # Assignment is inside the guarded block: an exception here must
++                # still terminate the child and close the job handle.
++                if job is not None and _assign_to_job(job, proc):
++                    tree_kill = "job-object"
++                try:
++                    proc.wait(timeout=timeout_s)
++                except subprocess.TimeoutExpired:
++                    timed_out = True
++                    _terminate_tree(proc, job)
++                    try:
++                        proc.wait(timeout=_KILL_GRACE_S)
++                    except subprocess.TimeoutExpired:  # pragma: no cover - unkillable child
++                        proc.kill()
++                        proc.wait(timeout=_KILL_GRACE_S)
++            finally:
++                # Descendants must not outlive the command, including after a
++                # normal exit where a detached grandchild would otherwise linger.
++                _terminate_tree(proc, job)
++                _close_job(job)
++        stdout = _read_capture(out_path)
++        stderr = _read_capture(err_path)
++
++    if timed_out:
+         return RunResult(
+             exit_code=124,
+             stdout=stdout,
+@@ -89,12 +284,14 @@ def run_command(argv: list[str], cwd: Path, timeout_s: int) -> RunResult:
+             timed_out=True,
+             isolation=ISOLATION,
+             cwd=str(workdir.resolve()),
++            tree_kill=tree_kill,
+         )
+     return RunResult(
+-        exit_code=completed.returncode,
+-        stdout=completed.stdout,
+-        stderr=completed.stderr,
++        exit_code=proc.returncode,
++        stdout=stdout,
++        stderr=stderr,
+         timed_out=False,
+         isolation=ISOLATION,
+         cwd=str(workdir.resolve()),
++        tree_kill=tree_kill,
+     )
+diff --git a/src/frontier/validate.py b/src/frontier/validate.py
+index a52e897..85fa917 100644
+--- a/src/frontier/validate.py
++++ b/src/frontier/validate.py
+@@ -43,7 +43,24 @@ ENVELOPE_FIELDS = (
+     "links",
+ )
+ 
+-DOMAINS = frozenset({"cryptography", "compilers", "formal", "interop"})
++# Closed vocabulary of mission domains. Adding one is an explicit change here
++# and in localdocs/schemas/mission.schema.json; tests/test_domain_allowlist.py
++# fails when the two lists drift apart.
++DOMAINS = frozenset(
++    {
++        "cryptography",
++        "compilers",
++        "formal",
++        "interop",
++        "networking",
++        "operating-systems",
++        "distributed-systems",
++        "security",
++        "protocols",
++        "systems",
++        "numeric-computing",
++    }
++)
+ 
+ MISSION_TERMINAL = frozenset(
+     {
+@@ -131,8 +148,11 @@ class RepoValidationResult:
+ 
+ def _validate_mission(doc: dict, did: str) -> list[str]:
+     errors: list[str] = []
+-    if doc.get("domain") not in DOMAINS:
+-        errors.append(f"{did}: unknown domain {doc.get('domain')!r}")
++    domain = doc.get("domain")
++    # A non-string value is invalid, not a crash: frozenset membership raises
++    # TypeError on an unhashable list, which a YAML artifact can carry.
++    if not isinstance(domain, str) or domain not in DOMAINS:
++        errors.append(f"{did}: unknown domain {domain!r}")
+     budget = doc.get("budget")
+     if not isinstance(budget, dict):
+         errors.append(f"{did}: mission requires a budget object")
+diff --git a/tests/test_execute.py b/tests/test_execute.py
+index 02514c4..a29688c 100644
+--- a/tests/test_execute.py
++++ b/tests/test_execute.py
+@@ -1,9 +1,77 @@
+-"""Untrusted experiment execution with env scrubbing."""
++"""Untrusted experiment execution: env scrubbing, timeout, descendant containment."""
+ 
++import os
++import subprocess
++import sys
++import time
+ from pathlib import Path
+ 
++from frontier import execute as execute_module
+ from frontier.execute import run_command, scrub_env
+ 
++# The child spawns a grandchild and then blocks (or exits). The grandchild writes
++# a *start* file immediately and a *done* file only after sleeping, so a missing
++# done file is evidence of a kill only when the start file proves it existed.
++_GRANDCHILD = """\
++import os, sys, time
++from pathlib import Path
++start, done, delay = Path(sys.argv[1]), Path(sys.argv[2]), float(sys.argv[3])
++start.write_text(str(os.getpid()), encoding="utf-8")
++time.sleep(delay)
++done.write_text(str(os.getpid()), encoding="utf-8")
++"""
++
++_CHILD = """\
++import json, os, subprocess, sys, time
++from pathlib import Path
++grandchild, start, done, delay, mode, sleep_s, record = sys.argv[1:8]
++proc = subprocess.Popen(
++    [sys.executable, grandchild, start, done, delay], close_fds=(mode == "closed")
++)
++Path(record).write_text(
++    json.dumps({"child": os.getpid(), "grandchild": proc.pid}), encoding="utf-8"
++)
++time.sleep(float(sleep_s))
++"""
++
++
++def _scripts(tmp_path: Path) -> tuple[Path, Path]:
++    grandchild = tmp_path / "grandchild.py"
++    grandchild.write_text(_GRANDCHILD, encoding="utf-8")
++    child = tmp_path / "child.py"
++    child.write_text(_CHILD, encoding="utf-8")
++    return child, grandchild
++
++
++def _paths(tmp_path: Path) -> tuple[Path, Path, Path]:
++    return (
++        tmp_path / "grandchild_start.txt",
++        tmp_path / "grandchild_done.txt",
++        tmp_path / "child.json",
++    )
++
++
++def _argv(
++    child: Path,
++    grandchild: Path,
++    paths: tuple[Path, Path, Path],
++    delay: str,
++    mode: str,
++    child_sleep: str,
++) -> list[str]:
++    start, done, record = paths
++    return [
++        sys.executable,
++        str(child),
++        str(grandchild),
++        str(start),
++        str(done),
++        delay,
++        mode,
++        child_sleep,
++        str(record),
++    ]
++
+ 
+ def test_scrub_env_drops_tokens_and_keys():
+     dirty = {
+@@ -25,6 +93,24 @@ def test_scrub_env_drops_tokens_and_keys():
+     assert "PATH" in clean
+ 
+ 
++def test_scrub_env_drops_credential_pointers():
++    # `frontier.execute` probes found these reaching the child: they are paths
++    # or config handles to credential material even when the value is not itself
++    # a secret.
++    dirty = {
++        "KUBECONFIG": "/home/u/.kube/config",
++        "NETRC": "/home/u/.netrc",
++        "DOCKER_CONFIG": "/home/u/.docker",
++        "GIT_ASKPASS": "/usr/lib/git-core/git-gui--askpass",
++        "KUBE_CONTEXT": "prod",
++        "HARMLESS_MARKER": "ok",
++    }
++    clean = scrub_env(dirty)
++    for dropped in ("KUBECONFIG", "NETRC", "DOCKER_CONFIG", "GIT_ASKPASS", "KUBE_CONTEXT"):
++        assert dropped not in clean
++    assert clean["HARMLESS_MARKER"] == "ok"
++
++
+ def test_run_command_captures_output_in_scratch(tmp_path: Path, monkeypatch):
+     monkeypatch.setenv("LEAK_TOKEN", "should-not-appear")
+     result = run_command(
+@@ -55,3 +141,109 @@ def test_run_command_rejects_shell_strings(tmp_path: Path):
+     except (TypeError, ValueError):
+         raised = True
+     assert raised
++
++
++def test_tree_kill_mechanism_is_reported(tmp_path: Path):
++    # This asserts the mechanism that was installed, not that a kill happened;
++    # the behavioural tests below carry the evidence that it works.
++    result = run_command([sys.executable, "-c", "pass"], cwd=tmp_path, timeout_s=10)
++    expected = "job-object" if os.name == "nt" else "process-group"
++    assert result.tree_kill == expected
++
++
++def test_grandchild_beacon_control(tmp_path: Path):
++    """Oracle check: the done beacon really is written when nothing kills the tree."""
++    _, grandchild = _scripts(tmp_path)
++    start, done, _ = _paths(tmp_path)
++    proc = subprocess.Popen(
++        [sys.executable, str(grandchild), str(start), str(done), "0.3"], close_fds=True
++    )
++    proc.wait(timeout=15)
++    assert start.exists() and done.exists()
++
++
++def test_run_command_terminates_descendants_on_timeout(tmp_path: Path):
++    child, grandchild = _scripts(tmp_path)
++    paths = _paths(tmp_path)
++    run_dir = tmp_path / "run"
++    run_dir.mkdir()
++
++    started = time.monotonic()
++    result = run_command(
++        _argv(child, grandchild, paths, "3", "closed", "30"), cwd=run_dir, timeout_s=2
++    )
++    wall_s = time.monotonic() - started
++
++    assert result.timed_out is True
++    assert wall_s < 6.0
++    # Non-vacuity: the child ran and the grandchild existed before the kill.
++    assert paths[2].exists(), "child never ran"
++    assert paths[0].exists(), "grandchild never started; beacon-absence would be vacuous"
++    time.sleep(2.5)
++    assert not paths[1].exists(), "grandchild survived the timeout kill"
++
++
++def test_run_command_timeout_is_not_extended_by_descendant_holding_handles(tmp_path: Path):
++    """A descendant holding the inherited handles must not stretch the timeout.
++
++    Before the temp-file capture + tree-kill change this returned after ~8 s.
++    """
++    child, grandchild = _scripts(tmp_path)
++    paths = _paths(tmp_path)
++    run_dir = tmp_path / "run"
++    run_dir.mkdir()
++
++    started = time.monotonic()
++    result = run_command(
++        _argv(child, grandchild, paths, "8", "inherit", "30"), cwd=run_dir, timeout_s=2
++    )
++    wall_s = time.monotonic() - started
++
++    assert result.timed_out is True
++    assert wall_s < 6.0
++    assert paths[0].exists(), "grandchild never started"
++    time.sleep(2.0)
++    assert not paths[1].exists()
++
++
++def test_run_command_kills_descendants_after_normal_exit(tmp_path: Path):
++    child, grandchild = _scripts(tmp_path)
++    paths = _paths(tmp_path)
++    run_dir = tmp_path / "run"
++    run_dir.mkdir()
++
++    result = run_command(
++        _argv(child, grandchild, paths, "3", "closed", "1.5"), cwd=run_dir, timeout_s=20
++    )
++
++    assert result.exit_code == 0
++    assert result.timed_out is False
++    assert paths[0].exists(), "grandchild never started; beacon-absence would be vacuous"
++    time.sleep(3.0)
++    assert not paths[1].exists(), "detached grandchild outlived a completed command"
++
++
++def test_no_kill_control_beacon_is_written(tmp_path: Path, monkeypatch):
++    """With the kill path removed the same setup *does* write the done beacon.
++
++    This is the in-suite control for every ``assert not done.exists()`` above:
++    it proves the beacon is written through the real ``run_command`` path when
++    no tree kill runs, so those assertions are evidence of the kill rather than
++    of a child that never spawned anything.
++    """
++    monkeypatch.setattr(execute_module, "_terminate_tree", lambda *a, **k: None, raising=False)
++    monkeypatch.setattr(execute_module, "_close_job", lambda *a, **k: None, raising=False)
++
++    child, grandchild = _scripts(tmp_path)
++    paths = _paths(tmp_path)
++    run_dir = tmp_path / "run"
++    run_dir.mkdir()
++
++    result = run_command(
++        _argv(child, grandchild, paths, "3", "closed", "1.5"), cwd=run_dir, timeout_s=20
++    )
++
++    assert result.exit_code == 0
++    assert paths[0].exists(), "grandchild never started"
++    time.sleep(3.0)
++    assert paths[1].exists(), "control failed: no beacon even with the kill path disabled"
+diff --git a/tests/test_x509_minimal_corpus.py b/tests/test_x509_minimal_corpus.py
+index 9b37a19..935b5c8 100644
+--- a/tests/test_x509_minimal_corpus.py
++++ b/tests/test_x509_minimal_corpus.py
+@@ -256,11 +256,31 @@ def test_self_issued_skips_the_decrement_but_still_clamps(corpus):
+     assert si_frame.final_max_path_length == si_frame.pathlen
+ 
+ 
++def test_a_present_but_non_binding_constraint_is_not_labelled_absent(corpus):
++    """A no-op clamp must not be reported as an absent pathLenConstraint.
++
++    B2's self-issued certificate carries pathLenConstraint=1 and the budget
++    entering it is already 1, so step (m) changes nothing. The trace used to
++    label that "(m) absent: no pathLenConstraint", which conflates the two
++    states this corpus exists to separate: a reviewer reading the trace would
++    conclude the field was missing from a certificate that has it.
++    """
++    _, certs, _ = corpus
++    frames = walk(_nodes(certs, ("b_anc", "B_pred", "B_si", "B_d_si", "B_ee_si"))).frames
++    si_frame = next(f for f in frames if f.label == "B_si")
++
++    assert si_frame.pathlen == 1
++    assert si_frame.clamped is False
++    assert "absent" not in si_frame.note
++    assert "not binding" in si_frame.note
++
++
+ def test_the_final_certificate_is_never_touched(corpus):
+     """RFC 5280 6.1 restricts step (3) to certificates 1..n-1.
+ 
+     The final certificate contributes nothing: not a decrement, not a clamp.
+     """
++
+     _, certs, _ = corpus
+     outcome = walk(_nodes(certs, ("c_anc", "C_si", "C_d_si", "C_ee_si")))
+     final = outcome.frames[-1]
+diff --git a/tools/lint_artifacts.py b/tools/lint_artifacts.py
+index ba9161a..4ba02f7 100644
+--- a/tools/lint_artifacts.py
++++ b/tools/lint_artifacts.py
+@@ -1,50 +1,186 @@
+-"""Lint every artifact YAML for parse errors, with a located message.
++#!/usr/bin/env python3
++"""Lint every artifact YAML for parse errors and duplicate keys, with a location.
+ 
+ `frontier validate` reports a malformed artifact as a dangling reference,
+ which points at the wrong thing: the ID never becomes visible, so every
+ artifact linking it is reported as broken. Parsing first gives the real error
+ and the real line.
+ 
+-Writes nothing and changes nothing; a non-zero exit means at least one artifact
+-does not parse.
++A repeated mapping key is reported too. `yaml.safe_load` keeps only the last
++value, so a duplicate silently discards one of two claims -- `msn-2026-0023`
++recorded a real `terminal_reason` and then a second `terminal_reason: null`.
++Keys are compared by their resolved value, so `yes`/`true` are a duplicate and
++`1`/`!!str 1` are not.
++
++Historical duplicates that predate this check are pinned in
++`tools/known_duplicate_keys.yaml` with the expected occurrence count at each
++path and reported as deferred. A duplicate at an unpinned path, or more
++occurrences than a pinned count allows, fails. A missing, unreadable or
++malformed baseline is an error (exit 2), never a silently disabled gate.
++`--strict` ignores the baseline and fails on every duplicate.
++
++Writes nothing and changes nothing. Exit codes: 0 no new problems, 1 at least
++one artifact does not parse, repeats an unpinned key or exceeds a pinned
++count, or lacks an envelope field, 2 the baseline itself could not be used.
+ """
++
++from __future__ import annotations
++
++import argparse
+ import sys
+ from pathlib import Path
+ 
+ import yaml
+ 
+-ROOT = Path(__file__).resolve().parents[1]
++SCRIPT_ROOT = Path(__file__).resolve().parents[1]
++# The tool must run both from an installed package (CI) and from a bare
++# checkout, so resolve `frontier` relative to this file rather than the CWD.
++sys.path.insert(0, str(SCRIPT_ROOT / "src"))
++
++from frontier.lint import (  # noqa: E402
++    BaselineEntry,
++    BaselineError,
++    find_duplicate_keys,
++    load_duplicate_baseline,
++)
++
+ DIRS = ["knowledge", "missions", "formal"]
++REQUIRED_FIELDS = (
++    "id",
++    "type",
++    "status",
++    "created_at",
++    "updated_at",
++    "summary",
++    "epistemic_status",
++    "provenance",
++    "links",
++)
++DEFAULT_BASELINE = SCRIPT_ROOT / "tools" / "known_duplicate_keys.yaml"
+ 
+-failures = []
+-count = 0
+ 
+-for d in DIRS:
+-    base = ROOT / d
+-    if not base.is_dir():
+-        continue
+-    for path in sorted(base.rglob("*.yaml")):
+-        rel = path.relative_to(ROOT)
+-        if rel.parts and rel.parts[0] == "knowledge" and rel.parts[1:2] in (("indices",), ("notes",)):
++def lint(
++    root: Path,
++    *,
++    baseline: dict[BaselineEntry, int] | None = None,
++    strict: bool = False,
++) -> tuple[int, list[tuple[Path, str]], list[tuple[Path, str]]]:
++    """Return ``(files_scanned, failures, deferred_duplicates)`` for ``root``.
++
++    A duplicate whose ``(file, path, key)`` is pinned is deferred up to the
++    pinned ``count``; any further occurrence at the same path fails, as does a
++    duplicate at an unpinned path. ``strict`` defers nothing.
++    """
++    pinned = baseline if baseline is not None else {}
++    failures: list[tuple[Path, str]] = []
++    deferred: list[tuple[Path, str]] = []
++    count = 0
++    for d in DIRS:
++        base = root / d
++        if not base.is_dir():
+             continue
+-        count += 1
++        for path in sorted(base.rglob("*.yaml")):
++            rel = path.relative_to(root)
++            if rel.parts and rel.parts[0] == "knowledge" and rel.parts[1:2] in (
++                ("indices",),
++                ("notes",),
++            ):
++                continue
++            count += 1
++            text = path.read_text(encoding="utf-8")
++            seen_here: dict[BaselineEntry, int] = {}
++            for duplicate in find_duplicate_keys(text):
++                entry = (rel.as_posix(), duplicate.path, duplicate.key)
++                if strict:
++                    failures.append((rel, duplicate.message()))
++                    continue
++                seen_here[entry] = seen_here.get(entry, 0) + 1
++                allowed = pinned.get(entry, 0)
++                if seen_here[entry] <= allowed:
++                    deferred.append((rel, duplicate.message()))
++                elif allowed:
++                    failures.append(
++                        (
++                            rel,
++                            f"{duplicate.message()}; {seen_here[entry]} occurrence(s) "
++                            f"at this path exceed the pinned count of {allowed}",
++                        )
++                    )
++                else:
++                    failures.append((rel, duplicate.message()))
++            try:
++                doc = yaml.safe_load(text)
++            except Exception as exc:
++                failures.append((rel, str(exc).replace("\n", " ")))
++                continue
++            if not isinstance(doc, dict):
++                failures.append(
++                    (rel, f"top level is {type(doc).__name__}, not a mapping")
++                )
++                continue
++            for key in REQUIRED_FIELDS:
++                if key not in doc:
++                    failures.append((rel, f"missing required field {key!r}"))
++    return count, failures, deferred
++
++
++def main(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
++    parser.add_argument(
++        "--root",
++        type=Path,
++        default=SCRIPT_ROOT,
++        help="repository root to lint (default: the checkout containing this tool)",
++    )
++    parser.add_argument(
++        "--baseline",
++        type=Path,
++        default=DEFAULT_BASELINE,
++        help="known duplicate-key baseline (default: tools/known_duplicate_keys.yaml)",
++    )
++    parser.add_argument(
++        "--strict",
++        action="store_true",
++        help="fail on every duplicate key, including baseline entries",
++    )
++    args = parser.parse_args(argv)
++
++    baseline: dict[BaselineEntry, int] = {}
++    if not args.strict:
+         try:
+-            doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+-        except Exception as exc:
+-            failures.append((rel, str(exc).replace("\n", " ")))
+-            continue
+-        if not isinstance(doc, dict):
+-            failures.append((rel, f"top level is {type(doc).__name__}, not a mapping"))
+-            continue
+-        for key in ("id", "type", "status", "created_at", "updated_at",
+-                    "summary", "epistemic_status", "provenance", "links"):
+-            if key not in doc:
+-                failures.append((rel, f"missing required field {key!r}"))
+-
+-print(f"scanned {count} artifact file(s) under {', '.join(DIRS)}")
+-if failures:
+-    print(f"\n{len(failures)} problem(s):")
+-    for rel, msg in failures:
+-        print(f"  {rel}\n      {msg}")
+-    sys.exit(1)
+-print("all artifacts parse and carry the required envelope fields")
++            baseline = load_duplicate_baseline(args.baseline)
++        except BaselineError as exc:
++            print(f"error: {exc}", file=sys.stderr)
++            print(
++                "refusing to lint with an unusable duplicate-key baseline; "
++                "fix it or use --strict to fail on every duplicate",
++                file=sys.stderr,
++            )
++            return 2
++
++    count, failures, deferred = lint(args.root, baseline=baseline, strict=args.strict)
++    print(f"scanned {count} artifact file(s) under {', '.join(DIRS)}")
++    for rel, msg in deferred:
++        print(f"  known duplicate deferred: {rel}\n      {msg}")
++    if deferred:
++        print(f"{len(deferred)} known duplicate key(s) deferred by {args.baseline}")
++    if failures:
++        print(f"\n{len(failures)} problem(s):")
++        for rel, msg in failures:
++            print(f"  {rel}\n      {msg}")
++        return 1
++    if args.strict:
++        print(
++            "all artifacts parse, carry the required envelope fields, "
++            "and contain no duplicate scalar mapping keys"
++        )
++    else:
++        print(
++            "no duplicate scalar mapping keys outside the baseline; "
++            "all artifacts parse and carry the required envelope fields"
++        )
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())

@@ -1,0 +1,13 @@
+case	variant	verdict	class	signature_verifies	detail
+A2_si_pl0	baseline	REJECT	signature	None	validation failed: candidates exhausted: signature does not match
+A2_si_pl0	rebuilt-correct	REJECT	signature	True	validation failed: candidates exhausted: signature does not match
+A2_si_pl0	rebuilt-random	REJECT	path_len	True	validation failed: candidates exhausted: path length constraint violated
+B2_si_pl1	baseline	REJECT	signature	None	validation failed: candidates exhausted: signature does not match
+B2_si_pl1	rebuilt-correct	REJECT	signature	True	validation failed: candidates exhausted: signature does not match
+B2_si_pl1	rebuilt-random	REJECT	path_len	True	validation failed: candidates exhausted: path length constraint violated
+C2_si_pl0	baseline	REJECT	signature	None	validation failed: candidates exhausted: signature does not match
+C2_si_pl0	rebuilt-correct	REJECT	signature	True	validation failed: candidates exhausted: signature does not match
+C2_si_pl0	rebuilt-random	REJECT	path_len	True	validation failed: candidates exhausted: path length constraint violated
+D2_si_nolen	baseline	ACCEPT	-	None	
+D2_si_nolen	rebuilt-correct	ACCEPT	-	True	
+D2_si_nolen	rebuilt-random	ACCEPT	-	True	

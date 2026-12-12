@@ -1,0 +1,16 @@
+id: tgt-2026-9001
+type: target
+status: active
+created_at: '2026-01-01T00:00:00Z'
+updated_at: '2026-01-01T00:00:00Z'
+summary: Fixture target missing its universal title field
+epistemic_status: hypothesis
+provenance:
+  created_by:
+    kind: deterministic-tool
+  sources:
+  - https://example.invalid/source
+  generation: 0
+links:
+  specifications: []
+selection_rationale: Negative fixture for the target schema

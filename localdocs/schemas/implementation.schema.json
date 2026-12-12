@@ -1,0 +1,768 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "implementation.schema.json",
+  "title": "Frontier implementation",
+  "description": "Contract for knowledge/implementations/*.yaml. Identity is required in one of four observed forms: cohort record, upstream survey, library record, or repository change record. Extra top-level keys are refused; add them here deliberately.",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "status",
+    "created_at",
+    "updated_at",
+    "summary",
+    "epistemic_status",
+    "provenance",
+    "links"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^imp-[0-9]{4}-[0-9]{4}$"
+    },
+    "type": {
+      "const": "implementation"
+    },
+    "status": {
+      "enum": [
+        "pinned",
+        "current",
+        "superseded",
+        "withdrawn",
+        "archived"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "epistemic_status": {
+      "enum": [
+        "idea",
+        "assumption",
+        "hypothesis",
+        "observation",
+        "interpretation",
+        "verified_conclusion"
+      ]
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "links": {
+      "$ref": "#/$defs/links"
+    },
+    "supersedes": {
+      "$ref": "#/$defs/supersedes"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "repo": {
+      "type": "string",
+      "minLength": 3
+    },
+    "upstream": {
+      "type": "string",
+      "minLength": 3
+    },
+    "language": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "$ref": "#/$defs/version"
+    },
+    "version_pinning": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "library": {
+      "$ref": "#/$defs/library"
+    },
+    "adapter": {
+      "$ref": "#/$defs/adapter"
+    },
+    "implementation": {
+      "$ref": "#/$defs/implementation"
+    },
+    "evidence_paths": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "environment": {
+      "$ref": "#/$defs/environment"
+    },
+    "build": {
+      "type": "object",
+      "required": [
+        "build_command"
+      ],
+      "properties": {
+        "build_command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "test_command": {
+          "type": "string"
+        },
+        "kats_command": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "build_profile": {
+      "type": "string",
+      "minLength": 10
+    },
+    "file_layout": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "implementation_lineage": {
+      "type": "string",
+      "minLength": 1
+    },
+    "specification": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "canonical_mode": {
+      "type": "object"
+    },
+    "independence": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "lineage": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "analysis": {
+      "type": "object"
+    },
+    "matrix_results": {
+      "type": "object"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "note": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "notes_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "conformance_findings": {
+      "type": "object"
+    },
+    "existing_tests": {
+      "type": "object"
+    },
+    "known_issues_and_advisories": {
+      "type": "object"
+    },
+    "ci_reproducibility": {
+      "type": "object"
+    },
+    "admission_rationale": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "correction_2026_10_05": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "corrections_to_brief": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "disclosure": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "empty_protected_bucket": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "internal_api_surface": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "internal_implementation_choices": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "last_commit": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "last_release": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "lineage_note": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "mlkem_support": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "msrv": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "phase3_integration": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "provenance_scope": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "sntruprime_support": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "status_schema_note": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "test_vectors_used": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    },
+    "xwing_support": {
+      "description": "Domain-specific research field; envelope and identity rules still apply."
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "$ref": "#/$defs/identity_profile"
+    },
+    {
+      "$ref": "#/$defs/identity_field_requirements"
+    }
+  ],
+  "$defs": {
+    "identity_field_requirements": {
+      "description": "Conditional field requirements make a missing identity field report as 'required', not only as a profile mismatch.",
+      "allOf": [
+        {
+          "if": {
+            "required": ["adapter"],
+            "not": {"anyOf": [{"required": ["library"]}, {"required": ["upstream"]}, {"required": ["implementation"]}]}
+          },
+          "then": {"required": ["title", "name", "repo", "language", "version"]}
+        },
+        {
+          "if": {
+            "required": ["upstream"],
+            "not": {"anyOf": [{"required": ["library"]}, {"required": ["name"]}, {"required": ["implementation"]}]}
+          },
+          "then": {
+            "required": ["title", "language", "version", "build_profile"],
+            "anyOf": [{"required": ["analysis"]}, {"required": ["admission_rationale"]}]
+          }
+        },
+        {
+          "if": {
+            "required": ["library"],
+            "not": {"anyOf": [{"required": ["name"]}, {"required": ["upstream"]}, {"required": ["implementation"]}]}
+          },
+          "then": {
+            "required": ["title"],
+            "anyOf": [
+              {"required": ["version_pinning"]},
+              {"required": ["implementation_lineage"]},
+              {"properties": {"library": {"required": ["version"]}}}
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": ["implementation"],
+            "not": {"anyOf": [{"required": ["name"]}, {"required": ["title"]}, {"required": ["library"]}, {"required": ["upstream"]}]}
+          },
+          "then": {"required": ["environment", "evidence_paths"]}
+        }
+      ]
+    },
+    "identity_profile": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/cohort_profile"
+        },
+        {
+          "$ref": "#/$defs/upstream_profile"
+        },
+        {
+          "$ref": "#/$defs/library_profile"
+        },
+        {
+          "$ref": "#/$defs/change_profile"
+        }
+      ]
+    },
+    "cohort_profile": {
+      "description": "Named library in the cross-implementation cohort (imp-2026-0018..0024).",
+      "required": [
+        "title",
+        "name",
+        "repo",
+        "version",
+        "language",
+        "adapter"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "library"
+            ]
+          },
+          {
+            "required": [
+              "upstream"
+            ]
+          },
+          {
+            "required": [
+              "implementation"
+            ]
+          }
+        ]
+      }
+    },
+    "upstream_profile": {
+      "description": "Pinned upstream source survey (imp-2026-0001..0006).",
+      "required": [
+        "title",
+        "upstream",
+        "language",
+        "version",
+        "build_profile"
+      ],
+      "anyOf": [
+        {"required": ["analysis"]},
+        {"required": ["admission_rationale"]}
+      ],
+      "properties": {
+        "version": {
+          "type": "object",
+          "required": [
+            "pinned",
+            "ref"
+          ]
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "library"
+            ]
+          },
+          {
+            "required": [
+              "name"
+            ]
+          },
+          {
+            "required": [
+              "implementation"
+            ]
+          }
+        ]
+      }
+    },
+    "library_profile": {
+      "description": "Library record with vendor/library identity; one version-evidence source is required (imp-2026-0007..0017, 0025..0027).",
+      "required": [
+        "title",
+        "library"
+      ],
+      "properties": {
+        "library": {
+          "$ref": "#/$defs/library"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "version_pinning"
+          ]
+        },
+        {
+          "required": [
+            "implementation_lineage"
+          ]
+        },
+        {
+          "properties": {
+            "library": {
+              "required": [
+                "version"
+              ]
+            }
+          }
+        }
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "name"
+            ]
+          },
+          {
+            "required": [
+              "upstream"
+            ]
+          },
+          {
+            "required": [
+              "implementation"
+            ]
+          }
+        ]
+      }
+    },
+    "change_profile": {
+      "description": "Repository change record with named component and evidence paths (imp-2026-0028).",
+      "required": [
+        "implementation",
+        "environment",
+        "evidence_paths"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "name"
+            ]
+          },
+          {
+            "required": [
+              "title"
+            ]
+          },
+          {
+            "required": [
+              "library"
+            ]
+          },
+          {
+            "required": [
+              "upstream"
+            ]
+          }
+        ]
+      }
+    },
+    "links": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^(tgt|spc|imp|hyp|exp|obs|rpr|rev|vrf|fnd|cnj|prf|msn|rpt)-[0-9]{4}-[0-9]{4}$"
+        }
+      }
+    },
+    "supersedes": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "corrects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(tgt|spc|imp|hyp|exp|obs|rpr|rev|vrf|fnd|cnj|prf|msn|rpt)-[0-9]{4}-[0-9]{4}$"
+          }
+        },
+        "withdraws": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(tgt|spc|imp|hyp|exp|obs|rpr|rev|vrf|fnd|cnj|prf|msn|rpt)-[0-9]{4}-[0-9]{4}$"
+          }
+        },
+        "replaces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(tgt|spc|imp|hyp|exp|obs|rpr|rev|vrf|fnd|cnj|prf|msn|rpt)-[0-9]{4}-[0-9]{4}$"
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "created_by",
+        "sources"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "created_by": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "human",
+                "model-agent",
+                "deterministic-tool"
+              ]
+            },
+            "role": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tool": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "sources": {
+          "type": "array"
+        },
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "version": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "pinned": {
+              "type": "boolean"
+            },
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "note": {
+              "type": "string"
+            },
+            "policy": {
+              "type": "string"
+            },
+            "pinned_commit": {
+              "type": "string"
+            },
+            "pinned_release": {
+              "type": "string"
+            },
+            "reference": {
+              "type": "string"
+            },
+            "selection_rationale": {
+              "type": "string"
+            },
+            "reference_date": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "library": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "vendor": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "repository": {
+          "type": "string"
+        },
+        "homepage": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "crates": {
+          "type": "array"
+        },
+        "architecture": {
+          "type": "string"
+        }
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "required": [
+        "path",
+        "version_in_adapter"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "driver_path": {
+          "type": "string"
+        },
+        "driver_language": {
+          "type": "string"
+        },
+        "build": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version_in_adapter": {
+          "type": [
+            "string",
+            "number"
+          ]
+        }
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "required": [
+        "component",
+        "changes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "type": "string",
+          "minLength": 1
+        },
+        "diff_stat": {
+          "type": "string"
+        },
+        "changes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "behavior_changes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "not_in_scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "residual_risks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "where",
+        "isolation",
+        "versions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "where": {
+          "enum": [
+            "local",
+            "github-actions",
+            "external",
+            "parent-orchestrator"
+          ]
+        },
+        "isolation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "versions": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "cwd": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

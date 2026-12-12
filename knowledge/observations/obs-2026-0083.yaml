@@ -1,0 +1,80 @@
+id: obs-2026-0083
+type: observation
+status: recorded
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: go-cose v1.3.0 rejected all 13 duplicate-bearing COSE_Sign1 fixtures at CBOR decode with explicit duplicate-key errors.
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: evidence-graph drafter
+    model: grok-build
+    tool: team E draft assembly from reports/cose.md, reviews/cose-review.md and evidence/cose
+  sources:
+  - evidence/graph-integration-2026-11-25/E-cose/cose.md
+  - evidence/graph-integration-2026-11-25/E-cose/cose-review.md
+  - evidence/graph-integration-2026-11-25/E-cose/matrix.jsonl
+  - evidence/graph-integration-2026-11-25/E-cose/gocose_recheck.json
+  - evidence/graph-integration-2026-11-25/E-cose/go_review.log
+  - evidence/graph-integration-2026-11-25/E-cose/main.go
+  parent: null
+  generation: 0
+links:
+  reviews:
+  - rev-2026-0032
+  reproducers:
+  - rpr-2026-0025
+  findings:
+  - fnd-2026-0020
+  implementations:
+  - imp-2026-0021
+statement: 'go-cose v1.3.0 with fxamacker/cbor v2.5.0 and DupMapKey: cbor.DupMapKeyEnforcedAPF
+
+  rejected 13/13 duplicate-bearing fixtures (D1-D7, B1, B2, M4-M7) at UnmarshalCBOR.
+
+  Each rejection names the repeated label and map index: key "1" for D1, D2, D3, D5,
+
+  B1, B2, M4, M5, M7 and key "4" for D4 and M6 in the protected header; key "1" for
+
+  D6 and key "4" for D7 in the unprotected header. The reviewer rebuilt the mission
+
+  driver from source and wrote an independent Go probe; both reproduced all 32 cells.
+
+  This observation is scoped to go-cose v1.3.0 / fxamacker/cbor v2.5.0 on the tested host.
+
+  '
+environment:
+  where: local
+  isolation: subprocess Go driver; module cache offline; scratch rebuild outside worktree
+  cwd: C:\Users\Dhane\frontier-execution\2026-11-25\phase3\wt\cose-cross-impl\duplicate-labels
+  versions:
+    go: go1.27.3 windows/arm64
+    go-cose: v1.3.0 (h1:2/H5w8kdSpQJyVtIhx8gmwPJ2uSz1PkyWFx0idbd7rk=)
+    fxamacker/cbor: v2.5.0 (h1:oHsG0V/Q6E/wqTS2O1Cozzsy69nqCiguo5Q1a1ADivE=)
+stdout: null
+stderr: null
+exit_code: null
+evidence:
+  duplicate_cells: 26
+  go_cose_conformant_of_13: 13
+  paths:
+  - C:\Users\Dhane\frontier-execution\2026-11-25\evidence\cose\matrix.jsonl
+  - C:\Users\Dhane\frontier-execution\2026-11-25\evidence\cose\70-table.md
+  - C:\Users\Dhane\frontier-execution\2026-11-25\evidence\cose\52-go-version.txt
+  - C:\Users\Dhane\frontier-execution\2026-11-25\evidence\cose-review\gocose_recheck.log
+  - C:\Users\Dhane\frontier-execution\2026-11-25\evidence\cose-review\go_review.log
+  - C:\Users\Dhane\frontier-execution\2026-11-25\evidence\cose-review\go-driver-review\main.go
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: E-cose
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+tested_versions:
+  pycose: 1.1.0
+  cbor2: 5.6.5 (and 6.1.4 container-shim probe)
+  go-cose: v1.3.0
+parse_vs_verify_counts: 10/13 duplicate-bearing fixtures parsed and processed by pycose; 7/13 returned verify_signature() is True; go-cose rejected
+  13/13.
+empty_map_question: a0/b'' sub-claim withdrawn; normative text in RFC 9052 sections 3 and 4.4 favors pycose; unresolved, no finding.

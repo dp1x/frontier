@@ -1,0 +1,107 @@
+id: fnd-2026-0019
+type: finding
+status: under-review
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'Documented correction of the false promotion assertions in vrf-2026-0018 and msn-2026-0022. Bookkeeping correction only: no new domain
+  claim, no status change to fnd-2026-0016, and no promotion.
+
+  '
+epistemic_status: interpretation
+provenance:
+  created_by:
+    kind: model-agent
+    role: phase3-evidence-graph-team-D
+    model: null
+    tool: transcription of reports/x509.md section 14 and reviews/x509-review.md section 5
+  sources:
+  - evidence/graph-integration-2026-11-25/D-x509/x509.md
+  - evidence/graph-integration-2026-11-25/D-x509/x509-review.md
+  - evidence/graph-integration-2026-11-25/D-x509/10-corrected-claims.md
+  - evidence/graph-integration-2026-11-25/D-x509/vrf-2026-0018.yaml
+  - evidence/graph-integration-2026-11-25/D-x509/msn-2026-0022.yaml
+  - evidence/graph-integration-2026-11-25/D-x509/fnd-2026-0016.yaml
+  - evidence/graph-integration-2026-11-25/D-x509/rev-2026-0021.yaml
+  parent: msn-2026-0022
+  generation: 2
+links:
+  missions:
+  - msn-2026-0022
+  findings:
+  - fnd-2026-0016
+  reviews:
+  - rev-2026-0020
+  - rev-2026-0021
+  - rev-2026-0031
+  observations:
+  - obs-2026-0071
+  - obs-2026-0081
+  reproducers:
+  - rpr-2026-0017
+  - rpr-2026-0024
+  verifications:
+  - vrf-2026-0018
+supersedes:
+  corrects:
+  - vrf-2026-0018
+  - msn-2026-0022
+classification: process
+statement: 'vrf-2026-0018.promotion_decision ("Promote fnd-2026-0016 to verified_conclusion as a conformance observation") and msn-2026-0022.terminal_reason
+  ("Finding fnd-2026-0016 promoted to verified_conclusion") are false as records of graph state: fnd-2026-0016 is candidate, rev-2026-0021 returned
+  do_not_promote_reclassify, and no frontier.promotion step was run. The deterministic test claims and the mission-level investigation survive.
+  This record requests scoped textual corrections only; it does not supersede fnd-2026-0016, rev-2026-0021 or vrf-2026-0018''s step results.
+
+  '
+disclosure: public
+requested_corrections:
+- artifact: vrf-2026-0018
+  field: promotion_decision
+  action: replace
+  current: Promote fnd-2026-0016 to verified_conclusion as a conformance observation (not a spec violation).
+  replacement: 'No promotion was performed. The four verification step commands pass (39 X.509 tests in total), but fnd-2026-0016 remains `candidate`
+    and rev-2026-0021 returned do_not_promote_reclassify. Promotion is a separate review-gated step and was not run in the execution worktree.
+
+    '
+- artifact: vrf-2026-0018
+  field: epistemic_status
+  action: clarify_scope_do_not_mechanically_rewrite
+  replacement: 'Clarify that `verified_conclusion` describes the verification''s own deterministic result, not the finding''s promoted status;
+    the finding remains candidate.
+
+    '
+- artifact: msn-2026-0022
+  field: terminal_reason
+  action: replace
+  current: Verified 2026-10-17. ... Finding fnd-2026-0016 promoted to verified_conclusion.
+  replacement: 'Verified 2026-10-17 and reproduced/extended 2026-11-25. The pathLen rule was derived from RFC 5280 6.1/6.2 and the divergence
+    is a conformance observation, not a spec violation; all four X.509 test groups pass (39 tests) and the committed minimal matrix regenerates
+    byte-identically. Mission `status: verified` records that the investigation met its acceptance criteria; finding fnd-2026-0016 remains `candidate`.
+    No promotion to verified_conclusion was performed or claimed here.
+
+    '
+- artifact: msn-2026-0022
+  field: status
+  action: keep_with_note_or_revisit
+  replacement: 'Mission `verified` may stand only with the explicit mission-versus- finding note above; if its acceptance criteria are read as
+    requiring promotion, the mission status must be revisited instead.
+
+    '
+related_corrections_not_superseded:
+- fnd-2026-0016.promotion_blockers still names rustls-webpki as the missing source-level confirmation; the executed core is pyca's cryptography-x509-verification
+  crate and source-level confirmation exists. Correct with provenance before promotion.
+- 'fnd-2026-0016.blockers_remaining: the control sweep and c11 signature explanation are discharged; deliberateness, errata/ITU-T and the contested
+  §6 reading remain.'
+- Corpus controls c18/c19 are confounded; 15 selfissued/manifest.json hashes are stale (DER hashes correct); adapter_webpki.py label/docstring
+  and selfissued/README.md §6.1 attribution are wrong. Record, do not silently normalize.
+limitations: 'This is a draft for central integration. No existing artifact was edited; the orchestrator must apply the replacements with provenance
+  and decide the epistemic_status/status scope questions explicitly.
+
+  '
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: D-x509
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+model_fit_scope: 13 model-fit cells; pyca divergences are signature-class and inadmissible as path_len cells.
+conformance_classification: contested/unresolved; no RFC 5280 violation established; fnd-2026-0016 remains candidate.

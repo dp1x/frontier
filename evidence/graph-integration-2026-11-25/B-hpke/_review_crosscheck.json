@@ -1,0 +1,273 @@
+{
+  "summary": {
+    "cryptography_version": "50.0.1",
+    "n_vectors": 32,
+    "n_pass": 32,
+    "rfc_a11_vs_cryptography": {
+      "check": "rfc_a11_key_schedule_vs_cryptography",
+      "rfc_key": "4531685d41d65f03dc48f6b8302c05b0",
+      "rfc_base_nonce": "56d890e5accaaf011cff4b7d",
+      "cryptography_decrypted_pt": "4265617574792069732074727574682c20747275746820626561757479",
+      "expected_pt": "4265617574792069732074727574682c20747275746820626561757479",
+      "status": "PASS"
+    }
+  },
+  "rows": [
+    {
+      "kem_id": 32,
+      "vector": 0,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 32,
+      "vector": 1,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 32,
+      "vector": 2,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 32,
+      "vector": 3,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 32,
+      "vector": 4,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 32,
+      "vector": 5,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 32,
+      "vector": 6,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 32,
+      "vector": 7,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 32,
+      "vector": 8,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 32,
+      "vector": 9,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 32,
+      "vector": 10,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 32,
+      "vector": 11,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 32,
+      "vector": 12,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 32,
+      "vector": 13,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 32,
+      "vector": 14,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 32,
+      "vector": 15,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 0,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 1,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 2,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 3,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 4,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 5,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 6,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 7,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 8,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 9,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 10,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 11,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 12,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 13,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 14,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    },
+    {
+      "kem_id": 16,
+      "vector": 15,
+      "cryptography_to_rfc_pt_match": true,
+      "cryptography_to_rfc_ct_byte_exact": true,
+      "rfc_to_cryptography_pt_match": true,
+      "status": "PASS"
+    }
+  ]
+}

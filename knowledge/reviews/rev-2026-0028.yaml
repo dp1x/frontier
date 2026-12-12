@@ -1,0 +1,71 @@
+id: rev-2026-0028
+type: review
+status: complete
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'Independent disproof-oriented formal review: core claims PASS (kernel-checked `okKey 5` and a weaker gate than documented), report deliverable
+  REVISE. `verdict: supports` records the two core claims; the REVISE corrections are preserved in objections.'
+epistemic_status: interpretation
+provenance:
+  created_by:
+    kind: model-agent
+    role: independent formal reviewer (adversarial; mandate to disprove)
+    model: null
+    tool: Lean 4.22.0 re-run, definition-by-definition audit, shell probe
+  sources:
+  - evidence/graph-integration-2026-11-25/A-formal/syn01-review.md
+  - evidence/graph-integration-2026-11-25/A-formal/syn01.md
+  - evidence/graph-integration-2026-11-25/A-formal/EkParamCounterexample.lean
+  - evidence/graph-integration-2026-11-25/A-formal/lean_check.txt
+  - evidence/graph-integration-2026-11-25/A-formal/EkCheck.lean
+  - evidence/graph-integration-2026-11-25/A-formal/ByteEncode.lean
+  - evidence/graph-integration-2026-11-25/A-formal/axioms.txt
+  - evidence/graph-integration-2026-11-25/A-formal/vrf-2026-0017.yaml
+  - evidence/graph-integration-2026-11-25/A-formal/fips203.pdf
+  parent: msn-2026-0021
+  generation: 1
+links:
+  missions:
+  - msn-2026-0021
+  findings:
+  - fnd-2026-0003
+  - fnd-2026-0018
+  proofs:
+  - prf-2026-0003
+  verifications:
+  - vrf-2026-0017
+  reviews:
+  - rev-2026-0025
+role: independent formal reviewer (adversarial; mandate to disprove)
+verdict: supports
+independent: true
+attempts_disproof: true
+objections:
+- 'Original verdict is REVISE for the report: core claim (a) PASS and gate claim (b) PASS with one mischaracterised bullet. No re-proof was required.'
+- 'Reviewer could not refute `okKey_all : ∀ k, okKey k (zeroEk k)`; the axiom inventory is exactly `[propext, Quot.sound]`; no `sorryAx`, `Lean.ofReduceBool`,
+  `Classical.choice`, or `Lean.trustCompiler`.'
+- Reviewer's R2 showed that adding `Admissible k := k = 2 ∨ k = 3 ∨ k = 4` makes `k = 5` uninhabited while `k = 2` remains inhabited; the entire
+  content of the counterexample is the unconstrained parameter.
+- Reviewer's R3 showed a deliberately wrong constant-zero `wsum` reproduces the theorem, so the witness carries no arithmetic content.
+- Reviewer found the cited `lean_check.txt` missing at review time; the operation evidence directory now contains the file, and its transcript
+  is the reproduction path recorded in the proposed reproducer.
+- 'Units correction: 512/768/1024 are parameter-set designations, not byte lengths; the correct comparison is 1952 against approved ek lengths
+  800/1184/1568 (FIPS 203 Table 3, PDF p.48).'
+- 'The added CI step is a frozen snapshot, not a regression test: it does not import `EkCheck.lean` and cannot detect a future repair.'
+- 'The report''s `verification_execution` criticism names a nonexistent field. The real defect is that `vrf-2026-0017` is schema-invalid (missing
+  `result` and `environment`; `status: current` outside enum) and carries no Lean command, only external run IDs.'
+- Reviewer found the dead `PIPESTATUS` guard that the report had missed; it is the strongest gate finding available. The gate topic sentence should
+  be narrowed to the axiom/reproducibility layer.
+- At integration time the new Lean file was intent-to-add with an empty index blob; an orchestrator commit without `git add` would commit a zero-byte
+  file.
+- The reviewer reported byte-identical evidence and worktree copies (SHA-256 27BDA133A...). Current staged copies have identical LF-normalized
+  content (SHA-256 DB3FC12CF9A591FFD75AAAB3E73269161C516509FF95A4BD76B36B2BCC21AE7F) but different raw hashes because the evidence copy uses CRLF
+  and the worktree copy uses LF. Record equivalence, not raw byte identity.
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: A-formal
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+review_outcome: REVISE
+authority_limitations: links.proofs includes prf-2026-0003 as examined context; its disputed status is not an authority for this review.

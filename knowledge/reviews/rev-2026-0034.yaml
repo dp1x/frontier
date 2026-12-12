@@ -1,0 +1,81 @@
+id: rev-2026-0034
+type: review
+status: complete
+created_at: '2026-12-12T00:00:00Z'
+updated_at: '2026-12-12T00:00:00Z'
+summary: 'Adversarial review of the Phase 6 third-stack (coset 0.4.2) COSE duplicate-label evidence: the scoped empirical claim survives (13/13 duplicate-bearing fixtures decode-rejected, 12/13 duplicate-attributable, M7 masked by an invalid first alg value, two runs byte-identical and equal to the archived Phase 5 hashes, fixtures 32/32 valid), but the coset driver binary is not provenance-verified (SHA-256 81B28A5A...A20F1F versus the Phase 5 pin 6EE182E9...73E6A0, and a prior scratch rebuild already produced a third hash), the pycose column carries no information under cbor2 6.1.4, and M7/E7 cannot discriminate duplicate enforcement. Verdict: supports the scoped claim with objections; not a promotion.'
+epistemic_status: interpretation
+provenance:
+  created_by:
+    kind: model-agent
+    role: independent adversarial reviewer (non-synthesizer, Phase 6 Team E)
+    model: grok-build
+    tool: Read-only review; re-ran the coset driver on C1/D1/M7, verify_fixtures.py and tests/test_cose_duplicate_labels.py; recomputed every recorded matrix hash; rebuilt the go-cose driver from go.mod/go.sum; inspected coset 0.4.2 source and the archived Phase 5 hash record.
+  sources:
+  - _phase6/subagents/B-cose.md
+  - cose-cross-impl/duplicate-labels/vectors/fixtures.jsonl
+  - cose-cross-impl/duplicate-labels/results/phase6-run1/matrix.jsonl
+  - cose-cross-impl/duplicate-labels/results/phase6-run2/matrix.jsonl
+  - cose-cross-impl/duplicate-labels/results/phase6-run1/matrix.tsv
+  - cose-cross-impl/duplicate-labels/third/evidence-phase6-run1/coset_matrix.jsonl
+  - cose-cross-impl/duplicate-labels/third/evidence-phase6-run2/coset_matrix.jsonl
+  - cose-cross-impl/duplicate-labels/third/evidence-phase6-run1/coset_driver_raw.jsonl
+  - cose-cross-impl/duplicate-labels/third/upstream/coset-0.4.2/src/header/mod.rs
+  - cose-cross-impl/duplicate-labels/third/upstream/coset-0.4.2/src/common/mod.rs
+  - cose-cross-impl/duplicate-labels/third/rust-driver/src/main.rs
+  - cose-cross-impl/duplicate-labels/third/rust-driver/Cargo.lock
+  - cose-cross-impl/duplicate-labels/third/README.md
+  - cose-cross-impl/duplicate-labels/go-driver/go.mod
+  - cose-cross-impl/duplicate-labels/go-driver/go.sum
+  - cose-cross-impl/duplicate-labels/go-driver/main.go
+  - evidence/graph-integration-2026-11-25/E-cose/matrix.jsonl
+  - C:\Users\Dhane\Frontier\operations\archive\2026-11-25\phase5\teams\B-cose\hashes.txt
+  parent: null
+  generation: 0
+links:
+  findings:
+  - fnd-2026-0020
+  observations:
+  - obs-2026-0082
+  reviews:
+  - rev-2026-0032
+  reproducers:
+  - rpr-2026-0025
+  specifications:
+  - spc-2026-0005
+role: independent adversarial reviewer (non-synthesizer, Phase 6 Team E)
+verdict: supports
+review_outcome: SUPPORTS WITH OBJECTIONS (scoped)
+verdict_scope: 'Supports only: coset 0.4.2 decode-rejects all 13 duplicate-bearing fixtures; 12 of 13 rejections are duplicate-attributable; M7 is masked by an invalid first alg value; harness outputs are deterministic across two runs and equal the archived Phase 5 hashes; the 32-fixture corpus is self-valid. Does NOT support: 13/13 duplicate enforcement by coset; byte-provenance of the coset driver binary; any pycose conclusion in the current environment; a general ecosystem or security claim; promotion of fnd-2026-0020.'
+independent: true
+attempts_disproof: true
+objections:
+- 'E-OBJ-1 (binary provenance): the coset driver SHA-256 81B28A5A10C4BA6218805F3AB4D83DD5FED6F9888B92B5049AA0CE8DA4A20F1F does not match the Phase 5 pin 6EE182E979F167202AD9820CBD46FA9761FFE4959B293A6B36D2E5B03B73E6A0, and third/README.md records that an earlier scratch rebuild already produced yet another hash (F3C1889B...). The aarch64-versus-x64 host explanation is an inference, not a measurement; the current binary is tied to the Cargo.lock sources only by its observed behaviour and error strings.'
+- 'E-OBJ-2 (M7 masking): M7 is rejected because the first entry (1, 9999) raises UnregisteredIanaNonPrivateValue before the second entry is examined, so the duplicate check at header/mod.rs:108 never fires; the functional twin M4t fails identically. The harness label REJECTED_UNATTRIBUTED is a faithful label for its inputs (M7 declares no twin_of), and the manual REJECTED_OTHER_CAUSE diagnosis is supported by source inspection but is not machine-recorded. E7 has the same masking.'
+- 'E-OBJ-3 (presentation): B-cose.md section 10 says all 13 duplicate-bearing fixtures are rejected by both go-cose and coset, which can be read as duplicate enforcement; sections 3.2 and 4 correctly say 12/13. The two readings should be stated together as 13/13 rejected, 12/13 duplicate-attributable.'
+- 'E-OBJ-4 (fixture validity): verify_fixtures.py passes 32/32, but its protected_cbor2_crosscheck is skipped exactly for duplicate labels, so the protected maps that carry duplicates are not cross-checked by an independent decoder; the harness own raw_cbor parser is the only check of those bytes.'
+- 'E-OBJ-5 (independence): the third stack is a separate Rust implementation using ciborium, which makes lineage independence credible, but the Ed25519 verification primitive is external in every stack and the coset driver compiles in a fixed public key (PUB const in main.rs) whereas the go driver receives the key per request. This review did not audit the development lineage of coset itself.'
+- 'E-OBJ-6 (pycose environment): in cbor2 6.1.4 every pycose cell fails with TypeError, including the C1 control, so the current pycose column carries no COSE information; the archived cbor2 5.6.5 matrix is correctly kept separate in prose, but the machine-readable matrix still has a pycose column that an aggregator could misread.'
+- 'E-OBJ-7 (determinism scope): run1 equals run2 and equals the archived Phase 5 hashes, but this is one host, one binary and one corpus; it is not cross-host reproducibility.'
+measurements_reproduced:
+- '13 duplicate-bearing fixtures independently derived from fixture metadata (B1, B2, D1-D7, M4-M7) out of 32.'
+- 'coset: 13/13 DECODE_REJECT, 12 REJECTED_DUPLICATE_ATTRIBUTABLE, 1 REJECTED_UNATTRIBUTED (M7).'
+- 'go-cose: 13/13 DECODE_REJECT, every error naming a duplicate map key; aggregate 7 ACCEPT / 8 SIGNATURE_REJECTED / 17 DECODE_REJECT.'
+- 'Re-running the coset driver on C1/D1/M7 reproduced the recorded values (C1 decode and verify ok, D1 duplicate map key, M7 expected value in IANA or private use range).'
+- 'All five recorded output hashes are equal across run1 and run2: matrix.jsonl A38A1B00...364B0ACD, matrix.tsv D512966B...F055947F, coset_matrix.jsonl C63D09DC...78591A52, coset_matrix.tsv 64FFA596...0C9ACDCC, coset_driver_raw.jsonl 482FDD92...B9A5A08C.'
+- 'The three coset hashes equal the archived Phase 5 record in operations/archive/2026-11-25/phase5/teams/B-cose/hashes.txt; the Phase 5 evidence bytes themselves were deleted with R: scratch and only the hash record survives.'
+- 'go-cose driver rebuilt from go.mod/go.sum with GOPROXY=off is byte-identical: 5330944 bytes, AE942FF661AD18F2B2412B6AA03C6EFD65D6C6A3D90BB2A058B08F0712470275.'
+- 'verify_fixtures.py: 32/32 verified, exit 0. tests/test_cose_duplicate_labels.py with COSE_GO_DRIVER set: 9 passed, 2 skipped.'
+- 'The pycose/cbor2 6.1.4 container incompatibility is real: cbor2 returns a CBORTag of tuple/frozendict containers and pycose raises TypeError on C1, D1 and D4 alike; the archived 5.6.5 matrix records 10/13 processed and 7/13 verify true (D1, D2, D4, D5, D6, D7, M7), B1/B2 false, D3 exception, M4/M5/M6 decode-rejected.'
+not_verified:
+- The coset driver binary cannot be tied by hash to the pinned sources; no clean rebuild was performed because the team target tree would be overwritten.
+- The Phase 5 coset binary no longer exists, so the hash mismatch cannot be re-derived from bytes.
+- The host-architecture explanation for the hash difference is not tested.
+- No cross-host or cross-platform determinism.
+scope_limits:
+- One message type (COSE_Sign1), one algorithm (Ed25519), one key, 39 designed fixtures, one host; no fuzzing.
+- Nested duplicate keys inside opaque header values (E5) are accepted and are outside the header-map rule tested here.
+- coset cites RFC 8152 section 14 in its comment; mapping that to RFC 9052 sections 3 and 9 is interpretation, not an upstream statement.
+- No third-stack experiment artifact exists in the knowledge graph; the harness outputs under cose-cross-impl/duplicate-labels are unregistered evidence, and this review is the only graph record of the third stack.
+residual:
+- The third-stack evidence supports duplicate rejection by coset for 12 of 13 duplicate-bearing fixtures and is deterministic, but binary provenance is a gap and M7/E7 do not exercise duplicate handling. It is additional support for fnd-2026-0020, not a promotion, and fnd-2026-0020 remains proposed.

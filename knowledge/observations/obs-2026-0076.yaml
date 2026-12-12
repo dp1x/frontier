@@ -1,0 +1,112 @@
+id: obs-2026-0076
+type: observation
+status: recorded
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: Recorded schedule reproduced 10/10 but matches RFC 9180 on 0 of 10 vectors for every derived field; RFC key opens 0/10 recorded ciphertexts.
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: phase3-team-B-hpke
+    model: null
+    tool: evidence/hpke/replay_recorded_hpke.py and corpus_check.py re-runs
+  sources:
+  - evidence/graph-integration-2026-11-25/B-hpke/replay_recorded_hpke.json
+  - evidence/graph-integration-2026-11-25/B-hpke/corpus_check.log
+  - evidence/graph-integration-2026-11-25/B-hpke/crosscheck_cryptography.log
+  - evidence/graph-integration-2026-11-25/B-hpke/_review_replay.json
+  - knowledge/observations/obs-2026-0032.yaml
+  - knowledge/reviews/rev-2026-0008.yaml
+  parent: null
+  generation: 0
+links:
+  experiments:
+  - exp-2026-0024
+  observations:
+  - obs-2026-0032
+  - obs-2026-0075
+  verifications:
+  - vrf-2026-0009
+  reviews:
+  - rev-2026-0008
+  - rev-2026-0029
+  reproducers:
+  - rpr-2026-0022
+  findings:
+  - fnd-2026-0008
+supersedes:
+  corrects:
+  - obs-2026-0032
+  - vrf-2026-0009
+statement: 'replay_recorded_hpke.json reports n_vectors=10,
+
+  n_rebuild_records_checked=60, n_rebuild_checks_pass=60,
+
+  n_recorded_construction_reproduced=10,
+
+  n_fields_matching_rfc = 0 for each of key_schedule_context, secret,
+
+  key, base_nonce, exporter_secret, ciphertext and export, and
+
+  n_rfc_opens_recorded_ciphertext=0. The 0/10 is therefore not a refuted
+
+  straw man: the recorded construction was first reproduced exactly.
+
+
+  The seven field rows are one structural divergence observed seven ways,
+
+  not 70 independent failures; all are downstream of the suite_id and
+
+  key_schedule_context. For vec-00000001 the recorded key is
+
+  7092103db2969feaef794702ab7379b4 and the RFC-derived key is
+
+  ee0e0b9424b895ab9ecb7754eb4fac2e; the recorded ciphertext begins
+
+  cedef1e3 and the RFC-derived ciphertext begins 4dde6148. The recorded
+
+  export begins fc7a1b15 (the audit''s Python py_exporter); the RFC export
+
+  begins 18c34123.
+
+
+  Controls in the same evidence set: RFC 9180 Appendix A.1.1 reproduced
+
+  10/10 checks; the CIRCL-bundled CFRG corpus reproduced 128/128 vectors
+
+  (96 full-field + 32 export-only partial-field, i.e. not 128 full-field);
+
+  cryptography 50.0.1 HPKE agreed with the reference 32/32 on X25519 and
+
+  P-256 with empty AAD. The independent reviewer re-ran all five scripts
+
+  and obtained the same counters.
+
+  '
+environment:
+  where: local
+  isolation: evidence re-run from the operation root; scratch Go helpers rebuilt offline and deleted
+  cwd: C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke
+  versions:
+    python: 3.11.15
+    cryptography: 50.0.1
+    go: 1.27.3
+evidence_paths:
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\replay_recorded_hpke.json
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\corpus_check.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke\crosscheck_cryptography.log
+- C:\Users\Dhane\frontier-execution\2026-11-25\evidence\hpke-review\_review_replay.json
+stdout: n_fields_matching_rfc=0/10 on all seven fields; n_rfc_opens_recorded_ciphertext=0.
+stderr: null
+exit_code: 0
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: B-hpke
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+deviation_count_note: 11 tabulated structural deviations plus one unlisted Nh consequence (declared KDF 0x0002 => Nh=48, recorded exporter_secret
+  32 bytes).
+circl_scope: Unmodified CIRCL HPKE ran 3/10 vectors; export comparison is against the recorded Python py_exporter, not a recorded circl_export.
+xwing_scope: Draft-11 Appendix C combiner KAT reproduction with CIRCL EncapsulateDerand; not draft-10 X-Wing-in-HPKE conformance.

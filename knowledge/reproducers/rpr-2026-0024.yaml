@@ -1,0 +1,102 @@
+id: rpr-2026-0024
+type: reproducer
+status: reproduced
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'Reproduction of the 39 X.509 tests, the byte-identical committed minimal matrix, the 95-row adjudication matrix, the 20-case corpus,
+  and the presentation-order and masked-pathLen probes.
+
+  '
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: phase3-evidence-integration-team-D
+    model: null
+    tool: transcription of reports/x509.md section 13 and reviews/x509-review.md section 1
+  sources:
+  - evidence/graph-integration-2026-11-25/D-x509/x509.md
+  - evidence/graph-integration-2026-11-25/D-x509/x509-review.md
+  - evidence/graph-integration-2026-11-25/D-x509/integration-state.patch
+  - evidence/graph-integration-2026-11-25/D-x509/x509.patch
+  - evidence/graph-integration-2026-11-25/D-x509/minimal_matrix.stdout.txt
+  - evidence/graph-integration-2026-11-25/D-x509/adjudication_matrix.json
+  parent: msn-2026-0022
+  generation: 2
+links:
+  missions:
+  - msn-2026-0022
+  hypotheses:
+  - hyp-2026-0031
+  observations:
+  - obs-2026-0071
+  - obs-2026-0081
+  reviews:
+  - rev-2026-0021
+  - rev-2026-0031
+  reproducers:
+  - rpr-2026-0017
+  - rpr-2026-0019
+  verifications:
+  - vrf-2026-0018
+  findings:
+  - fnd-2026-0016
+  - fnd-2026-0019
+path: C:/Users/Dhane/frontier-execution/2026-11-25/phase3/wt/crypto/x509-pathlen/
+reproduction_commands:
+- $py='C:/Users/Dhane/frontier/.venv/Scripts/python.exe'; $wt='C:/Users/Dhane/frontier-execution/2026-11-25/phase3/wt'; $ev='C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509';
+  cd $wt
+- 'Invoke-WebRequest https://www.rfc-editor.org/rfc/rfc5280.txt -OutFile $ev/rfc5280.fetched.txt; (Get-FileHash $ev/rfc5280.fetched.txt -Algorithm
+  SHA256).Hash  # expect A2F2628C...345D, 352580 bytes'
+- '& $py -B crypto/x509-pathlen/minimal_matrix.py --out $ev/minimal_run  # regenerates the tracked committed matrix byte-identically (3358 B,
+  DB879DEC...C42F)'
+- '& $py -B crypto/x509-pathlen/gen_corpus.py --out $ev/corpus'
+- '& $py -B crypto/x509-pathlen/adapter_webpki.py $ev/corpus; & $py -B crypto/x509-pathlen/adapter_certvalidator.py $ev/corpus; & $py -B crypto/x509-pathlen/adapter_external.py
+  $ev/corpus'
+- '& $py -B crypto/x509-pathlen/adjudication_matrix.py --out $ev/adjudication  # 95 rows, ANCHOR + MIN + T across 5 configurations'
+- '& $py -B crypto/x509-pathlen/probe_presentation_order.py --out $ev/presentation_order  # drives certvalidator builder AND validate_path'
+- '& $py -B crypto/x509-pathlen/probe_masked_pathlen.py --out $ev/masked_pathlen  # AKI perturbation with rebuilt-correct and D2 controls'
+- '& $py -B crypto/x509-pathlen/rfc_locators.py --rfc $ev/rfc5280.fetched.txt --out $ev/rfc_locators.tsv'
+- '$env:PYTHONPATH="$wt/src"; & $py -B -m pytest $wt/tests/test_x509_minimal_corpus.py $wt/tests/test_x509_pathlen_oracle.py $wt/tests/test_x509_corpus_reproducibility.py
+  $wt/tests/test_x509_pathlen_citations.py -q -p no:cacheprovider  # 39 tests, exit 0; citation test needs .scratch/fx/rfc5280.txt'
+- '& $py -B -m frontier.cli validate  # ok: research state structurally consistent; structural validation is not promotion'
+reproduced_on:
+- implementation: pytest (four X.509 test files)
+  version: Python 3.11.15; pytest with addopts=-q
+  platform: Windows-10-10.0.26100-SP0 (ARM64 host, AMD64 CPython)
+  result: 39 tests passed, no failure markers; reviewer exit 0
+- implementation: committed minimal matrix
+  version: phase3/wt crypto/x509-pathlen after integration-state.patch newline fix
+  platform: same host; PYTHONDONTWRITEBYTECODE=1, python -B
+  result: 8 rows; regenerated JSON-identical and byte-identical, 3358 B, SHA-256 DB879DEC9D8B39FAB073974DF95CC0501ABB975770010A17159F4D067CD1C42F
+- implementation: pyca/cryptography
+  version: 50.0.1; cryptography-x509-verification 0.50.1; build_server_verifier(DNSName('example.invalid'))
+  result: 16/20 corpus; ANCHOR absent accepts, binding constraints reject; 13/13 H3 model fit with signature class on 3 cells
+- implementation: wbond/certvalidator
+  version: 0.11.1 (asn1crypto 1.5.1); validate_path plus CertificateValidator builder
+  result: 19/20 corpus; 13/13 H1 model fit; builder order-independent on all 7 probe cases
+- implementation: OpenSSL CLI
+  version: 3.6.5 29 Sep 2026 (VC-WIN64-ARM); default and -x509_strict
+  result: 19/20 corpus each; strict changes only c19 reason class; 13/13 H1 in both configurations
+- implementation: Go crypto/x509
+  version: go1.27.3 windows/arm64; ExtKeyUsageAny, no DNSName
+  result: 18/20 corpus; 13/13 H3 model fit with admissible path_len on 3 cells
+evidence_paths:
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/minimal_matrix.stdout.txt
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/minimal_matrix_committed.regenerated.json
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/minimal_matrix_committed.before_fix.json
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/adjudication/adjudication_matrix.tsv
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/corpus/results_external.commands.txt
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/corpus/results_external.env.json
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/presentation_order/presentation_order.tsv
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/masked_pathlen/masked_pathlen.json
+- C:/Users/Dhane/frontier-execution/2026-11-25/evidence/x509/rfc_locators.tsv
+- C:/Users/Dhane/frontier-execution/2026-11-25/phase3/integration-state.patch
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: D-x509
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+model_fit_scope: 13 model-fit cells; pyca divergences are signature-class and inadmissible as path_len cells.
+conformance_classification: contested/unresolved; no RFC 5280 violation established; fnd-2026-0016 remains candidate.

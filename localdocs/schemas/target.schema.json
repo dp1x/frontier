@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "target.schema.json",
+  "title": "Frontier target",
+  "description": "Contract for knowledge/targets/*.yaml, derived from all 7 observed targets. The full envelope plus title and selection_rationale are universal; candidate record shapes are the ones those targets actually use. Unknown top-level keys are refused: a new target vocabulary requires a deliberate schema change.",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "status",
+    "created_at",
+    "updated_at",
+    "summary",
+    "epistemic_status",
+    "provenance",
+    "links",
+    "title",
+    "selection_rationale"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^tgt-[0-9]{4}-[0-9]{4}$"
+    },
+    "type": {
+      "const": "target"
+    },
+    "status": {
+      "enum": ["active"]
+    },
+    "created_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "updated_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "epistemic_status": {
+      "$ref": "#/$defs/epistemicStatus"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "links": {
+      "$ref": "#/$defs/links"
+    },
+    "supersedes": {
+      "$ref": "#/$defs/supersedes"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "selection_rationale": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/candidate"
+      }
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/excluded"
+      }
+    },
+    "candidate_implementations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/candidateImplementation"
+      }
+    },
+    "candidate_specifications": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {"type": "string", "minLength": 1},
+          {"type": "object", "minProperties": 1, "additionalProperties": {"type": ["string", "number", "boolean", "object", "array"]}}
+        ]
+      }
+    },
+    "candidate_test_vectors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/testVector"
+      }
+    },
+    "lineage_note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "notes_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "local_constraint_note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "epistemic_status_long": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "epistemicStatus": {
+      "enum": ["idea", "assumption", "hypothesis", "observation", "interpretation", "verified_conclusion"]
+    },
+    "artifactId": {
+      "type": "string",
+      "pattern": "^(tgt|spc|imp|hyp|exp|obs|rpr|rev|vrf|fnd|cnj|prf|msn|rpt)-[0-9]{4}-[0-9]{4}$"
+    },
+    "links": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "array",
+        "items": {"$ref": "#/$defs/artifactId"}
+      }
+    },
+    "supersedes": {
+      "description": "An empty mapping is an explicit no-op and is accepted by the graph validator; present relations must name real artifact IDs.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "corrects": {"$ref": "#/$defs/relation"},
+        "withdraws": {"$ref": "#/$defs/relation"},
+        "replaces": {"$ref": "#/$defs/relation"}
+      }
+    },
+    "relation": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/artifactId"}
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["created_by", "sources"],
+      "additionalProperties": false,
+      "properties": {
+        "created_by": {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"enum": ["human", "model-agent", "deterministic-tool"]},
+            "role": {"type": ["string", "null"]},
+            "model": {"type": ["string", "null"]},
+            "tool": {"type": ["string", "null"]}
+          }
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "parent": {"type": ["string", "null"]},
+        "generation": {"type": "integer", "minimum": 0}
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "required": ["implementation"],
+      "additionalProperties": false,
+      "properties": {
+        "implementation": {"type": "string", "pattern": "^imp-[0-9]{4}-[0-9]{4}$"},
+        "name": {"type": "string", "minLength": 1},
+        "note": {"type": "string", "minLength": 1}
+      }
+    },
+    "excluded": {
+      "type": "object",
+      "required": ["candidate", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "candidate": {"type": "string", "minLength": 1},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "candidateImplementation": {
+      "type": "object",
+      "required": ["id", "name", "repo", "lineage"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "repo": {"type": "string", "minLength": 1},
+        "lineage": {"type": "string", "minLength": 1},
+        "language": {"type": "string", "minLength": 1},
+        "cb_oracle": {"type": "string", "minLength": 1},
+        "expected_build": {"type": "string", "minLength": 1},
+        "notes": {"type": "string", "minLength": 1}
+      }
+    },
+    "testVector": {
+      "type": "object",
+      "required": ["source", "url", "independence"],
+      "additionalProperties": false,
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "url": {"type": "string", "minLength": 1},
+        "independence": {"type": "string", "minLength": 1},
+        "file": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

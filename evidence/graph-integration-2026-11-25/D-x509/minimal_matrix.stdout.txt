@@ -1,0 +1,12 @@
+case           H1      H2      disc  crypto    class      certval   class
+----------------------------------------------------------------------------------------
+A1_ns_pl0      ACCEPT  ACCEPT  .     ACCEPT    -          ACCEPT    -
+A2_si_pl0      ACCEPT  ACCEPT  .     REJECT    signature  ACCEPT    -
+B1_ns_pl1      REJECT  REJECT  .     REJECT    path_len   REJECT    path_len
+B2_si_pl1      ACCEPT  ACCEPT  .     REJECT    signature  ACCEPT    -
+C1_ns_pl0      REJECT  REJECT  .     REJECT    path_len   REJECT    path_len
+C2_si_pl0      REJECT  ACCEPT  YES   REJECT    signature  REJECT    path_len
+D1_ns_nolen    ACCEPT  ACCEPT  .     ACCEPT    -          ACCEPT    -
+D2_si_nolen    ACCEPT  ACCEPT  .     ACCEPT    -          ACCEPT    -
+
+cases: 8

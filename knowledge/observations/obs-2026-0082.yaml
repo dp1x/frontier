@@ -1,0 +1,100 @@
+id: obs-2026-0082
+type: observation
+status: recorded
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: pycose 1.1.0 + cbor2 5.6.5 decoded/processed 10 of 13 duplicate-bearing COSE_Sign1 fixtures and verify_signature() returned True for
+  7 of 13.
+epistemic_status: observation
+provenance:
+  created_by:
+    kind: model-agent
+    role: evidence-graph drafter
+    model: grok-build
+    tool: team E draft assembly from reports/cose.md, reviews/cose-review.md and evidence/cose
+  sources:
+  - evidence/graph-integration-2026-11-25/E-cose/cose.md
+  - evidence/graph-integration-2026-11-25/E-cose/cose-review.md
+  - evidence/graph-integration-2026-11-25/E-cose/matrix.jsonl
+  - evidence/graph-integration-2026-11-25/E-cose/fixtures.jsonl
+  - evidence/graph-integration-2026-11-25/E-cose/fixtures_verified.jsonl
+  - evidence/graph-integration-2026-11-25/E-cose/41-cbor2-6.1.4-container-shim.log
+  - evidence/graph-integration-2026-11-25/E-cose/pycose_recheck.json
+  - evidence/graph-integration-2026-11-25/E-cose/cbor2_confounder.log
+  parent: null
+  generation: 0
+links:
+  reviews:
+  - rev-2026-0032
+  reproducers:
+  - rpr-2026-0025
+  findings:
+  - fnd-2026-0020
+  - fnd-2026-0014
+  specifications:
+  - spc-2026-0005
+  implementations:
+  - imp-2026-0024
+statement: 'In the isolated COSE environment (pycose 1.1.0, cbor2 5.6.5, cryptography 50.0.1,
+
+  Python 3.11.15), 13 fixtures repeat a label inside one header map. pycose decoded and
+
+  processed 10/13 (D1-D7, B1, B2, M7); verify_signature() returned True for 7/13
+
+  (D1, D2, D4, D5, D6, D7, M7). D3 parsed then raised AttributeError, B1/B2 parsed then
+
+  returned False, and M4/M5/M6 were rejected for their invalid values (their twins also
+
+  failed), so those three earn no conformance credit. The decoder collapses repeated keys
+
+  last-wins while Sig_structure uses the received protected bytes; msg.phdr_encoded exposes
+
+  the raw protected map (a201270127 for D1). Under cbor2 6.1.4 unmodified pycose decodes
+
+  0/32 messages (TypeError, container incompatibility), but a container-type-only shim
+
+  (tuple to list, frozendict to dict) reproduces the 5.6.5 duplicate acceptance. This is
+
+  an observation for the tested version pair, not a claim about all pycose deployments.
+
+  '
+environment:
+  where: local
+  isolation: isolated venv envs\cose; PYTHONDONTWRITEBYTECODE=1; no repository writes
+  cwd: C:\Users\Dhane\frontier-execution\2026-11-25\phase3\wt\cose-cross-impl\duplicate-labels
+  versions:
+    python: 3.11.15
+    pycose: 1.1.0
+    cbor2: 5.6.5 (matrix cells); 6.1.4 (diagnostic and shim probe)
+    cryptography: 50.0.1
+stdout: null
+stderr: null
+exit_code: null
+evidence:
+  matrix_rows_total: 64
+  duplicate_cells: 26
+  pycose_processed_of_13: 10
+  pycose_verify_true_of_13: 7
+  fixture_sha256: 94b7112faf23b1330406e847fd54d78c28b1990a66004be710991e1ce8cba261
+  paths:
+  - C:\Users\Dhane\frontier-execution\2026-11-25\evidence\cose\matrix.jsonl
+  - C:\Users\Dhane\frontier-execution\2026-11-25\evidence\cose\matrix.tsv
+  - C:\Users\Dhane\frontier-execution\2026-11-25\evidence\cose\70-table.md
+  - C:\Users\Dhane\frontier-execution\2026-11-25\evidence\cose\30-matrix.log
+  - C:\Users\Dhane\frontier-execution\2026-11-25\evidence\cose\40-pycose-cbor2-6.1.4.log
+  - C:\Users\Dhane\frontier-execution\2026-11-25\evidence\cose\probe_cbor2_confounder.py
+  - C:\Users\Dhane\frontier-execution\2026-11-25\evidence\cose\probe\probe_pycose_api.py
+  - C:\Users\Dhane\frontier-execution\2026-11-25\evidence\cose-review\pycose_recheck.log
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: E-cose
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+tested_versions:
+  pycose: 1.1.0
+  cbor2: 5.6.5 (and 6.1.4 container-shim probe)
+  go-cose: v1.3.0
+parse_vs_verify_counts: 10/13 duplicate-bearing fixtures parsed and processed by pycose; 7/13 returned verify_signature() is True; go-cose rejected
+  13/13.
+empty_map_question: a0/b'' sub-claim withdrawn; normative text in RFC 9052 sections 3 and 4.4 favors pycose; unresolved, no finding.

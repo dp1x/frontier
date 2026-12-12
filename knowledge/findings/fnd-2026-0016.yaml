@@ -1,43 +1,40 @@
 id: fnd-2026-0016
 type: finding
 status: candidate
-created_at: "2026-10-04T17:45:00Z"
-updated_at: "2026-10-05T00:05:00Z"
-summary: >
-  CANDIDATE, RECLASSIFIED after a SECOND independent adversarial review
-  (rev-2026-0021). The behavioural observation SURVIVES: two independent
-  validation cores enforce the trust anchor's own pathLenConstraint on
-  root(pathlen:0) -> ICA -> EE, where the RFC 5280 6.1 baseline accepts.
-  The `spec-violation` classification is REFUTED: RFC 5280 6.2 expressly
-  permits "an implementation MAY modify the algorithm to apply a path length
-  constraint to a specific trust anchor during the initialization phase",
-  and declares 6.1 a MINIMUM. This is a conformance observation / interop
-  note, not a violation. A second refutation: the cohort label
-  "rustls-webpki" is factually WRONG -- the executed core is pyca's own
-  in-tree cryptography-x509-verification crate. NOT PROMOTED.
+created_at: '2026-10-04T17:45:00Z'
+updated_at: '2026-10-05T00:05:00Z'
+summary: 'CANDIDATE, RECLASSIFIED after a SECOND independent adversarial review (rev-2026-0021). The behavioural
+  observation SURVIVES: two independent validation cores enforce the trust anchor''s own pathLenConstraint
+  on root(pathlen:0) -> ICA -> EE, where the RFC 5280 6.1 baseline accepts. The `spec-violation` classification
+  is REFUTED: RFC 5280 6.2 expressly permits "an implementation MAY modify the algorithm to apply a path
+  length constraint to a specific trust anchor during the initialization phase", and declares 6.1 a MINIMUM.
+  This is a conformance observation / interop note, not a violation. A second refutation: the cohort label
+  "rustls-webpki" is factually WRONG -- the executed core is pyca''s own in-tree cryptography-x509-verification
+  crate. NOT PROMOTED.
+
+  '
 epistemic_status: interpretation
 classification: conformance-observation
-classification_basis: >
-  Set by rev-2026-0021 on the authority of RFC 5280 section 6.2, whose text
-  the review transcribed from a freshly fetched source and whose three
-  decisive phrases the orchestrator independently relocated at offsets
-  194666 / 195006 / 195937 of the whitespace-normalized document (352580
-  bytes, sha256 a2f2628c...345d). The prior value `spec-violation` was
-  REFUTED, not softened. The check record for this claim is NC-6 below;
-  the full text lives in rev-2026-0021.
+classification_basis: 'Set by rev-2026-0021 on the authority of RFC 5280 section 6.2, whose text the review
+  transcribed from a freshly fetched source and whose three decisive phrases the orchestrator independently
+  relocated at offsets 194666 / 195006 / 195937 of the whitespace-normalized document (352580 bytes, sha256
+  a2f2628c...345d). The prior value `spec-violation` was REFUTED, not softened. The check record for this
+  claim is NC-6 below; the full text lives in rev-2026-0021.
+
+  '
 classification_previously_asserted: spec-violation
-classification_why_wrong: >
-  Section 6.1 is the MINIMUM condition set. Section 6.2 layers explicit
-  MAY-permitted tightenings on top and names the measured behaviour as its
-  own worked example. Being stricter than a stated minimum is conformant,
-  so two cores doing it is evidence of a shared, sanctioned policy choice
+classification_why_wrong: 'Section 6.1 is the MINIMUM condition set. Section 6.2 layers explicit MAY-permitted
+  tightenings on top and names the measured behaviour as its own worked example. Being stricter than a
+  stated minimum is conformant, so two cores doing it is evidence of a shared, sanctioned policy choice
   rather than of an error.
-classification_scope: >
-  Scoped to the two cores actually executed: pyca/cryptography 50.0.1
-  (in-tree cryptography-x509-verification crate, NOT rustls-webpki) and
-  wbond/certvalidator 0.11.1 (pure-Python, MIT, independent author, NOT
-  pyca). NOT a statement about OpenSSL, BoringSSL, AWS-LC, LibreSSL, Go,
-  GnuTLS or any other implementation, none of which was executed.
+
+  '
+classification_scope: 'Scoped to the two cores actually executed: pyca/cryptography 50.0.1 (in-tree cryptography-x509-verification
+  crate, NOT rustls-webpki) and wbond/certvalidator 0.11.1 (pure-Python, MIT, independent author, NOT
+  pyca). NOT a statement about OpenSSL, BoringSSL, AWS-LC, LibreSSL, Go, GnuTLS or any other implementation,
+  none of which was executed.
+
+  '
 provenance:
   created_by:
     kind: model-agent
@@ -45,128 +42,136 @@ provenance:
     model: grok-4.1
     tool: direct execution plus independent standards derivations
   sources:
-    - https://www.rfc-editor.org/rfc/rfc5280.txt
-    - crypto/x509-pathlen/oracle.py
-    - crypto/x509-pathlen/corpus.py
-    - crypto/x509-pathlen/adapter_webpki.py
-    - .scratch/fx/reports/sa1.md
-    - .scratch/fx/reports/sa5.md
-    - .scratch/fx/reports/or1.md
-    - .scratch/fx/reports/sa6.md
-    - .scratch/fx/reports/impl5.md
-    - .scratch/trackA/spec_deriv_1.md
-    - .scratch/trackA/impl_arch_1.md
-    - .scratch/trackA/verify_c17/verify_c17.md
+  - https://www.rfc-editor.org/rfc/rfc5280.txt
+  - crypto/x509-pathlen/oracle.py
+  - crypto/x509-pathlen/corpus.py
+  - crypto/x509-pathlen/adapter_webpki.py
+  - .scratch/fx/reports/sa1.md
+  - .scratch/fx/reports/sa5.md
+  - .scratch/fx/reports/or1.md
+  - .scratch/fx/reports/sa6.md
+  - .scratch/fx/reports/impl5.md
+  - .scratch/trackA/spec_deriv_1.md
+  - .scratch/trackA/impl_arch_1.md
+  - .scratch/trackA/verify_c17/verify_c17.md
   parent: msn-2026-0022
   generation: 1
 links:
-  hypotheses: [hyp-2026-0028]
-  experiments: [exp-2026-0037]
-  observations: [obs-2026-0050]
-  reviews: [rev-2026-0020, rev-2026-0021]
-  reproducers: [rpr-2026-0017]
-  verifications: [vrf-2026-0018]
+  hypotheses:
+  - hyp-2026-0028
+  experiments:
+  - exp-2026-0037
+  observations:
+  - obs-2026-0050
+  reviews:
+  - rev-2026-0020
+  - rev-2026-0021
+  reproducers:
+  - rpr-2026-0017
+  verifications:
+  - vrf-2026-0018
 supersedes:
-  corrects: [rev-2026-0020]
+  corrects:
+  - rev-2026-0020
 normative_checks:
-  - source: https://www.rfc-editor.org/rfc/rfc5280.txt
-    section: "6.2"
-    quoted: >
-      An implementation MAY augment the algorithm presented in Section 6.1 to
-      further limit the set of valid certification paths that begin with a
-      particular trust anchor.  For example, an implementation MAY modify the
-      algorithm to apply a path length constraint to a specific trust anchor
-      during the initialization phase, or the application MAY require the
-      presence of a particular alternative name form in the target
-      certificate, or the application MAY impose requirements on
-      application-specific extensions.  Thus, the path validation algorithm
-      presented in Section 6.1 defines the minimum conditions for a path to be
-      considered valid.
-    checked_at: "2026-10-04"
-    checker: "grok-4.7 (SPEC-DERIV-1 independent standards derivation), not the author of this artifact"
-    verdict: confirmed
-    method: independent-fetch-and-locate
-    why_this_matters: >
-      THIS IS THE CLAIM THAT DECIDES THE CLASSIFICATION. It is the reason
-      `spec-violation` was REFUTED. The author of this artifact did not
-      write this check: SPEC-DERIV-1 re-derived the rule from a fresh fetch
-      and was briefed to disagree, and the orchestrator then independently
-      re-located all three decisive phrases in the normalized text. Recorded
-      here so the classification does not rest on uncited prose.
-    discharger: rev-2026-0021
-  - source: https://www.rfc-editor.org/rfc/rfc5280.txt
-    section: "6.2"
-    quoted: >
-      Implementations that use self-signed certificates to specify trust
-      anchor information are free to process or ignore such information.
-    checked_at: "2026-10-04"
-    checker: "grok-4.7 (SPEC-DERIV-1 independent standards derivation), not the author of this artifact"
-    verdict: confirmed
-    method: independent-fetch-and-locate
-    why_this_matters: >
-      The second half of the refutation: the RFC explicitly declines to
-      specify processing rules for trust-anchor certificate extensions and
-      leaves implementations free to process or ignore them.
-    discharger: rev-2026-0021
-  - source: https://www.rfc-editor.org/rfc/rfc5280.txt
-    section: "6.1"
-    quoted: >
-      This section presents the algorithm in four basic steps: (1)
-      initialization, (2) basic certificate processing, (3) preparation for the
-      next certificate, and (4) wrap-up.  Steps (1) and (4) are performed
-      exactly once.  Step (2) is performed for all certificates in the path.
-      Step (3) is performed for all certificates in the path except the final
-      certificate.
-    checked_at: "2026-10-04"
-    checker: "orchestrator (grok-4.1), read directly from the fetched source"
-    verdict: confirmed
-    method: deterministic-script
-  - source: https://www.rfc-editor.org/rfc/rfc5280.txt
-    section: "6.1"
-    quoted: >
-      A certificate is self-issued if the same DN appears in the subject and
-      issuer fields (the two DNs are the same if they match according to the
-      rules specified in Section 7.1). ... These self-issued certificates are
-      not counted when evaluating path length or name constraints.
-    checked_at: "2026-10-04"
-    checker: "orchestrator (grok-4.1), read directly from the fetched source"
-    verdict: confirmed
-    method: deterministic-script
-    section_correction: >
-      Previously recorded as section 6.1.1. The self-issued paragraph is in
-      section 6.1; 6.1.1 begins later, at the state-variable definitions. Caught
-      by tools/promotion_gate.py rule G3 and independently by rev-2026-0020. This
-      is the fnd-2026-0014 failure mode -- text attributed to a clause that does
-      not contain it -- occurring in a finding written this session.
-  - source: https://www.rfc-editor.org/rfc/rfc5280.txt
-    section: "6.1.4"
-    quoted: >
-      (l)  If the certificate was not self-issued, verify that max_path_length
-      is greater than zero and decrement max_path_length by 1.
-    checked_at: "2026-10-04"
-    checker: "orchestrator (grok-4.1), read directly from the fetched source"
-    verdict: confirmed
-    method: deterministic-script
-  - source: https://www.rfc-editor.org/rfc/rfc5280.txt
-    section: "4.2.1.9"
-    quoted: >
-      In this case, it gives the maximum number of non-self-issued
-      intermediate certificates that may follow this certificate in a valid
-      certification path.
-    checked_at: "2026-10-04"
-    checker: "orchestrator (grok-4.1), read directly from the fetched source"
-    verdict: confirmed
-    method: deterministic-script
-  - source: https://www.rfc-editor.org/rfc/rfc5280.txt
-    section: "6.1"
-    quoted: >
-      When the trust anchor is provided in the form of a self-signed
-      certificate, this self-signed certificate is not included as part of the
-      prospective certification path.
-    checked_at: "2026-10-04"
-    checker: "orchestrator (grok-4.1), read directly from the fetched source"
-    verdict: confirmed
-    method: deterministic-script
+- source: https://www.rfc-editor.org/rfc/rfc5280.txt
+  section: '6.2'
+  quoted: 'An implementation MAY augment the algorithm presented in Section 6.1 to further limit the set
+    of valid certification paths that begin with a particular trust anchor.  For example, an implementation
+    MAY modify the algorithm to apply a path length constraint to a specific trust anchor during the initialization
+    phase, or the application MAY require the presence of a particular alternative name form in the target
+    certificate, or the application MAY impose requirements on application-specific extensions.  Thus,
+    the path validation algorithm presented in Section 6.1 defines the minimum conditions for a path to
+    be considered valid.
+
+    '
+  checked_at: '2026-10-04'
+  checker: grok-4.7 (SPEC-DERIV-1 independent standards derivation), not the author of this artifact
+  verdict: confirmed
+  method: independent-fetch-and-locate
+  why_this_matters: 'THIS IS THE CLAIM THAT DECIDES THE CLASSIFICATION. It is the reason `spec-violation`
+    was REFUTED. The author of this artifact did not write this check: SPEC-DERIV-1 re-derived the rule
+    from a fresh fetch and was briefed to disagree, and the orchestrator then independently re-located
+    all three decisive phrases in the normalized text. Recorded here so the classification does not rest
+    on uncited prose.
+
+    '
+  discharger: rev-2026-0021
+- source: https://www.rfc-editor.org/rfc/rfc5280.txt
+  section: '6.2'
+  quoted: 'Implementations that use self-signed certificates to specify trust anchor information are free
+    to process or ignore such information.
+
+    '
+  checked_at: '2026-10-04'
+  checker: grok-4.7 (SPEC-DERIV-1 independent standards derivation), not the author of this artifact
+  verdict: confirmed
+  method: independent-fetch-and-locate
+  why_this_matters: 'The second half of the refutation: the RFC explicitly declines to specify processing
+    rules for trust-anchor certificate extensions and leaves implementations free to process or ignore
+    them.
+
+    '
+  discharger: rev-2026-0021
+- source: https://www.rfc-editor.org/rfc/rfc5280.txt
+  section: '6.1'
+  quoted: 'This section presents the algorithm in four basic steps: (1) initialization, (2) basic certificate
+    processing, (3) preparation for the next certificate, and (4) wrap-up.  Steps (1) and (4) are performed
+    exactly once.  Step (2) is performed for all certificates in the path. Step (3) is performed for all
+    certificates in the path except the final certificate.
+
+    '
+  checked_at: '2026-10-04'
+  checker: orchestrator (grok-4.1), read directly from the fetched source
+  verdict: confirmed
+  method: deterministic-script
+- source: https://www.rfc-editor.org/rfc/rfc5280.txt
+  section: '6.1'
+  quoted: 'A certificate is self-issued if the same DN appears in the subject and issuer fields (the two
+    DNs are the same if they match according to the rules specified in Section 7.1). ... These self-issued
+    certificates are not counted when evaluating path length or name constraints.
+
+    '
+  checked_at: '2026-10-04'
+  checker: orchestrator (grok-4.1), read directly from the fetched source
+  verdict: confirmed
+  method: deterministic-script
+  section_correction: 'Previously recorded as section 6.1.1. The self-issued paragraph is in section 6.1;
+    6.1.1 begins later, at the state-variable definitions. Caught by tools/promotion_gate.py rule G3 and
+    independently by rev-2026-0020. This is the fnd-2026-0014 failure mode -- text attributed to a clause
+    that does not contain it -- occurring in a finding written this session.
+
+    '
+- source: https://www.rfc-editor.org/rfc/rfc5280.txt
+  section: 6.1.4
+  quoted: '(l)  If the certificate was not self-issued, verify that max_path_length is greater than zero
+    and decrement max_path_length by 1.
+
+    '
+  checked_at: '2026-10-04'
+  checker: orchestrator (grok-4.1), read directly from the fetched source
+  verdict: confirmed
+  method: deterministic-script
+- source: https://www.rfc-editor.org/rfc/rfc5280.txt
+  section: 4.2.1.9
+  quoted: 'In this case, it gives the maximum number of non-self-issued intermediate certificates that
+    may follow this certificate in a valid certification path.
+
+    '
+  checked_at: '2026-10-04'
+  checker: orchestrator (grok-4.1), read directly from the fetched source
+  verdict: confirmed
+  method: deterministic-script
+- source: https://www.rfc-editor.org/rfc/rfc5280.txt
+  section: '6.1'
+  quoted: 'When the trust anchor is provided in the form of a self-signed certificate, this self-signed
+    certificate is not included as part of the prospective certification path.
+
+    '
+  checked_at: '2026-10-04'
+  checker: orchestrator (grok-4.1), read directly from the fetched source
+  verdict: confirmed
+  method: deterministic-script
 source_identity:
   url: https://www.rfc-editor.org/rfc/rfc5280.txt
   bytes: 352580
@@ -174,210 +179,238 @@ source_identity:
   status: Standards Track
   date: May 2008
 surviving_claim_trust_anchor_constraint_enforced:
-  statement: >
-    With a trust anchor carrying pathLenConstraint=0 and a chain
-    root(pathlen:0) -> ICA -> EE, RFC 5280 requires ACCEPT, because 6.1 says the
-    self-signed trust anchor "is not included as part of the prospective
-    certification path" and the algorithm has no step that reads the anchor's
-    own constraints. BOTH measured cores REJECT, with reason class path_len.
+  statement: Under the literal RFC 5280 section 6.1 baseline, with the self-signed trust anchor outside
+    the prospective certification path, H1 predicts ACCEPT for root(pathLen:0) -> ICA -> EE. The measured
+    cores REJECT with reason class path_len. Section 6.2 expressly permits augmenting the algorithm by
+    applying a path length constraint to a specific trust anchor during initialization; therefore this
+    is a conformance/policy observation relative to the section 6.1 baseline, NOT an established RFC violation.
   measured_on:
-    - pyca/cryptography 50.0.1, in-tree cryptography-x509-verification crate
-    - wbond/certvalidator 0.11.1, pure-Python, MIT, independent author
+  - pyca/cryptography 50.0.1, in-tree cryptography-x509-verification crate
+  - wbond/certvalidator 0.11.1, pure-Python, MIT, independent author
   measured_on_previously_claimed:
-    - "rustls-webpki via pyca/cryptography 50.0.1"
-    - "pyca/certvalidator 0.11.1"
+  - rustls-webpki via pyca/cryptography 50.0.1
+  - pyca/certvalidator 0.11.1
   core_identity_correction:
-    finding: >
-      There is no rustls-webpki in cryptography 50.0.1's dependency closure.
-      The shipped SBOM (cryptography-rust.cyclonedx.json) enumerates the full
-      Cargo closure and contains cryptography-x509-verification 0.50.1, a
-      first-party pyca crate depending only on asn1 and in-tree
-      cryptography-x509. The Python layer is a pure re-export shim. The
-      recorded error literal "path length constraint violated" is pyca's own
-      string in policy/mod.rs; rustls-webpki's PathLenConstraintViolated
-      renders via Debug and never emits that prose. exp-2026-0037's argument
-      that the string is "webpki's wording" is INVERTED and is withdrawn.
-    consequence: >
-      The independence claim survives on better grounds than originally
-      stated: the two cores share no code, no vendor, and no ancestry. What
-      fails is the LABEL, and the stated reason for trusting the label.
+    finding: 'There is no rustls-webpki in cryptography 50.0.1''s dependency closure. The shipped SBOM
+      (cryptography-rust.cyclonedx.json) enumerates the full Cargo closure and contains cryptography-x509-verification
+      0.50.1, a first-party pyca crate depending only on asn1 and in-tree cryptography-x509. The Python
+      layer is a pure re-export shim. The recorded error literal "path length constraint violated" is
+      pyca''s own string in policy/mod.rs; rustls-webpki''s PathLenConstraintViolated renders via Debug
+      and never emits that prose. exp-2026-0037''s argument that the string is "webpki''s wording" is
+      INVERTED and is withdrawn.
+
+      '
+    consequence: 'The independence claim survives on better grounds than originally stated: the two cores
+      share no code, no vendor, and no ancestry. What fails is the LABEL, and the stated reason for trusting
+      the label.
+
+      '
   mechanism_now_source_confirmed:
-    pyca_cryptography: >
-      policy/mod.rs permits_ca tests
-      `bc.path_length.is_some_and(|len| u64::from(current_depth) > len)`.
-      The trust anchor is first validated as an ISSUER at current_depth=0,
-      where pathLenConstraint=0 is not violated by itself, and is then
-      RE-ENTERED as the working certificate at current_depth=1, where 1 > 0
-      fires. Depth 0 belongs to the LEAF, which is why reading valid_issuer
-      alone yields the wrong answer. The same unconditional increment carries
-      an upstream NOTE(ww) citing x509-limbo
-      pathlen::self-issued-certs-pathlen as a test the authors intentionally
-      fail.
-    certvalidator: >
-      validate.py:283-289, labelled "Step 1 k", seeds max_path_length from
-      trust_anchor.max_path_length at INITIALISATION, while a comment 22 lines
-      earlier in the same function states the anchor is not part of the path.
-      A different mechanism and a different off-by-one from pyca's, which is
-      why the agreement between them is meaningful.
-  why_this_cell_is_clean: >
-    It needs no self-issued subtlety. The chain has a single intermediate, the
-    reason class is path length rather than a proxy, and SA-1 independently
-    corroborated the reading by observing that max_path_length is initialised to
-    n rather than n+1 -- so the anchor's position is not counted even when the
-    anchor certificate is passed to the validator.
-  corroborating_source_evidence: >
-    certvalidator's own source seeds the budget from the anchor's
-    pathLenConstraint at validate.py:286-289, while a comment in the same
-    codebase states the anchor is not part of the path. The code contradicts its
-    own stated model, which is stronger evidence of an unintended convention
+    pyca_cryptography: 'policy/mod.rs permits_ca tests `bc.path_length.is_some_and(|len| u64::from(current_depth)
+      > len)`. The trust anchor is first validated as an ISSUER at current_depth=0, where pathLenConstraint=0
+      is not violated by itself, and is then RE-ENTERED as the working certificate at current_depth=1,
+      where 1 > 0 fires. Depth 0 belongs to the LEAF, which is why reading valid_issuer alone yields the
+      wrong answer. The same unconditional increment carries an upstream NOTE(ww) citing x509-limbo pathlen::self-issued-certs-pathlen
+      as a test the authors intentionally fail.
+
+      '
+    certvalidator: 'validate.py:283-289, labelled "Step 1 k", seeds max_path_length from trust_anchor.max_path_length
+      at INITIALISATION, while a comment 22 lines earlier in the same function states the anchor is not
+      part of the path. A different mechanism and a different off-by-one from pyca''s, which is why the
+      agreement between them is meaningful.
+
+      '
+  why_this_cell_is_clean: 'It needs no self-issued subtlety. The chain has a single intermediate, the
+    reason class is path length rather than a proxy, and SA-1 independently corroborated the reading by
+    observing that max_path_length is initialised to n rather than n+1 -- so the anchor''s position is
+    not counted even when the anchor certificate is passed to the validator.
+
+    '
+  corroborating_source_evidence: 'certvalidator''s own source seeds the budget from the anchor''s pathLenConstraint
+    at validate.py:286-289, while a comment in the same codebase states the anchor is not part of the
+    path. The code contradicts its own stated model, which is stronger evidence of an unintended convention
     than a divergence between two cores would be.
+
+    '
   confidence: medium-high
-  caveat: >
-    Whether this is a defect or a deliberate, widely-shared convention is NOT
-    established. Two independent cores agreeing is evidence of a convention, not
-    of an error, and no design document or erratum was consulted on the point.
+  caveat: 'Whether this is a defect or a deliberate, widely-shared convention is NOT established. Two
+    independent cores agreeing is evidence of a convention, not of an error, and no design document or
+    erratum was consulted on the point.
 
+    '
 withdrawn_claim_self_issued_consumes_a_slot:
-  original_claim: >
-    That a self-issued intermediate consumes a pathLenConstraint slot it should
-    not, so chains RFC 5280 accepts are rejected.
-  status: WITHDRAWN 2026-10-04 after independent review rev-2026-0020.
-  reason: >
-    The claim rested on the Frontier oracle, and the oracle was wrong. REV-1
-    found a FOURTH wrong version of the oracle -- it had replaced the literal
-    6.1 walk with a per-position reformulation taken from 4.2.1.9's prose, and
-    that reformulation silently dropped 6.1.4(m) for self-issued certificates,
-    because (m) carries no self-issued condition while the reformulation's guard
-    did. REV-1 also found the (l)/(m) execution order inverted relative to the
-    RFC.
-    After the oracle was corrected to transcribe the walk literally, the
-    independent lineage certvalidator moved from 18/20 to 19/20 agreement, and
-    the two cells that had appeared to corroborate the self-issued claim were
-    resolved in the OPPOSITE direction: c13_pair2_selfissued is correctly
-    REJECTed, and certvalidator rejects it too. The apparent "two cores
-    disagreeing on self-issued" was Frontier disagreeing with a correct
-    implementation.
-  what_survives: >
-    The self-issued EXEMPTION itself is uncontroversial and both correct
-    measurements honour it: certvalidator ACCEPTS c11_pair1_selfissued, and
-    rustls-webpki rejects c11 with reason class "signature", which the
-    certificate-signature controls rule out as a genuine signature fault. The
-    webpki c11 rejection is therefore still unexplained and remains an OPEN
-    QUESTION, but it is no longer claimed as a pathLenConstraint conformance
-    failure.
-  lesson_recorded: >
-    Three of the oracle's four wrong versions were caught by the corpus; this
-    fourth one was NOT, because every corpus case exposing it has the same
-    expected verdict under both readings. The corpus bounds what it can catch,
-    and a reviewer found what it could not.
+  original_claim: 'That a self-issued intermediate consumes a pathLenConstraint slot it should not, so
+    chains RFC 5280 accepts are rejected.
 
+    '
+  status: WITHDRAWN 2026-10-04 after independent review rev-2026-0020.
+  reason: 'The claim rested on the Frontier oracle, and the oracle was wrong. REV-1 found a FOURTH wrong
+    version of the oracle -- it had replaced the literal 6.1 walk with a per-position reformulation taken
+    from 4.2.1.9''s prose, and that reformulation silently dropped 6.1.4(m) for self-issued certificates,
+    because (m) carries no self-issued condition while the reformulation''s guard did. REV-1 also found
+    the (l)/(m) execution order inverted relative to the RFC. After the oracle was corrected to transcribe
+    the walk literally, the independent lineage certvalidator moved from 18/20 to 19/20 agreement, and
+    the two cells that had appeared to corroborate the self-issued claim were resolved in the OPPOSITE
+    direction: c13_pair2_selfissued is correctly REJECTed, and certvalidator rejects it too. The apparent
+    "two cores disagreeing on self-issued" was Frontier disagreeing with a correct implementation.
+
+    '
+  what_survives: 'The self-issued EXEMPTION itself is uncontroversial and both correct measurements honour
+    it: certvalidator ACCEPTS c11_pair1_selfissued, and rustls-webpki rejects c11 with reason class "signature",
+    which the certificate-signature controls rule out as a genuine signature fault. The webpki c11 rejection
+    is therefore still unexplained and remains an OPEN QUESTION, but it is no longer claimed as a pathLenConstraint
+    conformance failure.
+
+    '
+  lesson_recorded: 'Three of the oracle''s four wrong versions were caught by the corpus; this fourth
+    one was NOT, because every corpus case exposing it has the same expected verdict under both readings.
+    The corpus bounds what it can catch, and a reviewer found what it could not.
+
+    '
 what_this_is_not:
-  - >
-    NOT a claim about any implementation other than the two actually
-    executed: pyca/cryptography 50.0.1's in-tree
-    cryptography-x509-verification crate, and wbond/certvalidator 0.11.1. No
-    other core was executed. OpenSSL, LibreSSL, BoringSSL, AWS-LC, Go and
-    GnuTLS remain entirely unmeasured, and NO CLAIM IS MADE ABOUT THEM.
-  - >
-    NOT a claim about rustls-webpki. That label was carried until
-    rev-2026-0021 and is factually wrong; rustls-webpki is not in
-    cryptography 50.0.1's dependency closure.
-  - >
-    NOT a standards violation. RFC 5280 6.2 expressly permits this exact
-    augmentation and declares 6.1 a minimum. The earlier
-    `classification: spec-violation` is refuted, not softened.
-  - NOT a security finding. No practical consequence has been demonstrated. In
-    both claims the measured core is stricter than the 6.1 baseline, which is an
-    interoperability concern, not a trust bypass.
-  - >
-    NOT a claim that the Frontier oracle is correct by construction. It was
-    derived from the RFC text by three independent agents and implemented with
-    four documented wrong versions; three were caught by the corpus and the
-    fourth by a human reviewer. It is an interpretation with a verification
-    trail, not an axiom.
-  - >
-    NOT a reproduction of the x509-limbo published results table. Its generator
-    was read as source; its harness was not built.
+- 'NOT a claim about any implementation other than the two actually executed: pyca/cryptography 50.0.1''s
+  in-tree cryptography-x509-verification crate, and wbond/certvalidator 0.11.1. No other core was executed.
+  OpenSSL, LibreSSL, BoringSSL, AWS-LC, Go and GnuTLS remain entirely unmeasured, and NO CLAIM IS MADE
+  ABOUT THEM.
+
+  '
+- 'NOT a claim about rustls-webpki. That label was carried until rev-2026-0021 and is factually wrong;
+  rustls-webpki is not in cryptography 50.0.1''s dependency closure.
+
+  '
+- 'NOT a standards violation. RFC 5280 6.2 expressly permits this exact augmentation and declares 6.1
+  a minimum. The earlier `classification: spec-violation` is refuted, not softened.
+
+  '
+- NOT a security finding. No practical consequence has been demonstrated. In both claims the measured
+  core is stricter than the 6.1 baseline, which is an interoperability concern, not a trust bypass.
+- 'NOT a claim that the Frontier oracle is correct by construction. It was derived from the RFC text by
+  three independent agents and implemented with four documented wrong versions; three were caught by the
+  corpus and the fourth by a human reviewer. It is an interpretation with a verification trail, not an
+  axiom.
+
+  '
+- 'NOT a reproduction of the x509-limbo published results table. Its generator was read as source; its
+  harness was not built.
+
+  '
 independent_review:
   first_review:
     review: rev-2026-0020
     verdict: PROMOTE WITH SCOPE REDUCTION
     superseded_by: rev-2026-0021
-    what_it_still_earned: >
-      It correctly found the FOURTH wrong oracle version and correctly forced
-      the self-issued claim's withdrawal. That work stands and is not
-      revisited here.
+    what_it_still_earned: 'It correctly found the FOURTH wrong oracle version and correctly forced the
+      self-issued claim''s withdrawal. That work stands and is not revisited here.
+
+      '
   second_review:
     review: rev-2026-0021
     verdict: DO NOT PROMOTE, RECLASSIFY
     reviewer_roles:
-      - SPEC-DERIV-1 (independent standards derivation)
-      - IMPL-ARCH-1 (independent source archaeology)
-      - VERIFY-C17 (adversarial falsifier)
+    - SPEC-DERIV-1 (independent standards derivation)
+    - IMPL-ARCH-1 (independent source archaeology)
+    - VERIFY-C17 (adversarial falsifier)
     what_it_changed:
-      - "classification spec-violation -> conformance-observation (REFUTED, not softened)"
-      - "cohort label rustls-webpki -> pyca/cryptography in-tree crate (REFUTED)"
-      - "certvalidator is not pyca-maintained; independence SURVIVES on better grounds"
-      - "the 'except the final certificate' clause is NOT by itself decisive for the anchor"
-      - "the step-(3) clause excludes certificate n, not the trust anchor"
+    - classification spec-violation -> conformance-observation (REFUTED, not softened)
+    - cohort label rustls-webpki -> pyca/cryptography in-tree crate (REFUTED)
+    - certvalidator is not pyca-maintained; independence SURVIVES on better grounds
+    - the 'except the final certificate' clause is NOT by itself decisive for the anchor
+    - the step-(3) clause excludes certificate n, not the trust anchor
     blockers_addressed:
-      - independent review obtained (rev-2026-0021, three non-synthesizer roles)
-      - second lineage measured (certvalidator 0.11.1, confirmed wbond-authored)
-      - self-issued claim withdrawn from the evidence base
-      - oracle corrected to a literal transcription of the 6.1 walk
-      - >
-        SOURCE-LEVEL CONFIRMATION NOW EXISTS IN BOTH CORES, which rev-2026-0020
-        listed as a blocking gap. pyca: policy/mod.rs permits_ca evaluates the
-        anchor at current_depth=1 because depth 0 is the leaf.
-        certvalidator: validate.py:283-289 seeds from the anchor at step 1 k.
-      - >
-        The G11 self-certification blocker is addressed by rev-2026-0021, which
-        re-fetched and re-read the clauses as three roles other than the
-        finding's author. Promotion is nonetheless refused, for a different and
-        stronger reason: the normative reading does not support promotion.
-  blockers_remaining:
-    - >
-      DECISIVE: the classification was REFUTED, not confirmed. Promotion of a
-      spec-violation is not available on this evidence, and the finding is
-      correctly left as `candidate` with a conformance-observation label.
-    - >
-      The control sweep over anchor pathLenConstraint in {absent, 1, 0} was
-      DESIGNED and specified so it can be run verbatim, but was NOT EXECUTED.
-      It is the cheap remaining check that would close the causal claim at DER
-      byte level rather than by generator intent.
-    - >
-      Whether the trust-anchor convention is deliberate remains open for the
-      ecosystem. rev-2026-0021 established that pyca's crate carries an explicit
-      upstream NOTE citing x509-limbo, which is evidence of deliberation for
-      that core; no equivalent statement was found for certvalidator.
-    - >
-      The "signature" reason class on the c11 rejection is still unexplained, and
-      the earlier warning stands: that string is also emitted for a genuine
-      signature fault.
+    - independent review obtained (rev-2026-0021, three non-synthesizer roles)
+    - second lineage measured (certvalidator 0.11.1, confirmed wbond-authored)
+    - self-issued claim withdrawn from the evidence base
+    - oracle corrected to a literal transcription of the 6.1 walk
+    - 'SOURCE-LEVEL CONFIRMATION NOW EXISTS IN BOTH CORES, which rev-2026-0020 listed as a blocking gap.
+      pyca: policy/mod.rs permits_ca evaluates the anchor at current_depth=1 because depth 0 is the leaf.
+      certvalidator: validate.py:283-289 seeds from the anchor at step 1 k.
 
+      '
+    - 'The G11 self-certification blocker is addressed by rev-2026-0021, which re-fetched and re-read
+      the clauses as three roles other than the finding''s author. Promotion is nonetheless refused, for
+      a different and stronger reason: the normative reading does not support promotion.
+
+      '
+  blockers_remaining:
+  - 'DECISIVE: the classification was REFUTED, not confirmed. Promotion of a spec-violation is not available
+    on this evidence, and the finding is correctly left as `candidate` with a conformance-observation
+    label.
+
+    '
+  - 'The control sweep over anchor pathLenConstraint in {absent, 1, 0} was DESIGNED and specified so it
+    can be run verbatim, but was NOT EXECUTED. It is the cheap remaining check that would close the causal
+    claim at DER byte level rather than by generator intent.
+
+    '
+  - 'Whether the trust-anchor convention is deliberate remains open for the ecosystem. rev-2026-0021 established
+    that pyca''s crate carries an explicit upstream NOTE citing x509-limbo, which is evidence of deliberation
+    for that core; no equivalent statement was found for certvalidator.
+
+    '
+  - 'The "signature" reason class on the c11 rejection is still unexplained, and the earlier warning stands:
+    that string is also emitted for a genuine signature fault.
+
+    '
 promotion_blockers:
-  - >
-    Source-level confirmation inside rustls-webpki is missing, so a behavioural
-    observation alone cannot distinguish a defect from a deliberate policy.
-  - >
-    No erratum or design documentation was consulted on whether the trust
-    anchor's own pathLenConstraint should bind; two agreeing cores is evidence
-    of a convention, not of an error.
-  - >
-    fnd-2026-0016's own normative_checks were originally self-recorded by the
-    artifact's author with method "deterministic-script" asserting a check that
-    was never run. TOOL-2's gate work (rules G9-G11) was built partly in
-    response; the records themselves are now backed by
-    tests/test_x509_pathlen_citations.py, which executes the comparison.
+- 'Source-level confirmation inside rustls-webpki is missing, so a behavioural observation alone cannot
+  distinguish a defect from a deliberate policy.
+
+  '
+- 'No erratum or design documentation was consulted on whether the trust anchor''s own pathLenConstraint
+  should bind; two agreeing cores is evidence of a convention, not of an error.
+
+  '
+- 'fnd-2026-0016''s own normative_checks were originally self-recorded by the artifact''s author with
+  method "deterministic-script" asserting a check that was never run. TOOL-2''s gate work (rules G9-G11)
+  was built partly in response; the records themselves are now backed by tests/test_x509_pathlen_citations.py,
+  which executes the comparison.
+
+  '
 negative_results_preserved:
-  - >
-    The inherited hypothesis that "several implementations failing proves a
-    bug" was NOT used as evidence. Four implementations failing is not proof;
-    three independent standards derivations plus executed discriminating cases
-    are what carry this finding.
-  - >
-    SA-6's adversarial attempt to refute the inherited expectation FAILED and is
-    recorded as a failure, not softened.
-  - >
-    Two corpus confounders were found and fixed, each of which would have made
-    the entire matrix uninterpretable.
+- 'The inherited hypothesis that "several implementations failing proves a bug" was NOT used as evidence.
+  Four implementations failing is not proof; three independent standards derivations plus executed discriminating
+  cases are what carry this finding.
+
+  '
+- 'SA-6''s adversarial attempt to refute the inherited expectation FAILED and is recorded as a failure,
+  not softened.
+
+  '
+- 'Two corpus confounders were found and fixed, each of which would have made the entire matrix uninterpretable.
+
+  '
+correction_2026_11_25:
+  reason: The pathLen observation was reproduced across four implementations and extended with an anchor
+    sweep. Self-issued counting splits 2-2 on 13 model-fit cells. No RFC violation was established; candidate
+    status is unchanged.
+  corrected_by:
+  - obs-2026-0081
+  - rev-2026-0031
+  - rpr-2026-0024
+  status_unchanged: true
+  source: frontier-graph-integration-2026-11-25
+  nested_statement_original_2026_11_25: 'With a trust anchor carrying pathLenConstraint=0 and a chain
+    root(pathlen:0) -> ICA -> EE, RFC 5280 requires ACCEPT, because 6.1 says the self-signed trust anchor
+    "is not included as part of the prospective certification path" and the algorithm has no step that
+    reads the anchor''s own constraints. BOTH measured cores REJECT, with reason class path_len.
+
+    '
+  normative_scope_correction:
+    reason: The nested assertion "RFC 5280 requires ACCEPT" was an unqualified statement of the section
+      6.1 baseline while the finding refutes spec-violation and cites section 6.2.
+    corrected_by:
+    - obs-2026-0081
+    - rev-2026-0031
+    authority: teams/D-x509/rfc-clause-analysis.md
+    status_unchanged: true
+  obsolete_blocker_2026_11_25:
+    original_text: Source-level confirmation inside rustls-webpki is missing, so a behavioural observation
+      alone cannot distinguish a defect from a deliberate policy.
+    reason: The artifact refutes the rustls-webpki label; the executed core is pyca/cryptography 50.0.1
+      in-tree cryptography-x509-verification. This historical blocker is retained verbatim but is no longer
+      an authority.
+    corrected_by:
+    - rev-2026-0021
+    - obs-2026-0081
+    - rev-2026-0031
+    status_unchanged: true

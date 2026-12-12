@@ -1,0 +1,155 @@
+# RFC 9180 excerpts (verbatim, line-numbered from the fetched rfc9180.txt)
+
+## section 4 (lines 355-370): LabeledExtract / LabeledExpand
+   def LabeledExtract(salt, label, ikm):
+     labeled_ikm = concat("HPKE-v1", suite_id, label, ikm)
+     return Extract(salt, labeled_ikm)
+
+   def LabeledExpand(prk, label, info, L):
+     labeled_info = concat(I2OSP(L, 2), "HPKE-v1", suite_id,
+                           label, info)
+     return Expand(prk, labeled_info, L)
+
+   The value of suite_id depends on where the KDF is used; it is assumed
+   implicit from the implementation and not passed as a parameter.  If
+   used inside a KEM algorithm, suite_id MUST start with "KEM" and
+   identify this KEM algorithm; if used in the remainder of HPKE, it
+   MUST start with "HPKE" and identify the entire ciphersuite in use.
+   See Sections 4.1 and 5.1 for details.
+
+
+## section 5 Table 1 (lines 495-510): HPKE modes
+   a KEM private key, and one that authenticates possession of both a
+   pre-shared key and a KEM private key.  All authenticated variants
+   contribute additional keying material to the encryption operation.
+   The following one-byte values will be used to distinguish between
+   modes:
+
+                         +===============+=======+
+                         | Mode          | Value |
+                         +===============+=======+
+                         | mode_base     | 0x00  |
+                         +---------------+-------+
+                         | mode_psk      | 0x01  |
+                         +---------------+-------+
+                         | mode_auth     | 0x02  |
+                         +---------------+-------+
+                         | mode_auth_psk | 0x03  |
+
+## section 5.1 (lines 595-640): suite_id and KeySchedule
+   respectively, are assumed implicit from the implementation and not
+   passed as parameters.  The implicit suite_id value used within
+   LabeledExtract and LabeledExpand is defined based on them as follows:
+
+   suite_id = concat(
+     "HPKE",
+     I2OSP(kem_id, 2),
+     I2OSP(kdf_id, 2),
+     I2OSP(aead_id, 2)
+   )
+
+   default_psk = ""
+   default_psk_id = ""
+
+   def VerifyPSKInputs(mode, psk, psk_id):
+     got_psk = (psk != default_psk)
+     got_psk_id = (psk_id != default_psk_id)
+     if got_psk != got_psk_id:
+       raise Exception("Inconsistent PSK inputs")
+
+     if got_psk and (mode in [mode_base, mode_auth]):
+       raise Exception("PSK input provided when not needed")
+     if (not got_psk) and (mode in [mode_psk, mode_auth_psk]):
+       raise Exception("Missing required PSK input")
+
+   def KeySchedule<ROLE>(mode, shared_secret, info, psk, psk_id):
+     VerifyPSKInputs(mode, psk, psk_id)
+
+     psk_id_hash = LabeledExtract("", "psk_id_hash", psk_id)
+     info_hash = LabeledExtract("", "info_hash", info)
+     key_schedule_context = concat(mode, psk_id_hash, info_hash)
+
+     secret = LabeledExtract(shared_secret, "secret", psk)
+
+     key = LabeledExpand(secret, "key", key_schedule_context, Nk)
+     base_nonce = LabeledExpand(secret, "base_nonce",
+                                key_schedule_context, Nn)
+     exporter_secret = LabeledExpand(secret, "exp",
+                                     key_schedule_context, Nh)
+
+     return Context<ROLE>(key, base_nonce, 0, exporter_secret)
+
+   The ROLE template parameter is either S or R, depending on the role
+   of sender or recipient, respectively.  See Section 5.2 for a
+   discussion of the key schedule output, including the role-specific
+   Context structure and its API.
+
+## section 5.3 (lines 860-868): Context.Export
+   The exporter_context field has a maximum length that depends on the
+   KDF itself, on the definition of LabeledExpand(), and on the constant
+   labels used together with them.  See Section 7.2.1 for precise limits
+   on this length.
+
+   def Context.Export(exporter_context, L):
+     return LabeledExpand(self.exporter_secret, "sec",
+                          exporter_context, L)
+
+
+## section 7.1 Table 2 (lines 929-961): KEM IDs, fixed KDF per KEM
+   This section lists algorithm identifiers suitable for different HPKE
+   configurations.  Future specifications may introduce new KEM, KDF,
+   and AEAD algorithm identifiers and retain the security guarantees
+   presented in this document provided they adhere to the security
+   requirements in Sections 9.2, 9.3, and 9.4, respectively.
+
+7.1.  Key Encapsulation Mechanisms (KEMs)
+
+   +=======+===============+=========+====+===+===+====+===============+
+   |Value  | KEM           | Nsecret |Nenc|Npk|Nsk|Auth| Reference     |
+   +=======+===============+=========+====+===+===+====+===============+
+   |0x0000 | Reserved      | N/A     |N/A |N/A|N/A|yes | RFC 9180      |
+   +-------+---------------+---------+----+---+---+----+---------------+
+   |0x0010 | DHKEM(P-256,  | 32      |65  |65 |32 |yes | [NISTCurves], |
+   |       | HKDF-SHA256)  |         |    |   |   |    | [RFC5869]     |
+   +-------+---------------+---------+----+---+---+----+---------------+
+   |0x0011 | DHKEM(P-384,  | 48      |97  |97 |48 |yes | [NISTCurves], |
+   |       | HKDF-SHA384)  |         |    |   |   |    | [RFC5869]     |
+   +-------+---------------+---------+----+---+---+----+---------------+
+   |0x0012 | DHKEM(P-521,  | 64      |133 |133|66 |yes | [NISTCurves], |
+   |       | HKDF-SHA512)  |         |    |   |   |    | [RFC5869]     |
+   +-------+---------------+---------+----+---+---+----+---------------+
+   |0x0020 | DHKEM(X25519, | 32      |32  |32 |32 |yes | [RFC5869],    |
+   |       | HKDF-SHA256)  |         |    |   |   |    | [RFC7748]     |
+   +-------+---------------+---------+----+---+---+----+---------------+
+   |0x0021 | DHKEM(X448,   | 64      |56  |56 |56 |yes | [RFC5869],    |
+   |       | HKDF-SHA512)  |         |    |   |   |    | [RFC7748]     |
+   +-------+---------------+---------+----+---+---+----+---------------+
+
+                              Table 2: KEM IDs
+
+   The Auth column indicates if the KEM algorithm provides the
+   AuthEncap()/AuthDecap() interface and is therefore suitable for the
+
+## section 7.2 (lines 1104-1114): KDF IDs
+                | Value  | KDF         | Nh  | Reference |
+                +========+=============+=====+===========+
+                | 0x0000 | Reserved    | N/A | RFC 9180  |
+                +--------+-------------+-----+-----------+
+                | 0x0001 | HKDF-SHA256 | 32  | [RFC5869] |
+                +--------+-------------+-----+-----------+
+                | 0x0002 | HKDF-SHA384 | 48  | [RFC5869] |
+                +--------+-------------+-----+-----------+
+                | 0x0003 | HKDF-SHA512 | 64  | [RFC5869] |
+                +--------+-------------+-----+-----------+
+
+
+## section 7.3 (lines 1181-1189): AEAD IDs
+        | Value  | AEAD             | Nk  | Nn  | Nt  | Reference |
+        +========+==================+=====+=====+=====+===========+
+        | 0x0000 | Reserved         | N/A | N/A | N/A | RFC 9180  |
+        +--------+------------------+-----+-----+-----+-----------+
+        | 0x0001 | AES-128-GCM      | 16  | 12  | 16  | [GCM]     |
+        +--------+------------------+-----+-----+-----+-----------+
+        | 0x0002 | AES-256-GCM      | 32  | 12  | 16  | [GCM]     |
+        +--------+------------------+-----+-----+-----+-----------+
+        | 0x0003 | ChaCha20Poly1305 | 32  | 12  | 16  | [RFC8439] |

@@ -1,0 +1,565 @@
+diff --git a/localdocs/security.md b/localdocs/security.md
+index c053123..3dc475a 100644
+--- a/localdocs/security.md
++++ b/localdocs/security.md
+@@ -16,15 +16,25 @@ and — separately — the confidentiality of embargoed security findings.
+ - **Trusted zone:** orchestration code (`src/frontier`), repo validators, the
+   human. These may read credentials.
+ - **Untrusted zone:** everything a mission downloads, clones, generates, or
+-  compiles. These never see secrets and run only in disposable workspaces.
++  compiles. These run only in disposable workspaces, with a scrubbed
++  *environment* and a killed descendant tree — but they are **not confined**.
++  Measured 2026-11-25 (`reports/execute.md`): a child run through
++  `frontier.execute.run_command` read `~/.ssh/id_ed25519` and
++  `~/.docker/config.json`, read and wrote outside its `cwd`, and connected to
++  and bound localhost. Assume such a child can read any file the human can read.
+ 
+ ## Local execution rules
+ 
+ 1. Untrusted commands run via `frontier.execute.run_command` inside a scratch
+    workspace, never from the repo checkout.
+-2. Environment scrubbing strips credential-bearing variables (tokens, API keys,
+-   SSH/browser/cloud session material) before spawn; the child gets `PATH`,
+-   `SYSTEMROOT`, `TEMP`, `FRONTIER_*` and little else.
++2. Environment scrubbing removes credential-bearing variable *names* (tokens,
++   API keys, SSH/browser/cloud session material) before spawn. It is a name
++   filter, not a boundary: `PATH`, `USERPROFILE`, `APPDATA` and every
++   non-matching variable still pass through, so a child can locate credential
++   files without any environment pointer. Timeouts and normal completion kill
++   the whole descendant tree (Job Object on Windows, process group on POSIX);
++   filesystem, network and credential-file access remain unrestricted until
++   real isolation (rule 3) is provisioned.
+ 3. Prefer stronger isolation when available (container, dedicated low-privilege
+    user, VM). Record which mechanism was used in the experiment artifact.
+    Until one is provisioned on this host, env-scrubbed scratch is the floor,
+diff --git a/src/frontier/execute.py b/src/frontier/execute.py
+index 3186d86..67c6ffe 100644
+--- a/src/frontier/execute.py
++++ b/src/frontier/execute.py
+@@ -1,19 +1,40 @@
+-"""Execution of untrusted commands inside isolated scratch workspaces.
++"""Execution of untrusted commands inside scratch workspaces.
+ 
+-Generated code and cloned targets never see credentials: the child environment
+-is deny-list scrubbed before spawn (tokens, API keys, cloud/SSH/browser session
+-material). Commands must be passed as argument vectors — never shell strings.
++The boundary is narrow, and it is not a sandbox:
++
++* the child *environment* is deny-list scrubbed before spawn (tokens, API keys,
++  cloud/SSH/browser session material) — variable names only;
++* the command runs as its own process group (POSIX ``start_new_session``) or
++  inside a Job Object (Windows), and the whole descendant tree is terminated on
++  timeout and on exit.
++
++Everything else is unrestricted: the child runs with the caller's identity and
++can read credential files (``~/.ssh/id_ed25519`` was measured readable), write
++anywhere the caller can, and open sockets. ``scrub_env`` is a name filter, not a
++credential boundary.
++
++Output is captured through files rather than pipes because a detached descendant
++that inherits a pipe keeps the parent blocked in ``communicate()`` well past the
++timeout; with files the wait is bounded by ``timeout_s`` plus a bounded kill
++grace (``_KILL_GRACE_S``). Commands must be passed as argument vectors — never
++shell strings.
+ """
+ 
+ from __future__ import annotations
+ 
++import ctypes
+ import os
++import signal
+ import subprocess
++import tempfile
+ from dataclasses import dataclass
+ from pathlib import Path
+ 
+ ISOLATION = "env-scrubbed-scratch"
+ 
++#: Seconds to wait for the tree to die after a timeout before giving up on it.
++_KILL_GRACE_S = 5
++
+ _DENY_SUBSTRINGS = (
+     "token",
+     "secret",
+@@ -23,6 +44,9 @@ _DENY_SUBSTRINGS = (
+     "apikey",
+     "keytab",
+     "passfile",
++    # measured gaps: pointers to credential material that survived the list
++    "netrc",
++    "askpass",
+ )
+ _DENY_PREFIXES = (
+     "aws_",
+@@ -32,8 +56,50 @@ _DENY_PREFIXES = (
+     "ssh_",
+     "vault_",
+     "pgpass",
++    "kube",
++    "docker_",
+ )
+ 
++# Windows Job Object constants (winnt.h).
++_JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
++_JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
++
++
++class _IO_COUNTERS(ctypes.Structure):
++    _fields_ = [
++        ("ReadOperationCount", ctypes.c_uint64),
++        ("WriteOperationCount", ctypes.c_uint64),
++        ("OtherOperationCount", ctypes.c_uint64),
++        ("ReadTransferCount", ctypes.c_uint64),
++        ("WriteTransferCount", ctypes.c_uint64),
++        ("OtherTransferCount", ctypes.c_uint64),
++    ]
++
++
++class _JOBOBJECT_BASIC_LIMIT_INFORMATION(ctypes.Structure):
++    _fields_ = [
++        ("PerProcessUserTimeLimit", ctypes.c_int64),
++        ("PerJobUserTimeLimit", ctypes.c_int64),
++        ("LimitFlags", ctypes.c_uint32),
++        ("MinimumWorkingSetSize", ctypes.c_size_t),
++        ("MaximumWorkingSetSize", ctypes.c_size_t),
++        ("ActiveProcessLimit", ctypes.c_uint32),
++        ("Affinity", ctypes.c_size_t),
++        ("PriorityClass", ctypes.c_uint32),
++        ("SchedulingClass", ctypes.c_uint32),
++    ]
++
++
++class _JOBOBJECT_EXTENDED_LIMIT_INFORMATION(ctypes.Structure):
++    _fields_ = [
++        ("BasicLimitInformation", _JOBOBJECT_BASIC_LIMIT_INFORMATION),
++        ("IoInfo", _IO_COUNTERS),
++        ("ProcessMemoryLimit", ctypes.c_size_t),
++        ("JobMemoryLimit", ctypes.c_size_t),
++        ("PeakProcessMemoryUsed", ctypes.c_size_t),
++        ("PeakJobMemoryUsed", ctypes.c_size_t),
++    ]
++
+ 
+ @dataclass(frozen=True)
+ class RunResult:
+@@ -43,6 +109,10 @@ class RunResult:
+     timed_out: bool
+     isolation: str
+     cwd: str
++    #: Tree-kill mechanism installed for this run: "job-object", "process-group"
++    #: or "none". Records the mechanism, not a verified kill; a failing POSIX
++    #: killpg is not distinguished from a successful one.
++    tree_kill: str = "none"
+ 
+ 
+ def scrub_env(env: dict[str, str]) -> dict[str, str]:
+@@ -58,30 +128,155 @@ def scrub_env(env: dict[str, str]) -> dict[str, str]:
+     return clean
+ 
+ 
++def _kernel32() -> ctypes.WinDLL:
++    return ctypes.WinDLL("kernel32", use_last_error=True)
++
++
++def _create_kill_on_close_job() -> int | None:
++    """Create a Job Object that kills its members when the last handle closes."""
++    if os.name != "nt":
++        return None
++    try:
++        k32 = _kernel32()
++        k32.CreateJobObjectW.restype = ctypes.c_void_p
++        k32.CreateJobObjectW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p]
++        job = k32.CreateJobObjectW(None, None)
++        if not job:
++            return None
++        info = _JOBOBJECT_EXTENDED_LIMIT_INFORMATION()
++        info.BasicLimitInformation.LimitFlags = _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
++        k32.SetInformationJobObject.restype = ctypes.c_int
++        k32.SetInformationJobObject.argtypes = [
++            ctypes.c_void_p,
++            ctypes.c_int,
++            ctypes.c_void_p,
++            ctypes.c_uint32,
++        ]
++        ok = k32.SetInformationJobObject(
++            ctypes.c_void_p(job),
++            _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION,
++            ctypes.byref(info),
++            ctypes.sizeof(info),
++        )
++        if not ok:
++            k32.CloseHandle(ctypes.c_void_p(job))
++            return None
++        return int(job)
++    except (AttributeError, OSError):
++        return None
++
++
++def _assign_to_job(job: int, proc: subprocess.Popen) -> bool:
++    handle = getattr(proc, "_handle", None)
++    if not handle:
++        return False
++    k32 = _kernel32()
++    k32.AssignProcessToJobObject.restype = ctypes.c_int
++    k32.AssignProcessToJobObject.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
++    return bool(k32.AssignProcessToJobObject(ctypes.c_void_p(job), ctypes.c_void_p(int(handle))))
++
++
++def _terminate_tree(proc: subprocess.Popen, job: int | None) -> None:
++    """Kill the command and every descendant that is still in its group/job."""
++    if job is not None:
++        k32 = _kernel32()
++        k32.TerminateJobObject.restype = ctypes.c_int
++        k32.TerminateJobObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
++        k32.TerminateJobObject(ctypes.c_void_p(job), 124)
++    if os.name != "nt":
++        try:
++            os.killpg(proc.pid, signal.SIGKILL)
++            return
++        except (ProcessLookupError, PermissionError):
++            pass
++    if proc.poll() is None:
++        proc.kill()
++
++
++def _close_job(job: int | None) -> None:
++    if job is None:
++        return
++    k32 = _kernel32()
++    k32.CloseHandle.restype = ctypes.c_int
++    k32.CloseHandle.argtypes = [ctypes.c_void_p]
++    k32.CloseHandle(ctypes.c_void_p(job))
++
++
++def _read_capture(path: Path) -> str:
++    try:
++        return path.read_text(encoding="utf-8", errors="replace")
++    except OSError:
++        return ""
++
++
+ def run_command(argv: list[str], cwd: Path, timeout_s: int) -> RunResult:
+-    """Run ``argv`` in ``cwd`` with a scrubbed environment and timeout."""
++    """Run ``argv`` in ``cwd`` with a scrubbed environment and timeout.
++
++    On return no descendant of ``argv`` is left running: the process group
++    (POSIX) or Job Object (Windows) is terminated on timeout and closed on exit.
++    """
+     if isinstance(argv, str):
+         raise TypeError("argv must be a sequence of arguments, never a shell string")
+     arg_list = [str(arg) for arg in argv]
+     workdir = Path(cwd)
+     env = scrub_env(dict(os.environ))
+-    try:
+-        completed = subprocess.run(  # noqa: S603 - argv is explicit, shell=False
+-            arg_list,
+-            cwd=str(workdir),
+-            env=env,
+-            capture_output=True,
+-            text=True,
+-            encoding="utf-8",
+-            errors="replace",
+-            timeout=timeout_s,
+-            check=False,
+-            shell=False,
+-        )
+-    except subprocess.TimeoutExpired as exc:
+-        stdout = exc.stdout or ""
+-        if isinstance(stdout, bytes):
+-            stdout = stdout.decode("utf-8", errors="replace")
++
++    popen_kwargs: dict[str, object] = {
++        "cwd": str(workdir),
++        "env": env,
++        "stdin": subprocess.DEVNULL,
++        "shell": False,
++    }
++    if os.name == "nt":
++        # Give the tree its own group; the Job Object below is the real boundary.
++        popen_kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
++    else:
++        popen_kwargs["start_new_session"] = True
++
++    timed_out = False
++    tree_kill = "process-group" if os.name != "nt" else "none"
++    job = _create_kill_on_close_job()
++
++    with tempfile.TemporaryDirectory(
++        prefix="frontier-exec-", ignore_cleanup_errors=True
++    ) as capture_dir:
++        out_path = Path(capture_dir) / "stdout"
++        err_path = Path(capture_dir) / "stderr"
++        with out_path.open("wb") as out_file, err_path.open("wb") as err_file:
++            try:
++                proc = subprocess.Popen(  # noqa: S603 - argv is explicit, shell=False
++                    arg_list,
++                    stdout=out_file,
++                    stderr=err_file,
++                    **popen_kwargs,  # type: ignore[arg-type]
++                )
++            except BaseException:
++                _close_job(job)
++                raise
++            try:
++                # Assignment is inside the guarded block: an exception here must
++                # still terminate the child and close the job handle.
++                if job is not None and _assign_to_job(job, proc):
++                    tree_kill = "job-object"
++                try:
++                    proc.wait(timeout=timeout_s)
++                except subprocess.TimeoutExpired:
++                    timed_out = True
++                    _terminate_tree(proc, job)
++                    try:
++                        proc.wait(timeout=_KILL_GRACE_S)
++                    except subprocess.TimeoutExpired:  # pragma: no cover - unkillable child
++                        proc.kill()
++                        proc.wait(timeout=_KILL_GRACE_S)
++            finally:
++                # Descendants must not outlive the command, including after a
++                # normal exit where a detached grandchild would otherwise linger.
++                _terminate_tree(proc, job)
++                _close_job(job)
++        stdout = _read_capture(out_path)
++        stderr = _read_capture(err_path)
++
++    if timed_out:
+         return RunResult(
+             exit_code=124,
+             stdout=stdout,
+@@ -89,12 +284,14 @@ def run_command(argv: list[str], cwd: Path, timeout_s: int) -> RunResult:
+             timed_out=True,
+             isolation=ISOLATION,
+             cwd=str(workdir.resolve()),
++            tree_kill=tree_kill,
+         )
+     return RunResult(
+-        exit_code=completed.returncode,
+-        stdout=completed.stdout,
+-        stderr=completed.stderr,
++        exit_code=proc.returncode,
++        stdout=stdout,
++        stderr=stderr,
+         timed_out=False,
+         isolation=ISOLATION,
+         cwd=str(workdir.resolve()),
++        tree_kill=tree_kill,
+     )
+diff --git a/tests/test_execute.py b/tests/test_execute.py
+index 02514c4..a29688c 100644
+--- a/tests/test_execute.py
++++ b/tests/test_execute.py
+@@ -1,9 +1,77 @@
+-"""Untrusted experiment execution with env scrubbing."""
++"""Untrusted experiment execution: env scrubbing, timeout, descendant containment."""
+ 
++import os
++import subprocess
++import sys
++import time
+ from pathlib import Path
+ 
++from frontier import execute as execute_module
+ from frontier.execute import run_command, scrub_env
+ 
++# The child spawns a grandchild and then blocks (or exits). The grandchild writes
++# a *start* file immediately and a *done* file only after sleeping, so a missing
++# done file is evidence of a kill only when the start file proves it existed.
++_GRANDCHILD = """\
++import os, sys, time
++from pathlib import Path
++start, done, delay = Path(sys.argv[1]), Path(sys.argv[2]), float(sys.argv[3])
++start.write_text(str(os.getpid()), encoding="utf-8")
++time.sleep(delay)
++done.write_text(str(os.getpid()), encoding="utf-8")
++"""
++
++_CHILD = """\
++import json, os, subprocess, sys, time
++from pathlib import Path
++grandchild, start, done, delay, mode, sleep_s, record = sys.argv[1:8]
++proc = subprocess.Popen(
++    [sys.executable, grandchild, start, done, delay], close_fds=(mode == "closed")
++)
++Path(record).write_text(
++    json.dumps({"child": os.getpid(), "grandchild": proc.pid}), encoding="utf-8"
++)
++time.sleep(float(sleep_s))
++"""
++
++
++def _scripts(tmp_path: Path) -> tuple[Path, Path]:
++    grandchild = tmp_path / "grandchild.py"
++    grandchild.write_text(_GRANDCHILD, encoding="utf-8")
++    child = tmp_path / "child.py"
++    child.write_text(_CHILD, encoding="utf-8")
++    return child, grandchild
++
++
++def _paths(tmp_path: Path) -> tuple[Path, Path, Path]:
++    return (
++        tmp_path / "grandchild_start.txt",
++        tmp_path / "grandchild_done.txt",
++        tmp_path / "child.json",
++    )
++
++
++def _argv(
++    child: Path,
++    grandchild: Path,
++    paths: tuple[Path, Path, Path],
++    delay: str,
++    mode: str,
++    child_sleep: str,
++) -> list[str]:
++    start, done, record = paths
++    return [
++        sys.executable,
++        str(child),
++        str(grandchild),
++        str(start),
++        str(done),
++        delay,
++        mode,
++        child_sleep,
++        str(record),
++    ]
++
+ 
+ def test_scrub_env_drops_tokens_and_keys():
+     dirty = {
+@@ -25,6 +93,24 @@ def test_scrub_env_drops_tokens_and_keys():
+     assert "PATH" in clean
+ 
+ 
++def test_scrub_env_drops_credential_pointers():
++    # `frontier.execute` probes found these reaching the child: they are paths
++    # or config handles to credential material even when the value is not itself
++    # a secret.
++    dirty = {
++        "KUBECONFIG": "/home/u/.kube/config",
++        "NETRC": "/home/u/.netrc",
++        "DOCKER_CONFIG": "/home/u/.docker",
++        "GIT_ASKPASS": "/usr/lib/git-core/git-gui--askpass",
++        "KUBE_CONTEXT": "prod",
++        "HARMLESS_MARKER": "ok",
++    }
++    clean = scrub_env(dirty)
++    for dropped in ("KUBECONFIG", "NETRC", "DOCKER_CONFIG", "GIT_ASKPASS", "KUBE_CONTEXT"):
++        assert dropped not in clean
++    assert clean["HARMLESS_MARKER"] == "ok"
++
++
+ def test_run_command_captures_output_in_scratch(tmp_path: Path, monkeypatch):
+     monkeypatch.setenv("LEAK_TOKEN", "should-not-appear")
+     result = run_command(
+@@ -55,3 +141,109 @@ def test_run_command_rejects_shell_strings(tmp_path: Path):
+     except (TypeError, ValueError):
+         raised = True
+     assert raised
++
++
++def test_tree_kill_mechanism_is_reported(tmp_path: Path):
++    # This asserts the mechanism that was installed, not that a kill happened;
++    # the behavioural tests below carry the evidence that it works.
++    result = run_command([sys.executable, "-c", "pass"], cwd=tmp_path, timeout_s=10)
++    expected = "job-object" if os.name == "nt" else "process-group"
++    assert result.tree_kill == expected
++
++
++def test_grandchild_beacon_control(tmp_path: Path):
++    """Oracle check: the done beacon really is written when nothing kills the tree."""
++    _, grandchild = _scripts(tmp_path)
++    start, done, _ = _paths(tmp_path)
++    proc = subprocess.Popen(
++        [sys.executable, str(grandchild), str(start), str(done), "0.3"], close_fds=True
++    )
++    proc.wait(timeout=15)
++    assert start.exists() and done.exists()
++
++
++def test_run_command_terminates_descendants_on_timeout(tmp_path: Path):
++    child, grandchild = _scripts(tmp_path)
++    paths = _paths(tmp_path)
++    run_dir = tmp_path / "run"
++    run_dir.mkdir()
++
++    started = time.monotonic()
++    result = run_command(
++        _argv(child, grandchild, paths, "3", "closed", "30"), cwd=run_dir, timeout_s=2
++    )
++    wall_s = time.monotonic() - started
++
++    assert result.timed_out is True
++    assert wall_s < 6.0
++    # Non-vacuity: the child ran and the grandchild existed before the kill.
++    assert paths[2].exists(), "child never ran"
++    assert paths[0].exists(), "grandchild never started; beacon-absence would be vacuous"
++    time.sleep(2.5)
++    assert not paths[1].exists(), "grandchild survived the timeout kill"
++
++
++def test_run_command_timeout_is_not_extended_by_descendant_holding_handles(tmp_path: Path):
++    """A descendant holding the inherited handles must not stretch the timeout.
++
++    Before the temp-file capture + tree-kill change this returned after ~8 s.
++    """
++    child, grandchild = _scripts(tmp_path)
++    paths = _paths(tmp_path)
++    run_dir = tmp_path / "run"
++    run_dir.mkdir()
++
++    started = time.monotonic()
++    result = run_command(
++        _argv(child, grandchild, paths, "8", "inherit", "30"), cwd=run_dir, timeout_s=2
++    )
++    wall_s = time.monotonic() - started
++
++    assert result.timed_out is True
++    assert wall_s < 6.0
++    assert paths[0].exists(), "grandchild never started"
++    time.sleep(2.0)
++    assert not paths[1].exists()
++
++
++def test_run_command_kills_descendants_after_normal_exit(tmp_path: Path):
++    child, grandchild = _scripts(tmp_path)
++    paths = _paths(tmp_path)
++    run_dir = tmp_path / "run"
++    run_dir.mkdir()
++
++    result = run_command(
++        _argv(child, grandchild, paths, "3", "closed", "1.5"), cwd=run_dir, timeout_s=20
++    )
++
++    assert result.exit_code == 0
++    assert result.timed_out is False
++    assert paths[0].exists(), "grandchild never started; beacon-absence would be vacuous"
++    time.sleep(3.0)
++    assert not paths[1].exists(), "detached grandchild outlived a completed command"
++
++
++def test_no_kill_control_beacon_is_written(tmp_path: Path, monkeypatch):
++    """With the kill path removed the same setup *does* write the done beacon.
++
++    This is the in-suite control for every ``assert not done.exists()`` above:
++    it proves the beacon is written through the real ``run_command`` path when
++    no tree kill runs, so those assertions are evidence of the kill rather than
++    of a child that never spawned anything.
++    """
++    monkeypatch.setattr(execute_module, "_terminate_tree", lambda *a, **k: None, raising=False)
++    monkeypatch.setattr(execute_module, "_close_job", lambda *a, **k: None, raising=False)
++
++    child, grandchild = _scripts(tmp_path)
++    paths = _paths(tmp_path)
++    run_dir = tmp_path / "run"
++    run_dir.mkdir()
++
++    result = run_command(
++        _argv(child, grandchild, paths, "3", "closed", "1.5"), cwd=run_dir, timeout_s=20
++    )
++
++    assert result.exit_code == 0
++    assert paths[0].exists(), "grandchild never started"
++    time.sleep(3.0)
++    assert paths[1].exists(), "control failed: no beacon even with the kill path disabled"

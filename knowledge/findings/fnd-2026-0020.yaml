@@ -1,0 +1,97 @@
+id: fnd-2026-0020
+type: finding
+status: proposed
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'Candidate: pycose 1.1.0 with cbor2 5.6.5 parses/processes duplicate-label COSE_Sign1 messages contrary to RFC 9052 section 3; go-cose
+  v1.3.0 rejects all 13. Scoped to tested versions; not promoted.'
+epistemic_status: interpretation
+provenance:
+  created_by:
+    kind: model-agent
+    role: evidence-graph drafter
+    model: grok-build
+    tool: team E draft assembly from reports/cose.md, reviews/cose-review.md, 10-corrected-claims.md and RFC 9052 text
+  sources:
+  - evidence/graph-integration-2026-11-25/E-cose/rfc9052.txt
+  - evidence/graph-integration-2026-11-25/E-cose/60-rfc9052-quotes.log
+  - evidence/graph-integration-2026-11-25/E-cose/matrix.jsonl
+  - evidence/graph-integration-2026-11-25/E-cose/cose.md
+  - evidence/graph-integration-2026-11-25/E-cose/cose-review.md
+  - evidence/graph-integration-2026-11-25/E-cose/10-corrected-claims.md
+  parent: null
+  generation: 0
+links:
+  observations:
+  - obs-2026-0082
+  - obs-2026-0083
+  reviews:
+  - rev-2026-0032
+  reproducers:
+  - rpr-2026-0025
+  specifications:
+  - spc-2026-0005
+  findings:
+  - fnd-2026-0014
+classification: spec-violation
+statement: The normative clause for this finding is preserved in normative_checks[0].quoted from RFC 9052 section 3. Section 9 contains an additional
+  applications MUST NOT rule for duplicate labels and is supporting context. In the tested version pair, pycose 1.1.0 with cbor2 5.6.5 decoded
+  and processed 10/13 duplicate-bearing COSE_Sign1 fixtures and returned True from verify_signature() for 7/13; the header collapsed last-wins
+  and pycose implemented neither section 9 enforcement mechanism. go-cose v1.3.0 with fxamacker/cbor v2.5.0 rejected 13/13 at decode with explicit
+  duplicate-key errors. This candidate asserts only differential behavior against the exact clause for those tested versions.
+disclosure: public
+tested_versions:
+  pycose: 1.1.0
+  cbor2: 5.6.5 (and 6.1.4 container-shim probe)
+  go-cose: v1.3.0
+limitations: 'Not established: behaviour of any pycose version other than 1.1.0, of any stack beyond
+
+  the two tested, or of any COSE message class beyond COSE_Sign1; a general ecosystem
+
+  defect; an upstream/novelty claim; a security exploit; any RFC violation beyond the
+
+  exact §3 sentence quoted above and §9''s supporting sentence. The a0/b'''' sub-claim is
+
+  withdrawn, cross-bucket duplication is a §3 SHOULD, and the 1 vs "alg" alias is a
+
+  divergence with no clause forbidding it. No application-level defence claim is made:
+
+  raw protected bytes are available via phdr_encoded, unprotected duplicates are only
+
+  exposed collapsed, and the library gives no duplicate signal. No deterministic
+
+  verification artifact or second post-revision review exists; status stays proposed.
+
+  '
+not_claimed:
+- No generalized defect across pycose versions or COSE implementations.
+- No global novelty claim and no upstream defect report.
+- No RFC violation beyond the exact §3 text (with §9 as support).
+- No promotion to verified or verified_conclusion.
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: E-cose
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+parse_vs_verify_counts: 10/13 duplicate-bearing fixtures parsed and processed by pycose; 7/13 returned verify_signature() is True; go-cose rejected
+  13/13.
+empty_map_question: a0/b'' sub-claim withdrawn; normative text in RFC 9052 sections 3 and 4.4 favors pycose; unresolved, no finding.
+normative_checks:
+- source: https://www.rfc-editor.org/rfc/rfc9052.txt
+  section: RFC 9052 section 3
+  quoted: 'Labels in each of the maps MUST be unique.  When processing messages,
+
+    if a label appears multiple times, the message MUST be rejected as
+
+    malformed.
+
+    '
+  method: deterministic-script
+  checked_at: '2026-11-25'
+  checker:
+    kind: model-agent
+    role: independent-adversarial-reviewer
+    model: grok-4.7
+    tool: check_rfc_text.py verbatim substring check
+  verdict: confirmed

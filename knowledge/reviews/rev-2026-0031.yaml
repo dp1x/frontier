@@ -1,0 +1,108 @@
+id: rev-2026-0031
+type: review
+status: complete
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'Independent adversarial review of reports/x509.md (verdict REVISE): core measurements supported, presentation-order correction withdrawn,
+  RFC locators corrected, and the §6/§6.2 interpretive tension plus reviewer disagreement preserved. No violation and no promotion.
+
+  '
+epistemic_status: interpretation
+provenance:
+  created_by:
+    kind: model-agent
+    role: independent non-synthesizer adversarial reviewer
+    model: null
+    tool: read-only re-execution of matrix/corpus/probes and source-level RFC check
+  sources:
+  - evidence/graph-integration-2026-11-25/D-x509/x509-review.md
+  - evidence/graph-integration-2026-11-25/D-x509/x509.md
+  - evidence/graph-integration-2026-11-25/D-x509/rfc_locators.tsv
+  - evidence/graph-integration-2026-11-25/D-x509/presentation_order.tsv
+  - evidence/graph-integration-2026-11-25/D-x509/masked_pathlen.tsv
+  - evidence/graph-integration-2026-11-25/D-x509/adjudication_matrix.tsv
+  - evidence/graph-integration-2026-11-25/D-x509/obs-2026-0061.yaml
+  parent: msn-2026-0022
+  generation: 2
+links:
+  missions:
+  - msn-2026-0022
+  findings:
+  - fnd-2026-0016
+  - fnd-2026-0019
+  hypotheses:
+  - hyp-2026-0031
+  observations:
+  - obs-2026-0061
+  - obs-2026-0071
+  - obs-2026-0081
+  reviews:
+  - rev-2026-0020
+  - rev-2026-0021
+  reproducers:
+  - rpr-2026-0019
+  - rpr-2026-0024
+  verifications:
+  - vrf-2026-0018
+role: independent non-synthesizer adversarial reviewer (REVISE mandate)
+verdict: supports
+independent: true
+attempts_disproof: true
+report_verdict: REVISE
+scope_of_support: 'Schema verdict is supports for the surviving measurements: anchor enforcement on four cores with an executed absent control,
+  byte-identical committed matrix, 2-2 model fit (13/13 H1 for certvalidator/OpenSSL, 13/13 H3 for pyca/Go), C2_si_pl0/T4/T5 reproduction, and
+  the directly witnessed AKI-perturbation masking of pyca''s signature class. REVISE is a report-level verdict; the schema has no `revise` value
+  for status or verdict, so it is preserved here and in objections.
+
+  '
+objections:
+- 'Correction (v) withdrawn: the low-level certvalidator validate_path walks the caller-supplied ValidationPath and rejected a reversed, invalid
+  path; the high-level CertificateValidator path builder is order-independent on all 7 cases and matches H1. The "LIFO, no backtracking" mechanism
+  is unsupported and must not be recorded as a finding against certvalidator.
+
+  '
+- 'RFC locators fixed: 151 form feeds made splitlines() indices 73-89 lines too large; quotations were verbatim. Byte-accurate LF spans are in
+  evidence/x509/rfc_locators.tsv (e.g. 6.1 self-issued 4100-4107 page 74, 6.2 MAY augment 4995-5004 page 90, 6.2 anchor extensions 5018-5019).
+  The citation test checks only fragment presence and did not catch this.
+
+  '
+- '§8.2 OpenSSL quote corrected: CN=Frontier Root pl0 belongs to corpus case c17; the sweep''s own errors are CN=Sweep Root error 25 at 2/3 depth.
+  Anchor serials 1000/1001/1002 mean "differ only" is false; say "only path-validation-relevant variable".
+
+  '
+- 'Interpretive tension preserved: RFC 5280 §6 requires implementations to derive the same results while §6.2 permits augmentation and calls §6.1
+  minimum conditions; the directional reading is contested, not settled. No violation is established and fnd-2026-0016 stays candidate.
+
+  '
+- 'Parity wording fixed: 13 model-fit cells, not 13 admissible comparison cells; pyca''s three signature-class cells are inadmissible as recorded,
+  and its H3 fit rests on rejection set, source and perturbation. Effects are one policy-layer verdict change (c04/c15), one reason-class-only
+  strict change (c19), and no valid-path presentation-order effect.
+
+  '
+- 'Cell pairing fixed: T4/T5 (not T3/T5) is the shape-matched single-variable pair; C2_si_pl0''s path-length failure is H1-expected, whereas A2_si_pl0,
+  B2_si_pl1, T3 and c11 are the H3-specific cells. The pyca masking claim is a demonstrated perturbation, not mere inference.
+
+  '
+- 'Graph reconciliation scoped: vrf.promotion_decision and msn.terminal_reason assert a promotion that never happened; clarify vrf.epistemic_status
+  scope and keep msn.status verified only with an explicit mission-vs-finding note. frontier.cli validate passed in the worktree; frontier.promotion
+  and a fresh adversarial review of the revised report were not performed in that worktree. Remaining fnd blockers (deliberateness, errata/ITU-T,
+  stale rustls-webpki promotion_blockers) are not discharged by these executions.
+
+  '
+reviewer_disagreement_preserved: 'rev-2026-0021 synthesis returned DO NOT PROMOTE / reclassify, while its G11 independent re-check role preferred
+  CONFIRM-WITH-SCOPE-REDUCTION and obs-2026-0061 records the contrary reading. Both agree the measurement is real; they differ on whether §6.2
+  defeats the finding. ITU-T X.509 was not consulted, so this review does not resolve the disagreement.
+
+  '
+no_supersedes_reason: 'rev-2026-0021''s two textual refutations and its three-role independence record stand; this review corrects the mission
+  report, not that artifact.
+
+  '
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: D-x509
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+model_fit_scope: 13 model-fit cells; pyca divergences are signature-class and inadmissible as path_len cells.
+conformance_classification: contested/unresolved; no RFC 5280 violation established; fnd-2026-0016 remains candidate.

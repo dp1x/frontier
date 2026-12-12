@@ -1,0 +1,69 @@
+id: fnd-2026-0018
+type: finding
+status: under-review
+created_at: '2026-11-25T12:00:00Z'
+updated_at: '2026-11-25T12:00:00Z'
+summary: 'Scope correction for the FORMAL-208 claim: the kernel-checked model admits every Nat parameter and does not establish parameter admissibility
+  or a bounded Section 7.2 check without an added constraint. Core theorems and prior repairs survive; no finding is promoted and no ML-KEM vulnerability
+  is claimed.'
+epistemic_status: interpretation
+provenance:
+  created_by:
+    kind: model-agent
+    role: team-A-formal evidence-graph drafter
+    model: null
+    tool: transcription of corrected-claims and adversarial-review records
+  sources:
+  - evidence/graph-integration-2026-11-25/A-formal/10-corrected-claims.md
+  - evidence/graph-integration-2026-11-25/A-formal/09-verified-results.md
+  - evidence/graph-integration-2026-11-25/A-formal/13-final-operation-report.md
+  - evidence/graph-integration-2026-11-25/A-formal/syn01.md
+  - evidence/graph-integration-2026-11-25/A-formal/syn01-review.md
+  - evidence/graph-integration-2026-11-25/A-formal/EkParamCounterexample.lean
+  - evidence/graph-integration-2026-11-25/A-formal/lean_check.txt
+  - evidence/graph-integration-2026-11-25/A-formal/EkCheck.lean
+  - evidence/graph-integration-2026-11-25/A-formal/fnd-2026-0003.yaml
+  - evidence/graph-integration-2026-11-25/A-formal/vrf-2026-0017.yaml
+  - evidence/graph-integration-2026-11-25/A-formal/rev-2026-0025.yaml
+  - evidence/graph-integration-2026-11-25/A-formal/prf-2026-0003.yaml
+  - evidence/graph-integration-2026-11-25/A-formal/msn-2026-0021.yaml
+  parent: msn-2026-0021
+  generation: 1
+links:
+  missions:
+  - msn-2026-0021
+  findings:
+  - fnd-2026-0003
+  proofs:
+  - prf-2026-0003
+  verifications:
+  - vrf-2026-0017
+  reviews:
+  - rev-2026-0025
+  - rev-2026-0028
+supersedes:
+  corrects:
+  - fnd-2026-0003
+  - vrf-2026-0017
+  - msn-2026-0021
+classification: not-a-bug
+statement: 'Correction, not withdrawal. The FORMAL-208 package kernel-checks a predicate over `Ek k := Fin (384*k+32) -> Nat` with `k : Nat` and
+  `EkTypeCheck := True`. The Mathlib-free extraction proves `okKey_all : ∀ k, okKey k (zeroEk k)` (axioms `[propext, Quot.sound]`), so `okKey`
+  is inhabited for `k = 0` and `k = 5`, and no parameter-set admissibility hypothesis is present. Reading `fnd-2026-0003`, `vrf-2026-0017`, or
+  the `verified` status of `msn-2026-0021` as an established bounded FIPS 203 Section 7.2 check is therefore too strong. What survives: the per-k
+  Eq (7.1) theorems T1-T4, the corrected `okKey` byte-bound conjunction, the 800/1184/1568 length arithmetic, and the fact that the extracted
+  theorem has no arithmetic content beyond the signature. The required repair is a parameter-admissibility layer (`k ∈ {2,3,4}` or an inductive
+  `ParamSet`) plus a coupled CI check and a diff of `axioms.txt`; it is not a wholesale rewrite. No FIPS 203 implementation was tested, no implementation-level
+  parameter-check defect was observed, and no practical ML-KEM vulnerability is claimed.'
+disclosure: public
+limitations: 'Original Mathlib `lake build` and GitHub Actions workflow were not run in this operation. The reproducer is a Mathlib-free extraction
+  with a documented `wsum` substitution. `rev-2026-0025` is linked as context and is not superseded: its attack lines remain sound. Targets named
+  in `supersedes.corrects` retain their current status; the orchestrator must decide whether any status change is warranted in a separate pass.'
+phase3_integration:
+  operation: frontier-graph-integration-2026-11-25
+  team: A-formal
+  review_status: independent-review-complete
+  promotion: none
+  integration_time: '2026-11-25T12:00:00Z'
+authority_limitations: links.proofs includes prf-2026-0003 as examined context; its status is disputed and it is not an authority for this correction.
+  rev-2026-0025 is legacy context with an off-vocabulary status and null verdict; it is not support for this finding.

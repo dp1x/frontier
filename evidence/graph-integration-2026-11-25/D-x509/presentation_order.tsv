@@ -1,0 +1,71 @@
+case	impl	order	verdict	class	detail
+A2_si_pl0	cryptography	forward	REJECT	signature	validation failed: candidates exhausted: signature does not match
+A2_si_pl0	certvalidator-builder	forward	ACCEPT	-	
+A2_si_pl0	certvalidator-validate_path	forward	ACCEPT	-	
+A2_si_pl0	openssl	forward	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\presentation_order\openssl_work\A2_si_pl0_forward\leaf.pem: OK
+A2_si_pl0	go	forward	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=Middle-A#833c2252fb45f198
+A2_si_pl0	cryptography	reversed	REJECT	signature	validation failed: candidates exhausted: signature does not match
+A2_si_pl0	certvalidator-builder	reversed	ACCEPT	-	
+A2_si_pl0	certvalidator-validate_path	reversed	REJECT	signature	The path could not be validated because the signature of intermediate certificate 1 could not be verified
+A2_si_pl0	openssl	reversed	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\presentation_order\openssl_work\A2_si_pl0_reversed\leaf.pem: OK
+A2_si_pl0	go	reversed	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=Middle-A#833c2252fb45f198
+B2_si_pl1	cryptography	forward	REJECT	signature	validation failed: candidates exhausted: signature does not match
+B2_si_pl1	certvalidator-builder	forward	ACCEPT	-	
+B2_si_pl1	certvalidator-validate_path	forward	ACCEPT	-	
+B2_si_pl1	openssl	forward	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\presentation_order\openssl_work\B2_si_pl1_forward\leaf.pem: OK
+B2_si_pl1	go	forward	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=Pred-B#44a083b0a05b3afc
+B2_si_pl1	cryptography	reversed	REJECT	signature	validation failed: candidates exhausted: signature does not match
+B2_si_pl1	certvalidator-builder	reversed	ACCEPT	-	
+B2_si_pl1	certvalidator-validate_path	reversed	REJECT	signature	The path could not be validated because the signature of intermediate certificate 1 could not be verified
+B2_si_pl1	openssl	reversed	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\presentation_order\openssl_work\B2_si_pl1_reversed\leaf.pem: OK
+B2_si_pl1	go	reversed	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=Pred-B#44a083b0a05b3afc
+C2_si_pl0	cryptography	forward	REJECT	signature	validation failed: candidates exhausted: signature does not match
+C2_si_pl0	certvalidator-builder	forward	REJECT	path_len	The path could not be validated because it exceeds the maximum path length
+C2_si_pl0	certvalidator-validate_path	forward	REJECT	path_len	The path could not be validated because it exceeds the maximum path length
+C2_si_pl0	openssl	forward	REJECT	path_len	exit=2 CN=Pred-C error 25 at 2 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\presentation_order\openssl_work\C2_si_pl0_forward\leaf.pem: verification failed
+C2_si_pl0	go	forward	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=Pred-C#983afea749211ff0
+C2_si_pl0	cryptography	reversed	REJECT	signature	validation failed: candidates exhausted: signature does not match
+C2_si_pl0	certvalidator-builder	reversed	REJECT	path_len	The path could not be validated because it exceeds the maximum path length
+C2_si_pl0	certvalidator-validate_path	reversed	REJECT	signature	The path could not be validated because the signature of intermediate certificate 1 could not be verified
+C2_si_pl0	openssl	reversed	REJECT	path_len	exit=2 CN=Pred-C error 25 at 2 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\presentation_order\openssl_work\C2_si_pl0_reversed\leaf.pem: verification failed
+C2_si_pl0	go	reversed	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=Pred-C#983afea749211ff0
+D2_si_nolen	cryptography	forward	ACCEPT	-	
+D2_si_nolen	certvalidator-builder	forward	ACCEPT	-	
+D2_si_nolen	certvalidator-validate_path	forward	ACCEPT	-	
+D2_si_nolen	openssl	forward	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\presentation_order\openssl_work\D2_si_nolen_forward\leaf.pem: OK
+D2_si_nolen	go	forward	ACCEPT	-	
+D2_si_nolen	cryptography	reversed	ACCEPT	-	
+D2_si_nolen	certvalidator-builder	reversed	ACCEPT	-	
+D2_si_nolen	certvalidator-validate_path	reversed	REJECT	signature	The path could not be validated because the signature of intermediate certificate 1 could not be verified
+D2_si_nolen	openssl	reversed	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\presentation_order\openssl_work\D2_si_nolen_reversed\leaf.pem: OK
+D2_si_nolen	go	reversed	ACCEPT	-	
+T3	cryptography	forward	REJECT	signature	validation failed: candidates exhausted: signature does not match
+T3	certvalidator-builder	forward	ACCEPT	-	
+T3	certvalidator-validate_path	forward	ACCEPT	-	
+T3	openssl	forward	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\presentation_order\openssl_work\T3_forward\leaf.pem: OK
+T3	go	forward	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=CA-A#0ece6acf7ca81307
+T3	cryptography	reversed	REJECT	signature	validation failed: candidates exhausted: signature does not match
+T3	certvalidator-builder	reversed	ACCEPT	-	
+T3	certvalidator-validate_path	reversed	REJECT	signature	The path could not be validated because the signature of intermediate certificate 1 could not be verified
+T3	openssl	reversed	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\presentation_order\openssl_work\T3_reversed\leaf.pem: OK
+T3	go	reversed	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=CA-A#0ece6acf7ca81307
+T4	cryptography	forward	REJECT	signature	validation failed: candidates exhausted: signature does not match
+T4	certvalidator-builder	forward	REJECT	path_len	The path could not be validated because it exceeds the maximum path length
+T4	certvalidator-validate_path	forward	REJECT	path_len	The path could not be validated because it exceeds the maximum path length
+T4	openssl	forward	REJECT	path_len	exit=2 CN=CA-A error 25 at 2 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\presentation_order\openssl_work\T4_forward\leaf.pem: verification failed
+T4	go	forward	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=CA-A#5bcb2ec5597728ff
+T4	cryptography	reversed	REJECT	signature	validation failed: candidates exhausted: signature does not match
+T4	certvalidator-builder	reversed	REJECT	path_len	The path could not be validated because it exceeds the maximum path length
+T4	certvalidator-validate_path	reversed	REJECT	signature	The path could not be validated because the signature of intermediate certificate 1 could not be verified
+T4	openssl	reversed	REJECT	path_len	exit=2 CN=CA-A error 25 at 2 depth lookup: path length constraint exceeded error C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\presentation_order\openssl_work\T4_reversed\leaf.pem: verification failed
+T4	go	reversed	REJECT	path_len	x509: too many intermediates for path length constraint [CertificateInvalidError(3)] cert=CA-A#5bcb2ec5597728ff
+T5	cryptography	forward	ACCEPT	-	
+T5	certvalidator-builder	forward	ACCEPT	-	
+T5	certvalidator-validate_path	forward	ACCEPT	-	
+T5	openssl	forward	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\presentation_order\openssl_work\T5_forward\leaf.pem: OK
+T5	go	forward	ACCEPT	-	
+T5	cryptography	reversed	ACCEPT	-	
+T5	certvalidator-builder	reversed	ACCEPT	-	
+T5	certvalidator-validate_path	reversed	REJECT	signature	The path could not be validated because the signature of intermediate certificate 1 could not be verified
+T5	openssl	reversed	ACCEPT	-	exit=0 C:\Users\Dhane\frontier-execution\2026-11-25\evidence\x509\presentation_order\openssl_work\T5_reversed\leaf.pem: OK
+T5	go	reversed	ACCEPT	-	

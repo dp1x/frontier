@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "specification.schema.json",
+  "title": "Frontier specification",
+  "description": "Contract for knowledge/specifications/*.yaml. All 10 observed specifications carry the envelope; no other field is universal, so only the envelope is required. Normative blocks use the observed record shapes. Session-specific extract prose is enumerated where observed and may gain new non-null narrative keys; envelope and core blocks stay closed.",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "status",
+    "created_at",
+    "updated_at",
+    "summary",
+    "epistemic_status",
+    "provenance",
+    "links"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^spc-[0-9]{4}-[0-9]{4}$"
+    },
+    "type": {
+      "const": "specification"
+    },
+    "status": {
+      "enum": ["current", "disputed"]
+    },
+    "created_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "updated_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "epistemic_status": {
+      "$ref": "#/$defs/epistemicStatus"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "links": {
+      "$ref": "#/$defs/links"
+    },
+    "supersedes": {
+      "$ref": "#/$defs/supersedes"
+    },
+    "title": {"type": "string", "minLength": 1},
+    "notes": {"type": "string", "minLength": 1},
+    "note_about_these_cases": {"type": "string", "minLength": 1},
+    "errata_watch": {"type": "string", "minLength": 1},
+    "classification": {"type": "string", "minLength": 1},
+    "disclosure": {"$ref": "#/$defs/disclosure"},
+    "limitations": {"type": "string", "minLength": 1},
+    "local_copy": {"type": "string", "minLength": 1},
+    "normative_extract": {"type": "string", "minLength": 1},
+    "normative_extract_status": {"type": "string", "minLength": 1},
+    "normative_extractions": {"type": "string", "minLength": 1},
+    "recovered_normative_extract_2026_09_01": {"type": "string", "minLength": 1},
+    "full_normative_text_excerpts": {"type": "string", "minLength": 1},
+    "audit_axes_status": {"type": "string", "minLength": 1},
+    "document_identity": {"$ref": "#/$defs/documentIdentity"},
+    "document_identities": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/narrative"}},
+    "normative_propositions": {"$ref": "#/$defs/propositions"},
+    "propositions": {"type": "array", "items": {"$ref": "#/$defs/narrative"}},
+    "normative_sections": {"type": "array", "items": {"$ref": "#/$defs/narrative"}},
+    "audit_axes": {"$ref": "#/$defs/auditAxes"},
+    "specifications": {"$ref": "#/$defs/specifications"},
+    "boundary_cases_that_must_not_be_conflated": {"type": "array", "items": {"$ref": "#/$defs/narrative"}},
+    "ciphersuites_in_scope": {"type": "array", "items": {"$ref": "#/$defs/narrative"}},
+    "constraints_that_must_be_honoured_by_any_corpus": {"type": "array", "items": {"$ref": "#/$defs/narrative"}},
+    "correction_required_before_reuse": {"type": "array", "items": {"$ref": "#/$defs/narrative"}},
+    "corrections_to_prior_beliefs": {"type": "array", "items": {"$ref": "#/$defs/narrative"}},
+    "fabricated_quotations_removed": {"type": "array", "items": {"$ref": "#/$defs/narrative"}},
+    "known_divergence_classes": {"type": "array", "items": {"$ref": "#/$defs/narrative"}},
+    "verification_method_limits": {"type": "array", "items": {"$ref": "#/$defs/narrative"}},
+    "what_this_does_not_establish": {"type": "array", "items": {"$ref": "#/$defs/narrative"}},
+    "corrects": {"$ref": "#/$defs/supersedes"},
+    "THE_CORRECTION": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/narrative"}},
+    "exhaustive_search_for_a_decoder_obligation": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/narrative"}},
+    "inheriting_artifacts_affected": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/narrative"}},
+    "inheriting_artifacts_remeasured": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/narrative"}},
+    "related_guidance": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/narrative"}},
+    "remeasurement_2026_10_05": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/narrative"}},
+    "rfc9591_summary": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/narrative"}},
+    "the_encoder_decoder_distinction": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/narrative"}}
+  },
+  "additionalProperties": {"$ref": "#/$defs/narrative"},
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "epistemicStatus": {
+      "enum": ["idea", "assumption", "hypothesis", "observation", "interpretation", "verified_conclusion"]
+    },
+    "disclosure": {
+      "enum": ["public", "embargoed", "escalate/security-sensitive"]
+    },
+    "narrative": {
+      "description": "Observed extension style: named prose/data keys are never null.",
+      "type": ["string", "object", "array", "number", "boolean"]
+    },
+    "artifactId": {
+      "type": "string",
+      "pattern": "^(tgt|spc|imp|hyp|exp|obs|rpr|rev|vrf|fnd|cnj|prf|msn|rpt)-[0-9]{4}-[0-9]{4}$"
+    },
+    "links": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "array",
+        "items": {"$ref": "#/$defs/artifactId"}
+      }
+    },
+    "supersedes": {
+      "description": "An empty mapping is an explicit no-op and is accepted by the graph validator; present relations must name real artifact IDs.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "corrects": {"$ref": "#/$defs/relation"},
+        "withdraws": {"$ref": "#/$defs/relation"},
+        "replaces": {"$ref": "#/$defs/relation"}
+      }
+    },
+    "relation": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/artifactId"}
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["created_by", "sources"],
+      "additionalProperties": false,
+      "properties": {
+        "created_by": {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"enum": ["human", "model-agent", "deterministic-tool"]},
+            "role": {"type": ["string", "null"]},
+            "model": {"type": ["string", "null"]},
+            "tool": {"type": ["string", "null"]}
+          }
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "parent": {"type": ["string", "null"]},
+        "generation": {"type": "integer", "minimum": 0},
+        "remeasured_by": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"$ref": "#/$defs/narrative"}
+        }
+      }
+    },
+    "documentIdentity": {
+      "type": "object",
+      "required": ["title", "fetched_at"],
+      "additionalProperties": {"$ref": "#/$defs/narrative"},
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "fetched_at": {"$ref": "#/$defs/timestamp"},
+        "canonical_url": {"type": "string", "minLength": 1},
+        "fetched_url": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "minLength": 1},
+        "hash_command": {"type": "string", "minLength": 1},
+        "publication_date": {"type": "string", "minLength": 1},
+        "edition": {"type": "string", "minLength": 1},
+        "section": {"type": "string", "minLength": 1},
+        "exact_clause": {"type": "string", "minLength": 1},
+        "pdf": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/narrative"}}]},
+        "derived_text": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/narrative"}}]},
+        "raw_bytes": {"type": "integer", "minimum": 0}
+      }
+    },
+    "propositions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "topic"],
+        "additionalProperties": {"$ref": "#/$defs/narrative"},
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "topic": {"type": "string", "minLength": 1},
+          "locator": {"type": "string", "minLength": 1},
+          "quote_verbatim": {"type": "string", "minLength": 1},
+          "text": {"type": "string", "minLength": 1},
+          "normative_strength": {"type": "string", "minLength": 1},
+          "consequence": {"type": "string", "minLength": 1},
+          "note": {"type": "string", "minLength": 1},
+          "fact": {"type": "string", "minLength": 1},
+          "applies_to": {"type": ["string", "array", "object"]}
+        }
+      }
+    },
+    "auditAxes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["axis", "rule_ref", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "axis": {"type": "string", "minLength": 1},
+          "rule_ref": {"type": "string", "minLength": 1},
+          "description": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "specifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "url", "title", "status"],
+        "additionalProperties": {"$ref": "#/$defs/narrative"},
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "url": {"type": "string", "minLength": 1},
+          "title": {"type": "string", "minLength": 1},
+          "status": {"type": "string", "minLength": 1},
+          "normative_clauses": {"type": "array", "items": {"$ref": "#/$defs/narrative"}},
+          "notes": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}
