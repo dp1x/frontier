@@ -1,0 +1,18 @@
+[
+  {
+    "id": "Erdos19.erdos_19",
+    "kind": "open",
+    "title": "Erdős Problem 19",
+    "reason": "curated: formalization only",
+    "erdosState": "decidable",
+    "bounds": "formalization only: decidable statement, no counterexample search"
+  },
+  {
+    "id": "mo-301039.R1.H1",
+    "kind": "step",
+    "title": "Step H1 of Does each odd prime $p$ have a primitive root $g < p$ which is the sum of two central binomial coefficients?",
+    "reason": "steps: kind=step reduction=mo-301039.R1 steps=0",
+    "erdosState": null,
+    "bounds": null
+  }
+]

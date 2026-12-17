@@ -14,7 +14,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import triage as triage_module
-from triage import cache_path_for, classify, triage
+from triage import build_lanes, cache_path_for, classify, classify_lane, triage
 
 
 class ClassifyTests(unittest.TestCase):
@@ -212,6 +212,78 @@ class CliOfflineTests(unittest.TestCase):
             code = triage_module.main(["--kind", "warmup", "--limit", "3"])
         self.assertEqual(code, 3)
         self.assertIn("HTTP 500 boom", stderr.getvalue())
+
+
+class LaneTests(unittest.TestCase):
+    def test_known_kind_to_known_lane(self):
+        lane, reason = classify_lane({"id": "k1", "kind": "known", "title": "K"})
+        self.assertEqual(lane, "known")
+        self.assertIn("known", reason)
+
+    def test_warmup_to_known_lane(self):
+        lane, _ = classify_lane({"id": "w1", "kind": "warmup", "title": "W"})
+        self.assertEqual(lane, "known")
+
+    def test_proved_erdos_state_to_known_lane(self):
+        lane, _ = classify_lane(
+            {"id": "Erdos193.erdos_193_z2", "kind": "open", "erdosState": "proved"}
+        )
+        self.assertEqual(lane, "known")
+
+    def test_step_with_reduction_to_steps_lane(self):
+        lane, reason = classify_lane(
+            {"id": "X.R1.H1", "kind": "step", "reduction": "X.R1", "title": "S"}
+        )
+        self.assertEqual(lane, "steps")
+        self.assertIn("X.R1", reason)
+
+    def test_falsifiable_to_cex_lane_with_known_bounds(self):
+        lane, reason = classify_lane(
+            {"id": "Erdos64.erdos_64", "kind": "open", "erdosState": "falsifiable"}
+        )
+        self.assertEqual(lane, "cex_smart")
+        self.assertIn("n >= 20", reason)
+
+    def test_decidable_erdos19_is_curated_to_steps(self):
+        lane, reason = classify_lane(
+            {"id": "Erdos19.erdos_19", "kind": "open", "erdosState": "decidable"}
+        )
+        self.assertEqual(lane, "steps")
+        self.assertIn("formalization only", reason)
+
+    def test_placeholder_trap_excluded(self):
+        problem = {
+            "id": "Erdos142.erdos_142",
+            "kind": "open",
+            "statement": "answer defined as sorry",
+            "decl": "Erdos142.erdos_142.answer",
+        }
+        self.assertIsNone(classify_lane(problem))
+
+    def test_physics_excluded(self):
+        self.assertIsNone(classify_lane({"id": "p", "kind": "physics"}))
+
+    def test_already_solved_excluded(self):
+        self.assertIsNone(
+            classify_lane({"id": "x", "kind": "known", "solution": "proofs/x.lean"})
+        )
+
+    def test_build_lanes_puts_each_problem_once(self):
+        problems = [
+            {"id": "w1", "kind": "warmup", "title": "W"},
+            {"id": "s1", "kind": "step", "reduction": "s.R1", "title": "S"},
+            {"id": "Erdos64.erdos_64", "kind": "open", "erdosState": "falsifiable"},
+            {"id": "p1", "kind": "physics"},
+            {"id": "o1", "kind": "open", "title": "hard open, no steps"},
+        ]
+        lanes = build_lanes(problems)
+        self.assertEqual([e["id"] for e in lanes["known"]], ["w1"])
+        self.assertEqual([e["id"] for e in lanes["steps"]], ["s1"])
+        self.assertEqual([e["id"] for e in lanes["cex_smart"]], ["Erdos64.erdos_64"])
+        self.assertEqual(
+            lanes["cex_smart"][0]["bounds"],
+            triage_module.KNOWN_BOUNDS["Erdos64.erdos_64"],
+        )
 
 
 if __name__ == "__main__":

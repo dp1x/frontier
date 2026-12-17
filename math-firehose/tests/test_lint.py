@@ -62,6 +62,32 @@ class LintTextTests(unittest.TestCase):
         text = "/- sorry\nstill a comment -/\ntheorem ok : True := trivial\n"
         self.assertEqual([], tokens(text))
 
+    # Upstream-synced rules (tools/lint.py of lefttosolve2/open-math-agents).
+    def test_macro_prefix_fails(self):
+        self.assertIn("macro_rules", tokens("macro_rules bad | _ => `(True)\n"))
+
+    def test_hash_eval_command_fails(self):
+        self.assertIn("#eval", tokens("#eval 1 + 1\n"))
+
+    def test_attribute_other_than_simp_fails(self):
+        self.assertIn("@[category test]", tokens("@[category test] theorem t : True := trivial\n"))
+
+    def test_simp_attribute_passes(self):
+        self.assertEqual([], tokens("@[simp] theorem t : True := trivial\n"))
+
+    def test_set_option_without_in_fails(self):
+        violations = tokens("set_option maxHeartbeats 400000\n")
+        self.assertTrue(any(t.startswith("set_option") for t in violations))
+
+    def test_numeric_set_option_with_in_passes(self):
+        self.assertEqual([], tokens("set_option maxHeartbeats 400000 in\ntheorem t : True := trivial\n"))
+
+    def test_import_lean_fails(self):
+        self.assertIn("Lean import", tokens("import Lean\n"))
+
+    def test_meta_token_fails(self):
+        self.assertIn("meta", tokens("meta def bad : Nat := 1\n"))
+
 
 class LintFileTests(unittest.TestCase):
     def setUp(self):

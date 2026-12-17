@@ -53,7 +53,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BEFORE_SHA: ${{ github.event.before }}
           AFTER_SHA: ${{ github.sha }}
-          CANDIDATE_GLOB: ${{ inputs.candidate_glob || 'math-firehose/candidates/*.lean' }}
+          CANDIDATE_GLOB: ${{ inputs.candidate_glob || 'math-firehose/candidates/**/*.lean' }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -69,11 +69,15 @@ jobs:
           def add(paths):
               for p in paths:
                   p = str(p).strip()
+                  # Only submission candidates: never vendored OMA libraries,
+                  # staged modules or the Lean project itself.
+                  if not p.startswith("math-firehose/candidates/"):
+                      continue
                   if p.endswith(".lean") and pathlib.Path(p).is_file() and p not in files:
                       files.append(p)
 
           def from_glob(pattern):
-              pattern = pattern or "math-firehose/candidates/*.lean"
+              pattern = pattern or "math-firehose/candidates/**/*.lean"
               add(p for p in sorted(pathlib.Path(".").glob(pattern)) if p.is_file())
 
           def diff(base, head, three_dot):
@@ -151,7 +155,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BEFORE_SHA: ${{ github.event.before }}
           AFTER_SHA: ${{ github.sha }}
-          CANDIDATE_GLOB: ${{ inputs.candidate_glob || 'math-firehose/candidates/*.lean' }}
+          CANDIDATE_GLOB: ${{ inputs.candidate_glob || 'math-firehose/candidates/**/*.lean' }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -167,11 +171,15 @@ jobs:
           def add(paths):
               for p in paths:
                   p = str(p).strip()
+                  # Only submission candidates: never vendored OMA libraries,
+                  # staged modules or the Lean project itself.
+                  if not p.startswith("math-firehose/candidates/"):
+                      continue
                   if p.endswith(".lean") and pathlib.Path(p).is_file() and p not in files:
                       files.append(p)
 
           def from_glob(pattern):
-              pattern = pattern or "math-firehose/candidates/*.lean"
+              pattern = pattern or "math-firehose/candidates/**/*.lean"
               add(p for p in sorted(pathlib.Path(".").glob(pattern)) if p.is_file())
 
           def diff(base, head, three_dot):
@@ -237,14 +245,21 @@ jobs:
           path: |
             ~/.elan/toolchains
             math-firehose/lean/.lake
-          key: ${{ runner.os }}-firehose-${{ matrix.toolchain }}-${{ hashFiles('math-firehose/lean/lakefile', 'math-firehose/lean/lakefile.lean', 'math-firehose/lean/lakefile.toml', 'math-firehose/lean/lake-manifest.json') }}
+          key: ${{ runner.os }}-firehose-${{ matrix.toolchain }}-${{ hashFiles('math-firehose/lean/lakefile', 'math-firehose/lean/lakefile.lean', 'math-firehose/lean/lakefile.toml', 'math-firehose/lean/lake-manifest.json', 'math-firehose/lean/oma/**', 'math-firehose/lean/verify_candidate.py', 'math-firehose/lean/check_axioms.py') }}
           restore-keys: |
             ${{ runner.os }}-firehose-${{ matrix.toolchain }}-
             ${{ runner.os }}-firehose-
-      - name: Fetch deps and kernel-check candidates
+      - name: Stage merged OMA libraries
+        if: steps.candidates.outputs.has_candidates == 'true'
+        shell: bash
+        run: python math-firehose/stage_oma.py --lean-dir math-firehose/lean
+      - name: Fetch deps and verify exact-format candidates
         if: steps.candidates.outputs.has_candidates == 'true'
         working-directory: math-firehose/lean
         shell: bash
+        env:
+          FIREHOSE_BUILD_TIMEOUT: "1800"
+          FIREHOSE_LEAN_TIMEOUT: "1800"
         run: |
           set -uo pipefail
           mkdir -p "$GITHUB_WORKSPACE/firehose-logs"
@@ -263,163 +278,17 @@ jobs:
             echo "::error::lake exe cache get! failed (exit ${cache_exit}); see firehose-logs/lake-cache-get.log"
             exit 1
           fi
-          # Build dependency modules imported by candidates (e.g.
-          # FormalConjectures.*) so their oleans exist for lake env lean.
-          : > "$RUNNER_TEMP/imports.txt"
-          while IFS= read -r candidate; do
+          # Exact-format verification: stage OMAStatements/OMAReductions from
+          # the vendored oma/ sources, build each submission's imports, insert
+          # the trusted #oma_guard command, and audit the submitted theorem's
+          # axioms (propext, Classical.choice, Quot.sound only).
+          mapfile -t candidates < "$RUNNER_TEMP/candidates.txt"
+          args=()
+          for candidate in "${candidates[@]}"; do
             [ -n "$candidate" ] || continue
-            grep -h "^import " "$GITHUB_WORKSPACE/$candidate" >> "$RUNNER_TEMP/imports.txt" || true
-          done < "$RUNNER_TEMP/candidates.txt"
-          awk "{print \$2}" "$RUNNER_TEMP/imports.txt" | sort -u > "$RUNNER_TEMP/imports-sorted.txt"
-          mv "$RUNNER_TEMP/imports-sorted.txt" "$RUNNER_TEMP/imports.txt"
-          if [ -s "$RUNNER_TEMP/imports.txt" ]; then
-            echo "Building imported dependency modules:"
-            cat "$RUNNER_TEMP/imports.txt"
-            while IFS= read -r mod; do
-              [ -n "$mod" ] || continue
-              lake build "$mod" 2>&1 | tee -a "$GITHUB_WORKSPACE/firehose-logs/lake-build-imports.log"
-              build_status=${PIPESTATUS[0]}
-              if [ "$build_status" -ne 0 ]; then
-                echo "::error::lake build ${mod} failed (exit ${build_status})"
-                exit 1
-              fi
-            done < "$RUNNER_TEMP/imports.txt"
-          fi
-          mkdir -p .firehose-candidates
-          fail=0
-          i=0
-          while IFS= read -r candidate; do
-            [ -n "$candidate" ] || continue
-            i=$((i + 1))
-            dest=".firehose-candidates/candidate-${i}.lean"
-            cp "$GITHUB_WORKSPACE/$candidate" "$dest"
-            log="$GITHUB_WORKSPACE/firehose-logs/candidate-${i}.log"
-            echo "=== ${candidate} -> ${dest} ===" | tee "$log"
-            lake env lean "$dest" 2>&1 | tee -a "$log"
-            status=${PIPESTATUS[0]}
-            if [ "$status" -ne 0 ]; then
-              echo "::error::lake env lean failed for ${candidate} (exit ${status})"
-              fail=1
-            fi
-          done < "$RUNNER_TEMP/candidates.txt"
-          if [ "$fail" -ne 0 ]; then
-            exit 1
-          fi
-          echo "All candidate files kernel-checked."
-      - name: Axiom gate (#print axioms allowlist)
-        if: steps.candidates.outputs.has_candidates == 'true'
-        working-directory: math-firehose/lean
-        shell: bash
-        run: |
-          set -uo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/firehose-logs"
-          cat > "$RUNNER_TEMP/gen_axioms.py" <<'PYEOF'
-          import re
-          import sys
-          from pathlib import Path
-
-          src = Path(sys.argv[1])
-          out = Path(sys.argv[2])
-          text = src.read_text(encoding="utf-8", errors="replace")
-          names = []
-          ns = []
-          for raw in text.splitlines():
-              line = raw.split("--", 1)[0].strip()
-              m = re.match(r"namespace\s+([A-Za-z0-9_'.]+)", line)
-              if m:
-                  ns.append(m.group(1))
-                  continue
-              if re.match(r"end\b", line):
-                  if ns:
-                      ns.pop()
-                  continue
-              m = re.match(r"(?:theorem|lemma)\s+([A-Za-z0-9_'.]+)", line)
-              if not m:
-                  continue
-              name = m.group(1)
-              if "." not in name and ns:
-                  name = ".".join(ns + [name])
-              if name not in names:
-                  names.append(name)
-          if not names:
-              print(f"error: no theorem/lemma declarations found in {src}", file=sys.stderr)
-              sys.exit(1)
-          prints = "\n".join(f"#print axioms {name}" for name in names)
-          out.write_text(text.rstrip() + "\n" + prints + "\n", encoding="utf-8")
-          print(" ".join(names))
-          PYEOF
-          cat > "$RUNNER_TEMP/check_axioms.py" <<'PYEOF'
-          import re
-          import sys
-          from pathlib import Path
-
-          ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
-          FORBIDDEN = {"sorryAx", "Lean.ofReduceBool", "Lean.trustCompiler"}
-          LINE = re.compile(r"^'(.*?)' (?:depends on axioms: \[(.*)\]|does not depend on any axioms)$")
-
-          if len(sys.argv) != 2:
-              print("usage: check_axioms.py <transcript.txt>", file=sys.stderr)
-              sys.exit(2)
-          text = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
-          problems = []
-          for bad in sorted(FORBIDDEN):
-              if bad in text:
-                  problems.append(f"forbidden token {bad} in transcript")
-          checked = 0
-          for raw in text.splitlines():
-              m = LINE.match(raw.strip())
-              if not m:
-                  continue
-              checked += 1
-              name, ax = m.group(1), m.group(2)
-              names = {a.strip() for a in ax.split(",")} if ax else set()
-              bad = names & FORBIDDEN
-              if bad:
-                  problems.append(f"{name}: forbidden axiom(s) {sorted(bad)}")
-              outside = names - ALLOWED
-              if outside:
-                  problems.append(f"{name}: axiom(s) outside the allowed set: {sorted(outside)}")
-          if checked == 0:
-              problems.append("no axiom lines found in transcript")
-          if problems:
-              for problem in problems:
-                  print(f"FAIL: {problem}", file=sys.stderr)
-              sys.exit(1)
-          print(f"ok: {checked} declaration(s) checked; axioms within {sorted(ALLOWED)}")
-          PYEOF
-          mkdir -p .firehose-candidates
-          fail=0
-          i=0
-          while IFS= read -r candidate; do
-            [ -n "$candidate" ] || continue
-            i=$((i + 1))
-            dest=".firehose-candidates/candidate-${i}.lean"
-            cp "$GITHUB_WORKSPACE/$candidate" "$dest"
-            ax="$RUNNER_TEMP/ax-${i}.lean"
-            transcript="$GITHUB_WORKSPACE/firehose-logs/axioms-${i}.txt"
-            echo "=== axioms for ${candidate} ==="
-            if ! python3 "$RUNNER_TEMP/gen_axioms.py" "$dest" "$ax"; then
-              echo "::error::No theorem/lemma declarations found in ${candidate}"
-              fail=1
-              continue
-            fi
-            lake env lean "$ax" > "$transcript" 2>&1
-            status=$?
-            cat "$transcript"
-            if [ "$status" -ne 0 ]; then
-              echo "::error::Axiom transcript run failed for ${candidate} (exit ${status})"
-              fail=1
-              continue
-            fi
-            if ! python3 "$RUNNER_TEMP/check_axioms.py" "$transcript"; then
-              echo "::error::Axiom allowlist gate failed for ${candidate}"
-              fail=1
-            fi
-          done < "$RUNNER_TEMP/candidates.txt"
-          if [ "$fail" -ne 0 ]; then
-            exit 1
-          fi
-          echo "Axiom gate passed for all candidates."
+            args+=("$GITHUB_WORKSPACE/$candidate")
+          done
+          python verify_candidate.py --lean-dir . "${args[@]}"
       - uses: actions/upload-artifact@v4
         if: always() && steps.candidates.outputs.has_candidates == 'true'
         with:

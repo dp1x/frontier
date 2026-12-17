@@ -11,3 +11,21 @@ rev = "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
 
 [[lean_lib]]
 name = "MathFirehose"
+
+# Merged upstream submission libraries, staged from math-firehose/lean/oma/
+# by math-firehose/stage_oma.py (generated, gitignored). The autoImplicit
+# options mirror tools/check.sh of lefttosolve2/open-math-agents: merged files
+# were accepted under Lean's historical defaults and keep them.
+[[lean_lib]]
+name = "OMAStatements"
+globs = ["OMAStatements.+"]
+[lean_lib.leanOptions]
+autoImplicit = true
+relaxedAutoImplicit = true
+
+[[lean_lib]]
+name = "OMAReductions"
+globs = ["OMAReductions.+"]
+[lean_lib.leanOptions]
+autoImplicit = true
+relaxedAutoImplicit = true

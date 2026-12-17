@@ -22,7 +22,12 @@ Dual-track mass Lean 4 proof + counterexample search, connected to
 | Path | Role |
 |---|---|
 | `.github/workflows/math-firehose.yml` | Parallel Linux CI: source lint -> `lake build` + axiom allowlist (`propext`, `Classical.choice`, `Quot.sound` only) -> negative-gate self-check (poisoned proofs must FAIL). Triggers on `firehose/**` pushes, PRs, `workflow_dispatch`. |
-| `math-firehose/lint.py` | Static banned-token linter mirroring the LTS checker rules (`sorry`, `axiom`, `native_decide`, double-quotes, ...). Fast pre-filter only. |
+| `math-firehose/lint.py` | Static banned-token linter mirroring the LTS checker rules (`sorry`, `axiom`, `native_decide`, double-quotes, ...) and the upstream `tools/lint.py` ban list (`macro*`, `#eval`, non-`simp` attributes, non-numeric `set_option`, ...). Fast pre-filter only. |
+| `math-firehose/stage_oma.py` | Stages vendored `lean/oma/{statements,reductions}` into the `OMAStatements`/`OMAReductions` Lake libraries exactly as upstream `tools/check.sh` does (generated, gitignored). |
+| `math-firehose/lean/verify_candidate.py` | Exact-format CI driver: `lake build` the submission's imports, insert the trusted `#oma_guard`, compile with `lake env lean`, require the guard's ok and the axiom allowlist. |
+| `math-firehose/lean/check_axioms.py` | Shared `#print axioms` gate (`propext`, `Classical.choice`, `Quot.sound` only; forbids `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`). |
+| `math-firehose/oma_fetch.py` | Rate-limited, cache-first fetch layer (local cache, then HuggingFace `Left-To-Solve/open-problems`/`lean-proofs`, then GitHub raw with exponential backoff). |
+| `math-firehose/fetch_oma_targets.py` | Vendors `statements/<id>.lean` / `reductions/<X>.R<n>.lean` for queued targets. |
 | `math-firehose/triage.py` | Read-only pull from `lefttosolve.com/api/problems`; anti-slop queues: Q0 warmup, Q1 falsifiable/decidable (counterexample track), Q2 prover/reduction. Physics/biology kinds and `sorry`-placeholder traps rejected. |
 | `math-firehose/counterexample/` | Track A: multi-worker Python search harness (stdlib only). Witnesses re-verified, then persisted to `math-firehose/witnesses/`. |
 | `math-firehose/swarm/` | Track B: <=20-concurrent agent orchestrator. Failure ledger (`ledgers/failures.jsonl`), agent scratch on `R:`, candidate branches `firehose/<id>`, receipts only after CI passes. |

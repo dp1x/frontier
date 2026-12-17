@@ -35,13 +35,15 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-__all__ = ["fetch_problems", "classify", "triage", "cache_path_for", "main"]
+__all__ = ["fetch_problems", "classify", "classify_lane", "build_lanes",
+           "triage", "cache_path_for", "main"]
 
 QUEUES = (
     "queue0_warmup",
@@ -50,6 +52,29 @@ QUEUES = (
     "human_review_placeholder",
     "rejected_kind",
 )
+
+# Phase 8 lanes (build_lanes). Distinct from the Phase 7 queues above:
+#   known     -- solved-in-literature / warmup statements (fast OMA.solution)
+#   steps     -- open reduction steps and frontier nodes
+#   cex_smart -- detail-verified falsifiable/decidable targets for search
+LANES = ("known", "steps", "cex_smart")
+
+# Bounds already cleared in the literature (or by earlier firehose runs):
+# a searcher must start above them rather than repeat cleared work.
+KNOWN_BOUNDS = {
+    "Erdos64.erdos_64": (
+        "general n <= 19 and cubic-bipartite n <= 58 already cleared in "
+        "literature; target n >= 20 structured/SAT search"
+    ),
+    "Erdos19.erdos_19": (
+        "formalization only: decidable statement, no counterexample search"
+    ),
+}
+
+# Curated lane overrides for detail-verified ids.
+LANE_OVERRIDES = {
+    "Erdos19.erdos_19": ("steps", "formalization only"),
+}
 
 _REJECTED_KINDS = {"physics", "biology"}
 
@@ -276,6 +301,121 @@ def classify(problem, include_placeholders=False):
             f"{kind_norm or '(unspecified)'!r}")
 
 
+def _cached_detail(problem_id):
+    """Load a cached problem detail from the firehose API cache, if any."""
+    base = Path(os.environ.get("FIREHOSE_SCRATCH") or r"R:\firehose")
+    path = base / "api-cache" / f"problem-{problem_id}.json"
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _merged(problem, detail):
+    """Problem fields overlaid with non-empty detail fields (detail wins)."""
+    merged = dict(problem)
+    for key, value in (detail or {}).items():
+        if value not in (None, "", [], {}):
+            merged[key] = value
+    return merged
+
+
+def classify_lane(problem, detail=None):
+    """Classify one problem into a Phase 8 lane -> ``(lane, reason)`` or None.
+
+    Excludes physics/biology kinds, ``sorry``-placeholder traps and
+    already-solved problems (a truthy ``solution``). ``known`` covers
+    solved-in-literature states and warmup targets, ``steps`` covers
+    reductions/steps, ``cex_smart`` covers detail-verified
+    falsifiable/decidable targets (known bounds recorded in the reason).
+    """
+    if not isinstance(problem, dict):
+        return None
+    merged = _merged(problem, detail)
+    pid = _problem_id(merged)
+    if pid is None:
+        return None
+    if _normalised_kind(merged) in _REJECTED_KINDS:
+        return None
+    if _is_placeholder_trap(merged):
+        return None
+    if merged.get("solution"):
+        return None
+    override = LANE_OVERRIDES.get(str(pid))
+    if override:
+        lane, note = override
+        return lane, f"curated: {note}"
+    kind_norm = _normalised_kind(merged)
+    state = str(merged.get("erdosState") or "").strip().lower()
+    if (
+        state in ("falsifiable", "decidable")
+        or _truthy_flag(merged.get("falsifiable"))
+        or _truthy_flag(merged.get("decidable"))
+    ):
+        reason = f"cex_smart: erdosState={state or 'flag'}"
+        bounds = KNOWN_BOUNDS.get(str(pid))
+        if bounds:
+            reason += f"; known bounds: {bounds}"
+        return "cex_smart", reason
+    if kind_norm in ("known", "warmup") or re.match(
+        r"(proved|disproved|solved)\b", state
+    ):
+        return "known", f"known: kind={kind_norm or '?'} erdosState={state or '?'}"
+    steps = merged.get("steps")
+    if (
+        kind_norm == "step"
+        or merged.get("reduction")
+        or merged.get("parent")
+        or (isinstance(steps, list) and steps)
+    ):
+        count = len(steps) if isinstance(steps, list) else 0
+        return (
+            "steps",
+            f"steps: kind={kind_norm or '?'} "
+            f"reduction={merged.get('reduction') or ''} steps={count}",
+        )
+    return None
+
+
+def build_lanes(problems, details=None):
+    """Sort problems into the three Phase 8 lanes.
+
+    ``details`` maps problem id -> detail dict (see oma_fetch). Returns
+    ``{"known": [...], "steps": [...], "cex_smart": [...]}`` with entries
+    ``{id, kind, title, reason, erdosState, bounds}``; problems matching no
+    lane are dropped (an unclassified problem is not a target).
+    """
+    details = details or {}
+    lanes = {lane: [] for lane in LANES}
+    for problem in _extract_problems(problems):
+        if not isinstance(problem, dict):
+            continue
+        pid = _problem_id(problem)
+        detail = details.get(str(pid)) if pid is not None else None
+        if detail is None and pid is not None:
+            detail = _cached_detail(pid)
+        classified = classify_lane(problem, detail)
+        if classified is None:
+            continue
+        lane, reason = classified
+        merged = _merged(problem, detail)
+        title_raw = merged.get("title") or merged.get("name") or ""
+        lanes[lane].append(
+            {
+                "id": pid,
+                "kind": str(merged.get("kind") or ""),
+                "title": title_raw if isinstance(title_raw, str) else str(title_raw),
+                "reason": reason,
+                "erdosState": merged.get("erdosState"),
+                "bounds": KNOWN_BOUNDS.get(str(pid)),
+            }
+        )
+    return lanes
+
+
 def _extract_problems(parsed):
     """Normalise a fetched/loaded payload to a list of problem dicts.
 
@@ -355,6 +495,11 @@ def main(argv=None) -> int:
     parser.add_argument("--out", default=None, help="write JSON output to PATH")
     parser.add_argument("--offline", default=None,
                         help="load problems from CACHE.json instead of fetching")
+    parser.add_argument("--lanes-out", default=None, metavar="DIR",
+                        help="write the three Phase 8 lanes under DIR")
+    parser.add_argument("--fetch-details", action="store_true",
+                        help="fetch per-problem details for lanes "
+                             "(rate-limited, cached on the firehose scratch disk)")
     args = parser.parse_args(argv)
     if args.limit < 0 or args.offset < 0:
         parser.error("--limit and --offset must be non-negative")
@@ -379,6 +524,31 @@ def main(argv=None) -> int:
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 3
+
+    if args.lanes_out:
+        details = {}
+        if args.fetch_details:
+            from oma_fetch import fetch_problem_detail
+            for problem in _extract_problems(parsed):
+                pid = _problem_id(problem) if isinstance(problem, dict) else None
+                if pid is None:
+                    continue
+                try:
+                    details[str(pid)] = fetch_problem_detail(str(pid))
+                except RuntimeError as exc:
+                    print(f"detail {pid}: {exc}", file=sys.stderr)
+        lanes = build_lanes(parsed, details)
+        out_dir = Path(args.lanes_out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for lane, entries in lanes.items():
+            path = out_dir / f"{lane}.json"
+            path.write_text(
+                json.dumps(entries, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            print(f"{lane}: {len(entries)} target(s) -> {path}")
+        if not args.out:
+            return 0
 
     output = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
     if args.out:
