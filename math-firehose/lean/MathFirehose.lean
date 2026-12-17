@@ -1,0 +1,3 @@
+-- Phase 7 candidate verification project root (library placeholder).
+-- Candidates under math-firehose/candidates/ are compiled individually by
+-- CI with `lake env lean`; they are deliberately not imported here.
