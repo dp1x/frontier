@@ -1,0 +1,30 @@
+{
+  "predicate": "ramsey5",
+  "witness": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      4
+    ]
+  ],
+  "instances_checked": 13,
+  "seed": 7,
+  "workers": 2,
+  "elapsed_s": 0.17199999999957072,
+  "checker": "predicates.ramsey5.holds"
+}

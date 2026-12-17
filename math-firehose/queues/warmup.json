@@ -1,0 +1,308 @@
+{
+  "queue0_warmup": [
+    {
+      "id": "ComplexityTheory.P_subset_BPP",
+      "kind": "warmup",
+      "title": "Conjectures in Complexity Theory — P subset BPP",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "ComplexityTheory.coP_eq_P",
+      "kind": "warmup",
+      "title": "Conjectures in Complexity Theory — coP eq P",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "Erdos633.IsCuttable.sq",
+      "kind": "warmup",
+      "title": "Erdős Problem 633 — sq",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "SimpleGraph.lemma4",
+      "kind": "warmup",
+      "title": "Lemma 4.",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "BusyBeaver.sanity_check",
+      "kind": "warmup",
+      "title": "Busy Beaver — sanity check",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "LeinsterGroup.cyclic_of_perfect_is_leinster",
+      "kind": "warmup",
+      "title": "Leinster Groups — cyclic of perfect is leinster",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "SimpleGraph.lemma3",
+      "kind": "warmup",
+      "title": "Lemma 3.",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "AlgebraicGeometry.Scheme.hasFiniteCoproductsVectorBundles",
+      "kind": "warmup",
+      "title": "AlgebraicGeometry",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "Erdos1088.f_isLeast",
+      "kind": "warmup",
+      "title": "Erdős Problem 1088 — f isLeast",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "Erdos91.erdos_91.test.circleSeven_optimal",
+      "kind": "warmup",
+      "title": "Erdős Problem 91 — circleSeven optimal",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "Erdos91.erdos_91.test.dissimilar_circleSeven_wheelSeven",
+      "kind": "warmup",
+      "title": "Erdős Problem 91 — dissimilar circleSeven wheelSeven",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "Erdos91.erdos_91.test.equiTriangle_unique_optimal",
+      "kind": "warmup",
+      "title": "Erdős Problem 91 — equiTriangle unique optimal",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "Erdos91.erdos_91.test.unitSquare_optimal",
+      "kind": "warmup",
+      "title": "Erdős Problem 91 — unitSquare optimal",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "Erdos91.erdos_91.test.wheelSeven_optimal",
+      "kind": "warmup",
+      "title": "Erdős Problem 91 — wheelSeven optimal",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "Kaplansky.promislow_group_is_torsionfree",
+      "kind": "warmup",
+      "title": "Kaplansky's Conjectures",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "Arxiv.2602.05192.finiteAdditiveConvolution_degree",
+      "kind": "warmup",
+      "title": "First Proof, Theorem 4 — finiteAdditiveConvolution degree",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "Erdos554.multicolourGraphRamsey_one_cycleGraph_five",
+      "kind": "warmup",
+      "title": "Erdős Problem 554 — multicolourGraphRamsey one cycleGraph five",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "StrongSensitivityConjecture.nisanExample_blockSensitivity",
+      "kind": "warmup",
+      "title": "Strong Sensitivity Conjecture (bs(f) ≤ s(f)²) — nisanExample blockSensitivity",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "StrongSensitivityConjecture.nisanExample_sensitivity",
+      "kind": "warmup",
+      "title": "Strong Sensitivity Conjecture (bs(f) ≤ s(f)²) — nisanExample sensitivity",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "Arxiv.1609.08688.maximalLength_four",
+      "kind": "warmup",
+      "title": "The length of an s-increasing sequence of r-tuples — maximalLength four",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "Arxiv.2604.08040.cyc_alternatingGroup_five",
+      "kind": "warmup",
+      "title": "Group structure via subgroup counts",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "BusyBeaver.BB_1",
+      "kind": "warmup",
+      "title": "Busy Beaver — BB 1",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA158110.a_0",
+      "kind": "warmup",
+      "title": "Exponentials of ∑_(n ≥ 1) q^(n^m) xⁿ / n — a 0",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA158110.a_1",
+      "kind": "warmup",
+      "title": "Exponentials of ∑_(n ≥ 1) q^(n^m) xⁿ / n — a 1",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA158110.a_2",
+      "kind": "warmup",
+      "title": "Exponentials of ∑_(n ≥ 1) q^(n^m) xⁿ / n — a 2",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181076.a_0",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n+k-1, k)ⁿ — a 0",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181076.a_1",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n+k-1, k)ⁿ — a 1",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181076.a_2",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n+k-1, k)ⁿ — a 2",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181076.a_3",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n+k-1, k)ⁿ — a 3",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181076.a_4",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n+k-1, k)ⁿ — a 4",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181078.a_0",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n+k-1, k)ⁿ⁺ᵏ⁻¹ — a 0",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181078.a_1",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n+k-1, k)ⁿ⁺ᵏ⁻¹ — a 1",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181078.a_2",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n+k-1, k)ⁿ⁺ᵏ⁻¹ — a 2",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181078.a_3",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n+k-1, k)ⁿ⁺ᵏ⁻¹ — a 3",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181078.a_4",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n+k-1, k)ⁿ⁺ᵏ⁻¹ — a 4",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181082.a_0",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n, k)ⁿ⁺ᵏ — a 0",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181082.a_1",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n, k)ⁿ⁺ᵏ — a 1",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181082.a_2",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n, k)ⁿ⁺ᵏ — a 2",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181082.a_3",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n, k)ⁿ⁺ᵏ — a 3",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181082.a_4",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n, k)ⁿ⁺ᵏ — a 4",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181084.a_0",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n, k)ⁿ⁺ᵏ⁺¹ — a 0",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181084.a_1",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n, k)ⁿ⁺ᵏ⁺¹ — a 1",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181084.a_2",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n, k)ⁿ⁺ᵏ⁺¹ — a 2",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181084.a_3",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n, k)ⁿ⁺ᵏ⁺¹ — a 3",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA181084.a_4",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n, k)ⁿ⁺ᵏ⁺¹ — a 4",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA183128.a_0",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n+k-1, k)^(k²+1) — a 0",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA183128.a_1",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n+k-1, k)^(k²+1) — a 1",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA183128.a_2",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n+k-1, k)^(k²+1) — a 2",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA183128.a_3",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n+k-1, k)^(k²+1) — a 3",
+      "reason": "queue0_warmup: kind 'warmup'"
+    },
+    {
+      "id": "OeisA183128.a_4",
+      "kind": "warmup",
+      "title": "Hanna's exponential series for C(n+k-1, k)^(k²+1) — a 4",
+      "reason": "queue0_warmup: kind 'warmup'"
+    }
+  ],
+  "queue1_counterexample": [],
+  "queue2_prover": [],
+  "human_review_placeholder": [],
+  "rejected_kind": []
+}

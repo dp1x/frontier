@@ -1,0 +1,14 @@
+{
+  "predicate": "sidon12",
+  "witness": [
+    1,
+    2,
+    9,
+    11
+  ],
+  "instances_checked": 5,
+  "seed": 7,
+  "workers": 2,
+  "elapsed_s": 0.15599999999994907,
+  "checker": "predicates.sidon12.holds"
+}
