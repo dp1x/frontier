@@ -57,6 +57,19 @@ class Pow2CycleTests(unittest.TestCase):
         self.assertIsNotNone(cycle)
         self.assertEqual(len(cycle), 8)
 
+    def test_collect_cycles_k4_has_three_squares(self):
+        edges = tuple((i, j) for i in range(4) for j in range(i + 1, 4))
+        cycles = cs._collect_cycles(4, edges, 4)
+        self.assertEqual(len(cycles), 3)
+        self.assertEqual(len(set(cycles)), 3)
+
+    def test_collect_cycles_cap(self):
+        edges = tuple((i, j) for i in range(5) for j in range(i + 1, 5))
+        self.assertEqual(len(cs._collect_cycles(5, edges, 4, max_cycles=2)), 2)
+
+    def test_collect_cycles_none_for_triangle(self):
+        self.assertEqual(cs._collect_cycles(3, ((0, 1), (1, 2), (0, 2)), 4), [])
+
 
 class Erdos64CnfTests(unittest.TestCase):
     def test_clause_counts(self):

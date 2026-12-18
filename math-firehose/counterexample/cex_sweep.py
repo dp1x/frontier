@@ -187,6 +187,37 @@ def _erdos64_degree_and_c4(n):
     return edges, var, clauses
 
 
+def _collect_cycles(n, edges, length, max_cycles=20, node_budget=500_000):
+    """Up to ``max_cycles`` distinct simple ``length``-cycles (edge tuples)."""
+    adj = [set() for _ in range(n)]
+    for a, b in edges:
+        adj[a].add(b)
+        adj[b].add(a)
+    found: list[tuple] = []
+    seen: set[frozenset] = set()
+    nodes = 0
+    for start in range(n):
+        stack = [(start, (start,))]
+        while stack:
+            vertex, path = stack.pop()
+            nodes += 1
+            if nodes > node_budget or len(found) >= max_cycles:
+                return found
+            for nxt in adj[vertex]:
+                if nxt == start and len(path) == length:
+                    cycle = frozenset(
+                        (min(path[i], path[(i + 1) % length]),
+                         max(path[i], path[(i + 1) % length]))
+                        for i in range(length))
+                    if cycle not in seen:
+                        seen.add(cycle)
+                        found.append(tuple(sorted(cycle)))
+                elif (nxt > start and nxt not in path
+                      and len(path) < length):
+                    stack.append((nxt, path + (nxt,)))
+    return found
+
+
 def cegar_erdos64(n: int, time_limit_s: float = 600.0, log=None) -> dict:
     """SAT/UNSAT/UNKNOWN search for an Erdos #64 counterexample at size n."""
     log = log or (lambda message: None)
@@ -228,11 +259,11 @@ def cegar_erdos64(n: int, time_limit_s: float = 600.0, log=None) -> dict:
                         "edges": [list(edge) for edge in graph],
                         "rounds": rounds, "blocked_cycles": blocked,
                         "elapsed_s": round(time.monotonic() - start, 2)}
-            # Model has a forbidden cycle: block every one found.
+            # Model has forbidden cycles: block a batch of them per length
+            # (many clauses per round converges far faster than one).
             found = 0
             for length in POW2_LENGTHS:
-                cycle, _ = _find_cycle_budget(n, graph, (length,), 2_000_000)
-                if cycle is not None:
+                for cycle in _collect_cycles(n, graph, length):
                     solver.add_clause(
                         [-var[(min(u, v), max(u, v))] for u, v in cycle])
                     blocked += 1
@@ -294,21 +325,32 @@ def _stream_graphs(command, n, predicate, shard, shards, time_limit_s,
             "elapsed_s": round(time.monotonic() - start, 2)}
 
 
+def _find_exe(*names):
+    """First executable found on PATH (Debian ships geng as nauty-geng)."""
+    for name in names:
+        path = shutil.which(name)
+        if path:
+            return path
+    return None
+
+
 def geng_shard(n, shard, shards, time_limit_s=900, flags=("-c", "-d3")):
-    if shutil.which("geng") is None:
+    binary = _find_exe("geng", "nauty-geng")
+    if binary is None:
         return {"target": "erdos64-geng", "n": n, "shard": shard,
                 "status": "unsupported", "error": "nauty geng not installed"}
-    command = ["geng", "-q", *flags, str(n), f"{shard}/{shards}"]
+    command = [binary, "-q", *flags, str(n), f"{shard}/{shards}"]
     return _stream_graphs(command, n, Erdos64Predicate(n), shard, shards,
                           time_limit_s, "erdos64-geng")
 
 
 def plantri_shard(n, shard, shards, time_limit_s=900):
-    if shutil.which("plantri") is None:
+    binary = _find_exe("plantri")
+    if binary is None:
         return {"target": "erdos64-plantri", "n": n, "shard": shard,
                 "status": "unsupported", "error": "plantri not installed"}
     # -q quiet, -g graph6 output; res/mod split as in nauty.
-    command = ["plantri", "-q", "-g", str(n), f"{shard}/{shards}"]
+    command = [binary, "-q", "-g", str(n), f"{shard}/{shards}"]
     return _stream_graphs(command, n, Erdos64Predicate(n), shard, shards,
                           time_limit_s, "erdos64-plantri")
 
