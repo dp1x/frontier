@@ -171,10 +171,17 @@ def compose(text: str, meta: Meta, nonce: str) -> str:
     guarded = (
         lines[:insert_at]
         + guard_source().splitlines()
-        + [guard_command(meta)]
         + lines[insert_at:]
     )
-    guarded += ["", f'#print "{nonce}"', f"#print axioms _root_.{meta.theorem}"]
+    # The guard COMMAND runs at the end, after the submission's declarations
+    # (as in upstream tools/check.sh): it checks OMA.solution / OMA.disproof /
+    # the reduction's main, which must already be in the environment.
+    guarded += [
+        "",
+        guard_command(meta),
+        f'#print "{nonce}"',
+        f"#print axioms _root_.{meta.theorem}",
+    ]
     return "\n".join(guarded) + "\n"
 
 

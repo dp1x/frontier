@@ -287,7 +287,7 @@ class ComposeTests(unittest.TestCase):
     def guard_lines(self) -> list[str]:
         return verify_candidate.guard_source().splitlines()
 
-    def test_guard_inserted_after_imports_and_before_body(self):
+    def test_guard_source_after_imports_and_command_at_end(self):
         text = (
             "import Mathlib\nimport OMAStatements.S_demo\n\n"
             "-- Problem: demo\ntheorem OMA.solution : type_of% @demo := by\n  trivial\n"
@@ -300,19 +300,17 @@ class ComposeTests(unittest.TestCase):
         )
         self.assertEqual(guard, lines[2 : 2 + len(guard)])
         self.assertEqual(
-            "#oma_guard proof OMA.solution @demo", lines[2 + len(guard)]
-        )
-        self.assertEqual(
             [
                 "",
                 "-- Problem: demo",
                 "theorem OMA.solution : type_of% @demo := by",
                 "  trivial",
                 "",
+                "#oma_guard proof OMA.solution @demo",
                 f'#print "{NONCE}"',
                 "#print axioms _root_.OMA.solution",
             ],
-            lines[3 + len(guard) :],
+            lines[2 + len(guard) :],
         )
         self.assertTrue(out.endswith("\n"))
 
@@ -335,7 +333,7 @@ class ComposeTests(unittest.TestCase):
         self.assertEqual(self.guard_lines()[0], lines[0])
         self.assertEqual(
             "#oma_guard proof OMA.solution @demo",
-            lines[len(self.guard_lines())],
+            lines[len(self.guard_lines()) + 2],
         )
 
     def test_audit_tail_appended(self):
@@ -343,8 +341,13 @@ class ComposeTests(unittest.TestCase):
             "import A\n", self.META, NONCE
         ).splitlines()
         self.assertEqual(
-            ["", f'#print "{NONCE}"', "#print axioms _root_.OMA.solution"],
-            lines[-3:],
+            [
+                "",
+                "#oma_guard proof OMA.solution @demo",
+                f'#print "{NONCE}"',
+                "#print axioms _root_.OMA.solution",
+            ],
+            lines[-4:],
         )
 
 

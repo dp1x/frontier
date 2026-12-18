@@ -70,8 +70,9 @@ jobs:
               for p in paths:
                   p = str(p).strip()
                   # Only submission candidates: never vendored OMA libraries,
-                  # staged modules or the Lean project itself.
-                  if not p.startswith("math-firehose/candidates/"):
+                  # staged modules, the Lean project, or legacy helper files
+                  # (candidates/attempts/, candidates/*.lean).
+                  if not (p.startswith("math-firehose/candidates/proofs/") or p.startswith("math-firehose/candidates/reductions/")):
                       continue
                   if p.endswith(".lean") and pathlib.Path(p).is_file() and p not in files:
                       files.append(p)
@@ -172,8 +173,9 @@ jobs:
               for p in paths:
                   p = str(p).strip()
                   # Only submission candidates: never vendored OMA libraries,
-                  # staged modules or the Lean project itself.
-                  if not p.startswith("math-firehose/candidates/"):
+                  # staged modules, the Lean project, or legacy helper files
+                  # (candidates/attempts/, candidates/*.lean).
+                  if not (p.startswith("math-firehose/candidates/proofs/") or p.startswith("math-firehose/candidates/reductions/")):
                       continue
                   if p.endswith(".lean") and pathlib.Path(p).is_file() and p not in files:
                       files.append(p)
