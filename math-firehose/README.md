@@ -1,9 +1,13 @@
-# Math Firehose (Phase 7)
+# Math Firehose (Phase 9: closed-loop iterative firehose)
 
 Dual-track mass Lean 4 proof + counterexample search, connected to
 `lefttosolve2/open-math-agents` (Left to Solve). Protocol source of truth:
 `https://lefttosolve.com/join.txt` (fetched 2026-12-18, copy in scratch) and
 `tools/oma.sh` in that repo — if they disagree, `oma.sh` wins.
+
+Phase 9 adds the compiler-feedback loop: a parallel GitHub Actions batch
+matrix, structured Lean diagnostics routed back to each prover, premise
+retrieval before tactics, and a compiled CDCL/nauty counterexample sweep.
 
 ## Storage rule (binding)
 
@@ -28,7 +32,13 @@ Dual-track mass Lean 4 proof + counterexample search, connected to
 | `math-firehose/lean/check_axioms.py` | Shared `#print axioms` gate (`propext`, `Classical.choice`, `Quot.sound` only; forbids `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`). |
 | `math-firehose/oma_fetch.py` | Rate-limited, cache-first fetch layer (local cache, then HuggingFace `Left-To-Solve/open-problems`/`lean-proofs`, then GitHub raw with exponential backoff). |
 | `math-firehose/fetch_oma_targets.py` | Vendors `statements/<id>.lean` / `reductions/<X>.R<n>.lean` for queued targets. |
-| `math-firehose/triage.py` | Read-only pull from `lefttosolve.com/api/problems`; anti-slop queues: Q0 warmup, Q1 falsifiable/decidable (counterexample track), Q2 prover/reduction. Physics/biology kinds and `sorry`-placeholder traps rejected. |
+| `math-firehose/triage.py` | Read-only pull from `lefttosolve.com/api/problems`; anti-slop queues: Q0 warmup, Q1 falsifiable/decidable (counterexample track), Q2 prover/reduction. Physics/biology kinds and `sorry`-placeholder traps rejected. Phase 9 adds the **Step 0 dedup gate** (`DedupIndex`): drop targets already in `/api/solved`, in open PRs, or no longer `sorry` in `formal-conjectures` main. |
+| `math-firehose/dedup_refresh.py` | Refreshes the dedup cache (`solved.json`, `oma-open-prs.json`, `fc-main/`, `hf-ids.json`) on `R:\firehose\api-cache` and writes `queues/dedup_status.json` (`already_solved_upstream` / `open_pr_upstream` / `unformalized`). |
+| `math-firehose/premise_search.py` | Premise retrieval before proving: Loogle JSON, LeanSearch (rate-limited + cached), and local cached Lean/Wiki snippets. Mandatory `-- Source: <link> (via LTS Wiki)` comment helper. |
+| `math-firehose/lean_diagnostics.py` | Parses Lean transcripts into structured `{file, line, col, severity, error_type, message, goal_state}` diagnostics. |
+| `math-firehose/ci_loop.py` | Closed-loop driver: push a `firehose/batch-*` branch, watch the run, download per-file diagnostics, route errors to a fixer, repeat up to 4 rounds. |
+| `math-firehose/ci_candidates.py` | Candidate discovery shared by workflow jobs (`changed` diff mode, `batch` matrix mode capped at 20). |
+| `math-firehose/counterexample/cex_sweep.py` | Lane C compiled sweep: Erdos #64 SAT CEGAR on PySAT CaDiCaL195, exhaustive `geng`/`plantri` graph shards, EFL harness validation. Witnesses re-verified before persisting. |
 | `math-firehose/counterexample/` | Track A: multi-worker Python search harness (stdlib only). Witnesses re-verified, then persisted to `math-firehose/witnesses/`. |
 | `math-firehose/swarm/` | Track B: <=20-concurrent agent orchestrator. Failure ledger (`ledgers/failures.jsonl`), agent scratch on `R:`, candidate branches `firehose/<id>`, receipts only after CI passes. |
 | `math-firehose/queues/` | Persistent curated triage queues (warmup/open snapshots from the API). |

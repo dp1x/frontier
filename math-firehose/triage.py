@@ -43,7 +43,10 @@ import urllib.request
 from pathlib import Path
 
 __all__ = ["fetch_problems", "classify", "classify_lane", "build_lanes",
-           "triage", "cache_path_for", "main"]
+           "triage", "cache_path_for", "DedupIndex", "load_solved_payload",
+           "load_open_pr_payload", "match_open_pr", "fc_file_for_id",
+           "declaration_has_sorry", "apply_dedup", "load_dedup_index",
+           "prioritise_known", "main"]
 
 QUEUES = (
     "queue0_warmup",
@@ -416,6 +419,298 @@ def build_lanes(problems, details=None):
     return lanes
 
 
+# ---------------------------------------------------------------------------
+# Step 0 dedup gate (Phase 9)
+# ---------------------------------------------------------------------------
+#
+# A candidate is dropped when its id already appears in
+# ``GET https://lefttosolve.com/api/solved``, in an open pull request of
+# ``lefttosolve2/open-math-agents``, or when the declaration in
+# ``google-deepmind/formal-conjectures`` ``main`` no longer contains ``sorry``.
+# The gate is pure: callers load/cache the upstream payloads and pass them in
+# (see ``DedupIndex``); no network I/O happens here.
+
+DEDUP_SOURCES = ("api_solved", "open_pr", "formal_conjectures_main",
+                 "hf_dataset")
+DEDUP_KEEP = "keep"
+# Upstream state for a target that has already been proved somewhere.
+DEDUP_ALREADY_SOLVED = "already_solved_upstream"
+
+
+def load_solved_payload(payload) -> set[str]:
+    """Solved problem ids from a ``/api/solved`` payload (or bare list)."""
+    entries = payload.get("solved") if isinstance(payload, dict) else payload
+    if not isinstance(entries, list):
+        raise ValueError(
+            "solved payload must be a list or an object with a 'solved' list")
+    ids = set()
+    for entry in entries:
+        if isinstance(entry, dict):
+            pid = entry.get("problem_id") or entry.get("id")
+            if pid is not None and str(pid) != "":
+                ids.add(str(pid))
+    return ids
+
+
+def load_open_pr_payload(payload) -> list[dict]:
+    """Normalise open PRs to ``[{"number", "title", "headRefName"}]``."""
+    if not isinstance(payload, list):
+        raise ValueError("open PR payload must be a list")
+    prs = []
+    for entry in payload:
+        if not isinstance(entry, dict):
+            continue
+        prs.append({
+            "number": entry.get("number"),
+            "title": str(entry.get("title") or ""),
+            "headRefName": str(entry.get("headRefName") or ""),
+        })
+    return prs
+
+
+def match_open_pr(problem_id, prs) -> dict | None:
+    """First open PR whose title or branch contains ``problem_id``."""
+    needle = str(problem_id)
+    if not needle:
+        return None
+    for pr in prs or []:
+        haystack = f"{pr.get('title') or ''}\n{pr.get('headRefName') or ''}"
+        if needle in haystack:
+            return pr
+    return None
+
+
+def fc_file_for_id(problem_id, paths) -> str | None:
+    """Best-effort formal-conjectures path for an OMA target id.
+
+    Uses only structural conventions, never the network:
+    ``Erdos91.x`` -> ``FormalConjectures/ErdosProblems/91.lean``,
+    ``OeisA158110.x`` -> ``FormalConjectures/Oeis/A158110.lean``, then falls
+    back to any path whose stem equals the id's first segment. Returns None
+    when nothing matches (the caller can pass an explicit mapping).
+    """
+    head = str(problem_id).split(".", 1)[0]
+    if not head:
+        return None
+    normalised = [str(p).replace("\\", "/") for p in paths or []]
+    oeis = re.fullmatch(r"OeisA(\d+)", head)
+    if oeis:
+        number = oeis.group(1)
+        for path in normalised:
+            if path.endswith(f"/Oeis/A{number}.lean") \
+                    or path.endswith(f"/Oeis/{number}.lean"):
+                return path
+    match = re.fullmatch(r"([A-Za-z]+?)(\d+)", head)
+    if match:
+        family, number = match.group(1), match.group(2)
+        wanted = f"{family}Problems/{number}.lean"
+        for path in normalised:
+            if path.endswith("/" + wanted) or path == wanted:
+                return path
+    for path in normalised:
+        stem = path.rsplit("/", 1)[-1].removesuffix(".lean")
+        if stem == head:
+            return path
+    return None
+
+
+def declaration_span(text: str, decl_name: str) -> tuple[int, int] | None:
+    """Line span ``[start, end)`` of a declaration in Lean source, or None.
+
+    Matches the declaration's last name component on a
+    ``lemma|theorem|def|instance|abbrev`` line, then extends to the next
+    unindented declaration keyword (or EOF).
+    """
+    last = str(decl_name).split(".")[-1]
+    if not last:
+        return None
+    pattern = re.compile(
+        r"^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+)*"
+        r"(?:lemma|theorem|def|abbrev|instance)\s+[^\n]*\b"
+        + re.escape(last) + r"\b")
+    lines = text.splitlines()
+    start = None
+    for index, line in enumerate(lines):
+        if pattern.match(line):
+            start = index
+            break
+    if start is None:
+        return None
+    end = len(lines)
+    stop = re.compile(
+        r"^(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+)?"
+        r"(?:lemma|theorem|def|abbrev|instance|namespace|section|end|open)\b")
+    for index in range(start + 1, len(lines)):
+        line = lines[index]
+        if line and not line[0].isspace() and stop.match(line):
+            end = index
+            break
+    return start, end
+
+
+def declaration_has_sorry(text: str, decl_name: str) -> bool | None:
+    """True if the declaration still contains ``sorry``, False if not, None if
+    the declaration cannot be located."""
+    span = declaration_span(text, decl_name)
+    if span is None:
+        return None
+    body = "\n".join(text.splitlines()[span[0]:span[1]])
+    # Ignore comments: a documented `sorry` mention is not a gap.
+    body = re.sub(r"/-.*?-/", "", body, flags=re.S)
+    body = re.sub(r"--[^\n]*", "", body)
+    return re.search(r"\bsorry\b", body) is not None
+
+
+class DedupIndex:
+    """Loaded upstream state used by the Step 0 dedup gate.
+
+    ``solved_ids``: ids from ``/api/solved``.
+    ``open_prs``: normalised open PR records (``load_open_pr_payload``).
+    ``fc_files``: mapping ``formal-conjectures path -> main-branch source``.
+    ``fc_paths``: optional path list when ``fc_files`` is keyed elsewhere.
+    ``hf_ids``: optional ids known-present in the HuggingFace datasets.
+    ``fc_overrides``: optional ``id -> path`` explicit mapping.
+    """
+
+    def __init__(self, solved_ids=(), open_prs=(), fc_files=None,
+                 fc_paths=None, hf_ids=(), fc_overrides=None):
+        self.solved_ids = {str(x) for x in solved_ids or ()}
+        self.open_prs = list(open_prs or ())
+        self.fc_files = dict(fc_files or {})
+        self.fc_paths = list(fc_paths or self.fc_files.keys())
+        self.hf_ids = {str(x) for x in hf_ids or ()}
+        self.fc_overrides = dict(fc_overrides or {})
+
+    def fc_path(self, problem_id) -> str | None:
+        explicit = self.fc_overrides.get(str(problem_id))
+        if explicit:
+            return explicit
+        return fc_file_for_id(problem_id, self.fc_paths)
+
+    def matches(self, problem_id) -> dict:
+        """Every upstream match for ``problem_id`` (all sources, not first)."""
+        pid = str(problem_id)
+        pr = match_open_pr(pid, self.open_prs)
+        fc_state = None
+        path = self.fc_path(pid)
+        if path is not None and path in self.fc_files:
+            has_sorry = declaration_has_sorry(self.fc_files[path], pid)
+            fc_state = {True: "still_sorry", False: "proved"}.get(has_sorry)
+        return {
+            "id": pid,
+            "api_solved": pid in self.solved_ids,
+            "open_pr": pr,
+            "hf_dataset": pid in self.hf_ids,
+            "formal_conjectures_main": fc_state,
+            "formal_conjectures_path": path,
+        }
+
+    def check(self, problem_id) -> tuple[str, str]:
+        """Return ``(status, reason)``; status is ``keep`` or a drop source."""
+        pid = str(problem_id)
+        found = self.matches(pid)
+        if found["api_solved"]:
+            return "api_solved", f"api_solved: {pid} is in /api/solved"
+        pr = found["open_pr"]
+        if pr is not None:
+            return "open_pr", (
+                f"open_pr: matched PR #{pr.get('number')} "
+                f"({pr.get('headRefName') or pr.get('title')})")
+        if found["hf_dataset"]:
+            return "hf_dataset", f"hf_dataset: {pid} is in a Left-To-Solve dataset"
+        if found["formal_conjectures_main"] == "proved":
+            return ("formal_conjectures_main",
+                    f"formal_conjectures_main: {found['formal_conjectures_path']} "
+                    f"declaration {pid} no longer contains sorry")
+        return DEDUP_KEEP, "keep: not solved upstream, no open PR, still sorry in main"
+
+
+def apply_dedup(lanes, index: DedupIndex) -> dict:
+    """Filter lane entries through ``index``.
+
+    Returns ``{"lanes": {lane: [kept]}, "dropped": [records], "counts": {...}}``.
+    Each kept entry gains ``dedup`` (``keep``) and each dropped record keeps
+    its lane and reason for the persistent audit trail.
+    """
+    kept_lanes = {lane: [] for lane in lanes}
+    dropped = []
+    for lane, entries in lanes.items():
+        for entry in entries:
+            pid = entry.get("id")
+            if pid is None:
+                continue
+            status, reason = index.check(pid)
+            if status == DEDUP_KEEP:
+                enriched = dict(entry)
+                enriched["dedup"] = DEDUP_KEEP
+                kept_lanes[lane].append(enriched)
+            else:
+                dropped.append({
+                    "id": pid,
+                    "lane": lane,
+                    "status": status,
+                    "reason": reason,
+                })
+    counts = {"kept": sum(len(v) for v in kept_lanes.values()),
+              "dropped": len(dropped)}
+    for source in DEDUP_SOURCES:
+        counts[source] = sum(1 for d in dropped if d["status"] == source)
+    return {"lanes": kept_lanes, "dropped": dropped, "counts": counts}
+
+
+def load_dedup_index(cache_dir=None, fc_overrides=None) -> DedupIndex:
+    """Load the Step 0 upstream state cached on the firehose scratch disk.
+
+    Recognised files under ``<cache_dir>/api-cache`` (all optional):
+    ``solved.json`` (``/api/solved``), ``oma-open-prs.json`` (gh pr list),
+    ``fc-main-paths.json`` (formal-conjectures paths at main) with the file
+    contents under ``fc-main/<path>``, and ``hf-ids.json`` (HuggingFace ids).
+    Missing files mean "source not fetched": the gate keeps the candidate.
+    """
+    base = Path(cache_dir) if cache_dir is not None else (
+        Path(os.environ.get("FIREHOSE_SCRATCH") or r"R:\firehose") / "api-cache")
+    if base.name.lower() != "api-cache":
+        base = base / "api-cache"
+
+    def _json(name, default):
+        path = base / name
+        if not path.is_file():
+            return default
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    solved = load_solved_payload(_json("solved.json", []))
+    prs = load_open_pr_payload(_json("oma-open-prs.json", []))
+    fc_paths = [str(p) for p in _json("fc-main-paths.json", [])]
+    fc_files = {}
+    for rel in fc_paths:
+        path = base / "fc-main" / rel
+        if path.is_file():
+            fc_files[rel] = path.read_text(encoding="utf-8", errors="replace")
+    hf_ids = {str(x) for x in _json("hf-ids.json", [])}
+    return DedupIndex(
+        solved_ids=solved,
+        open_prs=prs,
+        fc_files=fc_files,
+        fc_paths=fc_paths,
+        hf_ids=hf_ids,
+        fc_overrides=fc_overrides,
+    )
+
+
+def prioritise_known(entries):
+    """Order the known lane for unformalized-theorem work.
+
+    ``kind == "known"`` first (genuinely unformalized literature theorems),
+    then warmups; inside a kind, shorter titles first as a proxy for concise,
+    easier-to-state targets. Stable for equal keys.
+    """
+    def key(entry):
+        kind_rank = 0 if str(entry.get("kind") or "").lower() == "known" else 1
+        return (kind_rank, len(str(entry.get("title") or "")))
+
+    return sorted(entries, key=key)
+
+
 def _extract_problems(parsed):
     """Normalise a fetched/loaded payload to a list of problem dicts.
 
@@ -500,9 +795,24 @@ def main(argv=None) -> int:
     parser.add_argument("--fetch-details", action="store_true",
                         help="fetch per-problem details for lanes "
                              "(rate-limited, cached on the firehose scratch disk)")
+    parser.add_argument("--dedup", action="store_true",
+                        help="apply the Step 0 dedup gate to --lanes-out "
+                             "(needs --lanes-out)")
+    parser.add_argument("--dedup-cache", default=None, metavar="DIR",
+                        help="api-cache directory with solved.json / "
+                             "oma-open-prs.json / fc-main-paths.json "
+                             "(default: $FIREHOSE_SCRATCH/api-cache)")
+    parser.add_argument("--dedup-report", default=None, metavar="PATH",
+                        help="write the dedup audit JSON here "
+                             "(default: <lanes-out>/dedup-report.json)")
+    parser.add_argument("--focus-known", action="store_true",
+                        help="order the known lane for unformalized theorems "
+                             "(kind=known first, then concise titles)")
     args = parser.parse_args(argv)
     if args.limit < 0 or args.offset < 0:
         parser.error("--limit and --offset must be non-negative")
+    if (args.dedup or args.focus_known) and not args.lanes_out:
+        parser.error("--dedup/--focus-known require --lanes-out")
 
     if args.offline:
         try:
@@ -540,6 +850,24 @@ def main(argv=None) -> int:
         lanes = build_lanes(parsed, details)
         out_dir = Path(args.lanes_out)
         out_dir.mkdir(parents=True, exist_ok=True)
+        if args.dedup:
+            index = load_dedup_index(args.dedup_cache)
+            outcome = apply_dedup(lanes, index)
+            lanes = outcome["lanes"]
+            report_path = (Path(args.dedup_report) if args.dedup_report
+                           else out_dir / "dedup-report.json")
+            report_path.parent.mkdir(parents=True, exist_ok=True)
+            report_path.write_text(
+                json.dumps({"counts": outcome["counts"],
+                            "dropped": outcome["dropped"]},
+                           indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            print(f"dedup: kept {outcome['counts']['kept']}, dropped "
+                  f"{outcome['counts']['dropped']} -> {report_path}",
+                  file=sys.stderr)
+        if args.focus_known:
+            lanes["known"] = prioritise_known(lanes["known"])
         for lane, entries in lanes.items():
             path = out_dir / f"{lane}.json"
             path.write_text(

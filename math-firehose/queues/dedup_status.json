@@ -1,0 +1,404 @@
+{
+  "generated_at": "2026-12-18T10:07:02Z",
+  "cache_dir": "R:\\firehose\\api-cache",
+  "counts": {
+    "targets": 49,
+    "already_solved_upstream": 46,
+    "open_pr_upstream": 2,
+    "unformalized": 1
+  },
+  "targets": {
+    "ComplexityTheory.P_subset_BPP": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "ComplexityTheory.coP_eq_P": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "Erdos633.IsCuttable.sq": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": "still_sorry",
+      "formal_conjectures_path": "FormalConjectures/ErdosProblems/633.lean",
+      "hf_dataset": false
+    },
+    "LeinsterGroup.cyclic_of_perfect_is_leinster": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": "still_sorry",
+      "formal_conjectures_path": "FormalConjectures/Wikipedia/LeinsterGroup.lean",
+      "hf_dataset": false
+    },
+    "AlgebraicGeometry.Scheme.hasFiniteCoproductsVectorBundles": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "Erdos1088.f_isLeast": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": "still_sorry",
+      "formal_conjectures_path": "FormalConjectures/ErdosProblems/1088.lean",
+      "hf_dataset": false
+    },
+    "Erdos91.erdos_91.test.circleSeven_optimal": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": "still_sorry",
+      "formal_conjectures_path": "FormalConjectures/ErdosProblems/91.lean",
+      "hf_dataset": false
+    },
+    "Erdos91.erdos_91.test.dissimilar_circleSeven_wheelSeven": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": "proved",
+      "formal_conjectures_path": "FormalConjectures/ErdosProblems/91.lean",
+      "hf_dataset": false
+    },
+    "Erdos91.erdos_91.test.equiTriangle_unique_optimal": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": "still_sorry",
+      "formal_conjectures_path": "FormalConjectures/ErdosProblems/91.lean",
+      "hf_dataset": false
+    },
+    "Erdos91.erdos_91.test.unitSquare_optimal": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": "proved",
+      "formal_conjectures_path": "FormalConjectures/ErdosProblems/91.lean",
+      "hf_dataset": false
+    },
+    "Erdos91.erdos_91.test.wheelSeven_optimal": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": "still_sorry",
+      "formal_conjectures_path": "FormalConjectures/ErdosProblems/91.lean",
+      "hf_dataset": false
+    },
+    "Kaplansky.promislow_group_is_torsionfree": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": "still_sorry",
+      "formal_conjectures_path": "FormalConjectures/Wikipedia/Kaplansky.lean",
+      "hf_dataset": false
+    },
+    "Arxiv.2602.05192.finiteAdditiveConvolution_degree": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "Erdos554.multicolourGraphRamsey_one_cycleGraph_five": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": "proved",
+      "formal_conjectures_path": "FormalConjectures/ErdosProblems/554.lean",
+      "hf_dataset": false
+    },
+    "StrongSensitivityConjecture.nisanExample_blockSensitivity": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": "still_sorry",
+      "formal_conjectures_path": "FormalConjectures/Paper/StrongSensitivityConjecture.lean",
+      "hf_dataset": false
+    },
+    "StrongSensitivityConjecture.nisanExample_sensitivity": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": "still_sorry",
+      "formal_conjectures_path": "FormalConjectures/Paper/StrongSensitivityConjecture.lean",
+      "hf_dataset": false
+    },
+    "Arxiv.1609.08688.maximalLength_four": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "Arxiv.2604.08040.cyc_alternatingGroup_five": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA158110.a_2": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181076.a_0": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181076.a_1": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181076.a_2": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181076.a_3": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181076.a_4": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181078.a_0": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181078.a_1": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181078.a_2": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181078.a_3": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181078.a_4": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181082.a_0": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181082.a_1": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181082.a_2": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181082.a_3": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181082.a_4": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181084.a_0": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181084.a_1": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181084.a_2": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181084.a_3": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA181084.a_4": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA183128.a_0": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA183128.a_1": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA183128.a_2": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA183128.a_3": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "OeisA183128.a_4": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "Erdos50.erdos_50_singular": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": "still_sorry",
+      "formal_conjectures_path": "FormalConjectures/ErdosProblems/50.lean",
+      "hf_dataset": false
+    },
+    "Erdos123.erdos_123.variants.erdos_lewin_3_5_7": {
+      "upstream_state": "already_solved_upstream",
+      "api_solved": true,
+      "open_pr": null,
+      "formal_conjectures_main": "still_sorry",
+      "formal_conjectures_path": "FormalConjectures/ErdosProblems/123.lean",
+      "hf_dataset": false
+    },
+    "Erdos19.erdos_19": {
+      "upstream_state": "open_pr_upstream",
+      "api_solved": false,
+      "open_pr": 313884,
+      "formal_conjectures_main": "still_sorry",
+      "formal_conjectures_path": "FormalConjectures/ErdosProblems/19.lean",
+      "hf_dataset": false
+    },
+    "mo-301039.R1.H1": {
+      "upstream_state": "unformalized",
+      "api_solved": false,
+      "open_pr": null,
+      "formal_conjectures_main": null,
+      "formal_conjectures_path": null,
+      "hf_dataset": false
+    },
+    "Erdos64.erdos_64": {
+      "upstream_state": "open_pr_upstream",
+      "api_solved": false,
+      "open_pr": 313661,
+      "formal_conjectures_main": "still_sorry",
+      "formal_conjectures_path": "FormalConjectures/ErdosProblems/64.lean",
+      "hf_dataset": false
+    }
+  }
+}

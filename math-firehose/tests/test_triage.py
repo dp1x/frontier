@@ -286,5 +286,170 @@ class LaneTests(unittest.TestCase):
         )
 
 
+class DedupGateTests(unittest.TestCase):
+    FC_SORRY = """namespace Erdos91
+
+lemma erdos_91.test.unitSquare_optimal : IsOptimal unitSquare 4 := by
+  sorry
+
+lemma erdos_91.other : True := by
+  trivial
+
+end Erdos91
+"""
+
+    FC_PROVED = """namespace Erdos91
+
+lemma erdos_91.test.unitSquare_optimal : IsOptimal unitSquare 4 := by
+  -- no sorry here
+  have h : True := by trivial
+  exact h
+
+lemma erdos_91.other : True := by
+  sorry
+
+end Erdos91
+"""
+
+    def test_load_solved_payload_dict_and_list(self):
+        payload = {"solved": [{"problem_id": "a"}, {"id": "b"}, {"x": 1}]}
+        self.assertEqual(triage_module.load_solved_payload(payload), {"a", "b"})
+        self.assertEqual(
+            triage_module.load_solved_payload([{"problem_id": "c"}]), {"c"})
+
+    def test_load_solved_payload_rejects_bad_shape(self):
+        with self.assertRaises(ValueError):
+            triage_module.load_solved_payload({"solved": "nope"})
+
+    def test_match_open_pr_title_and_branch(self):
+        prs = triage_module.load_open_pr_payload([
+            {"number": 1, "title": "Proof for Foo.bar", "headRefName": "x"},
+            {"number": 2, "title": "other", "headRefName": "oma/Foo.baz"},
+        ])
+        self.assertEqual(triage_module.match_open_pr("Foo.bar", prs)["number"], 1)
+        self.assertEqual(triage_module.match_open_pr("Foo.baz", prs)["number"], 2)
+        self.assertIsNone(triage_module.match_open_pr("Foo.qux", prs))
+
+    def test_fc_file_for_id_conventions(self):
+        paths = [
+            "FormalConjectures/ErdosProblems/91.lean",
+            "FormalConjectures/Oeis/A158110.lean",
+            "FormalConjectures/ComplexityTheory.lean",
+        ]
+        self.assertEqual(triage_module.fc_file_for_id("Erdos91.x", paths),
+                         "FormalConjectures/ErdosProblems/91.lean")
+        self.assertEqual(triage_module.fc_file_for_id("OeisA158110.a_0", paths),
+                         "FormalConjectures/Oeis/A158110.lean")
+        self.assertEqual(
+            triage_module.fc_file_for_id("ComplexityTheory.P_subset_BPP", paths),
+            "FormalConjectures/ComplexityTheory.lean")
+        self.assertIsNone(triage_module.fc_file_for_id("Nope.nothing", paths))
+
+    def test_declaration_has_sorry(self):
+        decl = "Erdos91.erdos_91.test.unitSquare_optimal"
+        self.assertTrue(triage_module.declaration_has_sorry(self.FC_SORRY, decl))
+        self.assertFalse(triage_module.declaration_has_sorry(self.FC_PROVED, decl))
+        self.assertIsNone(
+            triage_module.declaration_has_sorry(self.FC_SORRY, "Erdos91.missing"))
+        # A sorry in a comment (or another declaration) does not count.
+        commented = self.FC_PROVED.replace("-- no sorry here", "-- sorry")
+        self.assertFalse(triage_module.declaration_has_sorry(commented, decl))
+
+    def test_dedup_index_precedence_and_fc_main(self):
+        index = triage_module.DedupIndex(
+            solved_ids={"a"},
+            open_prs=[{"number": 7, "title": "b", "headRefName": ""}],
+            fc_files={"FormalConjectures/ErdosProblems/91.lean": self.FC_PROVED},
+            fc_paths=["FormalConjectures/ErdosProblems/91.lean"],
+            hf_ids={"d"},
+        )
+        self.assertEqual(index.check("a")[0], "api_solved")
+        self.assertEqual(index.check("b")[0], "open_pr")
+        self.assertEqual(index.check("d")[0], "hf_dataset")
+        # Proved in main -> drop; still sorry -> keep.
+        self.assertEqual(
+            index.check("Erdos91.erdos_91.test.unitSquare_optimal")[0],
+            "formal_conjectures_main")
+        self.assertEqual(index.check("Erdos91.erdos_91.other")[0], "keep")
+        self.assertEqual(index.check("unknown")[0], "keep")
+
+    def test_apply_dedup_counts_and_dropped_records(self):
+        lanes = {
+            "known": [{"id": "a"}, {"id": "k"}],
+            "steps": [{"id": "b"}],
+            "cex_smart": [],
+        }
+        index = triage_module.DedupIndex(
+            solved_ids={"a"},
+            open_prs=[{"number": 7, "title": "b", "headRefName": ""}])
+        outcome = triage_module.apply_dedup(lanes, index)
+        self.assertEqual([e["id"] for e in outcome["lanes"]["known"]], ["k"])
+        self.assertEqual(outcome["lanes"]["steps"], [])
+        self.assertEqual(outcome["counts"]["kept"], 1)
+        self.assertEqual(outcome["counts"]["dropped"], 2)
+        self.assertEqual(outcome["counts"]["api_solved"], 1)
+        self.assertEqual(outcome["counts"]["open_pr"], 1)
+        self.assertEqual({d["lane"] for d in outcome["dropped"]},
+                         {"known", "steps"})
+
+    def test_load_dedup_index_from_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "api-cache"
+            (base / "fc-main").mkdir(parents=True)
+            (base / "solved.json").write_text(
+                json.dumps({"solved": [{"problem_id": "s1"}]}), encoding="utf-8")
+            (base / "oma-open-prs.json").write_text(
+                json.dumps([{"number": 3, "title": "p1", "headRefName": ""}]),
+                encoding="utf-8")
+            rel = "FormalConjectures/ErdosProblems/91.lean"
+            (base / "fc-main-paths.json").write_text(
+                json.dumps([rel]), encoding="utf-8")
+            (base / "fc-main" / rel).parent.mkdir(parents=True)
+            (base / "fc-main" / rel).write_text(self.FC_PROVED, encoding="utf-8")
+            index = triage_module.load_dedup_index(tmp)
+            self.assertEqual(index.check("s1")[0], "api_solved")
+            self.assertEqual(index.check("p1")[0], "open_pr")
+            self.assertEqual(
+                index.check("Erdos91.erdos_91.test.unitSquare_optimal")[0],
+                "formal_conjectures_main")
+
+    def test_cli_dedup_filters_lanes(self):
+        payload = [
+            {"id": "Erdos91.erdos_91.test.unitSquare_optimal", "kind": "warmup"},
+            {"id": "Kept.warmup", "kind": "warmup"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            offline = Path(tmp) / "problems.json"
+            offline.write_text(json.dumps(payload), encoding="utf-8")
+            cache = Path(tmp) / "api-cache"
+            cache.mkdir()
+            (cache / "solved.json").write_text(
+                json.dumps({"solved": [
+                    {"problem_id": "Erdos91.erdos_91.test.unitSquare_optimal"}]}),
+                encoding="utf-8")
+            lanes_out = Path(tmp) / "lanes"
+            with redirect_stderr(io.StringIO()):
+                code = triage_module.main([
+                    "--offline", str(offline),
+                    "--lanes-out", str(lanes_out),
+                    "--dedup", "--dedup-cache", str(cache),
+                ])
+            self.assertEqual(code, 0)
+            known = json.loads((lanes_out / "known.json").read_text(encoding="utf-8"))
+            self.assertEqual([e["id"] for e in known], ["Kept.warmup"])
+            report = json.loads(
+                (lanes_out / "dedup-report.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["counts"]["dropped"], 1)
+
+    def test_prioritise_known_puts_known_kind_first(self):
+        entries = [
+            {"id": "w", "kind": "warmup", "title": "x"},
+            {"id": "k2", "kind": "known", "title": "longer title"},
+            {"id": "k1", "kind": "known", "title": "short"},
+        ]
+        self.assertEqual([e["id"] for e in triage_module.prioritise_known(entries)],
+                         ["k1", "k2", "w"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,11 +1,17 @@
 name: math-firehose
 
-# Phase 7 Math Firehose candidate gates.
+# Math Firehose candidate gates.
 #
 # Evidence checks, not promotion: lint is a cheap text pre-filter mirroring
 # the LTS checker ban list (see math-firehose/lint.py); lean-verify then
-# kernel-checks each candidate with Lean and applies a #print axioms gate.
-# A green run here is not a verified result and promotes nothing.
+# kernel-checks each candidate with Lean and applies a #oma_guard + #print
+# axioms gate. A green run here is not a verified result and promotes nothing.
+#
+# Phase 9 adds a parallel batch mode: a `firehose/batch-*` branch carrying up
+# to 20 files in math-firehose/candidates/batch/ fans out one Linux runner per
+# file (20 concurrent Lean compilers). Each shard uploads a machine-readable
+# diagnostics artifact consumed by math-firehose/ci_loop.py.
+#
 # No secrets; contents: read. Elan install mirrors formal.yml.
 
 on:
@@ -36,6 +42,9 @@ concurrency:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    outputs:
+      has_candidates: ${{ steps.candidates.outputs.has_candidates }}
+      candidate_count: ${{ steps.candidates.outputs.candidate_count }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,56 +65,11 @@ jobs:
           CANDIDATE_GLOB: ${{ inputs.candidate_glob || 'math-firehose/candidates/**/*.lean' }}
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import os
-          import pathlib
-          import subprocess
-          import sys
-
-          out = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "candidates.txt"
-          event = os.environ.get("EVENT_NAME", "")
-          files: list[str] = []
-
-          def add(paths):
-              for p in paths:
-                  p = str(p).strip()
-                  # Only submission candidates: never vendored OMA libraries,
-                  # staged modules, the Lean project, or legacy helper files
-                  # (candidates/attempts/, candidates/*.lean).
-                  if not (p.startswith("math-firehose/candidates/proofs/") or p.startswith("math-firehose/candidates/reductions/")):
-                      continue
-                  if p.endswith(".lean") and pathlib.Path(p).is_file() and p not in files:
-                      files.append(p)
-
-          def from_glob(pattern):
-              pattern = pattern or "math-firehose/candidates/**/*.lean"
-              add(p for p in sorted(pathlib.Path(".").glob(pattern)) if p.is_file())
-
-          def diff(base, head, three_dot):
-              if base and set(base) != {"0"} and head:
-                  args = ["git", "diff", "--name-only"]
-                  args.append(f"{base}...{head}" if three_dot else base)
-                  if not three_dot:
-                      args.append(head)
-                  r = subprocess.run(args, text=True, capture_output=True)
-                  if r.returncode == 0:
-                      add(r.stdout.splitlines())
-                      return True
-                  print(r.stderr, file=sys.stderr)
-              return False
-
-          if event == "workflow_dispatch":
-              from_glob(os.environ.get("CANDIDATE_GLOB", ""))
-          elif event == "pull_request":
-              if not diff(os.environ.get("BASE_SHA", ""), os.environ.get("HEAD_SHA", ""), True):
-                  from_glob("")
-          elif event == "push":
-              if not diff(os.environ.get("BEFORE_SHA", ""), os.environ.get("AFTER_SHA", ""), False):
-                  from_glob("")
-          else:
-              from_glob("")
-          out.write_text("\n".join(sorted(files)) + ("\n" if files else ""), encoding="utf-8")
-          PY
+          base="$BASE_SHA"; head="$HEAD_SHA"
+          if [ "$EVENT_NAME" = "push" ]; then base="$BEFORE_SHA"; head="$AFTER_SHA"; fi
+          python math-firehose/ci_candidates.py --mode changed \
+            --event "$EVENT_NAME" --base "$base" --head "$head" \
+            --glob "$CANDIDATE_GLOB" --out "$RUNNER_TEMP/candidates.txt"
           count=0
           if [ -s "$RUNNER_TEMP/candidates.txt" ]; then
             count=$(grep -c . "$RUNNER_TEMP/candidates.txt")
@@ -116,9 +80,6 @@ jobs:
           echo "candidate_count=${count}" >> "$GITHUB_OUTPUT"
           echo "Candidate .lean files (${count}):"
           cat "$RUNNER_TEMP/candidates.txt" || true
-          if [ "$has" = "false" ]; then
-            echo "::notice::No candidate .lean files found; lint skipped (nothing to lint, pass)."
-          fi
       - name: Lint candidates (pre-filter, not proof)
         if: steps.candidates.outputs.has_candidates == 'true'
         shell: bash
@@ -127,8 +88,131 @@ jobs:
           mapfile -t candidates < "$RUNNER_TEMP/candidates.txt"
           python math-firehose/lint.py "${candidates[@]}"
 
+  discover-batch:
+    runs-on: ubuntu-latest
+    outputs:
+      batch: ${{ steps.batch.outputs.batch }}
+      has_batch: ${{ steps.batch.outputs.has_batch }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Discover math-firehose/candidates/batch/*.lean (max 20)
+        id: batch
+        shell: bash
+        run: |
+          set -euo pipefail
+          python math-firehose/ci_candidates.py --mode batch \
+            --github-output "$GITHUB_OUTPUT"
+
+  # One runner per batch file: up to 20 concurrent Linux Lean compilers.
+  batch-verify:
+    needs: discover-batch
+    if: needs.discover-batch.outputs.has_batch == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        candidate: ${{ fromJSON(needs.discover-batch.outputs.batch) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install elan
+        run: |
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Cache elan toolchain and Lake packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan/toolchains
+            math-firehose/lean/.lake
+          key: ${{ runner.os }}-firehose-batch-${{ hashFiles('math-firehose/lean/lean-toolchain', 'math-firehose/lean/lake-manifest.json') }}
+          restore-keys: |
+            ${{ runner.os }}-firehose-batch-
+            ${{ runner.os }}-firehose-
+      - name: Stage merged OMA libraries
+        shell: bash
+        run: python math-firehose/stage_oma.py --lean-dir math-firehose/lean
+      - name: Verify batch candidate (${{ matrix.candidate.id }})
+        id: verify
+        continue-on-error: true
+        working-directory: math-firehose/lean
+        shell: bash
+        env:
+          FIREHOSE_BUILD_TIMEOUT: "1800"
+          FIREHOSE_LEAN_TIMEOUT: "1800"
+          CANDIDATE_FILE: ${{ matrix.candidate.file }}
+          CANDIDATE_ID: ${{ matrix.candidate.id }}
+        run: |
+          set -uo pipefail
+          logs="$GITHUB_WORKSPACE/firehose-logs"
+          mkdir -p "$logs"
+          log="$logs/${CANDIDATE_ID}.log"
+          elan toolchain install leanprover/lean4:v4.33.1
+          elan override set leanprover/lean4:v4.33.1 || elan default leanprover/lean4:v4.33.1
+          lake --version
+          lake update 2>&1 | tee "$logs/lake-update.log"
+          update_exit=${PIPESTATUS[0]}
+          if [ "$update_exit" -ne 0 ]; then
+            echo "lake update failed (exit ${update_exit})" | tee -a "$log"
+            exit 1
+          fi
+          lake exe cache get! 2>&1 | tee "$logs/lake-cache-get.log"
+          cache_exit=${PIPESTATUS[0]}
+          if [ "$cache_exit" -ne 0 ]; then
+            echo "lake exe cache get! failed (exit ${cache_exit})" | tee -a "$log"
+            exit 1
+          fi
+          python verify_candidate.py --lean-dir . \
+            "$GITHUB_WORKSPACE/${CANDIDATE_FILE}" 2>&1 | tee -a "$log"
+          exit ${PIPESTATUS[0]}
+      - name: Parse structured diagnostics
+        if: always()
+        shell: bash
+        env:
+          CANDIDATE_ID: ${{ matrix.candidate.id }}
+        run: |
+          set -uo pipefail
+          logs="$GITHUB_WORKSPACE/firehose-logs"
+          log="$logs/${CANDIDATE_ID}.log"
+          [ -f "$log" ] || : > "$log"
+          python math-firehose/lean_diagnostics.py "$log" \
+            --json-out "$logs/${CANDIDATE_ID}.diagnostics.json" \
+            --candidate-id "$CANDIDATE_ID" || true
+          code=${{ steps.verify.outcome == 'success' && 0 || 1 }}
+          python - "$logs/${CANDIDATE_ID}.result.json" "$CANDIDATE_ID" "$code" <<'PY'
+          import json, sys
+          path, candidate_id, code = sys.argv[1], sys.argv[2], int(sys.argv[3])
+          open(path, "w", encoding="utf-8").write(json.dumps({
+              "candidate_id": candidate_id,
+              "exit_code": code,
+              "status": "pass" if code == 0 else "fail",
+          }) + "\n")
+          PY
+      - name: Upload per-file Lean logs and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: firehose-lean-${{ matrix.candidate.id }}
+          path: firehose-logs/
+          if-no-files-found: warn
+      - name: Fail shard when verification failed
+        if: steps.verify.outcome != 'success'
+        run: exit 1
+
   lean-verify:
     needs: lint
+    if: needs.lint.outputs.has_candidates == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -159,56 +243,11 @@ jobs:
           CANDIDATE_GLOB: ${{ inputs.candidate_glob || 'math-firehose/candidates/**/*.lean' }}
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import os
-          import pathlib
-          import subprocess
-          import sys
-
-          out = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "candidates.txt"
-          event = os.environ.get("EVENT_NAME", "")
-          files: list[str] = []
-
-          def add(paths):
-              for p in paths:
-                  p = str(p).strip()
-                  # Only submission candidates: never vendored OMA libraries,
-                  # staged modules, the Lean project, or legacy helper files
-                  # (candidates/attempts/, candidates/*.lean).
-                  if not (p.startswith("math-firehose/candidates/proofs/") or p.startswith("math-firehose/candidates/reductions/")):
-                      continue
-                  if p.endswith(".lean") and pathlib.Path(p).is_file() and p not in files:
-                      files.append(p)
-
-          def from_glob(pattern):
-              pattern = pattern or "math-firehose/candidates/**/*.lean"
-              add(p for p in sorted(pathlib.Path(".").glob(pattern)) if p.is_file())
-
-          def diff(base, head, three_dot):
-              if base and set(base) != {"0"} and head:
-                  args = ["git", "diff", "--name-only"]
-                  args.append(f"{base}...{head}" if three_dot else base)
-                  if not three_dot:
-                      args.append(head)
-                  r = subprocess.run(args, text=True, capture_output=True)
-                  if r.returncode == 0:
-                      add(r.stdout.splitlines())
-                      return True
-                  print(r.stderr, file=sys.stderr)
-              return False
-
-          if event == "workflow_dispatch":
-              from_glob(os.environ.get("CANDIDATE_GLOB", ""))
-          elif event == "pull_request":
-              if not diff(os.environ.get("BASE_SHA", ""), os.environ.get("HEAD_SHA", ""), True):
-                  from_glob("")
-          elif event == "push":
-              if not diff(os.environ.get("BEFORE_SHA", ""), os.environ.get("AFTER_SHA", ""), False):
-                  from_glob("")
-          else:
-              from_glob("")
-          out.write_text("\n".join(sorted(files)) + ("\n" if files else ""), encoding="utf-8")
-          PY
+          base="$BASE_SHA"; head="$HEAD_SHA"
+          if [ "$EVENT_NAME" = "push" ]; then base="$BEFORE_SHA"; head="$AFTER_SHA"; fi
+          python math-firehose/ci_candidates.py --mode changed \
+            --event "$EVENT_NAME" --base "$base" --head "$head" \
+            --glob "$CANDIDATE_GLOB" --out "$RUNNER_TEMP/candidates.txt"
           count=0
           if [ -s "$RUNNER_TEMP/candidates.txt" ]; then
             count=$(grep -c . "$RUNNER_TEMP/candidates.txt")
@@ -219,9 +258,6 @@ jobs:
           echo "candidate_count=${count}" >> "$GITHUB_OUTPUT"
           echo "Candidate .lean files (${count}):"
           cat "$RUNNER_TEMP/candidates.txt" || true
-          if [ "$has" = "false" ]; then
-            echo "::notice::No candidate .lean files found; lean-verify skipped (nothing to verify, not a pass on any proof)."
-          fi
       - name: No candidates notice
         if: steps.candidates.outputs.has_candidates == 'false'
         run: 'echo "::notice::Skipping Lean verification: no candidate .lean files."'
@@ -247,7 +283,7 @@ jobs:
           path: |
             ~/.elan/toolchains
             math-firehose/lean/.lake
-          key: ${{ runner.os }}-firehose-${{ matrix.toolchain }}-${{ hashFiles('math-firehose/lean/lakefile', 'math-firehose/lean/lakefile.lean', 'math-firehose/lean/lakefile.toml', 'math-firehose/lean/lake-manifest.json', 'math-firehose/lean/oma/**', 'math-firehose/lean/verify_candidate.py', 'math-firehose/lean/check_axioms.py') }}
+          key: ${{ runner.os }}-firehose-${{ matrix.toolchain }}-${{ hashFiles('math-firehose/lean/lean-toolchain', 'math-firehose/lean/lake-manifest.json') }}
           restore-keys: |
             ${{ runner.os }}-firehose-${{ matrix.toolchain }}-
             ${{ runner.os }}-firehose-
