@@ -1,0 +1,7 @@
+{
+  "problem": "Hilbert5.hilbert_fifth_problem",
+  "kind": "proof",
+  "theorem": "OMA.solution",
+  "target": "type_of% @Hilbert5.hilbert_fifth_problem",
+  "hypotheses": []
+}
