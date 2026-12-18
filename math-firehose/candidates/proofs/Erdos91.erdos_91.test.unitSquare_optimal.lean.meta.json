@@ -1,0 +1,7 @@
+{
+  "problem": "Erdos91.erdos_91.test.unitSquare_optimal",
+  "kind": "proof",
+  "theorem": "OMA.solution",
+  "target": "type_of% @Erdos91.erdos_91.test.unitSquare_optimal",
+  "hypotheses": []
+}
