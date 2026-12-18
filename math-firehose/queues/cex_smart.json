@@ -5,6 +5,9 @@
     "title": "Erdős Problem 64",
     "reason": "cex_smart: erdosState=falsifiable; known bounds: general n <= 19 and cubic-bipartite n <= 58 already cleared in literature; target n >= 20 structured/SAT search",
     "erdosState": "falsifiable",
-    "bounds": "general n <= 19 and cubic-bipartite n <= 58 already cleared in literature; target n >= 20 structured/SAT search"
+    "bounds": "general n <= 19 and cubic-bipartite n <= 58 already cleared in literature; target n >= 20 structured/SAT search",
+    "dedup": "open_pr_upstream",
+    "open_pr": 313661,
+    "detail_state": "falsifiable"
   }
 ]

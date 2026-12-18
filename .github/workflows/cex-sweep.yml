@@ -59,19 +59,18 @@ jobs:
           - {target: erdos64, shard: 4, shards: 7, n: 0}
           - {target: erdos64, shard: 5, shards: 7, n: 0}
           - {target: erdos64, shard: 6, shards: 7, n: 0}
-          # Exhaustive ground truth over nauty geng graphs (8 runners).
-          - {target: erdos64-geng, shard: 0, shards: 8, n: 10}
-          - {target: erdos64-geng, shard: 1, shards: 8, n: 10}
-          - {target: erdos64-geng, shard: 2, shards: 8, n: 10}
-          - {target: erdos64-geng, shard: 3, shards: 8, n: 10}
-          - {target: erdos64-geng, shard: 4, shards: 8, n: 10}
-          - {target: erdos64-geng, shard: 5, shards: 8, n: 10}
-          - {target: erdos64-geng, shard: 6, shards: 8, n: 10}
-          - {target: erdos64-geng, shard: 7, shards: 8, n: 10}
-          # Maximal planar graphs from plantri (3 runners).
-          - {target: erdos64-plantri, shard: 0, shards: 3, n: 12}
-          - {target: erdos64-plantri, shard: 1, shards: 3, n: 12}
-          - {target: erdos64-plantri, shard: 2, shards: 3, n: 12}
+          # Exhaustive ground truth over nauty geng graphs (11 runners).
+          - {target: erdos64-geng, shard: 0, shards: 11, n: 10}
+          - {target: erdos64-geng, shard: 1, shards: 11, n: 10}
+          - {target: erdos64-geng, shard: 2, shards: 11, n: 10}
+          - {target: erdos64-geng, shard: 3, shards: 11, n: 10}
+          - {target: erdos64-geng, shard: 4, shards: 11, n: 10}
+          - {target: erdos64-geng, shard: 5, shards: 11, n: 10}
+          - {target: erdos64-geng, shard: 6, shards: 11, n: 10}
+          - {target: erdos64-geng, shard: 7, shards: 11, n: 10}
+          - {target: erdos64-geng, shard: 8, shards: 11, n: 10}
+          - {target: erdos64-geng, shard: 9, shards: 11, n: 10}
+          - {target: erdos64-geng, shard: 10, shards: 11, n: 10}
           # EFL harness validation (2 runners).
           - {target: efl, shard: 0, shards: 2, n: 0}
           - {target: efl, shard: 1, shards: 2, n: 0}
@@ -81,12 +80,14 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install compiled solvers (PySAT CaDiCaL) and nauty/plantri
+      - name: Install compiled solvers (PySAT CaDiCaL) and nauty
         shell: bash
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y -qq nauty plantri
+          # plantri is not packaged in Ubuntu; its shards are optional and
+          # report "unsupported" on hosts without it.
+          sudo apt-get install -y -qq nauty
           python -m pip install --quiet python-sat
           python - <<'PY'
           from pysat.solvers import Solver
@@ -96,7 +97,6 @@ jobs:
           print("pysat CaDiCaL195 ok")
           PY
           geng --help >/dev/null 2>&1 || true
-          plantri --help >/dev/null 2>&1 || true
       - name: Sweep shard ${{ matrix.target }} #${{ matrix.shard }}/${{ matrix.shards }}
         shell: bash
         env:
