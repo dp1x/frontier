@@ -135,6 +135,13 @@ _PATTERNS: tuple[tuple[str | None, re.Pattern[str]], ...] = (
         ),
     ),
     (
+        None,
+        re.compile(
+            rf"(?<![{_ID}])(Repr|ToString|ToFormat)\s*\(?\s*"
+            rf"((List|Array)\s*\(?\s*)?(Lean\.)?Name\b"
+        ),
+    ),
+    (
         "decide := true",
         re.compile(rf"(?<![{_ID}])decide\s*:=\s*true(?![{_ID}])"),
     ),

@@ -88,6 +88,10 @@ class LintTextTests(unittest.TestCase):
     def test_meta_token_fails(self):
         self.assertIn("meta", tokens("meta def bad : Nat := 1\n"))
 
+    def test_repr_name_instance_fails(self):
+        violations = tokens("instance : Repr Name := ⟨fun _ => .nil⟩\n")
+        self.assertTrue(any(t.startswith("Repr") for t in violations))
+
 
 class LintFileTests(unittest.TestCase):
     def setUp(self):
