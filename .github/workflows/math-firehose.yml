@@ -173,6 +173,13 @@ jobs:
             echo "lake exe cache get! failed (exit ${cache_exit})" | tee -a "$log"
             exit 1
           fi
+          python "$GITHUB_WORKSPACE/math-firehose/lint.py" \
+            "$GITHUB_WORKSPACE/${CANDIDATE_FILE}" 2>&1 | tee -a "$log"
+          lint_exit=${PIPESTATUS[0]}
+          if [ "$lint_exit" -ne 0 ]; then
+            echo "static lint failed (exit ${lint_exit})" | tee -a "$log"
+            exit 1
+          fi
           python verify_candidate.py --lean-dir . \
             "$GITHUB_WORKSPACE/${CANDIDATE_FILE}" 2>&1 | tee -a "$log"
           exit ${PIPESTATUS[0]}
