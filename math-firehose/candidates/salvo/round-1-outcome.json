@@ -1,0 +1,669 @@
+{
+  "round": 1,
+  "run_id": 50280719610,
+  "run_url": "https://github.com/dp1x/frontier/actions/runs/50280719610",
+  "passed": [],
+  "failed": [
+    "Erdos1002.erdos_1002",
+    "Erdos1062.erdos_1062.parts.ii",
+    "Erdos1201.erdos_1201",
+    "Erdos138.erdos_138.variants.upper",
+    "Erdos3.erdos_3.variants.gowers",
+    "Erdos3.erdos_3.variants.green_tao",
+    "Erdos3.erdos_3.variants.leng_sah_sawhney",
+    "Erdos408.erdos_408.parts.ii",
+    "Erdos424.erdos_424.variants.exact_density",
+    "Erdos60.erdos_60",
+    "Erdos623.erdos_623",
+    "Erdos67.erdos_67",
+    "Erdos67.erdos_67.variants.complex",
+    "Erdos94.erdos_94.variants.regular_ngon",
+    "Hilbert5.hilbert_fifth_problem",
+    "Hilbert5.hilbert_smith_conjecture.variants.dimension_three"
+  ],
+  "skipped": [],
+  "diagnostics": {
+    "Erdos1002.erdos_1002": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 130,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos1002.erdos_1002"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 199,
+        "col": 57,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "\u22a2 \u2203 g,\n    Monotone g \u2227\n      Tendsto g atBot (\ud835\udcdd 0) \u2227\n        Tendsto g atTop (\ud835\udcdd 1) \u2227\n          \u2200 (c : \u211d),\n            Tendsto\n              (fun n =>\n                (volume\n                    {\u03b1 |\n                      \u03b1 \u2208 Set.Ioo 0 1 \u2227\n                        (fun \u03b1 n => 1 / log \u2191n * \u2211 k \u2208 Finset.Icc 1 n, (1 / 2 - Int.fract (\u03b1 * \u2191k))) \u03b1 n \u2264 c}).toReal)\n              atTop (\ud835\udcdd (g c))\nOMA guard: ok\nOMA_AUDIT_ad8f45109dc8b3ee\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos1002.erdos_1002"
+      }
+    ],
+    "Erdos1062.erdos_1062.parts.ii": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos1062.erdos_1062.parts.ii"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 180,
+        "col": 41,
+        "severity": "error",
+        "error_type": "syntax_error",
+        "message": "unexpected token ':'; expected '\u2309', '\u2309\u208a' or '\u2309\u2091'",
+        "goal_state": "",
+        "candidate_id": "Erdos1062.erdos_1062.parts.ii"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 180,
+        "col": 12,
+        "severity": "error",
+        "error_type": "lean.synthInstanceFailed",
+        "message": "failed to synthesize instance of type class",
+        "goal_state": "",
+        "candidate_id": "Erdos1062.erdos_1062.parts.ii"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 178,
+        "col": 63,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "case h1\nn : \u2115\nh : \u23082 * \u2191n / 3\u2309\u208a \u2264 f n\n\u22a2 2 * \u2191n / 3 \u2264 \u23082 * \u2191n / 3\u2309\u2091\n\nn : \u2115\nh : \u23082 * \u2191n / 3\u2309\u208a \u2264 f n\nh1 : 2 * \u2191n / 3 \u2264 \u23082 * \u2191n / 3\u2309\u2091\n\u22a2 2 * \u2191n / 3 \u2264 \u2191(f n)",
+        "candidate_id": "Erdos1062.erdos_1062.parts.ii"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 193,
+        "col": 66,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "case refine_1\n\u22a2 \u2203 l, Tendsto (fun n => \u2191(Erdos1062.f n) / \u2191n) atTop (\ud835\udcdd l)\n\ncase refine_2\n\u22a2 \u2200 (l : \u211d), Tendsto (fun n => \u2191(Erdos1062.f n) / \u2191n) atTop (\ud835\udcdd l) \u2192 Irrational l\nOMA guard: ok\nOMA_AUDIT_e5cd3378db965faa\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos1062.erdos_1062.parts.ii"
+      }
+    ],
+    "Erdos1201.erdos_1201": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos1201.erdos_1201"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 158,
+        "col": 46,
+        "severity": "error",
+        "error_type": "lean.synthInstanceFailed",
+        "message": "failed to synthesize instance of type class",
+        "goal_state": "",
+        "candidate_id": "Erdos1201.erdos_1201"
+      }
+    ],
+    "Erdos138.erdos_138.variants.upper": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos138.erdos_138.variants.upper"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 152,
+        "col": 66,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "k : \u2115\ncoloring : \u21a5(Finset.Icc 1 (2 ^ 2 ^ 2 ^ 2 ^ 2 ^ (k + 9))) \u2192 Fin 2\n\u22a2 ContainsMonoAPofLength coloring k\nOMA guard: ok\nOMA_AUDIT_4da296750827a7e4\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos138.erdos_138.variants.upper"
+      }
+    ],
+    "Erdos3.erdos_3.variants.gowers": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos3.erdos_3.variants.gowers"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 154,
+        "col": 67,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "k : \u2115\nhk : 3 \u2264 k\nN : \u2115\nhN : 3 \u2264 N\n\u22a2 \u2016\u2191(Erdos3.r k N)\u2016 \u2264 1 * \u2016\u2191N * Real.log (Real.log \u2191N) ^ (-1)\u2016\nOMA guard: ok\nOMA_AUDIT_3b002a00f95246ea\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos3.erdos_3.variants.gowers"
+      }
+    ],
+    "Erdos3.erdos_3.variants.green_tao": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos3.erdos_3.variants.green_tao"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 157,
+        "col": 15,
+        "severity": "error",
+        "error_type": "lean.unknownIdentifier",
+        "message": "Unknown identifier `empty_subset`",
+        "goal_state": "",
+        "candidate_id": "Erdos3.erdos_3.variants.green_tao"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 159,
+        "col": 8,
+        "severity": "error",
+        "error_type": "other",
+        "message": "Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+        "goal_state": "?m.32 \u2286 \u2205\nin the target expression\n  t \u2286 \u2191\u2205\n\ncase h\u2081\nk N : \u2115\nt : Set \u2115\nht : t \u2286 \u2191\u2205\nh : t.IsAPOfLength \u2191k\n\u22a2 \u2191k \u2264 1",
+        "candidate_id": "Erdos3.erdos_3.variants.green_tao"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 168,
+        "col": 66,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "\u22a2 \u2203 c > 0, (fun N => \u2191(Erdos3.r 4 N)) =O[Filter.atTop] fun N => \u2191N * Real.log \u2191N ^ (-c)\nOMA guard: ok\nOMA_AUDIT_c7fffb232bb94542\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos3.erdos_3.variants.green_tao"
+      }
+    ],
+    "Erdos3.erdos_3.variants.leng_sah_sawhney": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos3.erdos_3.variants.leng_sah_sawhney"
+      }
+    ],
+    "Erdos408.erdos_408.parts.ii": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos408.erdos_408.parts.ii"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 157,
+        "col": 0,
+        "severity": "error",
+        "error_type": "other",
+        "message": "(deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached",
+        "goal_state": "",
+        "candidate_id": "Erdos408.erdos_408.parts.ii"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 166,
+        "col": 0,
+        "severity": "error",
+        "error_type": "unknown_identifier",
+        "message": "OMA guard: unknown constant OMA.solution",
+        "goal_state": "",
+        "candidate_id": "Erdos408.erdos_408.parts.ii"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 168,
+        "col": 14,
+        "severity": "error",
+        "error_type": "lean.unknownIdentifier",
+        "message": "Unknown constant `_root_.OMA.solution`",
+        "goal_state": "",
+        "candidate_id": "Erdos408.erdos_408.parts.ii"
+      }
+    ],
+    "Erdos424.erdos_424.variants.exact_density": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos424.erdos_424.variants.exact_density"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 143,
+        "col": 27,
+        "severity": "error",
+        "error_type": "lean.invalidField",
+        "message": "Invalid field `variants`: The environment does not contain `Real.lt.variants`, so it is not possible to project the field `variants` from an expression",
+        "goal_state": "",
+        "candidate_id": "Erdos424.erdos_424.variants.exact_density"
+      }
+    ],
+    "Erdos60.erdos_60": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos60.erdos_60"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 180,
+        "col": 4,
+        "severity": "error",
+        "error_type": "type_mismatch",
+        "message": "Type mismatch: After simplification, term",
+        "goal_state": "",
+        "candidate_id": "Erdos60.erdos_60"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 183,
+        "col": 53,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "n : \u2115\nhn : 4 \u2264 n\nG : SimpleGraph (Fin n)\nhdec : DecidableRel G.Adj\nhG : extremalNumber n (cycleGraph 4) < G.edgeFinset.card\nhC4 : cycleGraph 4 \u2291 G\nhK : G.edgeFinset.card - extremalNumber n (cycleGraph 4) \u2264 G.copyCount (cycleGraph 4)\n\u22a2 1 / 2 * \u221a\u2191n \u2264 \u2191{H' | Nonempty (H'.coe \u2243g cycleGraph 4)}.ncard\nOMA guard: ok\nOMA_AUDIT_cac7d67631d900bd\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos60.erdos_60"
+      }
+    ],
+    "Erdos623.erdos_623": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 170,
+        "col": 6,
+        "severity": "error",
+        "error_type": "type_mismatch",
+        "message": "Type mismatch: After simplification, term",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 176,
+        "col": 38,
+        "severity": "error",
+        "error_type": "lean.unknownIdentifier",
+        "message": "Unknown constant `Set.not_mem_empty`",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 186,
+        "col": 58,
+        "severity": "error",
+        "error_type": "type_mismatch",
+        "message": "Application type mismatch: The argument",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 194,
+        "col": 27,
+        "severity": "error",
+        "error_type": "function_expected",
+        "message": "Function expected at",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 205,
+        "col": 25,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 206,
+        "col": 8,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "`push_neg` has been deprecated. Prefer using `push Not` instead.",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 226,
+        "col": 19,
+        "severity": "error",
+        "error_type": "lean.unknownIdentifier",
+        "message": "Unknown constant `Set.mem_union.mp`",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 226,
+        "col": 74,
+        "severity": "error",
+        "error_type": "other",
+        "message": "Tactic `rcases` failed: `x\u271d : ?m.567` is not an inductive datatype",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 230,
+        "col": 19,
+        "severity": "error",
+        "error_type": "lean.unknownIdentifier",
+        "message": "Unknown constant `Set.mem_union.mp`",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 230,
+        "col": 45,
+        "severity": "error",
+        "error_type": "other",
+        "message": "Tactic `rcases` failed: `x\u271d : ?m.572` is not an inductive datatype",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 237,
+        "col": 19,
+        "severity": "error",
+        "error_type": "lean.unknownIdentifier",
+        "message": "Unknown constant `Set.mem_union.mp`",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 237,
+        "col": 73,
+        "severity": "error",
+        "error_type": "other",
+        "message": "Tactic `rcases` failed: `x\u271d : ?m.602` is not an inductive datatype",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 242,
+        "col": 19,
+        "severity": "error",
+        "error_type": "lean.unknownIdentifier",
+        "message": "Unknown constant `Set.mem_union.mp`",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 242,
+        "col": 45,
+        "severity": "error",
+        "error_type": "other",
+        "message": "Tactic `rcases` failed: `x\u271d : ?m.615` is not an inductive datatype",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 246,
+        "col": 20,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "`Set.Infinite.diff` has been deprecated: Use `Set.Infinite.sdiff` instead",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 246,
+        "col": 8,
+        "severity": "error",
+        "error_type": "type_mismatch",
+        "message": "Type mismatch: After simplification, term",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 250,
+        "col": 8,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "`push_neg` has been deprecated. Prefer using `push Not` instead.",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 251,
+        "col": 8,
+        "severity": "error",
+        "error_type": "other",
+        "message": "`simp` made no progress",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 276,
+        "col": 33,
+        "severity": "error",
+        "error_type": "type_mismatch",
+        "message": "Application type mismatch: The argument",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      }
+    ],
+    "Erdos67.erdos_67": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos67.erdos_67"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 150,
+        "col": 32,
+        "severity": "error",
+        "error_type": "lean.unknownIdentifier",
+        "message": "Unknown identifier `h`",
+        "goal_state": "",
+        "candidate_id": "Erdos67.erdos_67"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 161,
+        "col": 6,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "`push_neg` has been deprecated. Prefer using `push Not` instead.",
+        "goal_state": "",
+        "candidate_id": "Erdos67.erdos_67"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 159,
+        "col": 79,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "f : \u2115 \u2192 \u21a5{-1, 1}\nC : \u211d\nhC : 0 < C\nhmem : \u2200 (n : \u2115), \u2191(f n) \u2208 {-1, 1}\nhabs : \u2200 (n : \u2115), |\u2191(f n)| = 1\nhC1 : \u00acC < 1\nh : \u2200 d \u2265 1, \u2200 m \u2265 1, |\u2211 k \u2208 Finset.Icc 1 m, \u2191(f (k * d))| \u2264 C\nh1 : 1 \u2264 C\n\u22a2 False\nOMA guard: ok\nOMA_AUDIT_afa7aa371bddd27e\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos67.erdos_67"
+      }
+    ],
+    "Erdos67.erdos_67.variants.complex": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos67.erdos_67.variants.complex"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 153,
+        "col": 6,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "try 'simp' instead of 'simpa'",
+        "goal_state": "",
+        "candidate_id": "Erdos67.erdos_67.variants.complex"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 158,
+        "col": 2,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "case inr\nf : \u2115 \u2192 \u2191(Metric.sphere 0 1)\nC : \u211d\nhC : 0 < C\nhC1 : 1 \u2264 C\n\u22a2 \u2203 d \u2265 1, \u2203 m \u2265 1, C < \u2016\u2211 k \u2208 Finset.Icc 1 m, \u2191(f (k * d))\u2016\nOMA guard: ok\nOMA_AUDIT_316cb9f77b86fff6\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos67.erdos_67.variants.complex"
+      }
+    ],
+    "Erdos94.erdos_94.variants.regular_ngon": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos94.erdos_94.variants.regular_ngon"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 141,
+        "col": 75,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "n : \u2115\nP : Finset (EuclideanSpace \u211d (Fin 2))\nhcard : P.card = n\nhconv : EuclideanGeometry.ConvexIndep \u2191P\n\u22a2 \u2211 u \u2208 distanceSet P, \u2191(distanceMultiplicity P u) ^ 2 \u2264\n    \u2211 u \u2208 distanceSet (Erdos94.regularNGon n), \u2191(distanceMultiplicity (Erdos94.regularNGon n) u) ^ 2\nOMA guard: ok\nOMA_AUDIT_a9225b68edc52da2\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos94.erdos_94.variants.regular_ngon"
+      }
+    ],
+    "Hilbert5.hilbert_fifth_problem": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 138,
+        "col": 9,
+        "severity": "error",
+        "error_type": "lean.synthInstanceFailed",
+        "message": "failed to synthesize instance of type class",
+        "goal_state": "",
+        "candidate_id": "Hilbert5.hilbert_fifth_problem"
+      }
+    ],
+    "Hilbert5.hilbert_smith_conjecture.variants.dimension_three": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Hilbert5.hilbert_smith_conjecture.variants.dimension_three"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 148,
+        "col": 21,
+        "severity": "error",
+        "error_type": "lean.unknownIdentifier",
+        "message": "Unknown identifier `G`",
+        "goal_state": "",
+        "candidate_id": "Hilbert5.hilbert_smith_conjecture.variants.dimension_three"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 150,
+        "col": 20,
+        "severity": "error",
+        "error_type": "lean.unknownIdentifier",
+        "message": "Unknown identifier `G`",
+        "goal_state": "",
+        "candidate_id": "Hilbert5.hilbert_smith_conjecture.variants.dimension_three"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 150,
+        "col": 34,
+        "severity": "error",
+        "error_type": "lean.unknownIdentifier",
+        "message": "Unknown identifier `X`",
+        "goal_state": "",
+        "candidate_id": "Hilbert5.hilbert_smith_conjecture.variants.dimension_three"
+      }
+    ]
+  }
+}

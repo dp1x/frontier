@@ -35,7 +35,6 @@ __all__ = ["ACCEPTED_PREFIXES", "changed_candidates", "batch_candidates", "main"
 ACCEPTED_PREFIXES = (
     "math-firehose/candidates/proofs/",
     "math-firehose/candidates/reductions/",
-    "math-firehose/candidates/batch/",
 )
 BATCH_PREFIX = "math-firehose/candidates/batch/"
 

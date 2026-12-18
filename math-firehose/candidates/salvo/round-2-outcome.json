@@ -1,0 +1,409 @@
+{
+  "round": 2,
+  "run_id": 50285552117,
+  "run_url": "https://github.com/dp1x/frontier/actions/runs/50285552117",
+  "passed": [],
+  "failed": [
+    "Erdos1002.erdos_1002",
+    "Erdos1062.erdos_1062.parts.ii",
+    "Erdos1201.erdos_1201",
+    "Erdos138.erdos_138.variants.upper",
+    "Erdos3.erdos_3.variants.gowers",
+    "Erdos3.erdos_3.variants.green_tao",
+    "Erdos3.erdos_3.variants.leng_sah_sawhney",
+    "Erdos408.erdos_408.parts.ii",
+    "Erdos424.erdos_424.variants.exact_density",
+    "Erdos60.erdos_60",
+    "Erdos623.erdos_623",
+    "Erdos67.erdos_67",
+    "Erdos67.erdos_67.variants.complex",
+    "Erdos94.erdos_94.variants.regular_ngon",
+    "Hilbert5.hilbert_fifth_problem",
+    "Hilbert5.hilbert_smith_conjecture.variants.dimension_three"
+  ],
+  "skipped": [],
+  "diagnostics": {
+    "Erdos1002.erdos_1002": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 214,
+        "col": 58,
+        "severity": "error",
+        "error_type": "type_mismatch",
+        "message": "Type mismatch",
+        "goal_state": "",
+        "candidate_id": "Erdos1002.erdos_1002"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 232,
+        "col": 55,
+        "severity": "error",
+        "error_type": "type_mismatch",
+        "message": "Type mismatch",
+        "goal_state": "",
+        "candidate_id": "Erdos1002.erdos_1002"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 280,
+        "col": 57,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "\u22a2 \u2203 g,\n    Monotone g \u2227\n      Tendsto g atBot (\ud835\udcdd 0) \u2227\n        Tendsto g atTop (\ud835\udcdd 1) \u2227\n          \u2200 (c : \u211d),\n            Tendsto\n              (fun n =>\n                (volume\n                    {\u03b1 |\n                      \u03b1 \u2208 Set.Ioo 0 1 \u2227\n                        (fun \u03b1 n => 1 / log \u2191n * \u2211 k \u2208 Finset.Icc 1 n, (1 / 2 - Int.fract (\u03b1 * \u2191k))) \u03b1 n \u2264 c}).toReal)\n              atTop (\ud835\udcdd (g c))\nOMA guard: ok\nOMA_AUDIT_a56046524c859a57\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos1002.erdos_1002"
+      }
+    ],
+    "Erdos1062.erdos_1062.parts.ii": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 207,
+        "col": 66,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "case refine_1\n\u22a2 \u2203 l, Tendsto (fun n => \u2191(Erdos1062.f n) / \u2191n) atTop (\ud835\udcdd l)\n\ncase refine_2\n\u22a2 \u2200 (l : \u211d), Tendsto (fun n => \u2191(Erdos1062.f n) / \u2191n) atTop (\ud835\udcdd l) \u2192 Irrational l\nOMA guard: ok\nOMA_AUDIT_28f85af4ecec5922\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos1062.erdos_1062.parts.ii"
+      }
+    ],
+    "Erdos1201.erdos_1201": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 158,
+        "col": 22,
+        "severity": "error",
+        "error_type": "lean.synthInstanceFailed",
+        "message": "failed to synthesize instance of type class",
+        "goal_state": "",
+        "candidate_id": "Erdos1201.erdos_1201"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 158,
+        "col": 11,
+        "severity": "error",
+        "error_type": "other",
+        "message": "Tactic `rcases` failed: `x\u271d : ?m.50` is not an inductive datatype",
+        "goal_state": "",
+        "candidate_id": "Erdos1201.erdos_1201"
+      }
+    ],
+    "Erdos138.erdos_138.variants.upper": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 175,
+        "col": 2,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "case succ.succ\nk : \u2115\ncoloring : \u21a5(Finset.Icc 1 (2 ^ 2 ^ 2 ^ 2 ^ 2 ^ (k + 1 + 1 + 9))) \u2192 Fin 2\n\u22a2 ContainsMonoAPofLength coloring (k + 1 + 1)\nOMA guard: ok\nOMA_AUDIT_5526112cb1da7e71\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos138.erdos_138.variants.upper"
+      }
+    ],
+    "Erdos3.erdos_3.variants.gowers": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 154,
+        "col": 67,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "k : \u2115\nhk : 3 \u2264 k\nN : \u2115\nhN : 3 \u2264 N\n\u22a2 \u2016\u2191(Erdos3.r k N)\u2016 \u2264 1 * \u2016\u2191N * Real.log (Real.log \u2191N) ^ (-1)\u2016\nOMA guard: ok\nOMA_AUDIT_5e8b0f53f893091b\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos3.erdos_3.variants.gowers"
+      }
+    ],
+    "Erdos3.erdos_3.variants.green_tao": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos3.erdos_3.variants.green_tao"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 169,
+        "col": 66,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "\u22a2 \u2203 c > 0, (fun N => \u2191(Erdos3.r 4 N)) =O[Filter.atTop] fun N => \u2191N * Real.log \u2191N ^ (-c)\nOMA guard: ok\nOMA_AUDIT_fb8c80786ae8d3f6\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos3.erdos_3.variants.green_tao"
+      }
+    ],
+    "Erdos3.erdos_3.variants.leng_sah_sawhney": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 146,
+        "col": 77,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "k : \u2115\nhk : 5 \u2264 k\n\u22a2 \u2203 c > 0, (fun N => \u2191(Erdos3.r k N)) =O[Filter.atTop] fun N => \u2191N * Real.exp (-Real.log (Real.log \u2191N) ^ c)\nOMA guard: ok\nOMA_AUDIT_921e52c19c36b9b9\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos3.erdos_3.variants.leng_sah_sawhney"
+      }
+    ],
+    "Erdos408.erdos_408.parts.ii": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 146,
+        "col": 64,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "\u03b5 : \u211d\nh\u03b5 : \u03b5 > 0\n\u22a2 {n | |\u2191(f n) / Real.log \u2191n - 0| < \u03b5}.HasDensity 1",
+        "candidate_id": "Erdos408.erdos_408.parts.ii"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 158,
+        "col": 0,
+        "severity": "error",
+        "error_type": "unknown_identifier",
+        "message": "OMA guard: unknown constant OMA.solution",
+        "goal_state": "",
+        "candidate_id": "Erdos408.erdos_408.parts.ii"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 160,
+        "col": 14,
+        "severity": "error",
+        "error_type": "lean.unknownIdentifier",
+        "message": "Unknown constant `_root_.OMA.solution`",
+        "goal_state": "",
+        "candidate_id": "Erdos408.erdos_408.parts.ii"
+      }
+    ],
+    "Erdos424.erdos_424.variants.exact_density": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 170,
+        "col": 26,
+        "severity": "error",
+        "error_type": "lean.invalidField",
+        "message": "Invalid field `trans`: The environment does not contain `Function.trans`, so it is not possible to project the field `trans` from an expression",
+        "goal_state": "",
+        "candidate_id": "Erdos424.erdos_424.variants.exact_density"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 179,
+        "col": 10,
+        "severity": "error",
+        "error_type": "lean.synthInstanceFailed",
+        "message": "failed to synthesize instance of type class",
+        "goal_state": "",
+        "candidate_id": "Erdos424.erdos_424.variants.exact_density"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 182,
+        "col": 30,
+        "severity": "error",
+        "error_type": "other",
+        "message": "Invalid `\u27e8...\u27e9` notation: The expected type of this term could not be determined",
+        "goal_state": "",
+        "candidate_id": "Erdos424.erdos_424.variants.exact_density"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 187,
+        "col": 24,
+        "severity": "error",
+        "error_type": "lean.unknownIdentifier",
+        "message": "Unknown identifier `generatedSet.HasDensity`",
+        "goal_state": "",
+        "candidate_id": "Erdos424.erdos_424.variants.exact_density"
+      }
+    ],
+    "Erdos60.erdos_60": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 128,
+        "col": 0,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+        "goal_state": "",
+        "candidate_id": "Erdos60.erdos_60"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 181,
+        "col": 4,
+        "severity": "error",
+        "error_type": "type_mismatch",
+        "message": "Type mismatch",
+        "goal_state": "",
+        "candidate_id": "Erdos60.erdos_60"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 184,
+        "col": 53,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "n : \u2115\nhn : 4 \u2264 n\nG : SimpleGraph (Fin n)\nhdec : DecidableRel G.Adj\nhG : extremalNumber n (cycleGraph 4) < G.edgeFinset.card\nhC4 : cycleGraph 4 \u2291 G\nhK : G.edgeFinset.card - extremalNumber n (cycleGraph 4) \u2264 G.copyCount (cycleGraph 4)\n\u22a2 1 / 2 * \u221a\u2191n \u2264 \u2191{H' | Nonempty (H'.coe \u2243g cycleGraph 4)}.ncard\nOMA guard: ok\nOMA_AUDIT_89d06786cdda610e\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos60.erdos_60"
+      }
+    ],
+    "Erdos623.erdos_623": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 211,
+        "col": 12,
+        "severity": "error",
+        "error_type": "other",
+        "message": "Ambiguous term",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 241,
+        "col": 36,
+        "severity": "error",
+        "error_type": "type_mismatch",
+        "message": "Application type mismatch: The argument",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 261,
+        "col": 67,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "X : Type u_1\nhX : #X = \u2135_ \u03c9\nf : Finset X \u2192 X\nhf : \u2200 (A : Finset X), f A \u2209 A\nh : \u00ac(Set.range f)\u1d9c.Infinite\nhXinf : Infinite X\nhXuniv : Set.univ.Infinite\nFree : Set (Set X) := {Y | \u2200 (B : Finset X), \u2191B \u2286 Y \u2192 f B \u2209 Y}\nhchain : \u2200 c \u2286 Free, IsChain (fun x1 x2 => x1 \u2286 x2) c \u2192 \u2203 ub \u2208 Free, \u2200 s \u2208 c, s \u2286 ub\nF : Set X\nhF : Maximal (fun x => x \u2208 Free) F\nhFfree : \u2200 (B : Finset X), \u2191B \u2286 F \u2192 f B \u2209 F\nhFfin : F.Finite\nhwit : \u2200 y \u2209 F, \u2203 B, \u2191B \u2286 F \u222a {y} \u2227 f B \u2208 F \u222a {y}\nT : Set X := f '' {B | \u2191B \u2286 F}\nhTfin : T.Finite\nhstep : \u2200 y \u2209 F, y \u2209 T \u2192 \u2203 C z, \u2191C \u2286 F \u2227 z \u2208 F \u2227 f (C \u222a {y}) = z\nh' : \u00ac(F \u222a T)\u1d9c.Infinite\nhfin : (F \u222a T)\u1d9c.Finite\nx : X\n\u22a2 (x \u2208 F \u2228 x \u2208 T) \u2228 x \u2209 F \u2227 x \u2209 T",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 283,
+        "col": 21,
+        "severity": "error",
+        "error_type": "other",
+        "message": "Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+        "goal_state": "\u2191hFfin.toFinset\nin the target expression\n  z \u2208 F\n\nX : Type u_1\nhX : #X = \u2135_ \u03c9\nf : Finset X \u2192 X\nhf : \u2200 (A : Finset X), f A \u2209 A\nh\u271d : \u00ac(Set.range f)\u1d9c.Infinite\nhXinf : Infinite X\nhXuniv : Set.univ.Infinite\nFree : Set (Set X) := {Y | \u2200 (B : Finset X), \u2191B \u2286 Y \u2192 f B \u2209 Y}\nhchain : \u2200 c \u2286 Free, IsChain (fun x1 x2 => x1 \u2286 x2) c \u2192 \u2203 ub \u2208 Free, \u2200 s \u2208 c, s \u2286 ub\nF : Set X\nhF : Maximal (fun x => x \u2208 Free) F\nhFfree : \u2200 (B : Finset X), \u2191B \u2286 F \u2192 f B \u2209 F\nhFfin : F.Finite\nhwit : \u2200 y \u2209 F, \u2203 B, \u2191B \u2286 F \u222a {y} \u2227 f B \u2208 F \u222a {y}\nT : Set X := f '' {B | \u2191B \u2286 F}\nhTfin : T.Finite\nhstep : \u2200 y \u2209 F, y \u2209 T \u2192 \u2203 C z, \u2191C \u2286 F \u2227 z \u2208 F \u2227 f (C \u222a {y}) = z\nhU : (F \u222a T)\u1d9c.Infinite\nh : \u2200 (x : Finset X) (x_1 : X), \u00ac{y | f (x \u222a {y}) = x_1}.Infinite\nhPfin : (\u2191(hFfin.toFinset.powerset \u00d7\u02e2 hFfin.toFinset)).Finite\ny : X\nhy : y \u2208 (F \u222a T)\u1d9c\nhyF : y \u2209 F\nhyT : y \u2209 T\nC : Finset X\nz : X\nhCF : \u2191C \u2286 F\nhzF : z \u2208 F\nhfz : f (C \u222a {y}) = z\n\u22a2 (C, z).2 \u2208 hFfin.toFinset",
+        "candidate_id": "Erdos623.erdos_623"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 295,
+        "col": 33,
+        "severity": "error",
+        "error_type": "type_mismatch",
+        "message": "Application type mismatch: The argument",
+        "goal_state": "",
+        "candidate_id": "Erdos623.erdos_623"
+      }
+    ],
+    "Erdos67.erdos_67": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 149,
+        "col": 10,
+        "severity": "error",
+        "error_type": "lean.unknownIdentifier",
+        "message": "Unknown identifier `hneg`",
+        "goal_state": "",
+        "candidate_id": "Erdos67.erdos_67"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 150,
+        "col": 4,
+        "severity": "error",
+        "error_type": "no_goals",
+        "message": "No goals to be solved",
+        "goal_state": "",
+        "candidate_id": "Erdos67.erdos_67"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 159,
+        "col": 79,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "f : \u2115 \u2192 \u21a5{-1, 1}\nC : \u211d\nhC : 0 < C\nhmem : \u2200 (n : \u2115), \u2191(f n) \u2208 {-1, 1}\nhabs : \u2200 (n : \u2115), |\u2191(f n)| = 1\nhC1 : \u00acC < 1\nh : \u00ac\u2203 d \u2265 1, \u2203 m \u2265 1, C < |\u2211 k \u2208 Finset.Icc 1 m, \u2191(f (k * d))|\nhb : \u2200 (d : \u2115), 1 \u2264 d \u2192 \u2200 (m : \u2115), 1 \u2264 m \u2192 |\u2211 k \u2208 Finset.Icc 1 m, \u2191(f (k * d))| \u2264 C\nh1 : 1 \u2264 C\nh2 : |\u2191(f 1) + \u2191(f (1 + 1))| \u2264 C\n\u22a2 False\nOMA guard: ok\nOMA_AUDIT_bf716474bf7d9347\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos67.erdos_67"
+      }
+    ],
+    "Erdos67.erdos_67.variants.complex": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 157,
+        "col": 2,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "case inr\nf : \u2115 \u2192 \u2191(Metric.sphere 0 1)\nC : \u211d\nhC : 0 < C\nhC1 : 1 \u2264 C\n\u22a2 \u2203 d \u2265 1, \u2203 m \u2265 1, C < \u2016\u2211 k \u2208 Finset.Icc 1 m, \u2191(f (k * d))\u2016\nOMA guard: ok\nOMA_AUDIT_99807f5cc14a3349\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos67.erdos_67.variants.complex"
+      }
+    ],
+    "Erdos94.erdos_94.variants.regular_ngon": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 141,
+        "col": 75,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "n : \u2115\nP : Finset (EuclideanSpace \u211d (Fin 2))\nhcard : P.card = n\nhconv : EuclideanGeometry.ConvexIndep \u2191P\n\u22a2 \u2211 u \u2208 distanceSet P, \u2191(distanceMultiplicity P u) ^ 2 \u2264\n    \u2211 u \u2208 distanceSet (Erdos94.regularNGon n), \u2191(distanceMultiplicity (Erdos94.regularNGon n) u) ^ 2\nOMA guard: ok\nOMA_AUDIT_0c2fb1f568d58d3f\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Erdos94.erdos_94.variants.regular_ngon"
+      }
+    ],
+    "Hilbert5.hilbert_fifth_problem": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 138,
+        "col": 9,
+        "severity": "error",
+        "error_type": "lean.synthInstanceFailed",
+        "message": "failed to synthesize instance of type class",
+        "goal_state": "",
+        "candidate_id": "Hilbert5.hilbert_fifth_problem"
+      }
+    ],
+    "Hilbert5.hilbert_smith_conjecture.variants.dimension_three": [
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 154,
+        "col": 2,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "Try this:",
+        "goal_state": "",
+        "candidate_id": "Hilbert5.hilbert_smith_conjecture.variants.dimension_three"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 156,
+        "col": 4,
+        "severity": "warning",
+        "error_type": "other",
+        "message": "Try this:",
+        "goal_state": "",
+        "candidate_id": "Hilbert5.hilbert_smith_conjecture.variants.dimension_three"
+      },
+      {
+        "file": ".firehose-candidates/submission-1.lean",
+        "line": 158,
+        "col": 2,
+        "severity": "error",
+        "error_type": "unsolved_goals",
+        "message": "unsolved goals",
+        "goal_state": "case neg\nG : Type u_1\ninst\u271d\u00b9\u2070 : Group G\ninst\u271d\u2079 : TopologicalSpace G\nX : Type u_2\ninst\u271d\u2078 : TopologicalSpace X\ninst\u271d\u2077 : T2Space X\ninst\u271d\u2076 : ConnectedSpace X\ninst\u271d\u2075 : ChartedSpace (EuclideanSpace \u211d (Fin 3)) X\ninst\u271d\u2074 : IsTopologicalGroup G\ninst\u271d\u00b3 : LocallyCompactSpace G\ninst\u271d\u00b2 : MulAction G X\ninst\u271d\u00b9 : ContinuousSMul G X\ninst\u271d : FaithfulSMul G X\nhT2 this : T2Space G\nhdisc : \u00acDiscreteTopology G\n\u22a2 \u2203 n, Nonempty (LieGroupPresentation G n)\nOMA guard: ok\nOMA_AUDIT_6194a58305385c2a\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1",
+        "candidate_id": "Hilbert5.hilbert_smith_conjecture.variants.dimension_three"
+      }
+    ]
+  }
+}

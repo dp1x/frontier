@@ -46,11 +46,22 @@ class ChangedTests(unittest.TestCase):
     def test_missing_base_falls_back_to_glob(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "math-firehose/candidates/batch").mkdir(parents=True)
-            (root / "math-firehose/candidates/batch/C.lean").write_text(
+            (root / "math-firehose/candidates/proofs").mkdir(parents=True)
+            (root / "math-firehose/candidates/proofs/C.lean").write_text(
                 "x", encoding="utf-8")
             files = cc.changed_candidates(tmp, event="push", base="", head="")
-        self.assertEqual(files, ["math-firehose/candidates/batch/C.lean"])
+        self.assertEqual(files, ["math-firehose/candidates/proofs/C.lean"])
+
+    def test_batch_files_excluded_from_changed_mode(self):
+        # Batch files are verified by the parallel matrix, never twice.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "math-firehose/candidates/batch").mkdir(parents=True)
+            (root / "math-firehose/candidates/batch/D.lean").write_text(
+                "x", encoding="utf-8")
+            self.assertEqual(
+                cc.changed_candidates(tmp, event="workflow_dispatch"), [])
+            self.assertEqual(len(cc.batch_candidates(tmp)), 1)
 
 
 if __name__ == "__main__":
