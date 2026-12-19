@@ -159,7 +159,7 @@ class Surd:
         return self.a != 0 or self.b != 0
 
     # -- arithmetic -------------------------------------------------------
-    def _field(self, other: "Surd") -> int:
+    def _field(self, other: Surd) -> int:
         if self.b == 0:
             return other.d
         if other.b == 0:
@@ -180,7 +180,7 @@ class Surd:
 
     __radd__ = __add__
 
-    def __neg__(self) -> "Surd":
+    def __neg__(self) -> Surd:
         return Surd(-self.a, -self.b, self.d)
 
     def __sub__(self, other):

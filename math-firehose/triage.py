@@ -813,17 +813,22 @@ def tractability_score(problem, statement=None) -> dict:
 
     length = features["statement_length"]
     if length <= 200:
-        score += 12; reasons.append("short statement (<=200 chars) +12")
+        score += 12
+        reasons.append("short statement (<=200 chars) +12")
     elif length <= 500:
-        score += 8; reasons.append("medium statement (<=500 chars) +8")
+        score += 8
+        reasons.append("medium statement (<=500 chars) +8")
     elif length <= 1200:
         score += 2
     elif length <= 3000:
-        score -= 6; reasons.append("long statement (>1200 chars) -6")
+        score -= 6
+        reasons.append("long statement (>1200 chars) -6")
     elif length <= 6000:
-        score -= 14; reasons.append("very long statement (>3000 chars) -14")
+        score -= 14
+        reasons.append("very long statement (>3000 chars) -14")
     else:
-        rejected = True; reasons.append("giant statement (>6000 chars): reject")
+        rejected = True
+        reasons.append("giant statement (>6000 chars): reject")
 
     ops = features["quantifiers"] * 2 + features["connectives"]
     penalty = min(18, ops)
@@ -847,7 +852,7 @@ def tractability_score(problem, statement=None) -> dict:
     if features["concrete_hits"]:
         bonus = min(8, 2 * len(features["concrete_hits"]))
         score += bonus
-        reasons.append("concrete/finite markers +%d" % bonus)
+        reasons.append(f"concrete/finite markers +{bonus}")
 
     easy = min(6, 2 * len(features["easy_words"]))
     hard = min(12, 3 * len(features["hard_words"]))

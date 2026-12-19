@@ -417,7 +417,7 @@ def main(argv=None) -> int:
     sources = tuple(args.source) if args.source else SOURCES
     outcome = search(args.query, sources=sources, limit=args.limit,
                      cache_dir=args.cache_dir, local_root=args.local_root,
-                     fallback=not args.no_fallback)
+                     fallback=not args.no_fallback and args.source is None)
     if args.json:
         print(json.dumps(outcome, indent=2, ensure_ascii=False))
         return 0

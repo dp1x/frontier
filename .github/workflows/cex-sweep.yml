@@ -123,7 +123,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          geng -q -c -f -d3 8 > /tmp/g8.graph6
+          GENG=$(command -v geng || command -v nauty-geng || true)
+          if [ -z "$GENG" ]; then
+            echo "nauty geng not found (looked for geng and nauty-geng)"
+            exit 1
+          fi
+          "$GENG" -q -c -f -d3 8 > /tmp/g8.graph6
           ./cex-fast --n 8 --check < /tmp/g8.graph6 > /tmp/fast8.txt
           python math-firehose/counterexample/bench_fast.py \
             --graphs /tmp/g8.graph6 --n 8 > /tmp/expected8.txt
@@ -144,10 +149,17 @@ jobs:
           mkdir -p cex-witnesses cex-logs
           if [ "$TARGET" = "erdos64-fast" ]; then
             set -o pipefail
-            timeout "$TIME_LIMIT" geng -q -c -f -d3 "$N" "$SHARD/$SHARDS" \
+            GENG=$(command -v geng || command -v nauty-geng || true)
+            if [ -z "$GENG" ]; then
+              echo "nauty geng not found (looked for geng and nauty-geng)"
+              exit 1
+            fi
+            set +e
+            timeout "$TIME_LIMIT" "$GENG" -q -c -f -d3 "$N" "$SHARD/$SHARDS" \
               | ./cex-fast --n "$N" \
               | tee "cex-logs/summary-$TARGET-s$SHARD.json"
             rc=${PIPESTATUS[0]}
+            set -e
             if [ "$rc" -eq 124 ]; then
               echo "timeout after ${TIME_LIMIT}s" \
                 | tee -a "cex-logs/summary-$TARGET-s$SHARD.json"
