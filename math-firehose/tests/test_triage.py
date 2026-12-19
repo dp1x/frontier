@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import triage as triage_module
 from triage import build_lanes, cache_path_for, classify, classify_lane, triage
+from triage import rank_tractable, tractability_features, tractability_score
 
 
 class ClassifyTests(unittest.TestCase):
@@ -449,6 +450,64 @@ end Erdos91
         ]
         self.assertEqual([e["id"] for e in triage_module.prioritise_known(entries)],
                          ["k1", "k2", "w"])
+
+
+class TractabilityTests(unittest.TestCase):
+    def test_short_elementary_beats_deep_monster(self):
+        short = {
+            "id": "short", "kind": "known",
+            "title": "Finite sum identity",
+            "excerpt": "For a finite set, the sum of two even numbers is even.",
+            "statement": "theorem OMA.solution : ∀ (s : Finset Nat), "
+                         "s.sum id = s.sum id := by sorry",
+        }
+        monster = {
+            "id": "monster", "kind": "open",
+            "title": "Hilbert fifth problem",
+            "excerpt": "Every locally compact group is a Lie group.",
+            "statement": "import Mathlib.AlgebraicGeometry.Scheme\n"
+                         "theorem OMA.solution : ∀ (G : Type) [Group G] "
+                         "[TopologicalSpace G] [LocallyCompactSpace G], "
+                         "∀ (H : Subgroup G), ∃ (n : Nat), "
+                         "∀ (U : Set G), ¬ (∀ x ∈ U, True) → "
+                         "MeasureTheory.MeasureSpace G → "
+                         "CategoryTheory.Category (Scheme G) := by sorry",
+        }
+        a = tractability_score(short)
+        b = tractability_score(monster)
+        self.assertEqual(a["verdict"], "tractable")
+        self.assertEqual(b["verdict"], "reject")
+        self.assertGreater(a["score"], b["score"])
+
+    def test_features_count_operators_and_imports(self):
+        features = tractability_features(
+            {"id": "x"},
+            "import Mathlib.Data.ZMod.Basic\n"
+            "theorem t : ∀ n : Nat, ∃ m : ZMod 7, m = m ∧ (n = n ∨ n = n) := by sorry")
+        self.assertIn("Mathlib.Data.ZMod.Basic", features["imports"])
+        self.assertEqual(features["quantifiers"], 2)
+        self.assertGreaterEqual(features["connectives"], 2)
+        self.assertIn("ZMod", features["elementary_hits"])
+
+    def test_placeholder_answer_rejected(self):
+        result = tractability_score(
+            {"id": "p", "kind": "known",
+             "statement": "def bad.answer := sorry"})
+        self.assertTrue(result["rejected"])
+        self.assertEqual(result["verdict"], "reject")
+
+    def test_rank_tractable_sorts_and_limits(self):
+        entries = [
+            {"id": "hard", "kind": "open",
+             "statement": "theorem t : ∀ x : Set Unit, MeasureTheory x := by sorry"},
+            {"id": "easy", "kind": "known",
+             "statement": "theorem t : (3 : Nat) + 4 = 7 := by sorry"},
+        ]
+        ranked = rank_tractable(entries, limit=1)
+        self.assertEqual(len(ranked), 1)
+        self.assertEqual(ranked[0]["id"], "easy")
+        self.assertIn("tractability", ranked[0])
+
 
 
 if __name__ == "__main__":

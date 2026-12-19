@@ -46,7 +46,8 @@ __all__ = ["fetch_problems", "classify", "classify_lane", "build_lanes",
            "triage", "cache_path_for", "DedupIndex", "load_solved_payload",
            "load_open_pr_payload", "match_open_pr", "fc_file_for_id",
            "declaration_has_sorry", "apply_dedup", "load_dedup_index",
-           "prioritise_known", "main"]
+           "prioritise_known", "tractability_features", "tractability_score",
+           "rank_tractable", "main"]
 
 QUEUES = (
     "queue0_warmup",
@@ -711,6 +712,202 @@ def prioritise_known(entries):
     return sorted(entries, key=key)
 
 
+# ---------------------------------------------------------------------------
+# ProofNet-style tractability scoring (Phase 10)
+# ---------------------------------------------------------------------------
+#
+# Deterministic, explainable heuristic over the fields the API actually
+# provides (title/excerpt/kind/fields/difficulty/level) plus the optional Lean
+# statement text. It is a RANKING aid, not a probability: the AUROC ~0.75
+# figure from the ProofNet-Verified line of work is an external prior, not
+# measured here. The scorer exists to stop the salvo from picking research
+# monsters (Hilbert 5, Szemeredi, Tao EDP) over short elementary statements.
+
+# Tokens/imports that suggest a self-contained, elementary formalisation.
+ELEMENTARY_TOKENS = (
+    "Nat", "Int", "ZMod", "Finset", "Fintype", "Fin ", "List", "Multiset",
+    "SimpleGraph", "Bool", "Rat", "Polynomial", "Set.", "Function",
+)
+# Tokens/imports that historically mean a deep, multi-page library gap.
+HEAVY_TOKENS = (
+    "AlgebraicGeometry", "CategoryTheory", "MeasureTheory",
+    "ProbabilityTheory", "FunctionalAnalysis", "OperatorAlgebra",
+    "Condensed", "HomologicalAlgebra", "SpectralSequence", "Sheaf",
+    "Scheme", "Manifold", "Smooth", "Locale", "ModelTheory", "SetTheory",
+    "Cardinal", "Ordinal", "Etale", "Derived", "Perfectoid", "Adic",
+)
+# Concrete/finite goal markers: these are the statements automation closes.
+CONCRETE_TOKENS = (
+    "decide", "Finset", "Fintype", "Fin ", "ZMod", "List.range", "Nat.fib",
+    "Nat.factorial", "Nat.Prime", "Nat.gcd", "Nat.ModEq", "Nat.digits",
+)
+# Words in the title/excerpt that signal finite case checks or inequalities.
+EASY_WORDS = (
+    "finite", "compute", "calculate", "explicit", "example", "small",
+    "monotone", "bound", "lower bound", "upper bound", "digits", "sequence",
+    "inequality", "divisib", "parity", "even", "odd", "prime", "gcd",
+)
+HARD_WORDS = (
+    "infinitely many", "asymptotic", "density", "measure", "ergodic",
+    "smooth", "manifold", "scheme", "cohomology", "derived", "spectral",
+    "probability", "random", "mixing", "entropy", "turing", "consistency",
+    "independence", "undecidable", "existence of infinitely",
+)
+_QUANTIFIER_RE = re.compile(r"[∀∃]|\bforall\b|\bexists\b")
+_CONNECTIVE_RE = re.compile(r"[∧∨→↔¬]|\band\b|\bor\b|\bnot\b")
+_IMPORT_RE = re.compile(r"(?m)^\s*import\s+(\S+)")
+
+
+def _statement_text(problem, statement=None) -> str:
+    """Best available Lean-ish statement text for feature extraction."""
+    if statement:
+        return str(statement)
+    for key in ("statement", "file", "lean", "code", "skeleton", "text"):
+        value = problem.get(key)
+        if isinstance(value, str) and value.strip():
+            return value
+    return str(problem.get("excerpt") or "")
+
+
+def tractability_features(problem, statement=None) -> dict:
+    """Extract the deterministic features the scorer uses (pure)."""
+    text = _statement_text(problem, statement)
+    title = str(problem.get("title") or problem.get("name") or "")
+    excerpt = str(problem.get("excerpt") or "")
+    prose = f"{title}\n{excerpt}".lower()
+    imports = _IMPORT_RE.findall(text)
+    tokens = set(re.findall(r"[A-Za-z_][A-Za-z0-9_.']*", text))
+    token_text = " ".join(sorted(tokens))
+    elementary = sorted(t for t in ELEMENTARY_TOKENS if t in token_text)
+    heavy = sorted(t for t in HEAVY_TOKENS if t in token_text
+                   or any(t in imp for imp in imports))
+    concrete = sorted(t for t in CONCRETE_TOKENS if t in token_text)
+    return {
+        "statement_length": len(text),
+        "quantifiers": len(_QUANTIFIER_RE.findall(text)),
+        "connectives": len(_CONNECTIVE_RE.findall(text)),
+        "imports": imports,
+        "elementary_hits": elementary,
+        "heavy_hits": heavy,
+        "concrete_hits": concrete,
+        "easy_words": [w for w in EASY_WORDS if w in prose],
+        "hard_words": [w for w in HARD_WORDS if w in prose],
+        "difficulty": problem.get("difficulty"),
+        "level": problem.get("level"),
+        "kind": str(problem.get("kind") or "").lower(),
+    }
+
+
+def tractability_score(problem, statement=None) -> dict:
+    """Score one target 0..100 (higher = more tractable) with reasons.
+
+    Returns ``{"score", "verdict", "reasons", "rejected", "features"}``.
+    ``verdict`` is ``tractable`` (>= 55), ``borderline`` (>= 40) or
+    ``reject`` (< 40 or a hard rejection). Hard rejections: placeholder
+    ``answer := sorry`` traps and giant statements (> 6000 chars).
+    """
+    features = tractability_features(problem, statement)
+    reasons: list[str] = []
+    rejected = False
+    score = 45.0
+
+    length = features["statement_length"]
+    if length <= 200:
+        score += 12; reasons.append("short statement (<=200 chars) +12")
+    elif length <= 500:
+        score += 8; reasons.append("medium statement (<=500 chars) +8")
+    elif length <= 1200:
+        score += 2
+    elif length <= 3000:
+        score -= 6; reasons.append("long statement (>1200 chars) -6")
+    elif length <= 6000:
+        score -= 14; reasons.append("very long statement (>3000 chars) -14")
+    else:
+        rejected = True; reasons.append("giant statement (>6000 chars): reject")
+
+    ops = features["quantifiers"] * 2 + features["connectives"]
+    penalty = min(18, ops)
+    score -= penalty
+    if penalty:
+        reasons.append(f"operator/quantifier load {ops} -{penalty}")
+
+    score += min(9, 3 * len(features["elementary_hits"]))
+    if features["elementary_hits"]:
+        reasons.append("elementary tokens: "
+                       + ", ".join(features["elementary_hits"][:5])
+                       + f" +{min(9, 3 * len(features['elementary_hits']))}")
+
+    heavy_penalty = min(30, 6 * len(features["heavy_hits"]))
+    score -= heavy_penalty
+    if heavy_penalty:
+        reasons.append("deep-library tokens: "
+                       + ", ".join(features["heavy_hits"][:5])
+                       + f" -{heavy_penalty}")
+
+    if features["concrete_hits"]:
+        bonus = min(8, 2 * len(features["concrete_hits"]))
+        score += bonus
+        reasons.append("concrete/finite markers +%d" % bonus)
+
+    easy = min(6, 2 * len(features["easy_words"]))
+    hard = min(12, 3 * len(features["hard_words"]))
+    score += easy - hard
+    if easy:
+        reasons.append(f"easy wording +{easy}")
+    if hard:
+        reasons.append("hard wording (" + ", ".join(features["hard_words"][:3])
+                       + f") -{hard}")
+
+    if features["kind"] == "known":
+        score += 6
+        reasons.append("kind=known (literature proof exists) +6")
+
+    text = _statement_text(problem, statement)
+    if re.search(r"\.answer\b", text) or "defined as sorry" in text.lower():
+        rejected = True
+        reasons.append("placeholder-answer trap: reject")
+
+    score = max(0.0, min(100.0, score))
+    if rejected:
+        verdict = "reject"
+    elif score >= 55:
+        verdict = "tractable"
+    elif score >= 40:
+        verdict = "borderline"
+    else:
+        verdict = "reject"
+    return {"score": round(score, 1), "verdict": verdict,
+            "reasons": reasons, "rejected": rejected, "features": features}
+
+
+def rank_tractable(entries, statements=None, limit=None):
+    """Score and sort entries ``{id, kind, title, ...}`` best-first.
+
+    ``statements`` optionally maps id -> Lean statement text. Returns the
+    entries enriched with ``tractability`` (the tractability_score dict),
+    rejects included at the end so the audit trail is complete.
+    """
+    statements = statements or {}
+    ranked = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        pid = str(entry.get("id") or "")
+        scored = dict(entry)
+        scored["tractability"] = tractability_score(
+            entry, statements.get(pid))
+        ranked.append(scored)
+    order = {"tractable": 0, "borderline": 1, "reject": 2}
+    ranked.sort(key=lambda e: (
+        order.get(e["tractability"]["verdict"], 3),
+        -e["tractability"]["score"],
+        len(str(e.get("title") or "")),
+        str(e.get("id") or ""),
+    ))
+    return ranked[:limit] if limit is not None else ranked
+
+
+
 def _extract_problems(parsed):
     """Normalise a fetched/loaded payload to a list of problem dicts.
 
@@ -808,11 +1005,24 @@ def main(argv=None) -> int:
     parser.add_argument("--focus-known", action="store_true",
                         help="order the known lane for unformalized theorems "
                              "(kind=known first, then concise titles)")
+    parser.add_argument("--rank-out", default=None, metavar="PATH",
+                        help="score every kept lane entry for tractability "
+                             "(ProofNet-style) and write the ranked JSON here; "
+                             "requires --lanes-out")
+    parser.add_argument("--rank-limit", type=int, default=20,
+                        help="entries kept in the --rank-out file (default 20)")
+    parser.add_argument("--statements-dir", default=None, metavar="DIR",
+                        help="optional DIR/<id>.lean statement files used by "
+                             "the tractability scorer")
+    parser.add_argument("--exclude", action="append", default=[],
+                        metavar="ID",
+                        help="target id (or prefix, e.g. Hilbert5.) dropped "
+                             "before ranking (repeatable)")
     args = parser.parse_args(argv)
     if args.limit < 0 or args.offset < 0:
         parser.error("--limit and --offset must be non-negative")
-    if (args.dedup or args.focus_known) and not args.lanes_out:
-        parser.error("--dedup/--focus-known require --lanes-out")
+    if (args.dedup or args.focus_known or args.rank_out) and not args.lanes_out:
+        parser.error("--dedup/--focus-known/--rank-out require --lanes-out")
 
     if args.offline:
         try:
@@ -875,6 +1085,37 @@ def main(argv=None) -> int:
                 encoding="utf-8",
             )
             print(f"{lane}: {len(entries)} target(s) -> {path}")
+        if args.rank_out:
+            pool = [entry for lane in LANES for entry in lanes[lane]]
+            if args.exclude:
+                def _excluded(entry):
+                    pid = str(entry.get("id") or "")
+                    return any(pid == ex or pid.startswith(ex)
+                               for ex in args.exclude)
+                before = len(pool)
+                pool = [entry for entry in pool if not _excluded(entry)]
+                print(f"excluded {before - len(pool)} target(s) before ranking",
+                      file=sys.stderr)
+            statements = {}
+            if args.statements_dir:
+                base = Path(args.statements_dir)
+                for entry in pool:
+                    path = base / f"{entry.get('id')}.lean"
+                    if path.is_file():
+                        statements[str(entry.get("id"))] = path.read_text(
+                            encoding="utf-8", errors="replace")
+            ranked = rank_tractable(pool, statements, limit=args.rank_limit)
+            rank_path = Path(args.rank_out)
+            rank_path.parent.mkdir(parents=True, exist_ok=True)
+            rank_path.write_text(
+                json.dumps(ranked, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8")
+            verdicts = {}
+            for entry in ranked:
+                verdict = entry["tractability"]["verdict"]
+                verdicts[verdict] = verdicts.get(verdict, 0) + 1
+            print(f"ranked {len(ranked)} of {len(pool)}: {verdicts} -> {rank_path}",
+                  file=sys.stderr)
         if not args.out:
             return 0
 

@@ -1,0 +1,3620 @@
+{
+  "generated_from": {
+    "problems": "R:/firehose/api-cache/known-all.json",
+    "dedup": "R:/firehose/dedup-known-all.json",
+    "formal_conjectures": "main (cached tree; declaration text)"
+  },
+  "pool": 267,
+  "with_statement": 123,
+  "excluded_prefixes": [
+    "Hilbert5.",
+    "Erdos19.",
+    "Erdos64.",
+    "Erdos742."
+  ],
+  "ranked": [
+    {
+      "claimed": false,
+      "id": "CramerConjecture.cramer_conjecture.variants.baker_harman_pintz",
+      "title": "Baker–Harman–Pintz Bound",
+      "source": "Wikipedia",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 31,
+      "level": 1,
+      "prize": null,
+      "excerpt": "Baker–Harman–Pintz Bound [BHP01]: pₙ₊₁ - pₙ = O(pₙ^(0.525)) as n → ∞.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Wikipedia/CramerConjecture.lean",
+      "tractability": {
+        "score": 70.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "elementary tokens: Nat +3",
+          "concrete/finite markers +2",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 184,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [
+            "Nat"
+          ],
+          "heavy_hits": [],
+          "concrete_hits": [
+            "Nat.Prime"
+          ],
+          "easy_words": [
+            "bound"
+          ],
+          "hard_words": [],
+          "difficulty": 31,
+          "level": 1,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "mo-488879",
+      "title": "Upper bounds on the index of the Bhargava factorial",
+      "source": "MathOverflow (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Number Theory",
+        "General Algebra"
+      ],
+      "difficulty": 55,
+      "level": 34,
+      "prize": null,
+      "excerpt": "Let [n]_D^X = n!_D^X/(n-1)!_D^X denote the index of the Bhargava factorial over the set X over a Dedekind domain D. We want to know if there are \"nice\" upper bounds for the index [n]_D^X. For example,",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 69.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +6",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "example",
+            "bound",
+            "upper bound"
+          ],
+          "hard_words": [],
+          "difficulty": 55,
+          "level": 34,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "CarmichaelTotient.carchimaelTotient_bound",
+      "title": "Carmichael's totient function conjecture — carchimaelTotient bound",
+      "source": "Wikipedia",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "In Theorem 6 in [F1998], Kevin Ford proves that the smallest counterexample to Carmichael's totient function conjecture must be ≥ 10 ^ (10 ¹0)",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Wikipedia/CarmichaelTotient.lean",
+      "tractability": {
+        "score": 69.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +6",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 123,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "example",
+            "small",
+            "bound"
+          ],
+          "hard_words": [],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Erdos60.erdos_60.variants.two_copies",
+      "title": "Erdős Problem 60 — two copies",
+      "source": "Erdős Problems",
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "difficulty": 31,
+      "level": 1,
+      "prize": null,
+      "excerpt": "Erdős and Simonovits conjectured that at least 2 copies of C₄ are guaranteed.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/ErdosProblems/60.lean",
+      "tractability": {
+        "score": 67.0,
+        "verdict": "tractable",
+        "reasons": [
+          "medium statement (<=500 chars) +8",
+          "operator/quantifier load 5 -5",
+          "elementary tokens: Fin , Finset, SimpleGraph +9",
+          "concrete/finite markers +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 272,
+          "quantifiers": 2,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [
+            "Fin ",
+            "Finset",
+            "SimpleGraph"
+          ],
+          "heavy_hits": [],
+          "concrete_hits": [
+            "Fin ",
+            "Finset"
+          ],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 31,
+          "level": 1,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "ChowlaLiouvilleConjecture.chowla_liouville_conjecture.variants.logarithmic_two_point",
+      "title": "Logarithmically Averaged Two-Point Chowla Theorem",
+      "source": "Wikipedia",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 32,
+      "level": 2,
+      "prize": null,
+      "excerpt": "Logarithmically Averaged Two-Point Chowla Theorem [Ta16]: for every shift a ≥ 1, (1)/(log N) ∑_(n=1)^N (λ(n)λ(n + a))/(n) → 0 as N → ∞.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Wikipedia/ChowlaLiouvilleConjecture.lean",
+      "tractability": {
+        "score": 67.0,
+        "verdict": "tractable",
+        "reasons": [
+          "medium statement (<=500 chars) +8",
+          "elementary tokens: Finset, Function +6",
+          "concrete/finite markers +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 330,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [
+            "Finset",
+            "Function"
+          ],
+          "heavy_hits": [],
+          "concrete_hits": [
+            "Finset"
+          ],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 32,
+          "level": 2,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "RamseyNumbers.ramsey_number_six_six_upper_bound",
+      "title": "Ramsey numbers — ramsey number six six upper bound",
+      "source": "Wikipedia",
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "difficulty": 42,
+      "level": 9,
+      "prize": null,
+      "excerpt": "Upper bound R(6,6) ≤ 165, i.e. every graph on 165 vertices contains a 6-clique or an independent set of size 6.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Wikipedia/RamseyNumbers.lean",
+      "tractability": {
+        "score": 67.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 84,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "bound",
+            "upper bound"
+          ],
+          "hard_words": [],
+          "difficulty": 42,
+          "level": 9,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": true,
+      "id": "wpc-omega-equals-two",
+      "title": "Is the exponent of matrix multiplication ω equal to 2?",
+      "source": "Wikipedia (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Computational Complexity"
+      ],
+      "difficulty": 90,
+      "level": 100,
+      "prize": null,
+      "excerpt": "Let ω be the infimum of the exponents τ such that two n×n matrices can be multiplied with O(n^τ) arithmetic operations. Is ω = 2? Known: 2 ≤ ω; refereed upper bounds (laser-method refinements since Co",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 67.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "bound",
+            "upper bound"
+          ],
+          "hard_words": [],
+          "difficulty": 90,
+          "level": 100,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Erdos961.erdos_961.variants.jutila_ramachandra_shorey_upper_bound",
+      "title": "Erdős Problem 961 — jutila ramachandra shorey upper bound",
+      "source": "Erdős Problems",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 31,
+      "level": 1,
+      "prize": null,
+      "excerpt": "Jutila [Ju74], and Ramachandra--Shorey [RaSh73] proved a stronger upper bound f(k) ≪ (log log log k)/(log log k) (k)/(log k).",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/ErdosProblems/961.lean",
+      "tractability": {
+        "score": 67.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 171,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "bound",
+            "upper bound"
+          ],
+          "hard_words": [],
+          "difficulty": 31,
+          "level": 1,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a237695",
+      "title": "A237695: Maximum length of a +- 1 sequence of discrepancy n.",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 55,
+      "level": 34,
+      "prize": null,
+      "excerpt": "The Erdős Discrepancy Conjecture states that a(n) is finite for all n.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 67.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 70,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite",
+            "sequence"
+          ],
+          "hard_words": [],
+          "difficulty": 55,
+          "level": 34,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Firoozbakht.firoozbakht_conjecture_consequence",
+      "title": "Firoozbakht's conjecture — firoozbakht conjecture consequence",
+      "source": "Wikipedia",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "The inequality pₙ₊₁-pₙ < (log pₙ)²-log pₙ holds for all n>4. A consequence of Firuzbakht's conjecture.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Wikipedia/Firoozbakht.lean",
+      "tractability": {
+        "score": 67.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 196,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "sequence",
+            "inequality"
+          ],
+          "hard_words": [],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "OeisA247824.conjecture_2",
+      "title": "Least m such that m + n divides prime(m) + prime(n) — conjecture 2",
+      "source": "OEIS",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 42,
+      "level": 9,
+      "prize": null,
+      "excerpt": "Conjecture: a(n) < n(n-1) for all n > 2. - _Zhi-Wei Sun_, Sep 25 2014 Disproved by Khai-Hoan Nguyen-Dang (Oct 30 2026), who found the counterexample n = 1322164, for which a(1322164) = 2636932401176 >",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 67.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "example",
+            "prime"
+          ],
+          "hard_words": [],
+          "difficulty": 42,
+          "level": 9,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a260554",
+      "title": "A260554: Primes p such that p = q² + 4r² where q and r are also primes.",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 45,
+      "level": 12,
+      "prize": null,
+      "excerpt": "Green and Sawhney prove that this sequence is infinite, verifying a conjecture of Friedlander and Iwaniec.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 67.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 2 -2",
+          "easy wording +6",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 106,
+          "quantifiers": 0,
+          "connectives": 2,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite",
+            "sequence",
+            "prime"
+          ],
+          "hard_words": [],
+          "difficulty": 45,
+          "level": 12,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a327035",
+      "title": "A327035: An unbounded sequence consisting solely of Fibonacci numbers with the property that for any four consecutive terms the maximum ter",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 45,
+      "level": 12,
+      "prize": null,
+      "excerpt": "This sequence was constructed to show that there are many sequences, besides those merging with multiples of the Padovan sequence A000931, with the property that for any four consecutive terms the max",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 67.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "bound",
+            "sequence"
+          ],
+          "hard_words": [],
+          "difficulty": 45,
+          "level": 12,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Mills.mem_Ioo",
+      "title": "Mills' Theorem",
+      "source": "Wikipedia",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 42,
+      "level": 9,
+      "prize": null,
+      "excerpt": "Mills' constant begins at 1.3063778838… unconditionally, since the Riemann hypothesis is proved [Al26].",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Wikipedia/Mills.lean",
+      "tractability": {
+        "score": 66.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "elementary tokens: Set. +3",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 104,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [
+            "Set."
+          ],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 42,
+          "level": 9,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": true,
+      "id": "wp-mckay-conjecture",
+      "title": "McKay conjecture",
+      "source": "Wikipedia list (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Group Theory"
+      ],
+      "difficulty": 60,
+      "level": 93,
+      "prize": null,
+      "excerpt": "in a group G, the number of irreducible complex characters of degree not divisible by a prime number p is equal to the number of irreducible complex characters of the normalizer of any Sylow p-subgrou",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 66.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 1 -1",
+          "easy wording +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "divisib",
+            "prime"
+          ],
+          "hard_words": [],
+          "difficulty": 60,
+          "level": 93,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Erdos23.erdos_23.variants.n5",
+      "title": "Erdős Problem 23 — n5",
+      "source": "Erdős Problems",
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "difficulty": 22,
+      "level": 1,
+      "prize": null,
+      "excerpt": "Every triangle-free graph on 25 vertices can be made bipartite by removing at most 25 edges. This is the n = 5 case of Erdős Problem 23. It follows from the high-density range of Balogh-Clemen-Lidicky",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/ErdosProblems/23.lean",
+      "tractability": {
+        "score": 66.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 7 -7",
+          "elementary tokens: Fin , Finset, SimpleGraph +9",
+          "concrete/finite markers +4",
+          "hard wording (density) -3",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 198,
+          "quantifiers": 2,
+          "connectives": 3,
+          "imports": [],
+          "elementary_hits": [
+            "Fin ",
+            "Finset",
+            "SimpleGraph"
+          ],
+          "heavy_hits": [],
+          "concrete_hits": [
+            "Fin ",
+            "Finset"
+          ],
+          "easy_words": [],
+          "hard_words": [
+            "density"
+          ],
+          "difficulty": 22,
+          "level": 1,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "SatoTateConjecture.satoTate_conjecture",
+      "title": "The Sato–Tate conjecture",
+      "source": "Wikipedia",
+      "kind": "known",
+      "fields": [
+        "Algebraic Geometry",
+        "Number Theory"
+      ],
+      "difficulty": 44,
+      "level": 10,
+      "prize": null,
+      "excerpt": "The Sato–Tate conjecture: for a non-CM elliptic curve E over ℚ and -1 ≤ a ≤ b ≤ 1, the proportion of primes p < N whose normalized coefficient belongs to [a,b] tends to (2)/(π)∫_a^b √(1-x²) dx as N → ",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Wikipedia/SatoTateConjecture.lean",
+      "tractability": {
+        "score": 66.0,
+        "verdict": "tractable",
+        "reasons": [
+          "medium statement (<=500 chars) +8",
+          "operator/quantifier load 1 -1",
+          "elementary tokens: Int, Nat +6",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 340,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [
+            "Int",
+            "Nat"
+          ],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "prime"
+          ],
+          "hard_words": [],
+          "difficulty": 44,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "TernaryGoldbachConjecture.ternaryGoldbach",
+      "title": "Goldbach's conjecture — ternaryGoldbach",
+      "source": "Wikipedia",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "Can every odd integer greater than 5 be written as the sum of three primes? (A prime may be used more than once.) NB. While Harald Helfgott's solution is not published in a peer-reviewed journal yet, ",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 66.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 1 -1",
+          "easy wording +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "odd",
+            "prime"
+          ],
+          "hard_words": [],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a063535",
+      "title": "A063535: Primes prime(k) such that prime(k+1)² < prime(k)prime(k+2).",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 37,
+      "level": 4,
+      "prize": null,
+      "excerpt": "Conjecture: these are the primes such that prime(k+2) - 2prime(k+1) + prime(k) > 0. If so, this sequence with A122535 and A147812 partition the primes. · The conjecture above is true because, for posi",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 66.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 1 -1",
+          "easy wording +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "sequence",
+            "prime"
+          ],
+          "hard_words": [],
+          "difficulty": 37,
+          "level": 4,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a054860",
+      "title": "A054860: Number of ways of writing 2n+1 as p + q + r where p, q, r are primes with p <= q <= r.",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 45,
+      "level": 12,
+      "prize": null,
+      "excerpt": "Every sufficiently large odd number is the sum of three primes (th. by Vinogradov, 1937). Goldbach's conjecture requires three ODD primes and then a(n) > 0 for n > 2 is weaker.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 66.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 1 -1",
+          "easy wording +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 176,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "odd",
+            "prime"
+          ],
+          "hard_words": [],
+          "difficulty": 45,
+          "level": 12,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Constant14.c14_le_432",
+      "title": "Tao's Optimization Constant 14 / Smallest n for which the value of BB(n) is undecidable — c14 le 432",
+      "source": "Optimization Constants",
+      "kind": "known",
+      "fields": [
+        "Computer Science",
+        "Logic & Foundations"
+      ],
+      "difficulty": 42,
+      "level": 9,
+      "prize": null,
+      "excerpt": "An intermediate upper bound, proved by Wade in [W2025]. It refines the proof-enumerating machine construction from [O2016].",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 66.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +6",
+          "hard wording (undecidable) -3",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 123,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "small",
+            "bound",
+            "upper bound"
+          ],
+          "hard_words": [
+            "undecidable"
+          ],
+          "difficulty": 42,
+          "level": 9,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Constant14.c14_lower_bound",
+      "title": "Tao's Optimization Constant 14 / Smallest n for which the value of BB(n) is undecidable — c14 lower bound",
+      "source": "Optimization Constants",
+      "kind": "known",
+      "fields": [
+        "Computer Science",
+        "Logic & Foundations"
+      ],
+      "difficulty": 42,
+      "level": 9,
+      "prize": null,
+      "excerpt": "The current best known lower bound, proved by Blanchard et al. in [BB2025] by explcitily computing BB(5) = 47176870. Note BB(5) = 47176870 (as well as the values below) has been formally proven in Roc",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 66.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +6",
+          "hard wording (undecidable) -3",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "small",
+            "bound",
+            "lower bound"
+          ],
+          "hard_words": [
+            "undecidable"
+          ],
+          "difficulty": 42,
+          "level": 9,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Constant14.c14_upper_bound_improved",
+      "title": "Tao's Optimization Constant 14 / Smallest n for which the value of BB(n) is undecidable — c14 upper bound improved",
+      "source": "Optimization Constants",
+      "kind": "known",
+      "fields": [
+        "Computer Science",
+        "Logic & Foundations"
+      ],
+      "difficulty": 58,
+      "level": 91,
+      "prize": null,
+      "excerpt": "Can the current best upper bound be improved?",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 66.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +6",
+          "hard wording (undecidable) -3",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 45,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "small",
+            "bound",
+            "upper bound"
+          ],
+          "hard_words": [
+            "undecidable"
+          ],
+          "difficulty": 58,
+          "level": 91,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Green59.green_59.variants.balog",
+      "title": "Balog's theorem.",
+      "source": "Green's 100 Open Problems",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 31,
+      "level": 1,
+      "prize": null,
+      "excerpt": "Balog's theorem. For every ε > 0, every sufficiently large integer N is n₁ + n₂ with positive integers n₁, n₂ whose prime factors are all at most N^(4/(9√e) + ε), where 4/(9√e) ≈ 0.2695. This is due t",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "prime"
+          ],
+          "hard_words": [],
+          "difficulty": 31,
+          "level": 1,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "wp-sunflower-conjecture",
+      "title": "Sunflower conjecture",
+      "source": "Wikipedia list (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "difficulty": 60,
+      "level": 93,
+      "prize": null,
+      "excerpt": "The sunflower conjecture – can the number of k size sets required for the existence of a sunflower of r sets be bounded by an exponential function in k for every fixed r>2?",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 172,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "bound"
+          ],
+          "hard_words": [],
+          "difficulty": 60,
+          "level": 93,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Green23.green_23",
+      "title": "Green's Open Problem 23",
+      "source": "Green's 100 Open Problems",
+      "kind": "known",
+      "fields": [
+        "Combinatorics",
+        "Number Theory"
+      ],
+      "difficulty": 44,
+      "level": 10,
+      "prize": null,
+      "excerpt": "Suppose that ℕ is finitely coloured. Are there x,y of the same colour such that x² + y² is a square? Solved in [FrKlMo25].",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 122,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite"
+          ],
+          "hard_words": [],
+          "difficulty": 44,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": true,
+      "id": "wp-unique-games-conjecture",
+      "title": "Unique games conjecture",
+      "source": "Wikipedia list (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Computational Complexity"
+      ],
+      "difficulty": 60,
+      "level": 93,
+      "prize": null,
+      "excerpt": "Khot's unique games conjecture (2002): for every sufficiently small ε, δ > 0 there is a number of labels k such that, for unique label cover instances with k labels (each edge constraint a permutation",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "small"
+          ],
+          "hard_words": [],
+          "difficulty": 60,
+          "level": 93,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "wp-journal-of-algebra",
+      "title": "Guralnick–Thompson conjecture",
+      "source": "Wikipedia list (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Group Theory"
+      ],
+      "difficulty": 60,
+      "level": 93,
+      "prize": null,
+      "excerpt": "Guralnick–Thompson conjecture on the composition factors of groups in genus-0 systems: for each genus g, only finitely many nonabelian simple groups other than alternating groups occur as composition ",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite"
+          ],
+          "hard_words": [],
+          "difficulty": 60,
+          "level": 93,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Kourovka.8.8.kourovka_8_8a",
+      "title": "Conjecture 8.8 — kourovka 8 8a",
+      "source": "Kourovka Notebook",
+      "kind": "known",
+      "fields": [
+        "Group Theory"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "Does there exist a non-cyclic finitely-generated group G containing an element a such that every element of G is conjugate to a power of a? Here a power of a means aⁿ for some n ∈ ℤ. Answered affirmat",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite"
+          ],
+          "hard_words": [],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "mo-365160",
+      "title": "The Borel class of a subset of ℤ^ω",
+      "source": "MathOverflow (not formalized)",
+      "kind": "known",
+      "fields": [
+        "General Topology"
+      ],
+      "difficulty": 55,
+      "level": 34,
+      "prize": null,
+      "excerpt": "Define F(t)=ln(t+1) for t≥ 0. For each sequence of integers s=s_0s_1s₂...∈ ℤ^ω define t^ₛ=sup_(n≥ 0)Fⁿ(|sₙ|) where Fⁿ is the n-fold composition of F. Let σ be the shift mapping on ℤ^ω; so σ(s_0s_1s₂..",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "sequence"
+          ],
+          "hard_words": [],
+          "difficulty": 55,
+          "level": 34,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "SnakeInBox.coil_small_dimensions",
+      "title": "Snake in the box — coil small dimensions",
+      "source": "Wikipedia",
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "The maximum length for the coil-in-the-box problem is known for dimensions zero through eight; it is 0, 0, 4, 6, 8, 14, 26, 48, 96.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 131,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "small"
+          ],
+          "hard_words": [],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Erdos1057.erdos_1057.variants.lichtman_lower_bound",
+      "title": "Erdős Problem 1057 — lichtman lower bound",
+      "source": "Erdős Problems",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 31,
+      "level": 1,
+      "prize": null,
+      "excerpt": "This exponent was improved to 0.3389 by Lichtman [Li22].",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/ErdosProblems/1057.lean",
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 2 -2",
+          "easy wording +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 124,
+          "quantifiers": 1,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "bound",
+            "lower bound"
+          ],
+          "hard_words": [],
+          "difficulty": 31,
+          "level": 1,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "SnakeInBox.snake_small_dimensions",
+      "title": "Snake in the box — snake small dimensions",
+      "source": "Wikipedia",
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "The maximum length for the snake-in-the-box problem is known for dimensions zero through eight; it is 0, 1, 2, 4, 7, 13, 26, 50, 98.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 132,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "small"
+          ],
+          "hard_words": [],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Erdos67.erdos_67.variants.complex",
+      "title": "The Erdős discrepancy problem (complex variant)",
+      "source": "Erdős Problems",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 47,
+      "level": 31,
+      "prize": "$500",
+      "excerpt": "The Erdős discrepancy problem (complex variant) If f: ℕ → S¹ ⊆ ℂ then is it true that for every C>0 there exist d, m ≥ 1 such that | ∑_(1≤ k≤ m)f(kd)| > C? This is true, and was proved by Tao [Ta16]",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/ErdosProblems/67.lean",
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 3 -3",
+          "elementary tokens: Finset +3",
+          "concrete/finite markers +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 173,
+          "quantifiers": 1,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [
+            "Finset"
+          ],
+          "heavy_hits": [],
+          "concrete_hits": [
+            "Finset"
+          ],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 47,
+          "level": 31,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "arxiv-2210.07238",
+      "title": "Series with summands involving harmonic numbers",
+      "source": "arXiv abstracts (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 70,
+      "level": 94,
+      "prize": null,
+      "excerpt": "For example, we conjecture that ∑_(k=0)^∞(6k+1)frac binom 2kk³256ᵏ(H₂ₖ^((3))-7/64Hₖ^((3))) =(25ζ(3))/(8π)-G, where G denotes the Catalan constant ∑_(k=0)^∞(-1)ᵏ/(2k+1)². For each positive integer m, t",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "example"
+          ],
+          "hard_words": [],
+          "difficulty": 70,
+          "level": 94,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Erdos985.erdos_985.variants.two_three_five_primitive_root",
+      "title": "Erdős Problem 985 — two three five primitive root",
+      "source": "Erdős Problems",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 32,
+      "level": 2,
+      "prize": null,
+      "excerpt": "Heath-Brown proved that at least one of 2, 3, or 5 is a primitive root for infinitely many primes p.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/ErdosProblems/985.lean",
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "medium statement (<=500 chars) +8",
+          "operator/quantifier load 3 -3",
+          "elementary tokens: Set., ZMod +6",
+          "concrete/finite markers +2",
+          "easy wording +4",
+          "hard wording (infinitely many) -3",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 229,
+          "quantifiers": 0,
+          "connectives": 3,
+          "imports": [],
+          "elementary_hits": [
+            "Set.",
+            "ZMod"
+          ],
+          "heavy_hits": [],
+          "concrete_hits": [
+            "ZMod"
+          ],
+          "easy_words": [
+            "finite",
+            "prime"
+          ],
+          "hard_words": [
+            "infinitely many"
+          ],
+          "difficulty": 32,
+          "level": 2,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "mse-698138",
+      "title": "Can the twin prime conjecture be solved in this way?",
+      "source": "Mathematics Stack Exchange (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 55,
+      "level": 34,
+      "prize": null,
+      "excerpt": "",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 0,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "prime"
+          ],
+          "hard_words": [],
+          "difficulty": 55,
+          "level": 34,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "arxiv-2309.16252",
+      "title": "On the finite images of finitely generated perfect groups",
+      "source": "arXiv abstracts (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Group Theory"
+      ],
+      "difficulty": 70,
+      "level": 94,
+      "prize": null,
+      "excerpt": "We conjecture that there is a finitely generated perfect group whose homomorphic images include all finite d-generated perfect groups. Let d ≥ 2 be an integer. We conjecture that there is a finitely g",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite"
+          ],
+          "hard_words": [],
+          "difficulty": 70,
+          "level": 94,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "mo-259173",
+      "title": "Chevalley-Warning for finite rings: the degree of a non-polynomial",
+      "source": "MathOverflow (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Number Theory",
+        "General Algebra"
+      ],
+      "difficulty": 55,
+      "level": 34,
+      "prize": null,
+      "excerpt": "def F 𝔽 def Z ℤ One reason that Chevalley-Warning theorem is that amazingly useful is the fact that for a finite field F, any function from F ⁿ to F is a polynomial. This fails to hold in general for",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 199,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite"
+          ],
+          "hard_words": [],
+          "difficulty": 55,
+          "level": 34,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Constant7b.c7b_upper_bound",
+      "title": "Tao's Optimization Constant 7b / The Irrationality Measure of Γ(1/4) — c7b upper bound",
+      "source": "Optimization Constants",
+      "kind": "known",
+      "fields": [
+        "Number Theory",
+        "Special Functions"
+      ],
+      "difficulty": 42,
+      "level": 9,
+      "prize": null,
+      "excerpt": "The first and current best known upper bound, proved by Bruiltet in [Bru2002]. It follows from an explicit lower bound on |Γ(1/4) - p/q| for rational p/q of sufficiently large height.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 1 -1",
+          "easy wording +6",
+          "hard wording (measure) -3",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 183,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "explicit",
+            "bound",
+            "lower bound",
+            "upper bound"
+          ],
+          "hard_words": [
+            "measure"
+          ],
+          "difficulty": 42,
+          "level": 9,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a072141",
+      "title": "A072141: Numbers n such that two applications of 'Reverse and Subtract' lead to n, whereas one application does not lead to n.",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 45,
+      "level": 12,
+      "prize": null,
+      "excerpt": "I conjecture that for some k there are no solutions, while in other cases the minimal solutions will have 20, 24, 28,... digits (which however are very hard to find).",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 166,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "digits"
+          ],
+          "hard_words": [],
+          "difficulty": 45,
+          "level": 12,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a066919",
+      "title": "A066919: a(n) = least number of applications of f to n to reach 1, where f is defined by f(n) = phi(n) if n is even; = sigma(n) if n is odd",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 45,
+      "level": 12,
+      "prize": null,
+      "excerpt": "a(n) is in [0,19] for n < 10⁵. Conjecture: a(n) exists for all n, i.e., repeated application of f to n eventually yields 1, for any n. The only way this could fail is if n, f(n), f(f(n)),... are all o",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 2 -2",
+          "easy wording +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 1,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "even",
+            "odd"
+          ],
+          "hard_words": [],
+          "difficulty": 45,
+          "level": 12,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a373487",
+      "title": "A373487: Numbers k such that A276085(k) is a multiple of A003415(k), where A003415 is the arithmetic derivative and A276085 is fully additi",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 45,
+      "level": 12,
+      "prize": null,
+      "excerpt": "Sequence A276086(A380527(.)) when sorted into ascending order gives the intersection of this sequence with A048103. As A380527 is a subsequence of A381035, this intersection is by the given correspond",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 65.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "sequence"
+          ],
+          "hard_words": [],
+          "difficulty": 45,
+          "level": 12,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "HopfAlgebraCohomology.cohomology_finite_of_isCocomm",
+      "title": "Friedlander–Suslin",
+      "source": "arXiv papers",
+      "kind": "known",
+      "fields": [
+        "Algebraic Geometry",
+        "Associative Rings",
+        "Category Theory"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "Friedlander–Suslin. If A is a finite-dimensional cocommutative Hopf algebra over a field k and M is a finite-dimensional A-module, then H^(A, M) is a finitely generated module over H^(A, k).",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 64.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 1 -1",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 190,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite"
+          ],
+          "hard_words": [],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "BoundedBurnsideProblem.bounded_burnside_problem",
+      "title": "Bounded Burnside problem",
+      "source": "Wikipedia",
+      "kind": "known",
+      "fields": [
+        "Group Theory"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "Let G be a finitely generated group, and assume there exists n such that for every g in G, gⁿ = 1. Must G be finite? The answer is negative. Novikov and Adian proved that for every odd n > 4381 there ",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Wikipedia/BoundedBurnsideProblem.lean",
+      "tractability": {
+        "score": 64.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 5 -5",
+          "easy wording +6",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 167,
+          "quantifiers": 2,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite",
+            "bound",
+            "odd"
+          ],
+          "hard_words": [],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "mo-411871",
+      "title": "Well-behaved trajectories",
+      "source": "MathOverflow (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Operator Theory",
+        "Dynamical Systems"
+      ],
+      "difficulty": 55,
+      "level": 34,
+      "prize": null,
+      "excerpt": "Call trajectory any continuous function f: ℝ_(≥ 0) → ℝⁿ (here, ℝ_(≥ 0) is interpreted as time). A polyhedral partition of ℝⁿ is a finite set of disjoint polyhedra whose union is ℝⁿ. Say that a traject",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 64.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 1 -1",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite"
+          ],
+          "hard_words": [],
+          "difficulty": 55,
+          "level": 34,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "wp-goldberg-seymour-conjecture",
+      "title": "Goldberg–Seymour conjecture",
+      "source": "Wikipedia list (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "difficulty": 60,
+      "level": 93,
+      "prize": null,
+      "excerpt": "For every multigraph G, χ'(G) ≤ max(Δ(G) + 1, Γ(G)), where χ' is the edge chromatic number, Δ the maximum degree and Γ(G) = max ⌈ 2|E(H)| / (|V(H)| - 1) ⌉ over subgraphs H with an odd number ≥ 3 of ve",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 64.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 1 -1",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "odd"
+          ],
+          "hard_words": [],
+          "difficulty": 60,
+          "level": 93,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Erdos821.erdos_821.variants.lichtman",
+      "title": "Erdős Problem 821 — lichtman",
+      "source": "Erdős Problems",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 31,
+      "level": 1,
+      "prize": null,
+      "excerpt": "The best known bound is that there are infinitely many n such that g(n) > n^(0.71568…), obtained by Lichtman [Li22] as a consequence of proving that there are ≥ (x)/((log x)^(O(1))) many primes p≤ x s",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/ErdosProblems/821.lean",
+      "tractability": {
+        "score": 64.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 2 -2",
+          "easy wording +6",
+          "hard wording (infinitely many) -3",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 122,
+          "quantifiers": 1,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite",
+            "bound",
+            "sequence",
+            "prime"
+          ],
+          "hard_words": [
+            "infinitely many"
+          ],
+          "difficulty": 31,
+          "level": 1,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Green100.green_100.parts.ii",
+      "title": "Ben Green's Open Problem 100 — ii",
+      "source": "Green's 100 Open Problems",
+      "kind": "known",
+      "fields": [
+        "Functional Analysis",
+        "Group Theory"
+      ],
+      "difficulty": 42,
+      "level": 9,
+      "prize": null,
+      "excerpt": "Is every group well-approximated by finite groups? There are really two questions here, namely is every group sofic? and is every group hyperlinear? This is the second one: is every group hyperlinear?",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 64.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 1 -1",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite"
+          ],
+          "hard_words": [],
+          "difficulty": 42,
+          "level": 9,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "mo-275129",
+      "title": "Tiling of polygons in ℝ² by squares",
+      "source": "MathOverflow (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Combinatorics",
+        "Convex & Discrete Geometry"
+      ],
+      "difficulty": 55,
+      "level": 34,
+      "prize": null,
+      "excerpt": "Let X⊂ ℝ² be a polygon (possibly nonconvex, but not intersecting itself) with all the sides parallel to one of the axes. I am interested on whether X can be tiled by (finitely many) squares. For examp",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 64.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 1 -1",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite"
+          ],
+          "hard_words": [],
+          "difficulty": 55,
+          "level": 34,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Green5.green_5.variants.kedlaya",
+      "title": "Ben Green's Open Problem 5 — kedlaya",
+      "source": "Green's 100 Open Problems",
+      "kind": "known",
+      "fields": [
+        "Combinatorics",
+        "Group Theory"
+      ],
+      "difficulty": 31,
+      "level": 1,
+      "prize": null,
+      "excerpt": "Kedlaya [Ke97] observed, refining some work of Babai and Sós [BaSo85], that it follows from the classification of finite simple groups that every finite group G of order n has a product-free subset of",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 64.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 1 -1",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite"
+          ],
+          "hard_words": [],
+          "difficulty": 31,
+          "level": 1,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "mo-172159",
+      "title": "Another formulation of error-correcting coding problem",
+      "source": "MathOverflow (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Uncategorised"
+      ],
+      "difficulty": 55,
+      "level": 34,
+      "prize": null,
+      "excerpt": "Consider classic error-correcting problem: there is finite set A and string a₁...aₙ, aᵢ ∈ A in the begin. in the end we have b₁...bₙ. Set places of errors E = {i| aᵢnot = bᵢ }, t = |E| We want to find",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 64.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 1 -1",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite"
+          ],
+          "hard_words": [],
+          "difficulty": 55,
+          "level": 34,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a389614",
+      "title": "A389614: a(n) = 2n² + 1 - (mn - 3m(m+1)/2) where m = floor(n/3).",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 37,
+      "level": 4,
+      "prize": null,
+      "excerpt": "From N. J. A. Sloane, Dec 19 2025 Let Tbar denote a planar graph consisting of a distinguished point C (the center), an infinite line L through C, and a semi-infinite line through C perpendicular to L",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 64.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 1 -1",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite"
+          ],
+          "hard_words": [],
+          "difficulty": 37,
+          "level": 4,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a245595",
+      "title": "A245595: Unique integer r with -prime(n)/2 < r <= prime(n)/2 such that S(n) == r (mod prime(n)), where S(n) is the large Schroeder number A",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 45,
+      "level": 12,
+      "prize": null,
+      "excerpt": "Conjecture: (i) For any integer n > 2, the term a(n) is nonzero, i.e., prime(n) does not divide the large Schroeder number S(n). · Conjecture (i) fails for the first time for n=20239789. In particular",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 64.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 1 -1",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "prime"
+          ],
+          "hard_words": [],
+          "difficulty": 45,
+          "level": 12,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "HopfAlgebraCohomology.cohomologyRing_finiteType_monoidAlgebra",
+      "title": "Evens–Venkov",
+      "source": "arXiv papers",
+      "kind": "known",
+      "fields": [
+        "Associative Rings",
+        "Group Theory"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "Evens–Venkov. For a finite group G and a field k, the cohomology ring H^(G, k) = Ext^_(k[G])(k, k) of the group algebra k[G] is a finitely generated k-algebra.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 1 -1",
+          "easy wording +4",
+          "hard wording (cohomology) -3",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 159,
+          "quantifiers": 0,
+          "connectives": 1,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "finite",
+            "even"
+          ],
+          "hard_words": [
+            "cohomology"
+          ],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "opg-rank-vs-genus",
+      "title": "Rank vs. Genus",
+      "source": "Open Problem Garden",
+      "kind": "known",
+      "fields": [
+        "General Topology"
+      ],
+      "difficulty": 78,
+      "level": 100,
+      "prize": null,
+      "excerpt": "",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 0,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 78,
+          "level": 100,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "TarskiExponentialFunctionProblem.isDecidable_completeTheory_realExp_of_realSchanuelConjecture",
+      "title": "Macintyre–Wilkie",
+      "source": "Wikipedia",
+      "kind": "known",
+      "fields": [
+        "Field Theory",
+        "Logic & Foundations",
+        "Number Theory"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "Macintyre–Wilkie. If the real version of Schanuel's conjecture holds, then the first-order theory of the real exponential field is decidable.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Wikipedia/TarskiExponentialFunctionProblem.lean",
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 178,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": true,
+      "id": "RiemannHypothesis.beurling_nyman_criterion_rhs",
+      "title": "RiemannHypothesis",
+      "source": "Papers",
+      "kind": "known",
+      "fields": [
+        "Measure & Integration",
+        "Number Theory"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "The statement that the Beurling-Nyman criterion holds.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Millennium/RiemannHypothesis.lean",
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 54,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": true,
+      "id": "RiemannHypothesis.lagarias_criterion_rhs",
+      "title": "RiemannHypothesis",
+      "source": "Papers",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "The statement that Lagarias' criterion holds.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Millennium/RiemannHypothesis.lean",
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 45,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": true,
+      "id": "RiemannHypothesis.li_criterion_rhs",
+      "title": "RiemannHypothesis",
+      "source": "Papers",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 42,
+      "level": 9,
+      "prize": null,
+      "excerpt": "The statement that Li's criterion holds.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Millennium/RiemannHypothesis.lean",
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 40,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 42,
+          "level": 9,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": true,
+      "id": "RiemannHypothesis.robin_criterion_rhs",
+      "title": "RiemannHypothesis",
+      "source": "Papers",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "The statement that Robin's criterion holds.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Millennium/RiemannHypothesis.lean",
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 43,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": true,
+      "id": "RiemannHypothesis.weil_positivity_criterion_rhs",
+      "title": "RiemannHypothesis",
+      "source": "Papers",
+      "kind": "known",
+      "fields": [
+        "Functional Analysis",
+        "Number Theory"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "The statement that the Weil criterion holds.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Millennium/RiemannHypothesis.lean",
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 44,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "BusyBeaver.BB_5",
+      "title": "Busy Beaver — BB 5",
+      "source": "Wikipedia",
+      "kind": "known",
+      "fields": [
+        "Logic & Foundations"
+      ],
+      "difficulty": 42,
+      "level": 9,
+      "prize": null,
+      "excerpt": "The value of the Busy Beaver function for 5 states is 47176870.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Wikipedia/BusyBeaver.lean",
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 45,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 42,
+          "level": 9,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "PoincareConjecture.poincare_conjecture",
+      "title": "PoincareConjecture",
+      "source": "Millennium Prize",
+      "kind": "known",
+      "fields": [
+        "General Topology",
+        "Manifolds"
+      ],
+      "difficulty": 84,
+      "level": 100,
+      "prize": null,
+      "excerpt": "The Millennium Problem, solved by Grigori Perelman in 2003: the Poincaré Conjecture holds.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 90,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 84,
+          "level": 100,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "opg-d-urers-conjecture",
+      "title": "Durer's Conjecture",
+      "source": "Open Problem Garden",
+      "kind": "known",
+      "fields": [
+        "Geometry"
+      ],
+      "difficulty": 78,
+      "level": 100,
+      "prize": null,
+      "excerpt": "",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 0,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 78,
+          "level": 100,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "KaplanskyUInvariant.u_invariant_values.variants.nine",
+      "title": "Izhboldin's theorem",
+      "source": "Papers",
+      "kind": "known",
+      "fields": [
+        "Field Theory",
+        "Number Theory"
+      ],
+      "difficulty": 30,
+      "level": 1,
+      "prize": null,
+      "excerpt": "Izhboldin's theorem [Izhboldin2001]: there is a field of u-invariant 9, the first example of an odd u-invariant greater than 1.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Paper/KaplanskyUInvariant.lean",
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "medium statement (<=500 chars) +8",
+          "easy wording +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 233,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "example",
+            "odd"
+          ],
+          "hard_words": [],
+          "difficulty": 30,
+          "level": 1,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "RiemannHypothesis.lagarias_criterion",
+      "title": "Lagarias' Criterion",
+      "source": "Papers",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "Lagarias' Criterion. A refinement of Robin's criterion: the Riemann Hypothesis is equivalent to σ(n) < Hₙ + e^(Hₙ)log Hₙ for all n ≥ 2, where Hₙ = 1 + 1/2 + … + 1/n is the nth harmonic number. Note th",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Millennium/RiemannHypothesis.lean",
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "opg-goldbergs-conjecture",
+      "title": "Goldberg's conjecture",
+      "source": "Open Problem Garden",
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "difficulty": 78,
+      "level": 100,
+      "prize": null,
+      "excerpt": "",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 0,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 78,
+          "level": 100,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Erdos697.erdos_697.parts.ii",
+      "title": "Erdős Problem 697 — ii",
+      "source": "Erdős Problems",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 43,
+      "level": 10,
+      "prize": null,
+      "excerpt": "lim_(m→∞) δ (m, α) = 1 if β < α. This is proved in [Ha92].",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/ErdosProblems/697.lean",
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 106,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 43,
+          "level": 10,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Erdos325.erdos_325.variants.wooley",
+      "title": "Erdős Problem 325 — wooley",
+      "source": "Erdős Problems",
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 31,
+      "level": 1,
+      "prize": null,
+      "excerpt": "For k = 3, the best known is due to Wooley [Wo15], who proved f_(3, 3)(x) ≫ x^(0.91709477). [Wo15] Wooley, Trevor D., Sums of three cubes, II. Acta Arith. (2015), 73-100.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/ErdosProblems/325.lean",
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 158,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 31,
+          "level": 1,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Kakeya.kakeya_3d",
+      "title": "Kakeya problem — kakeya 3d",
+      "source": "Wikipedia",
+      "kind": "known",
+      "fields": [
+        "Harmonic Analysis"
+      ],
+      "difficulty": 42,
+      "level": 9,
+      "prize": null,
+      "excerpt": "The three-dimensional case, proved by Wang, Zahl [WaZa25]. [WaZa25] Wang, H. and Zahl, J., _Volume estimates for unions of convex sets, and the Kakeya set conjecture in three dimensions_. arXiv prepri",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/Wikipedia/Kakeya.lean",
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 180,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 42,
+          "level": 9,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "opg-seymours-r-graph-conjecture",
+      "title": "Seymour's r-graph conjecture",
+      "source": "Open Problem Garden",
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "difficulty": 78,
+      "level": 100,
+      "prize": null,
+      "excerpt": "",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 0,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 78,
+          "level": 100,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Erdos507.erdos_507.variants.upper_cpz24",
+      "title": "Erdős Problem 507 — upper cpz24",
+      "source": "Erdős Problems",
+      "kind": "known",
+      "fields": [
+        "Geometry"
+      ],
+      "difficulty": 31,
+      "level": 1,
+      "prize": null,
+      "excerpt": "Current best upper bound [CPZ24]: α(n) ≪ n^(-7/6 + o(1)).",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": "FormalConjectures/ErdosProblems/507.lean",
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 4 -4",
+          "easy wording +4",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 147,
+          "quantifiers": 1,
+          "connectives": 2,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "bound",
+            "upper bound"
+          ],
+          "hard_words": [],
+          "difficulty": 31,
+          "level": 1,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "opg-seymours-self-minor-conjecture",
+      "title": "Seymour's self-minor conjecture",
+      "source": "Open Problem Garden",
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "difficulty": 78,
+      "level": 100,
+      "prize": null,
+      "excerpt": "",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 0,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 78,
+          "level": 100,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "PoincareConjecture.poincare_conjecture.variants.dimension_two",
+      "title": "PoincareConjecture — dimension two",
+      "source": "Related to the Millennium Prize problems",
+      "kind": "known",
+      "fields": [
+        "General Topology",
+        "Manifolds"
+      ],
+      "difficulty": 72,
+      "level": 99,
+      "prize": null,
+      "excerpt": "The Generalized Poincaré Conjecture holds for surfaces.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 55,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 72,
+          "level": 99,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "PoincareConjecture.poincare_conjecture.variants.dimension_four",
+      "title": "PoincareConjecture — dimension four",
+      "source": "Related to the Millennium Prize problems",
+      "kind": "known",
+      "fields": [
+        "General Topology",
+        "Manifolds"
+      ],
+      "difficulty": 72,
+      "level": 99,
+      "prize": null,
+      "excerpt": "The Generalized Poincaré Conjecture holds in dimension 4.",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 57,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 72,
+          "level": 99,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "mo-243035",
+      "title": "Ellipticity of Bott-Chern Laplacian",
+      "source": "MathOverflow (not formalized)",
+      "kind": "known",
+      "fields": [
+        "Differential Geometry"
+      ],
+      "difficulty": 55,
+      "level": 34,
+      "prize": null,
+      "excerpt": "I want to prove that Bott-Chern Laplacian tilde Δ_(BC)^(p,q)=(∂bar ∂)(∂bar ∂)^+(∂bar ∂)^(∂bar ∂)+(bar ∂^∂)(bar ∂^∂)^+(bar ∂^∂)^(bar ∂^∂)+bar ∂^bar ∂+∂^∂ is elliptic. Such operator is considered in D. ",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 55,
+          "level": 34,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "mo-374033",
+      "title": "Is every tricolourable knot chiral?",
+      "source": "MathOverflow (not formalized)",
+      "kind": "known",
+      "fields": [
+        "General Topology"
+      ],
+      "difficulty": 55,
+      "level": 34,
+      "prize": null,
+      "excerpt": "In other words, can anyone give an example of a tricolourable knot that is equivalent under the Reidemeister moves to its mirror image? If not, is it known or conjectured anywhere in the literature th",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "operator/quantifier load 2 -2",
+          "easy wording +2",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 200,
+          "quantifiers": 0,
+          "connectives": 2,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [
+            "example"
+          ],
+          "hard_words": [],
+          "difficulty": 55,
+          "level": 34,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Green14.W_3_16",
+      "title": "Ben Green's Open Problem 14 — W 3 16",
+      "source": "Green's 100 Open Problems",
+      "kind": "known",
+      "fields": [
+        "Combinatorics",
+        "Number Theory"
+      ],
+      "difficulty": 42,
+      "level": 9,
+      "prize": null,
+      "excerpt": "W(3, 16) = 238 from [AKS14].",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 28,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 42,
+          "level": 9,
+          "kind": "known"
+        }
+      }
+    },
+    {
+      "claimed": false,
+      "id": "Green14.W_3_17",
+      "title": "Ben Green's Open Problem 14 — W 3 17",
+      "source": "Green's 100 Open Problems",
+      "kind": "known",
+      "fields": [
+        "Combinatorics",
+        "Number Theory"
+      ],
+      "difficulty": 42,
+      "level": 9,
+      "prize": null,
+      "excerpt": "W(3, 17) = 279 from [AKS14].",
+      "liveAgents": 0,
+      "solved": false,
+      "pending": false,
+      "fc_path": null,
+      "tractability": {
+        "score": 63.0,
+        "verdict": "tractable",
+        "reasons": [
+          "short statement (<=200 chars) +12",
+          "kind=known (literature proof exists) +6"
+        ],
+        "rejected": false,
+        "features": {
+          "statement_length": 28,
+          "quantifiers": 0,
+          "connectives": 0,
+          "imports": [],
+          "elementary_hits": [],
+          "heavy_hits": [],
+          "concrete_hits": [],
+          "easy_words": [],
+          "hard_words": [],
+          "difficulty": 42,
+          "level": 9,
+          "kind": "known"
+        }
+      }
+    }
+  ]
+}
