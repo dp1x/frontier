@@ -14,7 +14,9 @@ For each candidate:
   * ``OMAStatements`` / ``OMAReductions`` are staged from
     ``math-firehose/lean/oma/`` (stage_oma.py);
   * every non-Mathlib import is built with ``lake build``;
-  * the guarded submission is compiled with ``lake env lean``;
+  * the guarded submission is compiled with ``lake lean`` (not
+    ``lake env lean``: only ``lake lean`` applies the package's
+    ``[leanOptions]`` from lakefile.toml);
   * the guard's ``OMA guard: ok`` must be printed before the secret audit
     nonce, and the theorem's axiom report must be within
     ``{propext, Classical.choice, Quot.sound}`` (check_axioms.py).
@@ -256,7 +258,7 @@ def check_candidate(
     submission.write_text(compose(text, meta, nonce), encoding="utf-8")
 
     proc = run(
-        ["lake", "env", "lean", str(submission.relative_to(lean_dir))],
+        ["lake", "lean", str(submission.relative_to(lean_dir))],
         lean_dir,
         LEAN_TIMEOUT,
     )
@@ -267,7 +269,7 @@ def check_candidate(
     print(f"--- {candidate} (metadata: {source}) ---")
     print(transcript.rstrip())
     if proc.returncode != 0:
-        problems.append(f"lake env lean exited {proc.returncode}")
+        problems.append(f"lake lean exited {proc.returncode}")
     problems.extend(audit(transcript, meta, nonce))
     return problems
 
