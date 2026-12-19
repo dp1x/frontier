@@ -5,7 +5,7 @@ defaultTargets = ["MathFirehose"]
 # Pinned to the Left-to-Solve upstream commit (data/catalog.json meta in
 # lefttosolve2/open-math-agents; also returned by /api/problems upstream).
 [[require]]
-name = "formal-conjectures"
+name = "formal_conjectures"
 git = "https://github.com/google-deepmind/formal-conjectures"
 rev = "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
 
