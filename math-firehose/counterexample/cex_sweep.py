@@ -20,6 +20,11 @@ Targets
     EFLConfig whose union graph is not n-colourable. This is harness
     validation -- a witness would contradict a published theorem, so the
     expected outcome is no witness. Uses PySAT for the colouring check.
+``ramsey-c9`` / ``ramsey-c10``
+    Erdos #556 (Bondy-Erdos) probes for the 3-colour Ramsey number of
+    C_9 / C_10 via the lazy CEGAR encoding in ``ramsey_c9``. A SAT answer
+    is a colouring of K_n with no monochromatic C_L (re-validated before
+    it is written); UNSAT proves ``R(C_L; 3) <= n``. Needs ``--n``.
 
 Every reported witness is re-verified with the pure-Python predicate
 (``counterexample.predicates``) before it is written.
@@ -409,6 +414,14 @@ TARGETS = {
         "requires": ("pysat",),
         "description": "Erdos #19 EFL colouring harness validation",
     },
+    "ramsey-c9": {
+        "requires": ("pysat",),
+        "description": "Erdos #556 R(C_9; 3) probe at K_n (lazy CEGAR)",
+    },
+    "ramsey-c10": {
+        "requires": ("pysat",),
+        "description": "Erdos #556 R(C_10; 3) probe at K_n (lazy CEGAR)",
+    },
 }
 
 
@@ -458,6 +471,26 @@ def run_target(target: str, shard: int, shards: int, *, n=None,
             _persist_witness(result, witness_dir, seed, shard)
         return result
 
+    if target in ("ramsey-c9", "ramsey-c10"):
+        if not has_pysat():
+            return {"target": target, "shard": shard, "status": "unsupported",
+                    "error": "python-sat not installed"}
+        if n is None:
+            raise ValueError(f"{target} needs --n")
+        # Local import: only this target needs the Ramsey encoder.
+        from counterexample import ramsey_c9
+        cycle_length = 9 if target == "ramsey-c9" else 10
+        result = ramsey_c9.solve(
+            n=n, cycle_length=cycle_length, solver_name="cadical195",
+            time_limit_s=time_limit_s, symmetry=True, log=log)
+        result["target"] = target
+        result["shard"] = shard
+        result["shards"] = shards
+        # SAT is only persisted after an independent re-validation.
+        if result.get("status") == "sat":
+            _persist_witness(result, witness_dir, seed, shard)
+        return result
+
     raise ValueError(target)  # pragma: no cover - TARGETS guards this
 
 
@@ -477,6 +510,25 @@ def _persist_witness(result: dict, witness_dir, seed, shard) -> None:
                          witness=predicate.to_jsonable(instance), seed=seed,
                          elapsed_s=0.0, workers=1, exhausted_space=False),
             witness_dir, predicate=predicate)
+    elif result.get("target") in ("ramsey-c9", "ramsey-c10"):
+        # Independent re-validation: never write a colouring the pure
+        # checker does not confirm (the SAT summary alone is not trusted).
+        from counterexample import ramsey_c9
+        coloring = [tuple(entry) for entry in result["coloring"]]
+        ok, reason, _cycle = ramsey_c9.validate_witness(
+            result["n"], coloring, colors=result.get("colors", 3),
+            cycle_length=result["cycle_length"])
+        if not ok:
+            raise ValueError(
+                f"refusing to persist an invalid Ramsey witness: {reason}")
+        canonical = ramsey_c9.normalize_coloring(coloring)
+        payload = dict(result)
+        payload["coloring"] = [[i, j, c] for (i, j, c) in canonical]
+        payload["witness_validated"] = True
+        out = Path(witness_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / f"{result['target']}-shard{shard}.json").write_text(
+            json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     else:
         out = Path(witness_dir)
         out.mkdir(parents=True, exist_ok=True)

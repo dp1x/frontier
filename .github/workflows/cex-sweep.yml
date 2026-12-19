@@ -77,6 +77,17 @@ jobs:
           # EFL harness validation (2 runners).
           - {target: efl, shard: 0, shards: 2, n: 0}
           - {target: efl, shard: 1, shards: 2, n: 0}
+          # Erdos #556 Ramsey probes (PySAT CaDiCaL195, lazy CEGAR): one
+          # runner per (cycle length, n). K32 is SAT (the odd lower bound
+          # 4n-3 forces a colouring); K33 UNSAT would prove R(C_9;3) <= 33.
+          # For C_10 the transition is around 2n = 20: UNSAT at K20 would
+          # prove R(C_10;3) <= 20, SAT keeps the value open and K21 decides
+          # R <= 21. K22 is deliberately deferred (only meaningful if both
+          # K20 and K21 are SAT, and it is much harder).
+          - {target: ramsey-c9, shard: 0, shards: 1, n: 32}
+          - {target: ramsey-c9, shard: 0, shards: 1, n: 33}
+          - {target: ramsey-c10, shard: 0, shards: 1, n: 20}
+          - {target: ramsey-c10, shard: 0, shards: 1, n: 21}
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python
@@ -105,26 +116,6 @@ jobs:
           make -C /tmp/plantri58 plantri
           sudo cp /tmp/plantri58/plantri /usr/local/bin/plantri
           plantri 2>&1 | head -2 || true
-          # Compiled uint64 bitmask checker for Erdos #64.
-          g++ -O3 -march=native -std=c++17 -o cex-fast \
-            math-firehose/counterexample/cex_fast.cpp
-          ./cex-fast --n 4 </dev/null
-      - name: Cross-check C++ checker against the Python predicate (n=8)
-        if: matrix.target == 'erdos64-fast' && matrix.shard == 0
-        shell: bash
-        run: |
-          set -euo pipefail
-          GENG=$(command -v geng || command -v nauty-geng || true)
-          if [ -z "$GENG" ]; then
-            echo "nauty geng not found (looked for geng and nauty-geng)"
-            exit 1
-          fi
-          "$GENG" -q -c 8 > /tmp/g8.graph6
-          ./cex-fast --n 8 --check < /tmp/g8.graph6 > /tmp/fast8.txt
-          python math-firehose/counterexample/bench_fast.py \
-            --graphs /tmp/g8.graph6 --n 8 > /tmp/expected8.txt
-          python math-firehose/counterexample/bench_fast.py \
-            --compare /tmp/fast8.txt /tmp/expected8.txt
       - name: Sweep shard ${{ matrix.target }} #${{ matrix.shard }}/${{ matrix.shards }}
         shell: bash
         env:
@@ -138,31 +129,6 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p cex-witnesses cex-logs
-          if [ "$TARGET" = "erdos64-fast" ]; then
-            set -o pipefail
-            GENG=$(command -v geng || command -v nauty-geng || true)
-            if [ -z "$GENG" ]; then
-              echo "nauty geng not found (looked for geng and nauty-geng)"
-              exit 1
-            fi
-            set +e
-            timeout "$TIME_LIMIT" "$GENG" -q -c -f -d3 "$N" "$SHARD/$SHARDS" \
-              | timeout "$TIME_LIMIT" ./cex-fast --n "$N" \
-              | tee "cex-logs/summary-$TARGET-s$SHARD.json"
-            st=("${PIPESTATUS[@]}")
-            set -e
-            if [ "${st[0]}" -eq 124 ] || [ "${st[1]}" -eq 124 ]; then
-              echo "timeout after ${TIME_LIMIT}s" \
-                | tee -a "cex-logs/summary-$TARGET-s$SHARD.json"
-            elif [ "${st[1]}" -ne 0 ]; then
-              echo "cex-fast failed (${st[1]})"
-              exit "${st[1]}"
-            elif [ "${st[0]}" -ne 0 ]; then
-              echo "geng failed (${st[0]})"
-              exit "${st[0]}"
-            fi
-            exit 0
-          fi
           args=(--target "$TARGET" --shard "$SHARD" --shards "$SHARDS"
                 --time-limit "$TIME_LIMIT" --witness-dir cex-witnesses
                 --out "cex-logs/summary-$TARGET-s$SHARD.json")
@@ -205,12 +171,28 @@ jobs:
           set -euo pipefail
           g++ -O3 -march=native -std=c++17 -o cex-fast \
             math-firehose/counterexample/cex_fast.cpp
+      - name: Cross-check C++ checker against the Python predicate (n=8)
+        shell: bash
+        run: |
+          set -euo pipefail
+          GENG=$(command -v geng || command -v nauty-geng)
+          "$GENG" -q -c 8 > /tmp/g8.graph6
+          ./cex-fast --n 8 --check < /tmp/g8.graph6 > /tmp/fast8.txt
+          python math-firehose/counterexample/bench_fast.py \
+            --graphs /tmp/g8.graph6 --n 8 > /tmp/expected8.txt
+          python math-firehose/counterexample/bench_fast.py \
+            --compare /tmp/fast8.txt /tmp/expected8.txt
       - name: Calibrate geng -c -f -d3 16 -> cex_fast (30 s window)
         shell: bash
         run: |
           set -uo pipefail
           mkdir -p cex-logs
-          GENG=$(command -v geng || command -v nauty-geng)
+          GENG=$(command -v geng || command -v nauty-geng || true)
+          if [ -z "$GENG" ]; then
+            echo "nauty geng not found (looked for geng and nauty-geng)"
+            exit 1
+          fi
+          lscpu | tee cex-logs/lscpu.txt | head -8
           start=$(date +%s%N)
           timeout 30 "$GENG" -q -c -f -d3 16 | ./cex-fast --n 16 \
             | tee cex-logs/calib16.json
@@ -218,15 +200,23 @@ jobs:
           end=$(date +%s%N)
           echo "wall_ms=$(( (end-start)/1000000 ))" | tee -a cex-logs/calib16.json
           echo "geng_exit=${st[0]} (124 = 30 s window elapsed, expected)"
+          if [ "${st[0]}" -ne 0 ] && [ "${st[0]}" -ne 124 ]; then
+            echo "geng failed (${st[0]})"
+            exit "${st[0]}"
+          fi
           if [ "${st[1]}" -ne 0 ]; then
             echo "cex-fast failed (${st[1]})"
             exit "${st[1]}"
           fi
-      - name: Python predicate baseline on a bounded geng sample
+      - name: Same-workload baselines on a bounded geng sample (n=10)
         shell: bash
         run: |
           set -uo pipefail
-          GENG=$(command -v geng || command -v nauty-geng)
+          GENG=$(command -v geng || command -v nauty-geng || true)
+          if [ -z "$GENG" ]; then
+            echo "nauty geng not found (looked for geng and nauty-geng)"
+            exit 1
+          fi
           "$GENG" -q -c -f -d3 10 | head -n 2000 > cex-logs/g10-sample.g6
           count=$(wc -l < cex-logs/g10-sample.g6)
           start=$(date +%s%N)
@@ -240,6 +230,8 @@ jobs:
           rate = count / (ms / 1000) if ms else 0.0
           print(f"python_predicate: graphs={count} wall_ms={ms} graphs_per_s={rate:.1f}")
           PY
+          # Fair pair: the compiled checker on exactly the same graph file.
+          ./cex-fast --n 10 < cex-logs/g10-sample.g6 | tee cex-logs/fast10.json
       - name: Upload calibration
         if: always()
         uses: actions/upload-artifact@v4

@@ -1,0 +1,960 @@
+{
+  "generated_from": {
+    "frontier": "https://wiki.lefttosolve.com/api/frontier/<id>",
+    "parents": "R:\\firehose\\dedup-known-all.json",
+    "solved": "R:/firehose/api-cache/solved.json",
+    "open_prs": "R:/firehose/api-cache/oma-open-prs.json"
+  },
+  "parents_queried": 270,
+  "parents_failed": 0,
+  "leaves_total": 344,
+  "ranking": "keyword score (elementary Lean tokens up, analytic framing down); not a probability",
+  "leaves": [
+    {
+      "node": "mse-4781908",
+      "parent": "mse-4781908",
+      "statement": "∀ (V : Type) [DecidableEq V] (G : SimpleGraph V) (k : ℕ), (∃ S : Finset V, dominates G S ∧ S.card ≤ k) ↔ (∃ A B : Finset (V × Bool), dominates (doubled G) A ∧ dominates (doubled G) B ∧ A.card + B.card + (A ∩ B).card ≤ 2*k)",
+      "file": "statements/mse-4781908.lean",
+      "name": "OMA.S_mse_4781908.main",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 15.0,
+      "reasons": [
+        "+3 Finset",
+        "+3 SimpleGraph",
+        "+2 Bool",
+        "+2 Decidable",
+        "+2 medium (<=400)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": false
+    },
+    {
+      "node": "opg-what-is-the-largest-graph-of-positive-curvature.R1.H2",
+      "parent": "opg-what-is-the-largest-graph-of-positive-curvature",
+      "statement": "∀ (n : ℕ) (G : SimpleGraph (Fin n)), IsPCC G → n ≤ 208",
+      "file": "reductions/opg-what-is-the-largest-graph-of-positive-curvature.R1.lean",
+      "name": "OMA.R_opg_what_is_the_largest_graph_of_positive_curvature_R1.H2",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 SimpleGraph",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "RamseyNumbers.ramsey_number_three_eight.R2.H3",
+      "parent": "RamseyNumbers.ramsey_number_three_eight",
+      "statement": "∃ G : SimpleGraph (Fin 27), G.CliqueFree 3 ∧ (Gᶜ).CliqueFree 8",
+      "file": "reductions/RamseyNumbers.ramsey_number_three_eight.R2.lean",
+      "name": "OMA.R_RamseyNumbers_ramsey_number_three_eight_R2.H3",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 SimpleGraph",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "RamseyNumbers.ramsey_number_three_eight.R2.H1",
+      "parent": "RamseyNumbers.ramsey_number_three_eight",
+      "statement": "∀ G : SimpleGraph (Fin 28), G.Colorable 3 → ¬ (Gᶜ).CliqueFree 8",
+      "file": "reductions/RamseyNumbers.ramsey_number_three_eight.R2.lean",
+      "name": "OMA.R_RamseyNumbers_ramsey_number_three_eight_R2.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 SimpleGraph",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "SkewesNumber.skewes_crossover_known_bounds.R1.H1",
+      "parent": "SkewesNumber.skewes_crossover_known_bounds",
+      "statement": "∀ n : ℕ, 2 ≤ n → n ≤ 10 ^ 19 → (Nat.primeCounting n : ℝ) < Real.logIntegral (n : ℝ)",
+      "file": "reductions/SkewesNumber.skewes_crossover_known_bounds.R1.lean",
+      "name": "OMA.R_SkewesNumber_skewes_crossover_known_bounds_R1.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Int",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "RamseyNumbers.ramsey_number_three_eight.R2.H2",
+      "parent": "RamseyNumbers.ramsey_number_three_eight",
+      "statement": "∀ G : SimpleGraph (Fin 28), ¬ G.Colorable 3 → ¬ G.CliqueFree 3 ∨ ¬ (Gᶜ).CliqueFree 8",
+      "file": "reductions/RamseyNumbers.ramsey_number_three_eight.R2.lean",
+      "name": "OMA.R_RamseyNumbers_ramsey_number_three_eight_R2.H2",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 SimpleGraph",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "RamseyNumbers.ramsey_number_six_six_upper_bound.R2.H1",
+      "parent": "RamseyNumbers.ramsey_number_six_six_upper_bound",
+      "statement": "∀ G : SimpleGraph (Fin 165), (G.Colorable 32 ∨ (Gᶜ).Colorable 32) → ¬ (G.CliqueFree 6 ∧ (Gᶜ).CliqueFree 6)",
+      "file": "reductions/RamseyNumbers.ramsey_number_six_six_upper_bound.R2.lean",
+      "name": "OMA.R_RamseyNumbers_ramsey_number_six_six_upper_bound_R2.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 SimpleGraph",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "RamseyNumbers.ramsey_number_five_five_upper_bound.R2.H1",
+      "parent": "RamseyNumbers.ramsey_number_five_five_upper_bound",
+      "statement": "∀ G : SimpleGraph (Fin 46), (G.Colorable 11 ∨ (Gᶜ).Colorable 11) → (¬ G.CliqueFree 5 ∨ ¬ (Gᶜ).CliqueFree 5)",
+      "file": "reductions/RamseyNumbers.ramsey_number_five_five_upper_bound.R2.lean",
+      "name": "OMA.R_RamseyNumbers_ramsey_number_five_five_upper_bound_R2.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 SimpleGraph",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "RamseyNumbers.ramsey_number_six_six_upper_bound.R2.H2",
+      "parent": "RamseyNumbers.ramsey_number_six_six_upper_bound",
+      "statement": "∀ G : SimpleGraph (Fin 165), ¬ G.Colorable 32 → ¬ (Gᶜ).Colorable 32 → ¬ (G.CliqueFree 6 ∧ (Gᶜ).CliqueFree 6)",
+      "file": "reductions/RamseyNumbers.ramsey_number_six_six_upper_bound.R2.lean",
+      "name": "OMA.R_RamseyNumbers_ramsey_number_six_six_upper_bound_R2.H2",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 SimpleGraph",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "RamseyNumbers.ramsey_number_five_five_upper_bound.R2.H2",
+      "parent": "RamseyNumbers.ramsey_number_five_five_upper_bound",
+      "statement": "∀ G : SimpleGraph (Fin 46), ¬ G.Colorable 11 → ¬ (Gᶜ).Colorable 11 → (¬ G.CliqueFree 5 ∨ ¬ (Gᶜ).CliqueFree 5)",
+      "file": "reductions/RamseyNumbers.ramsey_number_five_five_upper_bound.R2.lean",
+      "name": "OMA.R_RamseyNumbers_ramsey_number_five_five_upper_bound_R2.H2",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 SimpleGraph",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "SkewesNumber.skewes_crossover_known_bounds.R1.H2",
+      "parent": "SkewesNumber.skewes_crossover_known_bounds",
+      "statement": "∃ n : ℕ, 2 ≤ n ∧ (n : ℝ) < Real.exp (72795134 / 100000) ∧ Real.logIntegral (n : ℝ) < (Nat.primeCounting n : ℝ)",
+      "file": "reductions/SkewesNumber.skewes_crossover_known_bounds.R1.lean",
+      "name": "OMA.R_SkewesNumber_skewes_crossover_known_bounds_R1.H2",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Int",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "Erdos1162.erdos_1162.variants.roney_dougal_tracey_bounds.R1.H2.R1.H1",
+      "parent": "Erdos1162.erdos_1162.variants.roney_dougal_tracey_bounds",
+      "statement": "∃ γ : ℝ, 0 ≤ γ ∧ ∀ n : ℕ, 1 < n → (Nat.card {H : Subgroup (Equiv.Perm (Fin n)) // Group.IsNilpotent H} : ℝ) ≤ (2 : ℝ) ^ ((n : ℝ) ^ 2 / 16 + γ * (n : ℝ) * Real.logb 2 (n : ℝ))",
+      "file": "reductions/Erdos1162.erdos_1162.variants.roney_dougal_tracey_bounds.R1.H2.R1.lean",
+      "name": "OMA.R_Erdos1162_erdos_1162_variants_roney_dougal_tracey_bounds_R1_H2_R1.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "Erdos23.erdos_23.variants.n5.R3.H2.R1.H2.R1.H1.R1.H2",
+      "parent": "Erdos23.erdos_23.variants.n5",
+      "statement": "∀ G : SimpleGraph (Fin 25), G.CliqueFree 3 → ∀ U : Finset (Fin 25), U.card = 23 → ¬ (∃ g : Fin 25 → Fin 5, ∀ u v, u ∈ U → v ∈ U → G.Adj u v → g u + 1 = g v ∨ g v + 1 = g u) → ((∑ u ∈ U, ∑ v ∈ U, if G.Adj u v then 1 else 0 : ℕ) ≤ 174 → ∃ c : Fin 25 → Bool, (∑ u ∈ U, ∑ v ∈ U, if G.Adj u v ∧ c u = c v then 1 else 0 : ℕ) ≤ 38) ∧ ((∑ u ∈ U, ∑ v ∈ U, if G.Adj u v then 1 else 0 : ℕ) ≤ 198 → ∃ c : Fin 25 → Bool, (∑ u ∈ U, ∑ v ∈ U, if G.Adj u v ∧ c u = c v then 1 else 0 : ℕ) ≤ 40)",
+      "file": "reductions/Erdos23.erdos_23.variants.n5.R3.H2.R1.H2.R1.H1.R1.lean",
+      "name": "OMA.R_Erdos23_erdos_23_variants_n5_R3_H2_R1_H2_R1_H1_R1.H2",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 Finset",
+        "+3 SimpleGraph",
+        "+2 Bool",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed.R1.H1.R1.H2",
+      "parent": "TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed",
+      "statement": "∃ Delta0 C1 : ℕ, ∃ p : ℝ≥0∞, ∃ d : ℕ, ∀ {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj], Delta0 ≤ G.maxDegree → ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ), ∃ (B : V ⊕ G.edgeSet → Set Ω) (D : V ⊕ G.edgeSet → V ⊕ G.edgeSet → Prop), (∀ i, μ (B i) ≤ p) ∧ (∀ i, {j : V ⊕ G.edgeSet | D i j}.ncard ≤ d) ∧ (∀ i (S : Finset (V ⊕ G.edgeSet)), (∀ j ∈ S, ¬ D i j) → μ (B i ∩ ⋂ j ∈ S, (B j)ᶜ) ≤ p * μ (⋂ j ∈ S, (B j)ᶜ)) ∧ (ENNReal.ofReal (Real.exp 1)) * ((d + 1 : ℕ) : ℝ≥0∞) * p ≤ 1 ∧ (∀ ω, (∀ i, ω ∉ B i) → G.TotalColorable (G.maxDegree + C1))",
+      "file": "reductions/TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed.R1.H1.R1.lean",
+      "name": "OMA.R_TotalColoringConjecture_total_coloring_conjecture_variants_molloy_reed_R1_H1_R1.H2",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Finset",
+        "+3 SimpleGraph",
+        "+2 Fintype",
+        "+2 Decidable",
+        "+1 Set ",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2",
+      "parent": "wpc-vp-vs-vnp",
+      "statement": "∀ (K : Type) [Field K] [IsAlgClosed K] [Countable K] [CharP K 2], let u : (n : ℕ) → (Fin n → Bool) → ℕ := fun n x => let m := Nat.sqrt n (Finset.univ.filter fun y : Fin m → Bool => ∀ k : Fin n, ∀ hk : k.val < m * m, x k = true → ¬ (y ⟨k.val / m, Nat.div_lt_of_lt_mul hk⟩ = true ∧ y ⟨k.val % m, Nat.mod_lt k.val (Nat.pos_of_ne_zero fun hm => by simp [hm] at hk)⟩ = true)).card (∀ n x, 1 ≤ u n x ∧ u n x ≤ 2 ^ Nat.sqrt n) → let p : Family K (fun n => Fin n × Bool) := fun n => ∑ x : Fin n → Bool, MvPolynomial.C (u n x : K) * ∏ i, MvPolynomial.X (i, x i) ∀ C : ℕ, 1 ≤ C → ∃ N : ℕ, ∀ n ≥ N, ∀ s ≤ n ^ C, ¬ Computes s (p n)",
+      "file": "reductions/wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+      "name": "OMA.R_wpc_vp_vs_vnp_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1.H2",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 Bool",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1",
+      "parent": "wpc-vp-vs-vnp",
+      "statement": "∀ (K : Type) [Field K] [IsAlgClosed K] [Countable K] [CharZero K], let u : (n : ℕ) → (Fin n → Bool) → ℕ := fun n x => let m := Nat.sqrt n (Finset.univ.filter fun y : Fin m → Bool => ∀ k : Fin n, ∀ hk : k.val < m * m, x k = true → ¬ (y ⟨k.val / m, Nat.div_lt_of_lt_mul hk⟩ = true ∧ y ⟨k.val % m, Nat.mod_lt k.val (Nat.pos_of_ne_zero fun hm => by simp [hm] at hk)⟩ = true)).card (∀ n x, 1 ≤ u n x ∧ u n x ≤ 2 ^ Nat.sqrt n) → let p : Family K (fun n => Fin n × Bool) := fun n => ∑ x : Fin n → Bool, MvPolynomial.C (u n x : K) * ∏ i, MvPolynomial.X (i, x i) ∀ C : ℕ, 1 ≤ C → ∃ N : ℕ, ∀ n ≥ N, ∀ s ≤ n ^ C, ¬ Computes s (p n)",
+      "file": "reductions/wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+      "name": "OMA.R_wpc_vp_vs_vnp_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 Bool",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "Erdos743.erdos_743.variants.bounded_degree.R3.H1.R2.H1",
+      "parent": "Erdos743.erdos_743.variants.bounded_degree",
+      "statement": "∀ d : ℕ, ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ T : (k : ℕ) → SimpleGraph (Fin k), (∀ k ∈ Set.Icc 6 n, (T k).IsTree ∧ (T k).maxDegree ≤ d) → let E : List (Nat × Nat) := [(0,3),(0,4),(0,5),(1,3),(2,4),(3,4),(3,5)] let image := fun (k : Nat) (f : Fin k → Fin n) (x y : Fin n) => ∃ a b, (T k).Adj a b ∧ f a = x ∧ f b = y ∃ F : (k : {k : Nat // 6 ≤ k ∧ k ≤ n}) → Fin k.val → Fin n, (∀ k, Function.Injective (F k)) ∧ (∀ k l : {k : Nat // 6 ≤ k ∧ k ≤ n}, k.val < l.val → ∀ x y, image k.val (F k) x y → ¬ image l.val (F l) x y) ∧ (∀ k : {k : Nat // 6 ≤ k ∧ k ≤ n}, ∀ x y, image k.val (F k) x y → ¬ ((x.val < 3 ∧ y.val < 3) ∨ (x.val,y.val) ∈ E ∨ (y.val,x.val) ∈ E))",
+      "file": "reductions/Erdos743.erdos_743.variants.bounded_degree.R3.H1.R2.lean",
+      "name": "OMA.R_Erdos743_erdos_743_variants_bounded_degree_R3_H1_R2.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+2 List",
+        "+3 SimpleGraph",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H3",
+      "parent": "wpc-vp-vs-vnp",
+      "statement": "∀ (q : ℕ), q.Prime → 3 ≤ q → ∀ (K : Type) [Field K] [IsAlgClosed K] [Countable K] [CharP K q], let u : (n : ℕ) → (Fin n → Bool) → ℕ := fun n x => let m := Nat.sqrt n (Finset.univ.filter fun y : Fin m → Bool => ∀ k : Fin n, ∀ hk : k.val < m * m, x k = true → ¬ (y ⟨k.val / m, Nat.div_lt_of_lt_mul hk⟩ = true ∧ y ⟨k.val % m, Nat.mod_lt k.val (Nat.pos_of_ne_zero fun hm => by simp [hm] at hk)⟩ = true)).card (∀ n x, 1 ≤ u n x ∧ u n x ≤ 2 ^ Nat.sqrt n) → let p : Family K (fun n => Fin n × Bool) := fun n => ∑ x : Fin n → Bool, MvPolynomial.C (u n x : K) * ∏ i, MvPolynomial.X (i, x i) ∀ C : ℕ, 1 ≤ C → ∃ N : ℕ, ∀ n ≥ N, ∀ s ≤ n ^ C, ¬ Computes s (p n)",
+      "file": "reductions/wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+      "name": "OMA.R_wpc_vp_vs_vnp_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1.H3",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 14.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 Bool",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "Green14.W_3_18.R2.H1",
+      "parent": "Green14.W_3_18",
+      "statement": "∀ (n : Nat) (_ : n % 2 = 1), (∃ c : Nat → Bool, (∀ x < n, c (n-1-x)=c x) ∧ ∀ (b : Bool) (a d : Nat), 0 < d → a+((if b then 18 else 3)-1)*d<n → ∃ t < (if b then 18 else 3), c (a+t*d)=b) ↔ n ≤ 311",
+      "file": "reductions/Green14.W_3_18.R2.lean",
+      "name": "OMA.R_Green14_W_3_18_R2.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 13.0,
+      "reasons": [
+        "+3 Nat",
+        "+2 Bool",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "Green14.W_3_19.R3.H1",
+      "parent": "Green14.W_3_19",
+      "statement": "∀ w : ℕ → Bool, (∀ a d : ℕ, 0<d → a+2*d<348 → ¬(w a=true ∧ w (a+d)=true ∧ w (a+2*d)=true)) → (∀ a d : ℕ, 0<d → a+18*d<348 → ∃ t : Fin 19, w (a+t.val*d)=true) → ¬ ∃ i : ℕ, i<348 ∧ w i=true ∧ i%19=6",
+      "file": "reductions/Green14.W_3_19.R3.lean",
+      "name": "OMA.R_Green14_W_3_19_R3.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 13.0,
+      "reasons": [
+        "+3 Fin ",
+        "+2 Bool",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "BollobasEldridgeCatlinConjecture.bollobas_eldridge_catlin_conjecture.variants.maxDegree_three_large_n.R1.H2",
+      "parent": "BollobasEldridgeCatlinConjecture.bollobas_eldridge_catlin_conjecture.variants.maxDegree_three_large_n",
+      "statement": "∃ n₀ : ℕ, ∀ (n : ℕ), n₀ ≤ n → ∀ (F H : SimpleGraph (Fin n)) [DecidableRel F.Adj] [DecidableRel H.Adj], F.maxDegree = 3 → (∀ v : Fin n, 3 * n ≤ 4 * H.degree v + 1) → ∃ f : Fin n → Fin n, Function.Injective f ∧ ∀ u v : Fin n, F.Adj u v → H.Adj (f u) (f v)",
+      "file": "reductions/BollobasEldridgeCatlinConjecture.bollobas_eldridge_catlin_conjecture.variants.maxDegree_three_large_n.R1.lean",
+      "name": "OMA.R_BollobasEldridgeCatlinConjecture_bollobas_eldridge_catlin_conjecture_variants_maxDegree_three_large_n_R1.H2",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 13.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 SimpleGraph",
+        "+2 Decidable",
+        "+2 medium (<=400)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "wp-ryser-s-conjecture.R2.H2.R1.H2",
+      "parent": "wp-ryser-s-conjecture",
+      "statement": "∀ (r : ℕ), 3 ≤ r → ∀ (V : Type) [Fintype V] [DecidableEq V] (part : V → Fin r) (H : Finset (Finset V)), r ≤ H.card → (∀ e ∈ H, ∀ i : Fin r, ∃! v, v ∈ e ∧ part v = i) → (¬ ∃ M ⊆ H, (∀ e ∈ M, ∀ f ∈ M, e ≠ f → Disjoint e f) ∧ (∀ f ∈ H, ∃ e ∈ M, (f ∩ e).Nonempty) ∧ ∀ e ∈ M, (∃ a ∈ e, ∀ f ∈ H, f ≠ e → a ∈ f → ∃ w ∈ f, w ∈ e ∧ w ≠ a) ∨ (∃ a ∈ e, ∃ b ∈ e, a ≠ b ∧ ∃ c : V, ∀ f ∈ H, f ≠ e → (a ∈ f ∨ b ∈ f) → c ∈ f)) → ∃ T : Finset V, (∀ e ∈ H, (e ∩ T).Nonempty) ∧ ∃ M ⊆ H, (∀ e ∈ M, ∀ f ∈ M, e ≠ f → Disjoint e f) ∧ T.card ≤ (r - 1) * M.card",
+      "file": "reductions/wp-ryser-s-conjecture.R2.H2.R1.lean",
+      "name": "OMA.R_wp_ryser_s_conjecture_R2_H2_R1.H2",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 13.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 Fintype",
+        "+2 Decidable",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "Erdos19.erdos_19.variants.large_n.R2.H1",
+      "parent": "Erdos19.erdos_19.variants.large_n",
+      "statement": "∀ k : ℕ, 0 < k → ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∃ D₀ : ℕ, ∀ (V E : Type) [DecidableEq V] [Fintype E] [DecidableEq E] (vs : Finset V) (supp : E → Finset V), (∀ e, supp e ⊆ vs) → ∀ D : ℕ, D₀ ≤ D → (∀ e, (supp e).card = k) → (∀ v ∈ vs, (1 - δ) * (D : ℝ) ≤ ((Finset.univ.filter fun e => v ∈ supp e).card : ℝ)) → (∀ v ∈ vs, (Finset.univ.filter fun e => v ∈ supp e).card ≤ D) → (∀ u ∈ vs, ∀ v ∈ vs, u ≠ v → ((Finset.univ.filter fun e => u ∈ supp e ∧ v ∈ supp e).card : ℝ) < δ * (D : ℝ)) → ∃ q : ℕ, 0 < q ∧ (q : ℝ) ≤ (1 + ε) * (D : ℝ) ∧ ∃ c : E → Fin q, ∀ e f : E, e ≠ f → (supp e ∩ supp f).Nonempty → c e ≠ c f",
+      "file": "reductions/Erdos19.erdos_19.variants.large_n.R2.lean",
+      "name": "OMA.R_Erdos19_erdos_19_variants_large_n_R2.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 13.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 Fintype",
+        "+2 Decidable",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "SumnerUniversalTournamentConjecture.sumner_conjecture.variants.large_n.R1.H2.R1.H1",
+      "parent": "SumnerUniversalTournamentConjecture.sumner_conjecture.variants.large_n",
+      "statement": "∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ {W : Type} [Fintype W] [DecidableEq W] (D : Digraph W) [DecidableRel D.Adj], Fintype.card W = n → IsOrientedTree D → (¬ ∃ c : W, ∀ u v, D.Adj u v → u = c ∨ v = c) → (∃ x : W, 3 < {w | D.Adj x w ∨ D.Adj w x}.ncard) → ∀ {V : Type} [Fintype V] [DecidableEq V] (G : Digraph V) [DecidableRel G.Adj], Fintype.card V = 2*n-2 → G.IsTournament → (¬ ∃ s : Fin n ↪ V, ∀ i j, i < j → G.Adj (s i) (s j)) → (¬ ∃ (p : W) (L : Finset W), p ∉ L ∧ ((∀ a b, D.Adj a b → a ∉ L ∧ (b ∈ L → a = p)) ∨ (∀ a b, D.Adj a b → b ∉ L ∧ (a ∈ L → b = p))) ∧ ∀ v : V, n-L.card-1 ≤ (univ.filter (G.Adj v)).card ∧ n-L.card-1 ≤ (univ.filter (fun w => G.Adj w v)).card) → Embeds D G",
+      "file": "reductions/SumnerUniversalTournamentConjecture.sumner_conjecture.variants.large_n.R1.H2.R1.lean",
+      "name": "OMA.R_SumnerUniversalTournamentConjecture_sumner_conjecture_variants_large_n_R1_H2_R1.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 13.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 Fintype",
+        "+2 Decidable",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "opg-d-urers-conjecture.R1.H2.R1.H2",
+      "parent": "opg-d-urers-conjecture",
+      "statement": "∀ S : Finset E3, 8 ≤ S.card → (0 : E3) ∈ interior (convexHull ℝ (S : Set E3)) → (∀ x ∈ S, x ∉ convexHull ℝ ((S : Set E3) \\ {x})) → HasNonOverlappingEdgeUnfolding (convexHull ℝ (S : Set E3))",
+      "file": "reductions/opg-d-urers-conjecture.R1.H2.R1.lean",
+      "name": "OMA.R_opg_d_urers_conjecture_R1_H2_R1.H2",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 12.0,
+      "reasons": [
+        "+3 Finset",
+        "+1 Set ",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "Erdos210.erdos_210.variants.green_tao.R1.H1",
+      "parent": "Erdos210.erdos_210.variants.green_tao",
+      "statement": "∃ C N : ℕ, ∀ s : Finset ℝ², N ≤ s.card → ¬ Collinear ℝ (s : Set ℝ²) → (ordinaryLines s).card+C ≤ s.card → ∃ a b : ℝ², ∃ p ∈ s, p ∉ line[ℝ,a,b] ∧ s.card ≤ 2*(s.filter (· ∈ line[ℝ,a,b])).card+1",
+      "file": "reductions/Erdos210.erdos_210.variants.green_tao.R1.lean",
+      "name": "OMA.R_Erdos210_erdos_210_variants_green_tao_R1.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 1,
+      "score": 12.0,
+      "reasons": [
+        "+3 Finset",
+        "+1 Set ",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "FermatCatalanConjecture.fermat_catalan.variants.darmon_granville.R1.H1",
+      "parent": "FermatCatalanConjecture.fermat_catalan.variants.darmon_granville",
+      "statement": "∀ m n k : ℕ, 3 ≤ m → 3 ≤ n → 3 ≤ k → (1 / m : ℝ) + 1 / n + 1 / k < 1 → {(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧ a ^ m + b ^ n = c ^ k ∧ ({a, b, c} : Set ℕ).Pairwise Nat.Coprime}.Finite",
+      "file": "reductions/FermatCatalanConjecture.fermat_catalan.variants.darmon_granville.R1.lean",
+      "name": "OMA.R_FermatCatalanConjecture_fermat_catalan_variants_darmon_granville_R1.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 12.0,
+      "reasons": [
+        "+3 Nat",
+        "+1 Set ",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "wp-mckay-conjecture.R1.H2.R1.H1",
+      "parent": "wp-mckay-conjecture",
+      "statement": "∀ (n : ℕ) (H : Subgroup (Equiv.Perm (Fin n))) (P : Sylow 2 H), 3 ≤ n → 6 ≤ Nat.card H → 2 ∣ Nat.card H → ¬ (P : Subgroup H).Normal → 3 ≤ (Subgroup.normalizer (P : Set H)).index → (∃ a b : H, a * b ≠ b * a) → p'Count H 2 = p'Count (Subgroup.normalizer (P : Set H)) 2",
+      "file": "reductions/wp-mckay-conjecture.R1.H2.R1.lean",
+      "name": "OMA.R_wp_mckay_conjecture_R1_H2_R1.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 12.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+1 Set ",
+        "+2 medium (<=400)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "LovaszConjecture.lovasz_conjecture.variants.dense.R1.H1",
+      "parent": "LovaszConjecture.lovasz_conjecture.variants.dense",
+      "statement": "∀ ε : ℝ, 0 < ε → ∃ n₀ : ℕ, ∀ {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj], n₀ ≤ Fintype.card V → G.Connected → LovaszConjecture.IsVertexTransitive G → ε * Fintype.card V ≤ G.minDegree → ∃ (v : V) (c : G.Walk v v), c.IsHamiltonianCycle",
+      "file": "reductions/LovaszConjecture.lovasz_conjecture.variants.dense.R1.lean",
+      "name": "OMA.R_LovaszConjecture_lovasz_conjecture_variants_dense_R1.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 12.0,
+      "reasons": [
+        "+3 SimpleGraph",
+        "+2 Fintype",
+        "+2 Decidable",
+        "+2 medium (<=400)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "wp-mckay-conjecture.R1.H2.R1.H2",
+      "parent": "wp-mckay-conjecture",
+      "statement": "∀ (n : ℕ) (H : Subgroup (Equiv.Perm (Fin n))) (p : ℕ) [Fact p.Prime] (P : Sylow p H), 4 ≤ n → 3 ≤ p → p ≤ n → p * (p + 1) ≤ Nat.card H → p ∣ Nat.card H → ¬ (P : Subgroup H).Normal → p + 1 ≤ (Subgroup.normalizer (P : Set H)).index → (∃ a b : H, a * b ≠ b * a) → p'Count H p = p'Count (Subgroup.normalizer (P : Set H)) p",
+      "file": "reductions/wp-mckay-conjecture.R1.H2.R1.lean",
+      "name": "OMA.R_wp_mckay_conjecture_R1_H2_R1.H2",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 12.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+1 Set ",
+        "+2 medium (<=400)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "Green14.W_3_19.R3.H2",
+      "parent": "Green14.W_3_19",
+      "statement": "∀ w : ℕ → Bool, (∀ a d : ℕ, 0<d → a+2*d<348 → ¬(w a=true ∧ w (a+d)=true ∧ w (a+2*d)=true)) → (∀ a d : ℕ, 0<d → a+18*d<348 → ∃ t : Fin 19, w (a+t.val*d)=true) → let occupied (k : ℕ) := ∃ i : ℕ, i<348 ∧ w i=true ∧ i%19=k ∀ x y : ℕ, occupied x → occupied y → ¬ ((x=8 ∧ y∈([9,11,13,14,15] : List ℕ)) ∨ (x=11 ∧ y∈([9,13] : List ℕ)))",
+      "file": "reductions/Green14.W_3_19.R3.lean",
+      "name": "OMA.R_Green14_W_3_19_R3.H2",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 12.0,
+      "reasons": [
+        "+3 Fin ",
+        "+2 List",
+        "+2 Bool",
+        "+2 medium (<=400)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "PartitionParity.ahlgren.odd.R1.H1.R1.H3",
+      "parent": "PartitionParity.ahlgren.odd",
+      "statement": "let pent : PowerSeries (ZMod 2) := PowerSeries.mk fun m => if ∃ k : ℤ, 2 * (m : ℤ) = k * (3 * k - 1) then 1 else 0 let delta : PowerSeries (ZMod 2) := PowerSeries.X * pent ^ 24 ∀ (A B u r₀ : ℕ), 3 ≤ A → 1 ≤ B → 1 < u → u.Coprime 6 → let M := 2 ^ A * 3 ^ B * u r₀ < M → ∃ (K L : ℕ) (k : ℤ) (F : CuspForm (↑(CongruenceSubgroup.Gamma1 L) : Subgroup (GL (Fin 2) ℝ)) k) (b : ℕ → ℤ), 0 < L ∧ (∀ m : ℕ, (UpperHalfPlane.qExpansion 1 F).coeff m = (b m : ℂ)) ∧ (∀ N : ℕ, 1 ≤ N → (b (N - 1) : ZMod 2) = PowerSeries.coeff N ((PowerSeries.mk fun m => if m % (24 * M) = 24 * r₀ then (Nat.partitionNumber (r₀ + M * (m / (24 * M))) : ZMod 2) else 0) * ((PowerSeries.mk fun m => if 24 * M ∣ m then PowerSeries.coeff (m / (24 * M)) delta else 0) ^ (2 ^ K)))) ∧ (∃ m₀ : ℕ, 1 ≤ m₀ ∧ Odd (b m₀))",
+      "file": "reductions/PartitionParity.ahlgren.odd.R1.H1.R1.lean",
+      "name": "OMA.R_PartitionParity_ahlgren_odd_R1_H1_R1.H3",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 12.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+3 ZMod",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "PartitionParity.ahlgren.odd.R1.H2.R1.H2",
+      "parent": "PartitionParity.ahlgren.odd",
+      "statement": "let pent : PowerSeries (ZMod 2) := PowerSeries.mk fun m => if ∃ k : ℤ, 2 * (m : ℤ) = k * (3 * k - 1) then 1 else 0 let delta : PowerSeries (ZMod 2) := PowerSeries.X * pent ^ 24 ∀ (r₀ t : ℕ), 0 < t → r₀ < t → ∃ (K L : ℕ) (k : ℤ) (F : CuspForm (↑(CongruenceSubgroup.Gamma1 L) : Subgroup (GL (Fin 2) ℝ)) k) (b : ℕ → ℤ), 0 < L ∧ (∀ m : ℕ, (UpperHalfPlane.qExpansion 1 F).coeff m = (b m : ℂ)) ∧ (∀ M : ℕ, 1 ≤ M → (b (M - 1) : ZMod 2) = PowerSeries.coeff M ((PowerSeries.mk fun m => if m % (24 * t) = 24 * r₀ then (Nat.partitionNumber (r₀ + t * (m / (24 * t))) : ZMod 2) else 0) * ((PowerSeries.mk fun m => if 24 * t ∣ m then PowerSeries.coeff (m / (24 * t)) delta else 0) ^ (2 ^ K)))) ∧ ((∃ m₀ : ℕ, 1 ≤ m₀ ∧ Odd (b m₀)) → {q : ℕ | Squarefree q ∧ ∃ y : ℕ, 0 < y ∧ Odd (b (q * y ^ 2))}.Infinite)",
+      "file": "reductions/PartitionParity.ahlgren.odd.R1.H2.R1.lean",
+      "name": "OMA.R_PartitionParity_ahlgren_odd_R1_H2_R1.H2",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 1,
+      "score": 12.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+3 ZMod",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "Erdos138.erdos_138.variants.upper.R1.H2.R2.H3.R2.H1",
+      "parent": "Erdos138.erdos_138.variants.upper",
+      "statement": "∀ (k N P : ℕ) [NeZero P], 4 ≤ k → 2 ^ (2 ^ (2 ^ (2 ^ (k+8)))) ≤ N → P.Prime → 2*N < P → P ≤ 4*N → ∀ A : Finset ℕ, A ⊆ Icc 1 N → N ≤ 2*A.card → let δ : ℝ := (A.card : ℝ) / N let f (x : ZMod P) : ℝ := (if x.val ∈ A then 1 else 0) - δ * (if x.val ∈ Icc 1 N then 1 else 0) let D (t : Fin (k-3) → ZMod P) (x : ZMod P) := ∏ w : Fin (k-3) → Bool, f (x + ∑ j, if w j then t j else 0) let τ : ℝ := (1 / (256 * (k : ℝ)^2 * (2 : ℝ)^k)) ^ (2 ^ (k-1)) let η : ℝ := ((2 : ℝ) ^ (2 ^ (3 * 2 ^ (k+7))))⁻¹ let η₁ : ℝ := ((2 : ℝ) ^ (2 ^ (2 ^ (k+7))))⁻¹ τ/2 * (Fintype.card (Fin (k-3) → ZMod P) : ℝ) ≤ ((univ.filter (fun t : Fin (k-3) → ZMod P => ∃ ξ : ZMod P, τ/2 ≤ ‖ZMod.dft (fun x => (D t x : ℂ)) ξ / (P : ℂ)‖^2)).card : ℝ) → ∃ (m : ℕ) (a d L : Fin m → ℕ) (φ : Fin m → Fin (k-1) → ℝ), (∀ t, 1 ≤ d t ∧ 1 ≤ L t ∧ (N : ℝ)^η₁ ≤ (L t : ℝ)) ∧ (∀ t, ∀ i ∈ range (L t), a t + i * d t ∈ Icc 1 N) ∧ (∀ x ∈ Icc 1 N, ∃! p : Σ t : Fin m, range (L t), a p.1 + p.2.1 * d p.1 = x) ∧ 8 * η * N ≤ ∑ t : Fin m, ‖∑ i ∈ range (L t), (f ((",
+      "file": "reductions/Erdos138.erdos_138.variants.upper.R1.H2.R2.H3.R2.lean",
+      "name": "OMA.R_Erdos138_erdos_138_variants_upper_R1_H2_R2_H3_R2.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 12.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 Finset",
+        "+3 ZMod",
+        "+2 Fintype",
+        "+2 Bool",
+        "-4 long (>800)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "opg-goldbergs-conjecture.R2.H1",
+      "parent": "opg-goldbergs-conjecture",
+      "statement": "by classical exact ∀ (V E : Type) [Fintype V] [DecidableEq V] [Fintype E] (p : E → V × V) (k : ℕ), let I := fun e x => (p e).1 = x ∨ (p e).2 = x let J := fun e x y => ((p e).1 = x ∧ (p e).2 = y) ∨ ((p e).1 = y ∧ (p e).2 = x) let P := fun (s : Finset E) (c : E → Fin k) => ∀ i ∈ s, ∀ j ∈ s, i ≠ j → (∃ x, I i x ∧ I j x) → c i ≠ c j let M := fun (s : Finset E) (c : E → Fin k) x a => ∀ i ∈ s, I i x → c i ≠ a let C := fun (s : Finset E) (c : E → Fin k) (U : Finset V) => @Nat.rec (fun _ => Finset V) U (fun _ X => X ∪ Finset.univ.filter fun v => ∃ i ∈ s, ∃ u ∈ X, J i v u ∧ ∃ w ∈ X, M s c w (c i)) (Fintype.card V) let A := fun (s : Finset E) (c : E → Fin k) a b (X : Finset V) => X ∪ Finset.univ.filter fun v => ∃ (x : ℕ → V) (g : ℕ → E) (m : ℕ), (∀ i ≤ m, ∀ j ≤ m, x i = x j → i = j) ∧ (∀ l, 1 ≤ l → l ≤ m → g l ∈ s ∧ (c (g l) = a ∨ c (g l) = b) ∧ J (g l) (x l) (x (l-1))) ∧ x 0 ∈ X ∧ x m ∈ X ∧ (∀ l, 0 < l → l < m → x l ∉ X) ∧ ∃ l, 0 < l ∧ l < m ∧ x l = v let T := fun (s : Finset E) (c : E → Fin k)",
+      "file": "reductions/opg-goldbergs-conjecture.R2.lean",
+      "name": "OMA.R_opg_goldbergs_conjecture_R2.H1",
+      "ready": true,
+      "reuse_open_id": 1056939,
+      "same_statement_total": 4,
+      "score": 12.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 Fintype",
+        "+2 Decidable",
+        "-4 long (>800)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "opg-seymours-r-graph-conjecture.R2.H1",
+      "parent": "opg-seymours-r-graph-conjecture",
+      "statement": "by classical exact ∀ (V E : Type) [Fintype V] [DecidableEq V] [Fintype E] (p : E → V × V) (k : ℕ), let I := fun e x => (p e).1 = x ∨ (p e).2 = x let J := fun e x y => ((p e).1 = x ∧ (p e).2 = y) ∨ ((p e).1 = y ∧ (p e).2 = x) let P := fun (s : Finset E) (c : E → Fin k) => ∀ i ∈ s, ∀ j ∈ s, i ≠ j → (∃ x, I i x ∧ I j x) → c i ≠ c j let M := fun (s : Finset E) (c : E → Fin k) x a => ∀ i ∈ s, I i x → c i ≠ a let C := fun (s : Finset E) (c : E → Fin k) (U : Finset V) => @Nat.rec (fun _ => Finset V) U (fun _ X => X ∪ Finset.univ.filter fun v => ∃ i ∈ s, ∃ u ∈ X, J i v u ∧ ∃ w ∈ X, M s c w (c i)) (Fintype.card V) let A := fun (s : Finset E) (c : E → Fin k) a b (X : Finset V) => X ∪ Finset.univ.filter fun v => ∃ (x : ℕ → V) (g : ℕ → E) (m : ℕ), (∀ i ≤ m, ∀ j ≤ m, x i = x j → i = j) ∧ (∀ l, 1 ≤ l → l ≤ m → g l ∈ s ∧ (c (g l) = a ∨ c (g l) = b) ∧ J (g l) (x l) (x (l-1))) ∧ x 0 ∈ X ∧ x m ∈ X ∧ (∀ l, 0 < l → l < m → x l ∉ X) ∧ ∃ l, 0 < l ∧ l < m ∧ x l = v let T := fun (s : Finset E) (c : E → Fin k)",
+      "file": "reductions/opg-seymours-r-graph-conjecture.R2.lean",
+      "name": "OMA.R_opg_seymours_r_graph_conjecture_R2.H1",
+      "ready": true,
+      "reuse_open_id": 1057700,
+      "same_statement_total": 3,
+      "score": 12.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 Fintype",
+        "+2 Decidable",
+        "-4 long (>800)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "wp-goldberg-seymour-conjecture.R2.H1",
+      "parent": "wp-goldberg-seymour-conjecture",
+      "statement": "by classical exact ∀ (V E : Type) [Fintype V] [DecidableEq V] [Fintype E] (p : E → V × V) (k : ℕ), let I := fun e x => (p e).1 = x ∨ (p e).2 = x let J := fun e x y => ((p e).1 = x ∧ (p e).2 = y) ∨ ((p e).1 = y ∧ (p e).2 = x) let P := fun (s : Finset E) (c : E → Fin k) => ∀ i ∈ s, ∀ j ∈ s, i ≠ j → (∃ x, I i x ∧ I j x) → c i ≠ c j let M := fun (s : Finset E) (c : E → Fin k) x a => ∀ i ∈ s, I i x → c i ≠ a let C := fun (s : Finset E) (c : E → Fin k) (U : Finset V) => @Nat.rec (fun _ => Finset V) U (fun _ X => X ∪ Finset.univ.filter fun v => ∃ i ∈ s, ∃ u ∈ X, J i v u ∧ ∃ w ∈ X, M s c w (c i)) (Fintype.card V) let A := fun (s : Finset E) (c : E → Fin k) a b (X : Finset V) => X ∪ Finset.univ.filter fun v => ∃ (x : ℕ → V) (g : ℕ → E) (m : ℕ), (∀ i ≤ m, ∀ j ≤ m, x i = x j → i = j) ∧ (∀ l, 1 ≤ l → l ≤ m → g l ∈ s ∧ (c (g l) = a ∨ c (g l) = b) ∧ J (g l) (x l) (x (l-1))) ∧ x 0 ∈ X ∧ x m ∈ X ∧ (∀ l, 0 < l → l < m → x l ∉ X) ∧ ∃ l, 0 < l ∧ l < m ∧ x l = v let T := fun (s : Finset E) (c : E → Fin k)",
+      "file": "reductions/wp-goldberg-seymour-conjecture.R2.lean",
+      "name": "OMA.R_wp_goldberg_seymour_conjecture_R2.H1",
+      "ready": true,
+      "reuse_open_id": 1059843,
+      "same_statement_total": 5,
+      "score": 12.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 Fintype",
+        "+2 Decidable",
+        "-4 long (>800)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "oeis-a245595",
+      "parent": "oeis-a245595",
+      "statement": "∀ n : ℕ, 2 < n → ¬ Nat.nth Nat.Prime (n - 1) ∣ bell (2 * n)",
+      "file": "statements/oeis-a245595.lean",
+      "name": "OMA.S_oeis_a245595.main",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 11.0,
+      "reasons": [
+        "+3 Nat",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": false
+    },
+    {
+      "node": "Erdos5.erdos_5.variants.merikoski_measure.R1.H1.R1.H1",
+      "parent": "Erdos5.erdos_5.variants.merikoski_measure",
+      "statement": "∀ β : Fin 4 → ℝ, Monotone β → ∃ i j, i < j ∧ β j - β i ∈ limitPointSet",
+      "file": "reductions/Erdos5.erdos_5.variants.merikoski_measure.R1.H1.R1.lean",
+      "name": "OMA.R_Erdos5_erdos_5_variants_merikoski_measure_R1_H1_R1.H1",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 1,
+      "score": 11.0,
+      "reasons": [
+        "+3 Fin ",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    },
+    {
+      "node": "TernaryGoldbachConjecture.ternaryGoldbach.R1.H2",
+      "parent": "TernaryGoldbachConjecture.ternaryGoldbach",
+      "statement": "∀ n : ℕ, 4 ≤ n → n ≤ 4 * 10 ^ 18 → Even n → ∃ p q, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q",
+      "file": "reductions/TernaryGoldbachConjecture.ternaryGoldbach.R1.lean",
+      "name": "OMA.R_TernaryGoldbachConjecture_ternaryGoldbach_R1.H2",
+      "ready": false,
+      "reuse_open_id": null,
+      "same_statement_total": 0,
+      "score": 11.0,
+      "reasons": [
+        "+3 Nat",
+        "+5 short (<=200)",
+        "+2 concrete numerals",
+        "+1 few lines"
+      ],
+      "dedup": {
+        "in_solved": false,
+        "in_open_pr": false
+      },
+      "is_step": true
+    }
+  ]
+}

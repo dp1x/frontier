@@ -186,6 +186,61 @@ class CnfTests(unittest.TestCase):
                             for clause in cnf.clauses))
 
 
+class RainbowTriangleCnfTests(unittest.TestCase):
+    def test_rainbow_units(self):
+        cnf = rc.RamseyCnf(6, colors=3, cycle_length=5, symmetry=False,
+                           rainbow_triangle=True)
+        units = [clause for clause in cnf.clauses if len(clause) == 1]
+        self.assertEqual(units, [[cnf.edge_var(0, 1, 0)],
+                                 [cnf.edge_var(0, 2, 1)],
+                                 [cnf.edge_var(1, 2, 2)]])
+
+    def test_rainbow_needs_three_colours(self):
+        with self.assertRaises(ValueError):
+            rc.RamseyCnf(6, colors=2, cycle_length=5, symmetry=False,
+                         rainbow_triangle=True)
+
+    def test_rainbow_needs_triangle(self):
+        with self.assertRaises(ValueError):
+            rc.RamseyCnf(2, colors=3, cycle_length=5, symmetry=False,
+                         rainbow_triangle=True)
+
+    def test_rainbow_plus_symmetry_sorts_only_vertices_3_onwards(self):
+        base = rc.RamseyCnf(6, colors=3, cycle_length=5, symmetry=False)
+        cnf = rc.RamseyCnf(6, colors=3, cycle_length=5, symmetry=True,
+                           rainbow_triangle=True)
+        # 3 pinned units + 3 order clauses for each of the pairs (3,4), (4,5).
+        self.assertEqual(len(cnf.clauses) - len(base.clauses), 3 + 3 * 2)
+        self.assertIn([-cnf.edge_var(0, 3, 2), -cnf.edge_var(0, 4, 0)],
+                      cnf.clauses)
+        # The pinned vertex 2 is never ordered against vertex 3: a rainbow
+        # triangle does not guarantee (0,2) is minimal among non-red edges.
+        for high in (1, 2):
+            for low in range(high):
+                self.assertNotIn(
+                    [-cnf.edge_var(0, 2, high), -cnf.edge_var(0, 3, low)],
+                    cnf.clauses)
+
+    def test_rainbow_units_do_not_certify_a_bad_witness(self):
+        # Nearly all-red K9 with the pinned triangle made rainbow: every base
+        # CNF clause holds, yet the red Hamiltonian cycle makes the colouring
+        # invalid.  Only validate_witness may certify a witness.
+        colour = {(i, j): 0 for i in range(9) for j in range(i + 1, 9)}
+        colour[(0, 2)] = 1
+        colour[(1, 2)] = 2
+        coloring = [(i, j, c) for (i, j), c in sorted(colour.items())]
+        cnf = rc.RamseyCnf(9, colors=3, cycle_length=9, symmetry=False,
+                           rainbow_triangle=True)
+        true_vars = {cnf.edge_var(i, j, c) for i, j, c in coloring}
+        for clause in cnf.clauses:
+            self.assertTrue(clause_satisfied(clause, true_vars), clause)
+        ok, reason, cycle = rc.validate_witness(
+            9, coloring, colors=3, cycle_length=9)
+        self.assertFalse(ok)
+        self.assertIn("monochromatic C9", reason)
+        self.assertIsNotNone(cycle)
+
+
 class WitnessValidationTests(unittest.TestCase):
     def test_k5_two_colouring_without_mono_triangle(self):
         ok, reason, cycle = rc.validate_witness(
@@ -272,6 +327,49 @@ class MissingPysatTests(unittest.TestCase):
             self.assertEqual(payload["status"], "unsupported")
             self.assertEqual(payload["n"], 9)
             self.assertEqual(payload["colors"], 3)
+
+    def test_solve_reports_unsupported_with_rainbow(self):
+        summary = rc.solve(9, time_limit_s=1, rainbow_triangle=True)
+        self.assertEqual(summary["status"], "unsupported")
+        self.assertTrue(summary["rainbow_triangle"])
+
+    def test_main_rainbow_flag_prints_unsupported_and_writes_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "result.json"
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                code = rc.main(["--n", "9", "--time-limit", "1",
+                                "--rainbow-triangle", "--out", str(out)])
+            self.assertEqual(code, 2)
+            self.assertIn("unsupported: install python-sat", stderr.getvalue())
+            payload = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(payload["status"], "unsupported")
+            self.assertTrue(payload["rainbow_triangle"])
+            self.assertTrue(payload["symmetry"])
+
+
+@unittest.skipUnless(rc.has_pysat(), "python-sat not installed")
+class RainbowSolveTests(unittest.TestCase):
+    def test_rainbow_witness_still_validates(self):
+        solvers = rc.available_solvers()
+        solver = ("cadical195" if "cadical195" in solvers
+                  else (solvers[0] if solvers else "cadical195"))
+        summary = rc.solve(4, colors=3, cycle_length=3, time_limit_s=30,
+                           solver_name=solver, rainbow_triangle=True)
+        self.assertEqual(summary["status"], "sat", summary)
+        ok, reason, _cycle = rc.validate_witness(
+            4, summary["coloring"], colors=3, cycle_length=3)
+        self.assertTrue(ok, reason)
+        edge_colour = {(i, j): c for i, j, c in summary["coloring"]}
+        self.assertEqual(
+            (edge_colour[(0, 1)], edge_colour[(0, 2)], edge_colour[(1, 2)]),
+            (0, 1, 2))
+
+    def test_rainbow_with_two_colours_is_an_error(self):
+        summary = rc.solve(6, colors=2, cycle_length=5, time_limit_s=10,
+                           rainbow_triangle=True)
+        self.assertEqual(summary["status"], "error")
+        self.assertIn("rainbow_triangle", summary["error"])
 
 
 if __name__ == "__main__":

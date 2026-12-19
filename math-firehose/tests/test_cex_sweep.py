@@ -1,5 +1,6 @@
 """Offline unit tests for counterexample/cex_sweep.py (no pysat/nauty needed)."""
 
+import json
 import sys
 import tempfile
 import unittest
@@ -126,6 +127,69 @@ class TargetDispatchTests(unittest.TestCase):
     def test_geng_unsupported_without_nauty(self):
         summary = cs.geng_shard(6, 0, 1)
         self.assertEqual(summary["status"], "unsupported")
+
+    def test_ramsey_targets_registered(self):
+        for target in ("ramsey-c9", "ramsey-c10"):
+            self.assertIn(target, cs.TARGETS)
+            self.assertEqual(cs.TARGETS[target]["requires"], ("pysat",))
+
+    @unittest.skipIf(cs.has_pysat(), "python-sat installed: not the fallback path")
+    def test_ramsey_c9_unsupported_without_pysat(self):
+        summary = cs.run_target("ramsey-c9", 0, 1, n=32)
+        self.assertEqual(summary["status"], "unsupported")
+        self.assertEqual(summary["target"], "ramsey-c9")
+
+    @unittest.skipIf(cs.has_pysat(), "python-sat installed")
+    def test_ramsey_c10_unsupported_without_pysat(self):
+        summary = cs.run_target("ramsey-c10", 0, 1, n=20)
+        self.assertEqual(summary["status"], "unsupported")
+        self.assertEqual(summary["target"], "ramsey-c10")
+
+
+class RamseyWitnessSafetyTests(unittest.TestCase):
+    """The ramsey persist path must re-validate before writing anything."""
+
+    @staticmethod
+    def _summary(target, n, cycle_length, coloring):
+        return {"target": target, "n": n, "colors": 3,
+                "cycle_length": cycle_length, "status": "sat",
+                "coloring": coloring}
+
+    def test_persists_valid_witness(self):
+        # K5 has no 9-cycle, so any proper 3-colouring is valid for C9.
+        coloring = [[i, j, 0] for i in range(5) for j in range(i + 1, 5)]
+        result = self._summary("ramsey-c9", 5, 9, coloring)
+        with tempfile.TemporaryDirectory() as tmp:
+            cs._persist_witness(result, tmp, seed=0, shard=0)
+            path = Path(tmp) / "ramsey-c9-shard0.json"
+            self.assertTrue(path.exists())
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            self.assertTrue(payload["witness_validated"])
+            self.assertEqual(len(payload["coloring"]), 10)
+
+    def test_rejects_monochromatic_cycle(self):
+        # K9 all red contains a monochromatic C9: must not be written.
+        coloring = [[i, j, 0] for i in range(9) for j in range(i + 1, 9)]
+        result = self._summary("ramsey-c9", 9, 9, coloring)
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                cs._persist_witness(result, tmp, seed=0, shard=0)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
+    def test_rejects_incomplete_colouring(self):
+        result = self._summary("ramsey-c10", 10, 10, [[0, 1, 0]])
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                cs._persist_witness(result, tmp, seed=0, shard=0)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
+    def test_rejects_out_of_range_colour(self):
+        coloring = [[i, j, 7] for i in range(4) for j in range(i + 1, 4)]
+        result = self._summary("ramsey-c9", 4, 9, coloring)
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                cs._persist_witness(result, tmp, seed=0, shard=0)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
 
 
 class WitnessSafetyTests(unittest.TestCase):

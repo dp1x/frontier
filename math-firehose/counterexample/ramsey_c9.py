@@ -15,6 +15,9 @@ What a run means (stated honestly)
   bound ``4n - 3`` is known for odd n).
 * ``--n 33``: UNSAT confirms ``R(C_9; 3) <= 33`` for n = 9; SAT would be a
   genuine counterexample to the n = 9 instance of the bound.
+* ``--rainbow-triangle`` restricts the search to colourings whose triangle on
+  vertices 0,1,2 is rainbow (see "Symmetry breaking").  A SAT witness is still
+  valid; UNSAT under the restriction is heuristic, not a proof.
 
 Encoding
 --------
@@ -37,13 +40,28 @@ formula, because a missing clause would make a later UNSAT unsound).
 
 Symmetry breaking
 -----------------
-Vertex 0's star is sorted by colour: ``colour(0,1) <= colour(0,2) <= ...
-<= colour(0,N-1)`` under red < blue < green, with ``colour(0,1) = red``.
-This is sound: permute colours so ``(0,1)`` is red, then relabel
-``1..N-1`` by sorting them on their colour.  We deliberately do NOT
-literally force ``(0,2) = blue``: when the star misses a colour that
-pattern would exclude valid colourings and could turn SAT into a false
-UNSAT.
+With ``symmetry=True`` (the default) vertex 0's star is sorted by colour:
+``colour(0,1) <= colour(0,2) <= ... <= colour(0,N-1)`` under red < blue <
+green, with ``colour(0,1) = red``.  This is sound: permute colours so
+``(0,1)`` is red, then relabel ``1..N-1`` by sorting them on their colour.
+We deliberately do NOT literally force ``(0,2) = blue``: when the star
+misses a colour that pattern would exclude valid colourings and could turn
+SAT into a false UNSAT.
+
+``rainbow_triangle=True`` (CLI ``--rainbow-triangle``) additionally pins the
+triangle on vertices 0,1,2 to ``(0,1)=0``, ``(0,2)=1``, ``(1,2)=2``.  This is
+SOUND FOR SAT SEARCH ONLY: every model is still a genuine colouring (and is
+re-validated), so a ``sat`` answer remains trustworthy, but an UNSAT answer
+is only heuristic UNLESS the structural lemma "every C9-free 3-colouring of
+K_N contains a rainbow triangle" is proved.  That lemma is NOT proved here:
+never report rainbow-restricted UNSAT as a proof.  When both switches are
+on, the star sort is applied to vertices ``3..N-1`` only.  Justification: a
+colouring with a rainbow triangle can be relabelled so that one triangle
+vertex is 0, the other two are 1 and 2 with ``(0,1)=0`` and ``(0,2)=1``
+(permute colours accordingly), and then the remaining neighbours of 0 can
+be sorted by colour.  Sorting from vertex 2 as well would NOT be sound this
+way: it would additionally require ``(0,2)`` to be the smallest star colour
+after red, which a rainbow triangle does not guarantee.
 
 Dependencies and usage
 ----------------------
@@ -244,7 +262,8 @@ class RamseyCnf:
     """
 
     def __init__(self, n: int, colors: int = DEFAULT_COLORS,
-                 cycle_length: int = CYCLE_LENGTH, symmetry: bool = True):
+                 cycle_length: int = CYCLE_LENGTH, symmetry: bool = True,
+                 rainbow_triangle: bool = False):
         if n < 1:
             raise ValueError(f"n must be positive, got {n}")
         if colors < 1:
@@ -254,6 +273,7 @@ class RamseyCnf:
         self.n = n
         self.colors = colors
         self.cycle_length = cycle_length
+        self.rainbow_triangle = rainbow_triangle
         self.edges = edge_list(n)
         self.var: dict[tuple[int, int, int], int] = {}
         for index, (i, j) in enumerate(self.edges):
@@ -262,6 +282,8 @@ class RamseyCnf:
         self.n_vars = len(self.edges) * colors
         self.clauses: list[list[int]] = []
         self._add_colouring_clauses()
+        if rainbow_triangle:
+            self._add_rainbow_triangle_clauses()
         if symmetry:
             self._add_symmetry_clauses()
 
@@ -278,20 +300,51 @@ class RamseyCnf:
                 for b in range(a + 1, self.colors):
                     self.clauses.append([-positives[a], -positives[b]])
 
-    def _add_symmetry_clauses(self) -> None:
-        """Sort vertex 0's star by colour (sound canonical relabelling).
+    def _add_rainbow_triangle_clauses(self) -> None:
+        """Pin the triangle 0,1,2 to ``(0,1)=0``, ``(0,2)=1``, ``(1,2)=2``.
 
-        Any colouring can be relabelled so that ``colour(0,1) <= ... <=
-        colour(0,n-1)`` under red < blue < green: permute colours, then sort
-        the neighbours of 0 by colour.  Forcing the literal pattern
-        ``(0,2)=blue, (0,3)=green, ...`` would be unsound when the star
-        misses a colour (it could exclude every valid colouring and turn SAT
-        into a false UNSAT), so only the monotone order is imposed.
+        Sound only as a symmetry restriction for SAT search: a colouring
+        that contains a rainbow triangle can always be relabelled into this
+        pattern, but a colouring without one is excluded.  UNSAT under this
+        restriction is therefore heuristic unless every valid colouring is
+        known to contain a rainbow triangle.
         """
-        if self.n < 2:
-            return
+        if self.n < 3:
+            raise ValueError(
+                f"rainbow_triangle needs n >= 3, got n={self.n}")
+        if self.colors < 3:
+            raise ValueError(
+                "rainbow_triangle needs at least 3 colours, got "
+                f"{self.colors}")
         self.clauses.append([self.edge_var(0, 1, 0)])
-        for j in range(1, self.n - 1):
+        self.clauses.append([self.edge_var(0, 2, 1)])
+        self.clauses.append([self.edge_var(1, 2, 2)])
+
+    def _add_symmetry_clauses(self) -> None:
+        """Star-sort vertex 0's neighbours (sound canonical relabelling).
+
+        Without a pinned triangle: ``colour(0,1) <= ... <= colour(0,n-1)``
+        under red < blue < green, with ``(0,1) = red``.  Any colouring can be
+        relabelled into this form: permute colours so ``(0,1)`` is red, then
+        sort the neighbours of 0 by colour.  Forcing the literal pattern
+        ``(0,2)=blue, (0,3)=green, ...`` would be unsound when the star misses
+        a colour (it could exclude every valid colouring and turn SAT into a
+        false UNSAT), so only the monotone order is imposed.
+
+        With ``rainbow_triangle`` the triangle 0,1,2 is already pinned, so
+        only neighbours ``3..n-1`` are sorted.  That is the canonical form
+        whose existence is argued in the module docstring; sorting from
+        vertex 2 as well would require ``(0,2)`` to be minimal among the
+        non-red star edges, which a rainbow triangle does not guarantee.
+        """
+        if self.rainbow_triangle:
+            first = 3
+        else:
+            if self.n < 2:
+                return
+            self.clauses.append([self.edge_var(0, 1, 0)])
+            first = 1
+        for j in range(first, self.n - 1):
             for high in range(1, self.colors):
                 for low in range(high):
                     self.clauses.append(
@@ -412,7 +465,8 @@ def available_solvers() -> list[str]:
 
 def solve(n: int, colors: int = DEFAULT_COLORS, cycle_length: int = CYCLE_LENGTH,
           solver_name: str = DEFAULT_SOLVER, time_limit_s: float = 600.0,
-          symmetry: bool = True, mode: str = "lazy",
+          symmetry: bool = True, rainbow_triangle: bool = False,
+          mode: str = "lazy",
           max_cycles_per_round: int = 200,
           node_budget: int = DEFAULT_NODE_BUDGET,
           max_eager_cycles: int = DEFAULT_MAX_EAGER_CYCLES, log=None) -> dict:
@@ -421,6 +475,11 @@ def solve(n: int, colors: int = DEFAULT_COLORS, cycle_length: int = CYCLE_LENGTH
     Returns a JSON-able summary whose ``status`` is one of ``sat`` (with the
     witness in ``coloring``, re-validated), ``unsat``, ``unknown`` (time
     limit or cycle-scan budget), ``unsupported`` or ``error``.
+
+    ``rainbow_triangle`` restricts the search to colourings whose triangle on
+    0,1,2 is rainbow.  A ``sat`` witness is still fully valid, but ``unsat``
+    is then heuristic only (the restriction is not known to preserve every
+    valid colouring); such summaries carry an ``unsat_scope`` note.
     """
     log = log or (lambda message: None)
     start = time.monotonic()
@@ -431,6 +490,7 @@ def solve(n: int, colors: int = DEFAULT_COLORS, cycle_length: int = CYCLE_LENGTH
         "solver": solver_name,
         "mode": mode,
         "symmetry": symmetry,
+        "rainbow_triangle": rainbow_triangle,
         "time_limit_s": time_limit_s,
     }
 
@@ -445,8 +505,12 @@ def solve(n: int, colors: int = DEFAULT_COLORS, cycle_length: int = CYCLE_LENGTH
     if not has_pysat():
         return finish("unsupported", error="install python-sat")
 
-    cnf = RamseyCnf(n, colors=colors, cycle_length=cycle_length,
-                    symmetry=symmetry)
+    try:
+        cnf = RamseyCnf(n, colors=colors, cycle_length=cycle_length,
+                        symmetry=symmetry, rainbow_triangle=rainbow_triangle)
+    except ValueError as exc:
+        # e.g. rainbow_triangle with n < 3 or fewer than 3 colours
+        return finish("error", error=str(exc))
     if mode == "eager":
         try:
             cnf.add_all_cycles(max_cycles=max_eager_cycles)
@@ -483,7 +547,13 @@ def solve(n: int, colors: int = DEFAULT_COLORS, cycle_length: int = CYCLE_LENGTH
                     clear()
             rounds += 1
             if answer is False:
-                return finish("unsat", rounds=rounds, blocked_cycles=blocked)
+                fields: dict = {"rounds": rounds, "blocked_cycles": blocked}
+                if rainbow_triangle:
+                    fields["unsat_scope"] = (
+                        "heuristic: rainbow-triangle restriction; UNSAT is "
+                        "not a proof of the unrestricted statement unless "
+                        "every valid colouring contains a rainbow triangle")
+                return finish("unsat", **fields)
             if answer is None:
                 return finish("unknown", reason="time limit reached",
                               rounds=rounds, blocked_cycles=blocked)
@@ -541,6 +611,10 @@ def main(argv=None) -> int:
                         help="wall-clock limit in seconds")
     parser.add_argument("--mode", choices=("lazy", "eager"), default="lazy")
     parser.add_argument("--no-symmetry", action="store_true")
+    parser.add_argument("--rainbow-triangle", action="store_true",
+                        help="pin triangle 0,1,2 to a rainbow pattern "
+                             "(symmetry breaking; UNSAT under it is "
+                             "heuristic, never a proof)")
     parser.add_argument("--max-cycles-per-round", type=int, default=200)
     parser.add_argument("--node-budget", type=int, default=DEFAULT_NODE_BUDGET)
     parser.add_argument("--out", default=None,
@@ -554,6 +628,7 @@ def main(argv=None) -> int:
         solver_name=args.solver,
         time_limit_s=args.time_limit,
         symmetry=not args.no_symmetry,
+        rainbow_triangle=args.rainbow_triangle,
         mode=args.mode,
         max_cycles_per_round=args.max_cycles_per_round,
         node_budget=args.node_budget,
