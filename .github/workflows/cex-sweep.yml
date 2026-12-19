@@ -182,7 +182,7 @@ jobs:
             --graphs /tmp/g8.graph6 --n 8 > /tmp/expected8.txt
           python math-firehose/counterexample/bench_fast.py \
             --compare /tmp/fast8.txt /tmp/expected8.txt
-      - name: Calibrate geng -c -f -d3 16 -> cex_fast (30 s window)
+      - name: Calibrate geng -c -f -d3 16 -> cex_fast (fixed 2000-graph sample)
         shell: bash
         run: |
           set -uo pipefail
@@ -193,27 +193,27 @@ jobs:
             exit 1
           fi
           lscpu | tee cex-logs/lscpu.txt | head -8
-          start=$(date +%s%N)
-          # stdbuf -oL: geng block-buffers when piped, so a killed 30 s window
-          # would otherwise count zero graphs even while geng is producing.
-          # set +e: the 30 s timeout exits 124 by design.
+          # Fixed 2000-graph sample instead of a kill window: a SIGTERM'd geng
+          # loses its stdio buffer, and stdbuf changes the measurement itself
+          # (two 30 s windows measured 12,793 vs 62 graphs). head keeps the
+          # sample exact; geng's SIGPIPE is expected.
           set +e
-          timeout 30 stdbuf -oL "$GENG" -q -c -f -d3 16 | ./cex-fast --n 16 \
-            | tee cex-logs/calib16.json
+          start=$(date +%s%N)
+          timeout 300 "$GENG" -q -c -f -d3 16 | head -n 2000 > cex-logs/g16-sample.g6
           st=("${PIPESTATUS[@]}")
-          set -e
           end=$(date +%s%N)
-          echo "wall_ms=$(( (end-start)/1000000 ))" | tee -a cex-logs/calib16.json
-          echo "geng_exit=${st[0]} (124 = 30 s window elapsed, expected)"
-          if [ "${st[0]}" -ne 0 ] && [ "${st[0]}" -ne 124 ]; then
+          set -e
+          count=$(wc -l < cex-logs/g16-sample.g6)
+          echo "geng_sample: n=16 graphs=$count wall_ms=$(( (end-start)/1000000 )) geng_exit=${st[0]} head_exit=${st[1]}"
+          if [ "${st[0]}" -ne 0 ] && [ "${st[0]}" -ne 141 ]; then
             echo "geng failed (${st[0]})"
             exit "${st[0]}"
           fi
-          if [ "${st[1]}" -ne 0 ]; then
-            echo "cex-fast failed (${st[1]})"
-            exit "${st[1]}"
-          fi
-      - name: Same-workload baselines on a bounded geng sample (n=10)
+          start=$(date +%s%N)
+          ./cex-fast --n 16 < cex-logs/g16-sample.g6 | tee cex-logs/fast16.json
+          end=$(date +%s%N)
+          echo "checker_wall_ms=$(( (end-start)/1000000 ))"
+      - name: Same-workload baselines on a bounded geng sample (n=11)
         shell: bash
         run: |
           set -uo pipefail
@@ -224,12 +224,12 @@ jobs:
           fi
           # geng gets SIGPIPE from head; that is expected, not a failure.
           set +e
-          "$GENG" -q -c -f -d3 10 | head -n 2000 > cex-logs/g10-sample.g6
+          "$GENG" -q -c 11 | head -n 2000 > cex-logs/g11-sample.g6
           set -e
-          count=$(wc -l < cex-logs/g10-sample.g6)
+          count=$(wc -l < cex-logs/g11-sample.g6)
           start=$(date +%s%N)
           python math-firehose/counterexample/bench_fast.py \
-            --graphs cex-logs/g10-sample.g6 --n 10 > cex-logs/py10.txt
+            --graphs cex-logs/g11-sample.g6 --n 11 > cex-logs/py11.txt
           end=$(date +%s%N)
           ms=$(( (end-start)/1000000 ))
           python - "$count" "$ms" <<'PY'
@@ -239,7 +239,7 @@ jobs:
           print(f"python_predicate: graphs={count} wall_ms={ms} graphs_per_s={rate:.1f}")
           PY
           # Fair pair: the compiled checker on exactly the same graph file.
-          ./cex-fast --n 10 < cex-logs/g10-sample.g6 | tee cex-logs/fast10.json
+          ./cex-fast --n 11 < cex-logs/g11-sample.g6 | tee cex-logs/fast11.json
       - name: Upload calibration
         if: always()
         uses: actions/upload-artifact@v4
