@@ -1,0 +1,1 @@
+{"problem": "smoke", "kind": "proof", "theorem": "OMA.solution", "target": "type_of% @Nat.add_comm", "hypotheses": []}
