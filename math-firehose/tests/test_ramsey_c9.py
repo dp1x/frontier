@@ -388,6 +388,14 @@ class _FakeLimitedSolver:
         pass
 
 
+class _FakeNoClearInterruptSolver(_FakeLimitedUnsupportedSolver):
+    """CaDiCaL also raises from clear_interrupt (seen in CI run 50543685981)."""
+
+    def clear_interrupt(self):
+        raise NotImplementedError(
+            "Limited solve is currently unsupported by CaDiCaL.")
+
+
 class SolveFallbackTests(unittest.TestCase):
     """PySAT-free: the limited-solve fallback runs on fake solvers."""
 
@@ -418,6 +426,12 @@ class SolveFallbackTests(unittest.TestCase):
         self.assertIs(answer, True)
         self.assertTrue(limited)
         self.assertEqual(fake.solve_calls, 0)
+
+    def test_clear_interrupt_not_implemented_is_ignored(self):
+        fake = _FakeNoClearInterruptSolver(False)
+        answer, limited = rc._solve_once(fake, 5.0)
+        self.assertIs(answer, False)
+        self.assertFalse(limited)
 
 
 @unittest.skipUnless(rc.has_pysat(), "python-sat not installed")

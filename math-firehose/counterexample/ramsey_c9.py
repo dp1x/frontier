@@ -463,6 +463,14 @@ def available_solvers() -> list[str]:
     return sorted(names)
 
 
+def _safe_interrupt(solver) -> None:
+    """``solver.interrupt`` for timer threads; ignore unsupported solvers."""
+    try:
+        solver.interrupt()
+    except NotImplementedError:
+        pass
+
+
 def _solve_once(solver, remaining_s: float):
     """One solver call under a wall-clock timer; returns ``(answer, limited)``.
 
@@ -478,7 +486,7 @@ def _solve_once(solver, remaining_s: float):
     interruptible or bounded solve.  ``answer`` is passed through unchanged
     (True, False or None).
     """
-    timer = threading.Timer(remaining_s, solver.interrupt)
+    timer = threading.Timer(remaining_s, _safe_interrupt, args=(solver,))
     timer.daemon = True
     timer.start()
     try:
@@ -492,7 +500,11 @@ def _solve_once(solver, remaining_s: float):
         timer.cancel()
         clear = getattr(solver, "clear_interrupt", None)
         if clear is not None:
-            clear()
+            try:
+                clear()
+            except NotImplementedError:
+                # CaDiCaL implements neither solve_limited nor clear_interrupt.
+                pass
     return answer, limited
 
 

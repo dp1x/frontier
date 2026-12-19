@@ -196,9 +196,12 @@ jobs:
           start=$(date +%s%N)
           # stdbuf -oL: geng block-buffers when piped, so a killed 30 s window
           # would otherwise count zero graphs even while geng is producing.
+          # set +e: the 30 s timeout exits 124 by design.
+          set +e
           timeout 30 stdbuf -oL "$GENG" -q -c -f -d3 16 | ./cex-fast --n 16 \
             | tee cex-logs/calib16.json
           st=("${PIPESTATUS[@]}")
+          set -e
           end=$(date +%s%N)
           echo "wall_ms=$(( (end-start)/1000000 ))" | tee -a cex-logs/calib16.json
           echo "geng_exit=${st[0]} (124 = 30 s window elapsed, expected)"
@@ -219,7 +222,10 @@ jobs:
             echo "nauty geng not found (looked for geng and nauty-geng)"
             exit 1
           fi
+          # geng gets SIGPIPE from head; that is expected, not a failure.
+          set +e
           "$GENG" -q -c -f -d3 10 | head -n 2000 > cex-logs/g10-sample.g6
+          set -e
           count=$(wc -l < cex-logs/g10-sample.g6)
           start=$(date +%s%N)
           python math-firehose/counterexample/bench_fast.py \
