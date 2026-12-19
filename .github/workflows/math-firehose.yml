@@ -289,8 +289,6 @@ jobs:
               "verify_outcome": outcome,
           }) + "\n")
           PY
-        env:
-          VERIFY_OUTCOME: ${{ steps.verify.outcome }}
       - name: Upload per-file Lean logs and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
