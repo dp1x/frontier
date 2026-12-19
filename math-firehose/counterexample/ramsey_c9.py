@@ -463,6 +463,39 @@ def available_solvers() -> list[str]:
     return sorted(names)
 
 
+def _solve_once(solver, remaining_s: float):
+    """One solver call under a wall-clock timer; returns ``(answer, limited)``.
+
+    Tries the interruptible ``solve_limited(expect_interrupt=True)`` first.
+    Some solvers do not implement it - PySAT's CaDiCaL195 raises
+    ``NotImplementedError('Limited solve is currently unsupported by
+    CaDiCaL.')`` - so fall back to plain ``solve()`` under the same timer
+    whose expiry calls ``solver.interrupt``.  Whether a solver honours
+    ``interrupt`` is up to the solver; the caller's job-level timeout remains
+    the hard bound.
+
+    ``limited`` reports which path ran, so summaries never over-claim an
+    interruptible or bounded solve.  ``answer`` is passed through unchanged
+    (True, False or None).
+    """
+    timer = threading.Timer(remaining_s, solver.interrupt)
+    timer.daemon = True
+    timer.start()
+    try:
+        try:
+            answer = solver.solve_limited(expect_interrupt=True)
+            limited = True
+        except NotImplementedError:
+            answer = solver.solve()
+            limited = False
+    finally:
+        timer.cancel()
+        clear = getattr(solver, "clear_interrupt", None)
+        if clear is not None:
+            clear()
+    return answer, limited
+
+
 def solve(n: int, colors: int = DEFAULT_COLORS, cycle_length: int = CYCLE_LENGTH,
           solver_name: str = DEFAULT_SOLVER, time_limit_s: float = 600.0,
           symmetry: bool = True, rainbow_triangle: bool = False,
@@ -475,6 +508,9 @@ def solve(n: int, colors: int = DEFAULT_COLORS, cycle_length: int = CYCLE_LENGTH
     Returns a JSON-able summary whose ``status`` is one of ``sat`` (with the
     witness in ``coloring``, re-validated), ``unsat``, ``unknown`` (time
     limit or cycle-scan budget), ``unsupported`` or ``error``.
+    ``limited_solve`` records whether the interruptible limited solve was
+    available (``False`` means the plain ``solve()`` fallback ran, so the
+    wall-clock bound then depends on the solver honouring ``interrupt``).
 
     ``rainbow_triangle`` restricts the search to colourings whose triangle on
     0,1,2 is rainbow.  A ``sat`` witness is still fully valid, but ``unsat``
@@ -535,16 +571,8 @@ def solve(n: int, colors: int = DEFAULT_COLORS, cycle_length: int = CYCLE_LENGTH
             if remaining <= 0:
                 return finish("unknown", reason="time limit reached",
                               rounds=rounds, blocked_cycles=blocked)
-            timer = threading.Timer(remaining, solver.interrupt)
-            timer.daemon = True
-            timer.start()
-            try:
-                answer = solver.solve_limited(expect_interrupt=True)
-            finally:
-                timer.cancel()
-                clear = getattr(solver, "clear_interrupt", None)
-                if clear is not None:
-                    clear()
+            answer, limited = _solve_once(solver, remaining)
+            summary["limited_solve"] = limited
             rounds += 1
             if answer is False:
                 fields: dict = {"rounds": rounds, "blocked_cycles": blocked}

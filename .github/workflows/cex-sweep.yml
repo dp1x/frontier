@@ -142,7 +142,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cex-${{ matrix.target }}-s${{ matrix.shard }}
+          name: cex-${{ matrix.target }}-n${{ matrix.n }}-s${{ matrix.shard }}
           path: |
             cex-logs/
             cex-witnesses/
@@ -194,7 +194,9 @@ jobs:
           fi
           lscpu | tee cex-logs/lscpu.txt | head -8
           start=$(date +%s%N)
-          timeout 30 "$GENG" -q -c -f -d3 16 | ./cex-fast --n 16 \
+          # stdbuf -oL: geng block-buffers when piped, so a killed 30 s window
+          # would otherwise count zero graphs even while geng is producing.
+          timeout 30 stdbuf -oL "$GENG" -q -c -f -d3 16 | ./cex-fast --n 16 \
             | tee cex-logs/calib16.json
           st=("${PIPESTATUS[@]}")
           end=$(date +%s%N)

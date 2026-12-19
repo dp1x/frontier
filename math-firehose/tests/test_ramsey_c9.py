@@ -348,6 +348,78 @@ class MissingPysatTests(unittest.TestCase):
             self.assertTrue(payload["symmetry"])
 
 
+class _FakeLimitedUnsupportedSolver:
+    """Mimics PySAT CaDiCaL195: solve_limited raises NotImplementedError."""
+
+    def __init__(self, answer):
+        self.answer = answer
+        self.limited_calls = 0
+        self.solve_calls = 0
+        self.cleared = 0
+
+    def solve_limited(self, expect_interrupt=False):
+        self.limited_calls += 1
+        raise NotImplementedError(
+            "Limited solve is currently unsupported by CaDiCaL.")
+
+    def solve(self):
+        self.solve_calls += 1
+        return self.answer
+
+    def interrupt(self):
+        pass
+
+    def clear_interrupt(self):
+        self.cleared += 1
+
+
+class _FakeLimitedSolver:
+    def __init__(self):
+        self.solve_calls = 0
+
+    def solve_limited(self, expect_interrupt=False):
+        return True
+
+    def solve(self):
+        self.solve_calls += 1
+        return False
+
+    def interrupt(self):
+        pass
+
+
+class SolveFallbackTests(unittest.TestCase):
+    """PySAT-free: the limited-solve fallback runs on fake solvers."""
+
+    def test_fallback_returns_model(self):
+        fake = _FakeLimitedUnsupportedSolver([1, -2, 3])
+        answer, limited = rc._solve_once(fake, 5.0)
+        self.assertEqual(answer, [1, -2, 3])
+        self.assertFalse(limited)
+        self.assertEqual(fake.limited_calls, 1)
+        self.assertEqual(fake.solve_calls, 1)
+        self.assertEqual(fake.cleared, 1)
+
+    def test_fallback_preserves_unsat(self):
+        fake = _FakeLimitedUnsupportedSolver(False)
+        answer, limited = rc._solve_once(fake, 5.0)
+        self.assertIs(answer, False)
+        self.assertFalse(limited)
+
+    def test_fallback_preserves_unknown(self):
+        fake = _FakeLimitedUnsupportedSolver(None)
+        answer, limited = rc._solve_once(fake, 5.0)
+        self.assertIsNone(answer)
+        self.assertFalse(limited)
+
+    def test_limited_path_when_supported(self):
+        fake = _FakeLimitedSolver()
+        answer, limited = rc._solve_once(fake, 5.0)
+        self.assertIs(answer, True)
+        self.assertTrue(limited)
+        self.assertEqual(fake.solve_calls, 0)
+
+
 @unittest.skipUnless(rc.has_pysat(), "python-sat not installed")
 class RainbowSolveTests(unittest.TestCase):
     def test_rainbow_witness_still_validates(self):
@@ -370,6 +442,15 @@ class RainbowSolveTests(unittest.TestCase):
                            rainbow_triangle=True)
         self.assertEqual(summary["status"], "error")
         self.assertIn("rainbow_triangle", summary["error"])
+
+    def test_summary_records_limited_solve(self):
+        solvers = rc.available_solvers()
+        solver = ("cadical195" if "cadical195" in solvers
+                  else (solvers[0] if solvers else "cadical195"))
+        summary = rc.solve(4, colors=3, cycle_length=3, time_limit_s=30,
+                           solver_name=solver)
+        self.assertIn("limited_solve", summary)
+        self.assertIsInstance(summary["limited_solve"], bool)
 
 
 if __name__ == "__main__":
