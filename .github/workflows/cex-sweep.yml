@@ -23,9 +23,9 @@ on:
         default: "900"
         type: string
       n_min:
-        description: "Erdos #64 SAT range start"
+        description: "Erdos #64 SAT range start (n <= 23 already cleared; never re-run)"
         required: false
-        default: "20"
+        default: "24"
         type: string
       n_max:
         description: "Erdos #64 SAT range end"
@@ -59,18 +59,9 @@ jobs:
           - {target: erdos64, shard: 4, shards: 7, n: 0}
           - {target: erdos64, shard: 5, shards: 7, n: 0}
           - {target: erdos64, shard: 6, shards: 7, n: 0}
-          # Compiled C++ uint64 bitmask checker over geng -c -f -d3 at n=24
-          # (8 runners). C4-free is complete for witnesses: a 4-cycle is
-          # already a power-of-2 cycle, so a witness is always C4-free.
-          # n=24 starts above the DRAT-cleared n <= 23 range.
-          - {target: erdos64-fast, shard: 0, shards: 8, n: 24}
-          - {target: erdos64-fast, shard: 1, shards: 8, n: 24}
-          - {target: erdos64-fast, shard: 2, shards: 8, n: 24}
-          - {target: erdos64-fast, shard: 3, shards: 8, n: 24}
-          - {target: erdos64-fast, shard: 4, shards: 8, n: 24}
-          - {target: erdos64-fast, shard: 5, shards: 8, n: 24}
-          - {target: erdos64-fast, shard: 6, shards: 8, n: 24}
-          - {target: erdos64-fast, shard: 7, shards: 8, n: 24}
+          # Erdos #64 n <= 23 is DRAT-cleared: never re-run it (n_min starts
+          # at 24). The compiled geng -c -f -d3 n=24 sweep is gone too: nauty
+          # yields 0 graphs there in 900 s, so those 8 shards were pure waste.
           # Exhaustive ground truth over nauty geng graphs (11 runners).
           - {target: erdos64-geng, shard: 0, shards: 11, n: 10}
           - {target: erdos64-geng, shard: 1, shards: 11, n: 10}
@@ -189,4 +180,70 @@ jobs:
           path: |
             cex-logs/
             cex-witnesses/
+          if-no-files-found: warn
+
+  # 30-second calibration: how fast is nauty geng -> the compiled C++
+  # checker really, versus the Python predicate (Phase 10 measured 475/s)?
+  # No witness search is implied: this only measures throughput.
+  geng-calibration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install nauty and g++
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nauty g++
+      - name: Build cex_fast
+        shell: bash
+        run: |
+          set -euo pipefail
+          g++ -O3 -march=native -std=c++17 -o cex-fast \
+            math-firehose/counterexample/cex_fast.cpp
+      - name: Calibrate geng -c -f -d3 16 -> cex_fast (30 s window)
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p cex-logs
+          GENG=$(command -v geng || command -v nauty-geng)
+          start=$(date +%s%N)
+          timeout 30 "$GENG" -q -c -f -d3 16 | ./cex-fast --n 16 \
+            | tee cex-logs/calib16.json
+          st=("${PIPESTATUS[@]}")
+          end=$(date +%s%N)
+          echo "wall_ms=$(( (end-start)/1000000 ))" | tee -a cex-logs/calib16.json
+          echo "geng_exit=${st[0]} (124 = 30 s window elapsed, expected)"
+          if [ "${st[1]}" -ne 0 ]; then
+            echo "cex-fast failed (${st[1]})"
+            exit "${st[1]}"
+          fi
+      - name: Python predicate baseline on a bounded geng sample
+        shell: bash
+        run: |
+          set -uo pipefail
+          GENG=$(command -v geng || command -v nauty-geng)
+          "$GENG" -q -c -f -d3 10 | head -n 2000 > cex-logs/g10-sample.g6
+          count=$(wc -l < cex-logs/g10-sample.g6)
+          start=$(date +%s%N)
+          python math-firehose/counterexample/bench_fast.py \
+            --graphs cex-logs/g10-sample.g6 --n 10 > cex-logs/py10.txt
+          end=$(date +%s%N)
+          ms=$(( (end-start)/1000000 ))
+          python - "$count" "$ms" <<'PY'
+          import sys
+          count, ms = int(sys.argv[1]), int(sys.argv[2])
+          rate = count / (ms / 1000) if ms else 0.0
+          print(f"python_predicate: graphs={count} wall_ms={ms} graphs_per_s={rate:.1f}")
+          PY
+      - name: Upload calibration
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: geng-calibration
+          path: cex-logs/
           if-no-files-found: warn

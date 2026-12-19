@@ -143,7 +143,7 @@ jobs:
           path: |
             ~/.elan/toolchains
             math-firehose/lean/.lake
-          key: ${{ runner.os }}-firehose-${{ hashFiles('math-firehose/lean/lean-toolchain', 'math-firehose/lean/lake-manifest.json') }}-v2
+          key: ${{ runner.os }}-firehose-${{ hashFiles('math-firehose/lean/lean-toolchain', 'math-firehose/lean/lake-manifest.json') }}-v3
           restore-keys: |
             ${{ runner.os }}-firehose-
       - name: Stage merged OMA libraries
@@ -161,6 +161,21 @@ jobs:
           lake exe cache get!
           end=$(date +%s)
           echo "cache_get_seconds=$((end-start))" | tee -a "$GITHUB_STEP_SUMMARY"
+      # FormalConjecturesUtil is a dependency of every
+      # FormalConjectures.ErdosProblems.<n> module and is NOT in Mathlib's
+      # cache. Building `FormalConjectures.ErdosProblems.<n>` in every shard
+      # therefore raced to compile it 6 times and some shards died with
+      # "no such file or directory" on a half-built olean. Build it once here,
+      # before the cache is saved, so every shard restores finished oleans.
+      - name: Prebuild FormalConjecturesUtil (shared by every ErdosProblems shard)
+        shell: bash
+        working-directory: math-firehose/lean
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          lake build FormalConjecturesUtil
+          end=$(date +%s)
+          echo "fc_util_build_seconds=$((end-start))" | tee -a "$GITHUB_STEP_SUMMARY"
 
   # One runner per batch file: up to 20 concurrent Linux Lean compilers.
   batch-verify:
@@ -186,12 +201,13 @@ jobs:
           sh elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
       - name: Restore elan toolchain and Lake packages (read-only)
+        id: cache
         uses: actions/cache/restore@v4
         with:
           path: |
             ~/.elan/toolchains
             math-firehose/lean/.lake
-          key: ${{ runner.os }}-firehose-${{ hashFiles('math-firehose/lean/lean-toolchain', 'math-firehose/lean/lake-manifest.json') }}-v2
+          key: ${{ runner.os }}-firehose-${{ hashFiles('math-firehose/lean/lean-toolchain', 'math-firehose/lean/lake-manifest.json') }}-v3
           restore-keys: |
             ${{ runner.os }}-firehose-
           fail-on-cache-miss: true
@@ -218,11 +234,15 @@ jobs:
           lake --version
           # No lake update: the committed lake-manifest.json pins every dep.
           start=$(date +%s)
-          lake exe cache get! 2>&1 | tee "$logs/lake-cache-get.log"
-          cache_exit=${PIPESTATUS[0]}
-          if [ "$cache_exit" -ne 0 ]; then
-            echo "lake exe cache get! failed (exit ${cache_exit})" | tee -a "$log"
-            exit 1
+          if [ "${{ steps.cache.outputs.cache-hit }}" != "true" ]; then
+            # Exact cache miss (stale restore-key fallback): refresh Mathlib
+            # oleans from cache.mathlib.org instead of trusting the restore.
+            lake exe cache get! 2>&1 | tee "$logs/lake-cache-get.log"
+            cache_exit=${PIPESTATUS[0]}
+            if [ "$cache_exit" -ne 0 ]; then
+              echo "lake exe cache get! failed (exit ${cache_exit})" | tee -a "$log"
+              exit 1
+            fi
           fi
           python "$GITHUB_WORKSPACE/math-firehose/lint.py" \
             "$GITHUB_WORKSPACE/${CANDIDATE_FILE}" 2>&1 | tee -a "$log"
@@ -341,12 +361,13 @@ jobs:
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
       - name: Restore elan toolchain and Lake packages (read-only)
         if: steps.candidates.outputs.has_candidates == 'true'
+        id: cache
         uses: actions/cache/restore@v4
         with:
           path: |
             ~/.elan/toolchains
             math-firehose/lean/.lake
-          key: ${{ runner.os }}-firehose-${{ hashFiles('math-firehose/lean/lean-toolchain', 'math-firehose/lean/lake-manifest.json') }}-v2
+          key: ${{ runner.os }}-firehose-${{ hashFiles('math-firehose/lean/lean-toolchain', 'math-firehose/lean/lake-manifest.json') }}-v3
           restore-keys: |
             ${{ runner.os }}-firehose-
           fail-on-cache-miss: true
@@ -368,11 +389,13 @@ jobs:
           elan override set "${{ matrix.toolchain }}" || elan default "${{ matrix.toolchain }}"
           lake --version
           # No lake update: the committed lake-manifest.json pins every dep.
-          lake exe cache get! 2>&1 | tee "$GITHUB_WORKSPACE/firehose-logs/lake-cache-get.log"
-          cache_exit=${PIPESTATUS[0]}
-          if [ "$cache_exit" -ne 0 ]; then
-            echo "::error::lake exe cache get! failed (exit ${cache_exit}); see firehose-logs/lake-cache-get.log"
-            exit 1
+          if [ "${{ steps.cache.outputs.cache-hit }}" != "true" ]; then
+            lake exe cache get! 2>&1 | tee "$GITHUB_WORKSPACE/firehose-logs/lake-cache-get.log"
+            cache_exit=${PIPESTATUS[0]}
+            if [ "$cache_exit" -ne 0 ]; then
+              echo "::error::lake exe cache get! failed (exit ${cache_exit}); see firehose-logs/lake-cache-get.log"
+              exit 1
+            fi
           fi
           # Exact-format verification: stage OMAStatements/OMAReductions from
           # the vendored oma/ sources, build each submission's imports, insert
