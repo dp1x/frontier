@@ -231,9 +231,11 @@ jobs:
             echo "static lint failed (exit ${lint_exit})" | tee -a "$log"
             exit 1
           fi
+          set +e
           python verify_candidate.py --lean-dir . \
             "$GITHUB_WORKSPACE/${CANDIDATE_FILE}" 2>&1 | tee -a "$log"
           code=${PIPESTATUS[0]}
+          set -e
           end=$(date +%s)
           echo "verify_seconds=$((end-start))" | tee -a "$log"
           exit "$code"
@@ -383,8 +385,10 @@ jobs:
             args+=("$GITHUB_WORKSPACE/$candidate")
           done
           start=$(date +%s)
+          set +e
           python verify_candidate.py --lean-dir . "${args[@]}"
           code=$?
+          set -e
           end=$(date +%s)
           echo "verify_seconds=$((end-start))" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "$code"
