@@ -149,6 +149,18 @@ jobs:
       - name: Stage merged OMA libraries
         shell: bash
         run: python math-firehose/stage_oma.py --lean-dir math-firehose/lean
+      - name: Dependency layout (diagnostic)
+        shell: bash
+        working-directory: math-firehose/lean
+        run: |
+          set -uo pipefail
+          ls -la .lake/packages || true
+          for p in .lake/packages/*/; do
+            echo "== $p"
+            ls "$p" | head -8 || true
+            [ -f "$p/lean-toolchain" ] && cat "$p/lean-toolchain" || true
+          done
+          find .lake/packages -maxdepth 3 -path '*ErdosProblems/985.lean' -ls 2>/dev/null || true
       - name: Fetch Mathlib cache once (no lake update; manifest is pinned)
         shell: bash
         working-directory: math-firehose/lean
@@ -198,6 +210,18 @@ jobs:
       - name: Stage merged OMA libraries
         shell: bash
         run: python math-firehose/stage_oma.py --lean-dir math-firehose/lean
+      - name: Dependency layout (diagnostic)
+        shell: bash
+        working-directory: math-firehose/lean
+        run: |
+          set -uo pipefail
+          ls -la .lake/packages || true
+          for p in .lake/packages/*/; do
+            echo "== $p"
+            ls "$p" | head -8 || true
+            [ -f "$p/lean-toolchain" ] && cat "$p/lean-toolchain" || true
+          done
+          find .lake/packages -maxdepth 3 -path '*ErdosProblems/985.lean' -ls 2>/dev/null || true
       - name: Verify batch candidate (${{ matrix.candidate.id }})
         id: verify
         continue-on-error: true
@@ -206,6 +230,7 @@ jobs:
         env:
           FIREHOSE_BUILD_TIMEOUT: "1800"
           FIREHOSE_LEAN_TIMEOUT: "1800"
+          FIREHOSE_DEBUG: "1"
           CANDIDATE_FILE: ${{ matrix.candidate.file }}
           CANDIDATE_ID: ${{ matrix.candidate.id }}
         run: |
