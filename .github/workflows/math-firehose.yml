@@ -264,6 +264,7 @@ jobs:
         shell: bash
         env:
           CANDIDATE_ID: ${{ matrix.candidate.id }}
+          VERIFY_OUTCOME: ${{ steps.verify.outcome }}
         run: |
           set -uo pipefail
           logs="$GITHUB_WORKSPACE/firehose-logs"
@@ -272,16 +273,24 @@ jobs:
           python math-firehose/lean_diagnostics.py "$log" \
             --json-out "$logs/${CANDIDATE_ID}.diagnostics.json" \
             --candidate-id "$CANDIDATE_ID" || true
-          code=${{ steps.verify.outcome == 'success' && 0 || 1 }}
-          python - "$logs/${CANDIDATE_ID}.result.json" "$CANDIDATE_ID" "$code" <<'PY'
+          # GitHub expressions return operands, not booleans: the old
+          # `outcome == 'success' && 0 || 1` was always 1 because 0 is falsy,
+          # so a passing shard still wrote status=fail. Pass the outcome
+          # through the environment and decide in Python.
+          python - "$logs/${CANDIDATE_ID}.result.json" "$CANDIDATE_ID" \
+            "$VERIFY_OUTCOME" <<'PY'
           import json, sys
-          path, candidate_id, code = sys.argv[1], sys.argv[2], int(sys.argv[3])
+          path, candidate_id, outcome = sys.argv[1], sys.argv[2], sys.argv[3]
+          code = 0 if outcome == "success" else 1
           open(path, "w", encoding="utf-8").write(json.dumps({
               "candidate_id": candidate_id,
               "exit_code": code,
               "status": "pass" if code == 0 else "fail",
+              "verify_outcome": outcome,
           }) + "\n")
           PY
+        env:
+          VERIFY_OUTCOME: ${{ steps.verify.outcome }}
       - name: Upload per-file Lean logs and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
