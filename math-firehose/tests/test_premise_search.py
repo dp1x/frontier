@@ -112,7 +112,7 @@ class SearchTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             outcome = ps.search("q", sources=("loogle", "leansearch"),
-                                cache_dir=tmp,
+                                cache_dir=tmp, fallback=False,
                                 fetchers={"loogle": boom, "leansearch": boom})
         self.assertEqual(outcome["results"], [])
         self.assertEqual(set(outcome["errors"]), {"loogle", "leansearch"})
@@ -135,6 +135,60 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(
             ps.source_comment("https://github.com/x/y/blob/main/z.lean"),
             "-- Source: https://github.com/x/y/blob/main/z.lean (via LTS Wiki)")
+
+    def test_http_500_is_reported_not_raised(self):
+        def boom(url, payload=None):
+            raise RuntimeError(f"{url}: HTTP 500 (the service may be down)")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            outcome = ps.search("q", sources=("leansearch",), cache_dir=tmp,
+                                fetchers={"leansearch": boom}, fallback=False)
+        self.assertEqual(outcome["results"], [])
+        self.assertIn("HTTP 500", outcome["errors"]["leansearch"])
+
+    def test_premise_search_fallback_only_when_empty(self):
+        calls = []
+
+        def empty_loogle(url):
+            calls.append("loogle")
+            return {"hits": []}
+
+        def fallback_fetch(url, timeout=10):
+            calls.append("premise_search")
+            return {"results": [{"name": "Nat.add_comm", "module": "Init",
+                                 "signature": "n + m = m + n"}]}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            outcome = ps.search(
+                "q", sources=("loogle",), cache_dir=tmp,
+                fetchers={"loogle": empty_loogle,
+                          "premise_search": fallback_fetch})
+        self.assertEqual(calls, ["loogle", "premise_search"])
+        self.assertEqual(outcome["results"][0]["source"], "premise_search")
+        self.assertEqual(outcome["results"][0]["name"], "Nat.add_comm")
+
+    def test_no_fallback_when_primary_found_something(self):
+        calls = []
+
+        def loogle(url):
+            calls.append("loogle")
+            return LOOGLE_PAYLOAD
+
+        def fallback_fetch(url, timeout=10):  # pragma: no cover - must not run
+            calls.append("premise_search")
+            return {"results": []}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ps.search("q", sources=("loogle",), cache_dir=tmp,
+                      fetchers={"loogle": loogle,
+                                "premise_search": fallback_fetch})
+        self.assertEqual(calls, ["loogle"])
+
+    def test_pins_are_the_pinned_commits(self):
+        self.assertEqual(ps.FORMAL_CONJECTURES_PIN,
+                         "9097e2f90e66d2f6244209cb1c07f7120d17ec53")
+        self.assertEqual(ps.MATHLIB_PIN,
+                         "0df444a360eaa60ab8c11dca51a86af692955474")
 
 
 if __name__ == "__main__":

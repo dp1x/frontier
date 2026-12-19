@@ -37,6 +37,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -102,7 +103,7 @@ def _gh_json(args: list[str]):
 
 
 def refresh(ids, cache_dir=None, max_age_h: float = 24.0, force: bool = False,
-            hf_ids_file=None, log=None) -> dict:
+            hf_ids_file=None, threads: int = 8, log=None) -> dict:
     """Fetch the upstream sources and return the per-target status audit."""
     log = log or (lambda message: print(message, file=sys.stderr))
     root = cache_root(cache_dir)
@@ -146,17 +147,25 @@ def refresh(ids, cache_dir=None, max_age_h: float = 24.0, force: bool = False,
 
     wanted = sorted({path for pid in ids
                      if (path := triage.fc_file_for_id(pid, paths))})
+    missing = [rel for rel in wanted
+               if not (root / "fc-main" / rel).is_file()]
     fetched = 0
-    for rel in wanted:
+
+    def _fetch(rel: str) -> bool:
         dest = root / "fc-main" / rel
-        if dest.is_file():
-            continue
         try:
             _http_get(RAW_FC + rel, dest, max_age_h, force)
-            fetched += 1
-        except (urllib.error.URLError, OSError, TimeoutError) as exc:
-            log(f"fc main: {rel} unavailable ({exc})")
-    log(f"fc main: {fetched} file(s) downloaded, {len(wanted)} needed")
+            return True
+        except (urllib.error.URLError, OSError, TimeoutError):
+            return False
+
+    with ThreadPoolExecutor(max_workers=max(1, int(threads))) as pool:
+        futures = {pool.submit(_fetch, rel): rel for rel in missing}
+        for future in as_completed(futures):
+            if future.result():
+                fetched += 1
+    log(f"fc main: {fetched} file(s) downloaded, {len(wanted)} needed, "
+        f"{len(wanted) - len(missing)} already cached")
 
     # 4. optional HuggingFace id list (parquet is not decoded locally)
     hf_path = root / "hf-ids.json"
@@ -221,6 +230,8 @@ def main(argv=None) -> int:
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--hf-ids", default=None,
                         help="JSON/text list of HuggingFace ids")
+    parser.add_argument("--threads", type=int, default=8,
+                        help="parallel fc-main file downloads (default 8)")
     parser.add_argument("--status-out",
                         default="math-firehose/queues/dedup_status.json")
     args = parser.parse_args(argv)
@@ -233,7 +244,8 @@ def main(argv=None) -> int:
         return 2
     try:
         audit = refresh(ids, cache_dir=args.cache_dir, max_age_h=args.max_age,
-                        force=args.force, hf_ids_file=args.hf_ids)
+                        force=args.force, hf_ids_file=args.hf_ids,
+                        threads=args.threads)
     except RuntimeError as exc:
         print(f"dedup_refresh: {exc}", file=sys.stderr)
         return 1

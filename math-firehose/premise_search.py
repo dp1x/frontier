@@ -8,16 +8,23 @@ Sources
 -------
 loogle
     ``GET https://loogle.lean-lang.org/json?q=<query>`` -- syntactic / type
-    pattern search over Mathlib (no key, fast).
+    pattern search over Mathlib (no key, fast). Rate limited to the published
+    3 requests / 30 s (one request every ``LOOGLE_MIN_INTERVAL`` seconds).
 leansearch
     ``POST https://leansearch.net/search`` with
     ``{"query": [q], "num_results": n}`` -- natural-language search. The
     public service is rate limited (one request per ``LEANSEARCH_MIN_INTERVAL``
-    seconds) and can be down: failures are reported, never raised.
+    seconds) and can be down (HTTP 500): failures are reported, never raised.
 local
     Scan already-cached material on the firehose scratch disk
     (``api-cache/upstream/**/*.lean``, ``api-cache/hf/**`` text files and any
     ``--local-root``). Parquet files are skipped (no pyarrow requirement).
+premise_search (fallback)
+    ``https://premise-search.com`` is best-effort: the endpoint is
+    configurable via ``PREMISE_SEARCH_URL`` (``{query}`` placeholder) and is
+    only tried when the primary sources return nothing. A dead site is
+    reported in ``errors``, never raised. Cached ``Left-To-Solve/lean-proofs``
+    snippets remain available through ``local``.
 
 Every network response is cached under
 ``$FIREHOSE_SCRATCH/api-cache/premise/<source>-<sha256(query)[:16]>.json`` so a
@@ -28,6 +35,13 @@ Provenance rule
 If a lemma is adapted from LTS Wiki, the submission must keep the mandatory
 comment ``-- Source: <GitHub link> (via LTS Wiki)``; use ``source_comment``
 to format it exactly.
+
+Library pin
+-----------
+All premise names must exist in the pinned libraries: formal-conjectures
+``9097e2f90e66d2f6244209cb1c07f7120d17ec53`` and Mathlib
+``0df444a360eaa60ab8c11dca51a86af692955474``. A theorem that only exists on
+formal-conjectures ``main`` is NOT a citable premise at the pin.
 
 Usage
 -----
@@ -54,9 +68,13 @@ from pathlib import Path
 __all__ = [
     "LOOGLE_URL",
     "LEANSEARCH_URL",
+    "PREMISE_SEARCH_URL",
+    "FORMAL_CONJECTURES_PIN",
+    "MATHLIB_PIN",
     "cache_path",
     "query_loogle",
     "query_leansearch",
+    "query_premise_search",
     "search_local",
     "search",
     "source_comment",
@@ -65,10 +83,19 @@ __all__ = [
 
 LOOGLE_URL = "https://loogle.lean-lang.org/json"
 LEANSEARCH_URL = "https://leansearch.net/search"
+PREMISE_SEARCH_URL = os.environ.get(
+    "PREMISE_SEARCH_URL", "https://premise-search.com/api/search?q={query}")
 USER_AGENT = "math-firehose-premise/1.0"
 LEANSEARCH_MIN_INTERVAL = 2.0  # seconds between leansearch.net requests
+LOOGLE_MIN_INTERVAL = 10.0  # 3 requests / 30 s published loogle limit
 RETRIES = 3
 SOURCES = ("loogle", "leansearch", "local")
+# Only tried after the primary sources return nothing (best-effort site).
+FALLBACK_SOURCES = ("premise_search",)
+
+# The libraries every premise must exist in (see the module docstring).
+FORMAL_CONJECTURES_PIN = "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
+MATHLIB_PIN = "0df444a360eaa60ab8c11dca51a86af692955474"
 
 _last_request: dict[str, float] = {}
 
@@ -111,6 +138,8 @@ def _http_json(url: str, *, payload=None, timeout: int = 45) -> object:
         try:
             if host == "leansearch.net":
                 _throttle(host, LEANSEARCH_MIN_INTERVAL)
+            elif host == "loogle.lean-lang.org":
+                _throttle(host, LOOGLE_MIN_INTERVAL)
             request = urllib.request.Request(
                 url, data=data, headers=headers,
                 method="POST" if payload is not None else "GET")
@@ -120,6 +149,9 @@ def _http_json(url: str, *, payload=None, timeout: int = 45) -> object:
         except urllib.error.HTTPError as exc:
             last = exc
             if exc.code in (429, 500, 502, 503, 504):
+                if exc.code == 500:
+                    last = RuntimeError(
+                        f"{url}: HTTP 500 (the service may be down)")
                 time.sleep(2.0 * (2 ** attempt))
                 continue
             raise RuntimeError(f"{url}: HTTP {exc.code}") from exc
@@ -225,6 +257,52 @@ def query_leansearch(query: str, limit: int = 10, cache_dir=None,
     return _normalise_leansearch(payload, limit)
 
 
+def _normalise_premise_search(payload, limit: int) -> list[dict]:
+    """Best-effort normalisation of the premise-search.com response."""
+    entries = payload
+    if isinstance(payload, dict):
+        entries = (payload.get("results") or payload.get("hits")
+                   or payload.get("data") or [])
+    if not isinstance(entries, list):
+        return []
+    out = []
+    for item in entries:
+        if isinstance(item, dict):
+            name = item.get("name") or item.get("declaration") or ""
+            if isinstance(name, list):
+                name = ".".join(str(x) for x in name)
+            module = item.get("module") or item.get("module_name") or ""
+            if isinstance(module, list):
+                module = ".".join(str(x) for x in module)
+            out.append({
+                "source": "premise_search",
+                "name": name,
+                "signature": item.get("signature") or item.get("type") or "",
+                "module": module,
+                "doc": item.get("doc") or item.get("informal_name"),
+            })
+        elif isinstance(item, str):
+            out.append({"source": "premise_search", "name": item,
+                        "signature": "", "module": "", "doc": None})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def query_premise_search(query: str, limit: int = 10, cache_dir=None,
+                         fetch=None, timeout: int = 10) -> list[dict]:
+    """Best-effort premise-search.com fallback; cached, never fatal."""
+    path = cache_path("premise_search", query, cache_dir)
+    cached = _cache_read(path)
+    if cached is None:
+        url = PREMISE_SEARCH_URL.format(query=urllib.parse.quote(query))
+        payload = (fetch or _http_json)(url, timeout=timeout)
+        _cache_write(path, payload)
+    else:
+        payload = cached
+    return _normalise_premise_search(payload, limit)
+
+
 def _local_roots(local_root=None) -> list[Path]:
     roots: list[Path] = []
     if local_root is not None:
@@ -279,16 +357,19 @@ def source_comment(github_url: str) -> str:
 
 
 def search(query: str, sources=SOURCES, limit: int = 10, cache_dir=None,
-           local_root=None, fetchers=None) -> dict:
+           local_root=None, fetchers=None, fallback: bool = True) -> dict:
     """Query several premise sources; never raises for a source failure.
 
     Returns ``{"query", "results", "errors"}`` where ``errors`` maps a source
-    to its failure message (rate limit, service down, ...).
+    to its failure message (rate limit, service down, ...). When the primary
+    sources return nothing, ``FALLBACK_SOURCES`` (premise-search.com) are
+    tried best-effort unless ``fallback`` is false or already requested.
     """
     fetchers = fetchers or {}
     results: list[dict] = []
     errors: dict[str, str] = {}
-    for source in sources:
+
+    def attempt(source: str) -> None:
         try:
             if source == "loogle":
                 found = query_loogle(query, limit, cache_dir,
@@ -296,24 +377,37 @@ def search(query: str, sources=SOURCES, limit: int = 10, cache_dir=None,
             elif source == "leansearch":
                 found = query_leansearch(query, limit, cache_dir,
                                          fetch=fetchers.get("leansearch"))
+            elif source == "premise_search":
+                found = query_premise_search(query, limit, cache_dir,
+                                             fetch=fetchers.get("premise_search"))
             elif source == "local":
                 found = search_local(query, local_root, limit)
             else:
                 raise ValueError(f"unknown premise source: {source!r}")
         except (RuntimeError, ValueError) as exc:
             errors[source] = str(exc)
-            continue
+            return
         results.extend(found)
+
+    for source in sources:
+        attempt(source)
+    if fallback and not results:
+        for source in FALLBACK_SOURCES:
+            if source not in sources:
+                attempt(source)
     return {"query": query, "results": results, "errors": errors}
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         description="Retrieve Mathlib premises for a prover (loogle / "
-                    "leansearch / local cache).")
+                    "leansearch / premise_search fallback / local cache).")
     parser.add_argument("query", help="lemma name, type pattern or prose")
-    parser.add_argument("--source", action="append", choices=SOURCES,
-                        default=None, help="repeatable (default: all)")
+    parser.add_argument("--source", action="append",
+                        choices=SOURCES + FALLBACK_SOURCES,
+                        default=None, help="repeatable (default: all primary)")
+    parser.add_argument("--no-fallback", action="store_true",
+                        help="do not try premise-search.com when empty")
     parser.add_argument("--limit", type=int, default=10)
     parser.add_argument("--cache-dir", default=None)
     parser.add_argument("--local-root", default=None)
@@ -322,7 +416,8 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     sources = tuple(args.source) if args.source else SOURCES
     outcome = search(args.query, sources=sources, limit=args.limit,
-                     cache_dir=args.cache_dir, local_root=args.local_root)
+                     cache_dir=args.cache_dir, local_root=args.local_root,
+                     fallback=not args.no_fallback)
     if args.json:
         print(json.dumps(outcome, indent=2, ensure_ascii=False))
         return 0
