@@ -59,6 +59,18 @@ jobs:
           - {target: erdos64, shard: 4, shards: 7, n: 0}
           - {target: erdos64, shard: 5, shards: 7, n: 0}
           - {target: erdos64, shard: 6, shards: 7, n: 0}
+          # Compiled C++ uint64 bitmask checker over geng -c -f -d3 at n=24
+          # (8 runners). C4-free is complete for witnesses: a 4-cycle is
+          # already a power-of-2 cycle, so a witness is always C4-free.
+          # n=24 starts above the DRAT-cleared n <= 23 range.
+          - {target: erdos64-fast, shard: 0, shards: 8, n: 24}
+          - {target: erdos64-fast, shard: 1, shards: 8, n: 24}
+          - {target: erdos64-fast, shard: 2, shards: 8, n: 24}
+          - {target: erdos64-fast, shard: 3, shards: 8, n: 24}
+          - {target: erdos64-fast, shard: 4, shards: 8, n: 24}
+          - {target: erdos64-fast, shard: 5, shards: 8, n: 24}
+          - {target: erdos64-fast, shard: 6, shards: 8, n: 24}
+          - {target: erdos64-fast, shard: 7, shards: 8, n: 24}
           # Exhaustive ground truth over nauty geng graphs (11 runners).
           - {target: erdos64-geng, shard: 0, shards: 11, n: 10}
           - {target: erdos64-geng, shard: 1, shards: 11, n: 10}
@@ -80,14 +92,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install compiled solvers (PySAT CaDiCaL) and nauty
+      - name: Install compiled solvers (PySAT CaDiCaL), nauty and plantri 5.8
         shell: bash
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          # plantri is not packaged in Ubuntu; its shards are optional and
-          # report "unsupported" on hosts without it.
-          sudo apt-get install -y -qq nauty
+          sudo apt-get install -y -qq nauty g++ make curl
           python -m pip install --quiet python-sat
           python - <<'PY'
           from pysat.solvers import Solver
@@ -97,6 +107,46 @@ jobs:
           print("pysat CaDiCaL195 ok")
           PY
           geng --help >/dev/null 2>&1 || true
+          # plantri 5.8 from the official tarball (Ubuntu does not package it).
+          curl -sSfL https://users.cecs.anu.edu.au/~bdm/plantri/plantri58.tar.gz \
+            -o /tmp/plantri58.tar.gz
+          tar -xzf /tmp/plantri58.tar.gz -C /tmp
+          make -C /tmp/plantri58 plantri
+          sudo cp /tmp/plantri58/plantri /usr/local/bin/plantri
+          plantri 2>&1 | head -2 || true
+          # Compiled uint64 bitmask checker for Erdos #64.
+          g++ -O3 -march=native -std=c++17 -o cex-fast \
+            math-firehose/counterexample/cex_fast.cpp
+          ./cex-fast --n 4 </dev/null
+      - name: Cross-check C++ checker against the Python predicate (n=8)
+        if: matrix.target == 'erdos64-fast' && matrix.shard == 0
+        shell: bash
+        run: |
+          set -euo pipefail
+          geng -q -c -f -d3 8 > /tmp/g8.graph6
+          ./cex-fast --n 8 --check < /tmp/g8.graph6 > /tmp/fast8.txt
+          python - /tmp/g8.graph6 /tmp/fast8.txt <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, "math-firehose/counterexample")
+          from cex_sweep import decode_graph6
+          from predicates import Erdos64Predicate
+          graphs = [l.strip() for l in open(sys.argv[1]) if l.strip()]
+          fast = {}
+          for line in open(sys.argv[2]):
+              g6, verdict = line.split()
+              fast[g6] = int(verdict)
+          pred = Erdos64Predicate()
+          bad = 0
+          for g6 in graphs:
+              n, edges = decode_graph6(g6)
+              expected = 1 if pred.holds((n, edges)) else 0
+              if fast.get(g6) != expected:
+                  bad += 1
+                  print(f"MISMATCH {g6}: fast={fast.get(g6)} python={expected}")
+          print(f"cross-check: {len(graphs)} graphs, {bad} mismatches")
+          assert bad == 0
+          PY
       - name: Sweep shard ${{ matrix.target }} #${{ matrix.shard }}/${{ matrix.shards }}
         shell: bash
         env:
@@ -110,6 +160,18 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p cex-witnesses cex-logs
+          if [ "$TARGET" = "erdos64-fast" ]; then
+            set -o pipefail
+            timeout "$TIME_LIMIT" geng -q -c -f -d3 "$N" "$SHARD/$SHARDS" \
+              | ./cex-fast --n "$N" \
+              | tee "cex-logs/summary-$TARGET-s$SHARD.json"
+            rc=${PIPESTATUS[0]}
+            if [ "$rc" -eq 124 ]; then
+              echo "timeout after ${TIME_LIMIT}s" \
+                | tee -a "cex-logs/summary-$TARGET-s$SHARD.json"
+            fi
+            exit 0
+          fi
           args=(--target "$TARGET" --shard "$SHARD" --shards "$SHARDS"
                 --time-limit "$TIME_LIMIT" --witness-dir cex-witnesses
                 --out "cex-logs/summary-$TARGET-s$SHARD.json")

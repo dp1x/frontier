@@ -120,7 +120,11 @@ def _find_cycle_budget(n, edges, lengths, node_budget):
 
 
 def decode_graph6(text: str) -> tuple[int, tuple]:
-    """Decode a graph6 string -> ``(n, sorted edge tuple)``."""
+    """Decode a graph6 string -> ``(n, sorted edge tuple)``.
+
+    Bit order is nauty's: ``(0,1),(0,2),(1,2),(0,3),(1,3),(2,3),...``
+    (column-major upper triangle), 6 bits per character, zero padded.
+    """
     values = [ord(char) - 63 for char in text.strip()]
     if not values:
         raise ValueError("empty graph6 string")
@@ -132,14 +136,14 @@ def decode_graph6(text: str) -> tuple[int, tuple]:
         bits.extend((value >> shift) & 1 for shift in range(5, -1, -1))
     edges = []
     index = 0
-    for i in range(n):
-        for j in range(i + 1, n):
+    for j in range(1, n):
+        for i in range(j):
             if index >= len(bits):
                 raise ValueError("truncated graph6 payload")
             if bits[index]:
                 edges.append((i, j))
             index += 1
-    return n, tuple(edges)
+    return n, tuple(sorted(edges))
 
 
 def has_pysat() -> bool:

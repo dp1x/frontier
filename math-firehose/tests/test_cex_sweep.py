@@ -25,6 +25,11 @@ class Graph6Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cs.decode_graph6("C")
 
+    def test_nauty_column_major_order(self):
+        # nauty formats.txt example: n=5, edges 0-2, 0-4, 1-3, 3-4 is "DQc".
+        self.assertEqual(cs.decode_graph6("DQc"),
+                         (5, ((0, 2), (0, 4), (1, 3), (3, 4))))
+
     def test_empty_string(self):
         with self.assertRaises(ValueError):
             cs.decode_graph6("")
