@@ -125,28 +125,10 @@ jobs:
           set -euo pipefail
           geng -q -c -f -d3 8 > /tmp/g8.graph6
           ./cex-fast --n 8 --check < /tmp/g8.graph6 > /tmp/fast8.txt
-          python - /tmp/g8.graph6 /tmp/fast8.txt <<'PY'
-          import sys
-          from pathlib import Path
-          sys.path.insert(0, "math-firehose/counterexample")
-          from cex_sweep import decode_graph6
-          from predicates import Erdos64Predicate
-          graphs = [l.strip() for l in open(sys.argv[1]) if l.strip()]
-          fast = {}
-          for line in open(sys.argv[2]):
-              g6, verdict = line.split()
-              fast[g6] = int(verdict)
-          pred = Erdos64Predicate()
-          bad = 0
-          for g6 in graphs:
-              n, edges = decode_graph6(g6)
-              expected = 1 if pred.holds((n, edges)) else 0
-              if fast.get(g6) != expected:
-                  bad += 1
-                  print(f"MISMATCH {g6}: fast={fast.get(g6)} python={expected}")
-          print(f"cross-check: {len(graphs)} graphs, {bad} mismatches")
-          assert bad == 0
-          PY
+          python math-firehose/counterexample/bench_fast.py \
+            --graphs /tmp/g8.graph6 --n 8 > /tmp/expected8.txt
+          python math-firehose/counterexample/bench_fast.py \
+            --compare /tmp/fast8.txt /tmp/expected8.txt
       - name: Sweep shard ${{ matrix.target }} #${{ matrix.shard }}/${{ matrix.shards }}
         shell: bash
         env:
