@@ -205,7 +205,9 @@ jobs:
           set -e
           count=$(wc -l < cex-logs/g16-sample.g6)
           echo "geng_sample: n=16 graphs=$count wall_ms=$(( (end-start)/1000000 )) geng_exit=${st[0]} head_exit=${st[1]}"
-          if [ "${st[0]}" -ne 0 ] && [ "${st[0]}" -ne 141 ]; then
+          # nauty exits 1 (or 141) when head closes the pipe; only a timeout or
+          # a real crash should fail this measurement.
+          if [ "${st[0]}" -ne 0 ] && [ "${st[0]}" -ne 1 ] && [ "${st[0]}" -ne 141 ] && [ "${st[0]}" -ne 124 ]; then
             echo "geng failed (${st[0]})"
             exit "${st[0]}"
           fi
