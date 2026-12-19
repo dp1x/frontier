@@ -7,7 +7,8 @@
 //
 // The adjacency is a uint64_t bitmask per vertex, so the whole check is
 // word-parallel; the DFS enumerates simple paths from the smallest vertex of
-// the putative cycle (every cycle is found exactly once).
+// the putative cycle (each cycle is reached once per orientation, which only
+// duplicates work, never the boolean answer).
 //
 // Usage:
 //   geng -q -c -f -d3 12 | ./cex_fast --n 12 [--check] [--max-graphs M]
@@ -42,7 +43,8 @@ bool decode_graph6(const std::string& line, int& n, uint64_t* adj) {
     values.push_back(v);
   }
   n = values[0];
-  if (n <= 0 || n > 64) return false;
+  // Single-byte header only: 63 ('~') starts nauty's multi-byte header.
+  if (n <= 0 || n >= 63) return false;
   std::memset(adj, 0, sizeof(uint64_t) * 64);
   int bit = 0;
   for (int j = 1; j < n; ++j) {
@@ -122,6 +124,7 @@ int main(int argc, char** argv) {
   std::string line;
   uint64_t adj[64];
   while (std::getline(std::cin, line)) {
+    if (!line.empty() && line.back() == '\r') line.pop_back();
     if (line.empty() || line[0] == '>') continue;
     if (max_graphs >= 0 && graphs >= max_graphs) break;
     int n = 0;
@@ -143,12 +146,17 @@ int main(int argc, char** argv) {
       std::chrono::duration_cast<std::chrono::duration<double>>(end - start)
           .count();
   if (check_mode) return 0;
+  std::string escaped;
+  for (char c : first_witness) {
+    if (c == '\\') escaped += "\\\\";
+    else escaped += c;
+  }
   std::printf(
       "{\"n\": %d, \"graphs\": %lld, \"witnesses\": %lld, "
       "\"elapsed_s\": %.3f, \"graphs_per_s\": %.1f, "
       "\"first_witness_graph6\": \"%s\"}\n",
       expected_n, graphs, witnesses, elapsed,
       elapsed > 0 ? static_cast<double>(graphs) / elapsed : 0.0,
-      first_witness.c_str());
+      escaped.c_str());
   return 0;
 }

@@ -128,7 +128,7 @@ jobs:
             echo "nauty geng not found (looked for geng and nauty-geng)"
             exit 1
           fi
-          "$GENG" -q -c -f -d3 8 > /tmp/g8.graph6
+          "$GENG" -q -c 8 > /tmp/g8.graph6
           ./cex-fast --n 8 --check < /tmp/g8.graph6 > /tmp/fast8.txt
           python math-firehose/counterexample/bench_fast.py \
             --graphs /tmp/g8.graph6 --n 8 > /tmp/expected8.txt
@@ -156,13 +156,19 @@ jobs:
             fi
             set +e
             timeout "$TIME_LIMIT" "$GENG" -q -c -f -d3 "$N" "$SHARD/$SHARDS" \
-              | ./cex-fast --n "$N" \
+              | timeout "$TIME_LIMIT" ./cex-fast --n "$N" \
               | tee "cex-logs/summary-$TARGET-s$SHARD.json"
-            rc=${PIPESTATUS[0]}
+            st=("${PIPESTATUS[@]}")
             set -e
-            if [ "$rc" -eq 124 ]; then
+            if [ "${st[0]}" -eq 124 ] || [ "${st[1]}" -eq 124 ]; then
               echo "timeout after ${TIME_LIMIT}s" \
                 | tee -a "cex-logs/summary-$TARGET-s$SHARD.json"
+            elif [ "${st[1]}" -ne 0 ]; then
+              echo "cex-fast failed (${st[1]})"
+              exit "${st[1]}"
+            elif [ "${st[0]}" -ne 0 ]; then
+              echo "geng failed (${st[0]})"
+              exit "${st[0]}"
             fi
             exit 0
           fi

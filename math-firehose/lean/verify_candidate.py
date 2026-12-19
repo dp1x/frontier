@@ -248,7 +248,9 @@ def check_candidate(
             continue
         built = run(["lake", "build", module], lean_dir, BUILD_TIMEOUT)
         if built.returncode != 0:
-            tail = (built.stdout + built.stderr).strip().splitlines()[-8:]
+            output = (built.stdout + built.stderr).strip().splitlines()
+            keep = 200 if os.environ.get("FIREHOSE_DEBUG") else 8
+            tail = output[-keep:]
             return [f"lake build {module} failed", *tail]
 
     nonce = "OMA_AUDIT_" + secrets.token_hex(8)
