@@ -1,0 +1,34 @@
+{
+  "phase": 13,
+  "date": "2026-12-20",
+  "benchmark_branch": "firehose/cex-rust-bench",
+  "ci_run": "https://github.com/dp1x/frontier/actions/runs/50632581010",
+  "ci_run_id": 50632581010,
+  "head_sha": "c347dd8ecfa37912f38bb4a76e9503f9613fab0e",
+  "workflow": "cex-sweep.yml (ubuntu-latest, 900 s per shard, FIREHOSE_NODE_BUDGET=100000000)",
+  "cycle_backend": "rust (math-firehose/counterexample/ramsey_rs, edge tuples returned to the CEGAR loop)",
+  "results": {
+    "R_3(C_10) K_19": {"status": "unknown", "reason": "time limit reached", "elapsed_s": 901.16,
+      "rounds": 8758, "blocked_cycles": 5146826, "rounds_per_s": 9.72, "blocked_per_s": 5711},
+    "R_3(C_10) K_20": {"status": "unknown", "reason": "cycle search budget exhausted", "elapsed_s": 321.34,
+      "rounds": 6177, "blocked_cycles": 3625770, "rounds_per_s": 19.22, "blocked_per_s": 11283},
+    "R_3(C_10) K_21": {"status": "unknown", "reason": "cycle search budget exhausted", "elapsed_s": 1.94,
+      "rounds": 37, "blocked_cycles": 13400},
+    "R_3(C_9) K_32 rainbow-triangle (SAT-only restriction)": {"status": "unknown", "reason": "cycle search budget exhausted", "elapsed_s": 1.24,
+      "rounds": 59, "blocked_cycles": 22400},
+    "R_3(C_9) K_33 rainbow-triangle (SAT-only restriction)": {"status": "unknown", "reason": "cycle search budget exhausted", "elapsed_s": 1.16,
+      "rounds": 62, "blocked_cycles": 23600}
+  },
+  "phase11_reference": {
+    "record_in_repo": "math-firehose/witnesses/phase12/ramsey-c10/benchmark.json",
+    "note": "the only Phase 11 record in this repository attributes 235 s to the standalone K_20 10-cycle scan (budget-exhausted), not to a CEGAR round counter; the brief's 3455 rounds / 235 s could not be corroborated from repo records",
+    "brief_figure": "3455 rounds / 235 s",
+    "brief_rounds_per_s": 14.70
+  },
+  "comparison": {
+    "cycle_scan": "Phase 12 measured the Rust scan at 300x the Python scan (n=16); Phase 12 report: K_20 10-cycle scan dropped from budget-exhausted (235 s) to ~1-2 s",
+    "cegar": "with the Rust backend and a 100M-node scan budget, K_20 reaches 6177 rounds in 321 s (19.2 rounds/s) vs the unverified 14.7 rounds/s of the brief's Phase 11 figure; the SAT solver, not the cycle scan, is now the dominant cost",
+    "stopping_cause": "K_20/K_21/C9 shards still exhaust the 100M-node scan budget; K_19 used the full 900 s wall clock without UNSAT/SAT"
+  },
+  "witnesses_persisted": "none (all shards unknown; no SAT colouring and no UNSAT claim)"
+}

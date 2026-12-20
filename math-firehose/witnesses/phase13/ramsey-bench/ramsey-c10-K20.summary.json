@@ -1,0 +1,1 @@
+{"n": 20, "colors": 3, "cycle_length": 10, "solver": "cadical195", "mode": "lazy", "symmetry": true, "rainbow_triangle": false, "time_limit_s": 900.0, "cycle_backend": "rust", "limited_solve": true, "status": "unknown", "elapsed_s": 321.34, "reason": "cycle search budget exhausted", "rounds": 6177, "blocked_cycles": 3625770, "target": "ramsey-c10", "shard": 0, "shards": 1}
