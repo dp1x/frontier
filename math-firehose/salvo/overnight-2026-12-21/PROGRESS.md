@@ -1,0 +1,35 @@
+# Phase 15 overnight harvest - progress log
+
+Started: 2026-12-21T02:46:48+04:00 (local, UTC+4).
+Host: Windows 11 ARM64, 12 GB RAM, R: 4 GB ramdisk.
+Start state: free RAM 6.42 GB, C: free 75.89 GB, R: free 3.91 GB.
+`dp1x/frontier` visibility: **PUBLIC** (full 12-shard CI matrix free tonight).
+Upstream head at start: `c05a7eef` on `lefttosolve2/open-math-agents` main.
+
+## Wave 0 - initialization, live PR status, feed refresh, 9-lead audit
+
+- `R:\firehose\pids.json` initialized to `[]` (no child processes spawned yet).
+- Live PRs: **#327658** OPEN (PartitionParity.subbarao.odd.R2.H1.R1),
+  **#327660** OPEN (PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1).
+  Neither merged -> no Euler-theorem queue addition.
+- Feed refresh (trees API, path+blob-sha diff of `statements/` and `reductions/`
+  between `0afeb4bb` and `c05a7ee`): **29 new statements, 152 new reductions,
+  0 modified, 0 removed** in ~2h45m.
+- 9 Phase 14 disproof leads: **all 9 dropped** - 8 have open proof PRs upstream
+  and `mo-393579` is solved upstream. Priority A from Phase 14 leads is EMPTY.
+
+### 9-lead audit (live status + literal-statement verdict)
+
+| id | live-clean? | math verdict | note |
+|---|---|---|---|
+| mo-235288 | NO - proof PR #261731 | genuine: `d=1, r_n=n` makes `ratio` diverge (exact measure formula checked n=1,2); no `C` can satisfy the ∀d conjunct | Lean disproof needs heavy measure theory |
+| mo-316622 | NO - proof PRs #326152/#326153 | genuine: `A=ℂ[x]`, `V=⊤` => every `U` is ℂ minus a finite set; π₁ is a countable free group but the absolute Galois group of ℂ(x) is uncountable | needs π₁ computation (not in Mathlib) |
+| mo-380325 | NO - proof PR #326374 | likely genuine: `L=ℤi+ℤ`, `k=2`, ringClassField = ℚ(i), but G₄ = Γ(1/4)⁸/(960π²) is transcendental | depends on deep transcendence result |
+| mo-393579 | NO - **solved upstream** + PRs #315176/#280606 | genuine for A=3: with S={2}, a=1, y=x the error ~ x/log²x eventually exceeds εx/log³x for every X | needs PNT (not in Mathlib) |
+| mo-397131 | NO - proof PRs #325321/#307762 | genuine: under choice `(Mat_1)` gives an infinite strictly descending sequence of cardinals, contradicting well-foundedness | formalizable (medium) |
+| mo-401135 | NO - proof PR #314063 | **witness flawed**: germ₀(g∘h) = germ_{h(0)}(g) ∘ germ₀(h) and h(0)≠0 in general, so the claimed invariant is not multiplicative; no valid disproof established | discard until repaired |
+| mo-412559 | NO - proof PR #323193 | genuine: CollarEquivalent forces S=R (modulus) and F=rotation; a twisted inner collar is not linear on any band | needs annulus automorphism theorem |
+| mo-451125 | NO - 7 proof PRs (#317467 ... #317594) | genuine for g=I: projectivity forces multiplicative c with c²=1/(z₁z₂); a multiplicative Laurent map is a monomial, impossible, and conjugation forces equal exponents | formalization very heavy |
+| mo-495439 | NO - proof PRs #321728/#321725 | genuine for n=2: skew + `(T w u)v=(T w v)u` forces T=0 (alternating trilinear form on ℝ² vanishes), while the constant-curvature R is nonzero and satisfies the hypotheses | formalizable (medium) |
+
+Wave 0 verdict: 0 live-clean leads; 0 PRs opened; no PIDs spawned.

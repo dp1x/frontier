@@ -1,0 +1,229 @@
+{
+ "mo-235288": {
+  "id": "mo-235288",
+  "checked_at": "2026-12-20T22:51:32Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-235288#261731"
+  ],
+  "parent": null,
+  "in_api_solved": false,
+  "problem": {
+   "id": "mo-235288",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 47,
+   "has_solution": false
+  }
+ },
+ "mo-316622": {
+  "id": "mo-316622",
+  "checked_at": "2026-12-20T22:51:35Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-316622#326152",
+   "open_proof_pr:mo-316622#326153"
+  ],
+  "parent": null,
+  "in_api_solved": false,
+  "problem": {
+   "id": "mo-316622",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 45,
+   "has_solution": false
+  }
+ },
+ "mo-380325": {
+  "id": "mo-380325",
+  "checked_at": "2026-12-20T22:51:39Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-380325#326374"
+  ],
+  "parent": null,
+  "in_api_solved": false,
+  "problem": {
+   "id": "mo-380325",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 45,
+   "has_solution": false
+  }
+ },
+ "mo-393579": {
+  "id": "mo-393579",
+  "checked_at": "2026-12-20T22:51:43Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "solved_upstream",
+   "open_proof_pr:mo-393579#315176",
+   "open_proof_pr:mo-393579#280606"
+  ],
+  "parent": null,
+  "in_api_solved": false,
+  "problem": {
+   "id": "mo-393579",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 45,
+   "has_solution": true
+  }
+ },
+ "mo-397131": {
+  "id": "mo-397131",
+  "checked_at": "2026-12-20T22:51:46Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-397131#325321",
+   "open_proof_pr:mo-397131#307762"
+  ],
+  "parent": null,
+  "in_api_solved": false,
+  "problem": {
+   "id": "mo-397131",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 45,
+   "has_solution": false
+  }
+ },
+ "mo-401135": {
+  "id": "mo-401135",
+  "checked_at": "2026-12-20T22:51:49Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-401135#314063"
+  ],
+  "parent": null,
+  "in_api_solved": false,
+  "problem": {
+   "id": "mo-401135",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 47,
+   "has_solution": false
+  }
+ },
+ "mo-412559": {
+  "id": "mo-412559",
+  "checked_at": "2026-12-20T22:51:52Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-412559#323193"
+  ],
+  "parent": null,
+  "in_api_solved": false,
+  "problem": {
+   "id": "mo-412559",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 47,
+   "has_solution": false
+  }
+ },
+ "mo-451125": {
+  "id": "mo-451125",
+  "checked_at": "2026-12-20T22:51:59Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-451125#317467",
+   "open_proof_pr:mo-451125#317512",
+   "open_proof_pr:mo-451125#317474",
+   "open_proof_pr:mo-451125#317470",
+   "open_proof_pr:mo-451125#317466",
+   "open_proof_pr:mo-451125#317463",
+   "open_proof_pr:mo-451125#317594"
+  ],
+  "parent": null,
+  "in_api_solved": false,
+  "problem": {
+   "id": "mo-451125",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 45,
+   "has_solution": false
+  }
+ },
+ "mo-495439": {
+  "id": "mo-495439",
+  "checked_at": "2026-12-20T22:52:05Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-495439#321728",
+   "open_proof_pr:mo-495439#321725"
+  ],
+  "parent": null,
+  "in_api_solved": false,
+  "problem": {
+   "id": "mo-495439",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 45,
+   "has_solution": false
+  }
+ }
+}
