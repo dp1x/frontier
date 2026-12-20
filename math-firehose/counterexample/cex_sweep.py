@@ -427,7 +427,7 @@ TARGETS = {
 
 def run_target(target: str, shard: int, shards: int, *, n=None,
                n_min=20, n_max=26, time_limit_s=600.0, witness_dir=None,
-               seed=0, log=None) -> dict:
+               seed=0, rainbow_triangle=False, log=None) -> dict:
     """Dispatch one shard; returns the summary dict (also writes witnesses)."""
     if target not in TARGETS:
         raise ValueError(f"unknown target {target!r}; known: {sorted(TARGETS)}")
@@ -482,7 +482,8 @@ def run_target(target: str, shard: int, shards: int, *, n=None,
         cycle_length = 9 if target == "ramsey-c9" else 10
         result = ramsey_c9.solve(
             n=n, cycle_length=cycle_length, solver_name="cadical195",
-            time_limit_s=time_limit_s, symmetry=True, log=log)
+            time_limit_s=time_limit_s, symmetry=True,
+            rainbow_triangle=rainbow_triangle, log=log)
         result["target"] = target
         result["shard"] = shard
         result["shards"] = shards
@@ -547,12 +548,17 @@ def main(argv=None) -> int:
     parser.add_argument("--time-limit", type=float, default=600.0)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--witness-dir", default=None)
+    parser.add_argument("--rainbow-triangle", action="store_true",
+                        help="Ramsey search only: pin the triangle 0,1,2 to be "
+                             "rainbow (SAT answers stay valid; UNSAT is then "
+                             "heuristic, never a proof)")
     parser.add_argument("--out", default=None, help="write summary JSON here")
     args = parser.parse_args(argv)
     summary = run_target(
         args.target, args.shard, args.shards, n=args.n,
         n_min=args.n_min, n_max=args.n_max, time_limit_s=args.time_limit,
-        witness_dir=args.witness_dir, seed=args.seed, log=print)
+        witness_dir=args.witness_dir, seed=args.seed,
+        rainbow_triangle=args.rainbow_triangle, log=print)
     payload = json.dumps(summary, ensure_ascii=False)
     if args.out:
         Path(args.out).write_text(payload + "\n", encoding="utf-8")

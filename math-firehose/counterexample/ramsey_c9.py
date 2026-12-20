@@ -80,6 +80,8 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
+import subprocess
 import sys
 import threading
 import time
@@ -145,7 +147,7 @@ def _is_bipartite_component(adjacency, members) -> bool:
 
 
 def collect_cycles(n: int, adjacency, length: int, *, max_cycles: int | None = None,
-                   node_budget: int | None = None):
+                   node_budget: int | None = None, binary: str | None = None):
     """Collect simple cycles of exactly ``length`` as canonical edge tuples.
 
     ``adjacency`` is a sequence of length ``n`` of neighbour containers.
@@ -153,12 +155,20 @@ def collect_cycles(n: int, adjacency, length: int, *, max_cycles: int | None = N
     with the minimum vertex first in the DFS (so each cycle is generated from
     one start vertex, in both directions, and de-duplicated by edge set).
 
+    ``binary`` optionally names the compiled Rust extractor
+    (``ramsey_rs``); it speaks the same enumeration semantics and is used
+    only by the CEGAR loop, never by witness validation.
+
     Returns ``(cycles, exhausted)``.  ``exhausted`` is True only when
     ``node_budget`` ran out; hitting ``max_cycles`` truncates silently
     (callers that need completeness must not pass it).
     """
     if length < 3 or length > n:
         return [], False
+    if binary:
+        return _collect_cycles_binary(n, adjacency, length, binary,
+                                      max_cycles=max_cycles,
+                                      node_budget=node_budget)
     adj = [sorted(set(neighbours)) for neighbours in adjacency]
 
     # Cheap structural prunes: a length-cycle needs a component with at
@@ -213,6 +223,40 @@ def collect_cycles(n: int, adjacency, length: int, *, max_cycles: int | None = N
                 if neighbour > start and neighbour not in path and keep[neighbour]:
                     stack.append((neighbour, path + (neighbour,)))
     return cycles, False
+
+
+def _collect_cycles_binary(n: int, adjacency, length: int, binary: str, *,
+                           max_cycles: int | None = None,
+                           node_budget: int | None = None):
+    """Same contract as :func:`collect_cycles`, via the compiled Rust scanner.
+
+    The scanner prints one ``CYCLE`` line per cycle (sorted ``u-v`` edge
+    tokens) and a final ``END exhausted=<0|1> ...`` line.  A non-zero exit is
+    an error, never silently an empty answer.
+    """
+    if n > 64:
+        raise ValueError("compiled cycle scanner supports n <= 64")
+    lines = [f"{n} {length} {max_cycles or 0} {node_budget or 0}"]
+    for neighbours in adjacency:
+        lines.append(" ".join(str(v) for v in sorted(set(neighbours))))
+    proc = subprocess.run([binary], input="\n".join(lines) + "\n",
+                          capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise RuntimeError(
+            f"cycle scanner failed ({proc.returncode}): {proc.stderr.strip()}")
+    cycles: list[tuple] = []
+    exhausted = False
+    for line in proc.stdout.splitlines():
+        if line.startswith("CYCLE"):
+            edges = []
+            for token in line.split()[1:]:
+                i, j = token.split("-")
+                edges.append((int(i), int(j)))
+            cycles.append(tuple(sorted(edges)))
+        elif line.startswith("END"):
+            fields = dict(part.split("=", 1) for part in line.split()[1:])
+            exhausted = fields.get("exhausted") == "1"
+    return cycles, exhausted
 
 
 def colour_adjacency(n: int, coloring, colour: int):
@@ -577,6 +621,15 @@ def solve(n: int, colors: int = DEFAULT_COLORS, cycle_length: int = CYCLE_LENGTH
 
     blocked = 0
     rounds = 0
+    # Compiled cycle-edge extractor (math-firehose/counterexample/ramsey_rs).
+    # Only the CEGAR loop uses it: validate_witness stays pure Python so a SAT
+    # witness is always re-checked by an independent implementation.
+    cycle_binary = os.environ.get("FIREHOSE_CYCLE_BIN") or None
+    if cycle_binary:
+        summary["cycle_backend"] = "rust"
+        log(f"cycle backend: compiled scanner {cycle_binary}")
+    else:
+        summary["cycle_backend"] = "python"
     try:
         while True:
             remaining = time_limit_s - (time.monotonic() - start)
@@ -606,7 +659,8 @@ def solve(n: int, colors: int = DEFAULT_COLORS, cycle_length: int = CYCLE_LENGTH
                 cycles, exhausted = collect_cycles(
                     n, adjacency, cycle_length,
                     max_cycles=max_cycles_per_round,
-                    node_budget=node_budget)
+                    node_budget=node_budget,
+                    binary=cycle_binary)
                 blocks.extend((cycle, colour) for cycle in cycles)
                 scan_exhausted = scan_exhausted or exhausted
             if blocks:

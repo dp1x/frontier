@@ -1,0 +1,14 @@
+[package]
+name = "ramsey-cycle-scan"
+version = "0.1.0"
+edition = "2021"
+description = "Cycle edge-tuple extractor for the Ramsey C_L CEGAR loop"
+
+[[bin]]
+name = "cycle_scan"
+path = "src/main.rs"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"

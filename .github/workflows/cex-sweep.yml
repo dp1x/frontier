@@ -84,8 +84,9 @@ jobs:
           # prove R(C_10;3) <= 20, SAT keeps the value open and K21 decides
           # R <= 21. K22 is deliberately deferred (only meaningful if both
           # K20 and K21 are SAT, and it is much harder).
-          - {target: ramsey-c9, shard: 0, shards: 1, n: 32}
-          - {target: ramsey-c9, shard: 0, shards: 1, n: 33}
+          - {target: ramsey-c9, shard: 0, shards: 1, n: 32, rainbow: 1}
+          - {target: ramsey-c9, shard: 0, shards: 1, n: 33, rainbow: 1}
+          - {target: ramsey-c10, shard: 0, shards: 1, n: 19}
           - {target: ramsey-c10, shard: 0, shards: 1, n: 20}
           - {target: ramsey-c10, shard: 0, shards: 1, n: 21}
     steps:
@@ -116,6 +117,13 @@ jobs:
           make -C /tmp/plantri58 plantri
           sudo cp /tmp/plantri58/plantri /usr/local/bin/plantri
           plantri 2>&1 | head -2 || true
+      - name: Build Rust cycle-edge extractor
+        if: matrix.target == 'ramsey-c9' || matrix.target == 'ramsey-c10'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --release \
+            --manifest-path math-firehose/counterexample/ramsey_rs/Cargo.toml
       - name: Sweep shard ${{ matrix.target }} #${{ matrix.shard }}/${{ matrix.shards }}
         shell: bash
         env:
@@ -123,9 +131,11 @@ jobs:
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ matrix.shards }}
           N: ${{ matrix.n }}
+          RAINBOW: ${{ matrix.rainbow || '0' }}
           TIME_LIMIT: ${{ inputs.time_limit || '900' }}
           N_MIN: ${{ inputs.n_min || '20' }}
           N_MAX: ${{ inputs.n_max || '26' }}
+          FIREHOSE_CYCLE_BIN: ${{ github.workspace }}/math-firehose/counterexample/ramsey_rs/target/release/cycle_scan
         run: |
           set -uo pipefail
           mkdir -p cex-witnesses cex-logs
@@ -133,6 +143,7 @@ jobs:
                 --time-limit "$TIME_LIMIT" --witness-dir cex-witnesses
                 --out "cex-logs/summary-$TARGET-s$SHARD.json")
           if [ "$N" != "0" ]; then args+=(--n "$N"); fi
+          if [ "$RAINBOW" = "1" ]; then args+=(--rainbow-triangle); fi
           if [ "$TARGET" = "erdos64" ]; then
             args+=(--n-min "$N_MIN" --n-max "$N_MAX")
           fi
