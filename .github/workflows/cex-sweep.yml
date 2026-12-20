@@ -110,6 +110,7 @@ jobs:
           N_MIN: ${{ inputs.n_min || '20' }}
           N_MAX: ${{ inputs.n_max || '26' }}
           FIREHOSE_CYCLE_BIN: ${{ github.workspace }}/math-firehose/counterexample/ramsey_rs/target/release/cycle_scan
+          FIREHOSE_NODE_BUDGET: "100000000"
         run: |
           set -uo pipefail
           mkdir -p cex-witnesses cex-logs
