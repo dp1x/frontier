@@ -1,6 +1,0 @@
-{
- "problem": "mo-140448",
- "kind": "proof",
- "theorem": "OMA.solution",
- "target": "type_of% @OMA.S_mo_140448.main"
-}
