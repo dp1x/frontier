@@ -45,6 +45,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -480,10 +481,14 @@ def run_target(target: str, shard: int, shards: int, *, n=None,
         # Local import: only this target needs the Ramsey encoder.
         from counterexample import ramsey_c9
         cycle_length = 9 if target == "ramsey-c9" else 10
+        # Optional budget override (benchmarking the compiled cycle scanner):
+        # the default 5M-node scan budget is what stops the CEGAR loop now.
+        budget = os.environ.get("FIREHOSE_NODE_BUDGET")
+        extra = {"node_budget": int(budget)} if budget else {}
         result = ramsey_c9.solve(
             n=n, cycle_length=cycle_length, solver_name="cadical195",
             time_limit_s=time_limit_s, symmetry=True,
-            rainbow_triangle=rainbow_triangle, log=log)
+            rainbow_triangle=rainbow_triangle, log=log, **extra)
         result["target"] = target
         result["shard"] = shard
         result["shards"] = shards
