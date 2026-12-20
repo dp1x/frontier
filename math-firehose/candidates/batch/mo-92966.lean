@@ -33,18 +33,19 @@ theorem solution : type_of% @OMA.S_mo_92966.main := by
           · exact absurd hzy' hzy
           · exact hzB
         by_cases hC' : C.erase y = ∅
-        · have hCsing : C = {y} := by
-            rw [← Finset.insert_erase hyC, hC']
-            simp
+        · have hxnotC : x ∉ C := by
+            intro hxC
+            have hxy : x ≠ y := fun h => hyB (h ▸ hxB)
+            have : x ∈ C.erase y := Finset.mem_erase.mpr ⟨hxy, hxC⟩
+            rw [hC'] at this
+            exact Finset.not_mem_empty x this
           have hyx : y + -d = x := by
             rw [hy]
             abel
           refine ⟨y, hyC, -d, steps_neg d hd, ?_, ?_⟩
           · rw [hyx]
             exact Finset.mem_insert_of_mem hxB
-          · rw [hyx, hCsing, Finset.mem_singleton]
-            intro hxy
-            exact hyB (hxy ▸ hxB)
+          · rwa [hyx]
         · have hC'ne' : (C.erase y).Nonempty := Finset.nonempty_iff_ne_empty.mpr hC'
           have hC'neB : C.erase y ≠ B := by
             intro h
@@ -112,17 +113,18 @@ theorem solution : type_of% @OMA.S_mo_92966.main := by
           rw [hu0, hv0]
       | succ k ih =>
         intro A hA
+        have hk : Nat.succ k = k + 1 := rfl
+        rw [hk]
         simp only [S_mo_92966.grow, Finset.mem_biUnion, Finset.mem_image,
           Finset.mem_filter] at hA
         rcases hA with ⟨B, hB, hA1⟩
         rcases hA1 with ⟨x, hxB, hA2⟩
         rcases hA2 with ⟨d, hd, rfl⟩
-        rw [Finset.mem_filter] at hd
         rcases hd with ⟨hd, hqd⟩
         rcases ih B hB with ⟨h0B, hcB, hinjB, hcardB⟩
         have hnot : x + d ∉ B := by
           intro h
-          exact hqd (Finset.mem_image.mpr ⟨x + d, h, rfl⟩)
+          exact hqd ⟨x + d, h, rfl⟩
         refine ⟨Finset.mem_insert_of_mem h0B, ?_, ?_, ?_⟩
         · exact connected_insert hcB hxB hd rfl hnot
         · intro u hu v hv huv
@@ -130,11 +132,12 @@ theorem solution : type_of% @OMA.S_mo_92966.main := by
           rcases hu with rfl | hu <;> rcases hv with rfl | hv
           · rfl
           · exfalso
-            exact hqd (huv.symm ▸ Finset.mem_image.mpr ⟨v, hv, rfl⟩)
+            exact hqd ⟨v, hv, huv.symm⟩
           · exfalso
-            exact hqd (huv ▸ Finset.mem_image.mpr ⟨u, hu, rfl⟩)
+            exact hqd ⟨u, hu, huv⟩
           · exact hinjB hu hv huv
-        · rw [Finset.card_insert_of_not_mem hnot, hcardB]
+        · have hci : (insert (x + d) B).card = B.card + 1 :=
+            Finset.card_insert_of_notMem hnot
           omega
     constructor
     · intro hS
@@ -166,6 +169,8 @@ theorem solution : type_of% @OMA.S_mo_92966.main := by
             exact h0
         | succ m ih =>
           intro hm
+          have hm1 : Nat.succ m = m + 1 := rfl
+          rw [hm1] at hm ⊢
           have hm' : m < S.card := by omega
           rcases ih hm' with ⟨A, hAgrow, hAS, hAcard⟩
           rcases grow_props m A hAgrow with ⟨h0A, hcA, hinjA, hcardA⟩
@@ -192,7 +197,8 @@ theorem solution : type_of% @OMA.S_mo_92966.main := by
             rcases hz with rfl | hz
             · exact hxdS
             · exact hAS hz
-          · rw [Finset.card_insert_of_not_mem hxdA, hAcard]
+          · have hci : (insert (x + d) A).card = A.card + 1 :=
+              Finset.card_insert_of_notMem hxdA
             omega
       have hcard : S.card = Fintype.card Q := by
         have h1 : (S.image q).card = S.card :=
@@ -246,7 +252,7 @@ theorem solution : type_of% @OMA.S_mo_92966.main := by
           rcases Finset.mem_image.mp hB with ⟨t, ht, hBt⟩
           rcases Finset.mem_image.mp ht with ⟨s, hs, hst⟩
           have hBs : B = S.image (fun x => x - s) := by
-            rw [← hBt, hst, Finset.image_image]
+            rw [← hBt, ← hst, Finset.image_image]
             have hfun : ((fun x : S_mo_92966.Point n => x - (s + a)) ∘ (fun x => x + a)) =
                 (fun x => x - s) := by
               funext x
