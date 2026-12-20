@@ -20,9 +20,9 @@ use std::collections::HashSet;
 use std::io::{self, Read, Write};
 
 struct Scan {
-    n: usize,
     length: usize,
     adj: Vec<u64>,
+    keep: u64,
     path: Vec<usize>,
     on_path: u64,
     nodes: u64,
@@ -62,7 +62,7 @@ impl Scan {
             }
             return true;
         }
-        let mut neighbours = self.adj[v] & !self.on_path;
+        let mut neighbours = self.adj[v] & !self.on_path & self.keep;
         // Keep the start minimal: only vertices greater than the start.
         if start + 1 < 64 {
             neighbours &= !((1u64 << (start + 1)) - 1);
@@ -84,8 +84,62 @@ impl Scan {
     }
 }
 
-fn main() {
-    let mut input = String::new();
+fn keep_mask(n: usize, adj: &[u64], length: usize) -> u64 {
+    // Mirrors the structural prunes of ramsey_c9.collect_cycles: a length-cycle
+    // needs a component with at least `length` vertices, and for odd lengths a
+    // non-bipartite one.
+    let mut keep = if n == 64 { u64::MAX } else { (1u64 << n) - 1 };
+    let mut comp = vec![usize::MAX; n];
+    for root in 0..n {
+        if comp[root] != usize::MAX {
+            continue;
+        }
+        let mut members = Vec::new();
+        let mut stack = vec![root];
+        comp[root] = root;
+        while let Some(v) = stack.pop() {
+            members.push(v);
+            let mut nb = adj[v];
+            while nb != 0 {
+                let w = nb.trailing_zeros() as usize;
+                nb &= nb - 1;
+                if comp[w] == usize::MAX {
+                    comp[w] = root;
+                    stack.push(w);
+                }
+            }
+        }
+        let mut drop = members.len() < length;
+        if !drop && length % 2 == 1 {
+            let mut colour = vec![2u8; n];
+            colour[members[0]] = 0;
+            let mut stack = vec![members[0]];
+            let mut bipartite = true;
+            while let Some(v) = stack.pop() {
+                let mut nb = adj[v];
+                while nb != 0 {
+                    let w = nb.trailing_zeros() as usize;
+                    nb &= nb - 1;
+                    if colour[w] == 2 {
+                        colour[w] = 1 - colour[v];
+                        stack.push(w);
+                    } else if colour[w] == colour[v] {
+                        bipartite = false;
+                    }
+                }
+            }
+            drop = bipartite;
+        }
+        if drop {
+            for v in members {
+                keep &= !(1u64 << v);
+            }
+        }
+    }
+    keep
+}
+
+fn main() {    let mut input = String::new();
     io::stdin().read_to_string(&mut input).expect("read stdin");
     let mut lines = input.lines();
     let header: Vec<u64> = lines
@@ -111,10 +165,11 @@ fn main() {
     }
 
     let start_time = std::time::Instant::now();
+    let keep = keep_mask(n, &adj, length);
     let mut scan = Scan {
-        n,
         length,
         adj,
+        keep,
         path: Vec::with_capacity(length),
         on_path: 0,
         nodes: 0,
@@ -126,6 +181,9 @@ fn main() {
     };
     if length >= 3 && length <= n {
         for start in 0..n {
+            if scan.keep & (1u64 << start) == 0 {
+                continue;
+            }
             scan.path.clear();
             scan.path.push(start);
             scan.on_path = 1u64 << start;
