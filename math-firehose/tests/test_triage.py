@@ -452,6 +452,133 @@ end Erdos91
                          ["k1", "k2", "w"])
 
 
+class LiveCheckTests(unittest.TestCase):
+    """Offline tests for the Phase 12 live per-target Step 0 checks."""
+
+    def test_structural_ancestors_nearest_first(self):
+        self.assertEqual(
+            triage_module.structural_ancestors("X.R2.H1.R1"),
+            ["X.R2.H1", "X.R2"])
+        self.assertEqual(
+            triage_module.structural_ancestors("X.R2.H1"), ["X.R2"])
+        self.assertEqual(triage_module.structural_ancestors("X"), [])
+
+    def test_rate_limiter_slides_window(self):
+        now = [0.0]
+        sleeps = []
+
+        def clock():
+            return now[0]
+
+        def sleep(seconds):
+            sleeps.append(seconds)
+            now[0] += seconds
+
+        limiter = triage_module.SearchRateLimiter(
+            max_calls=2, period_s=60.0, clock=clock, sleep=sleep)
+        limiter.acquire()
+        limiter.acquire()
+        limiter.acquire()
+        self.assertEqual(len(sleeps), 1)
+        self.assertAlmostEqual(sleeps[0], 60.05, places=2)
+
+    def _problem_fetcher(self, problems):
+        def fetch(url):
+            pid = url.rsplit("/", 1)[-1]
+            return problems.get(pid)
+        return fetch
+
+    def _empty_runner(self, path):
+        return {"total_count": 0, "items": []}
+
+    def test_clean_target(self):
+        problems = {"X.R2.H1": {"id": "X.R2.H1", "parent": "X",
+                                "solved": False, "blocked": False,
+                                "refuted": False, "reduction_pr": None}}
+        with tempfile.TemporaryDirectory() as tmp:
+            result = triage_module.live_target_check(
+                "X.R2.H1", cache_dir=tmp, runner=self._empty_runner,
+                problem_fetcher=self._problem_fetcher(problems))
+        self.assertEqual(result["verdict"], "clean")
+        self.assertTrue(result["clean"])
+        self.assertEqual(result["parent"], "X")
+
+    def test_parent_proof_pr_contests_child(self):
+        problems = {
+            "X.R2.H1": {"id": "X.R2.H1", "parent": "X", "solved": False,
+                        "blocked": False, "refuted": False,
+                        "reduction_pr": None},
+            "X.R2.H1.R1": {"id": "X.R2.H1.R1", "parent": "X.R2.H1",
+                           "solved": False, "blocked": False,
+                           "refuted": False, "reduction_pr": None},
+        }
+
+        def runner(path):
+            if "/pulls/11/files" in path:
+                return [{"filename": "proofs/X.R2.H1.lean"}]
+            if "X.R2.H1" in path:
+                return {"total_count": 1, "items": [
+                    {"number": 11, "title": "X.R2.H1",
+                     "html_url": "https://example/11"}]}
+            return {"total_count": 0, "items": []}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            result = triage_module.live_target_check(
+                "X.R2.H1.R1", cache_dir=tmp, runner=runner,
+                problem_fetcher=self._problem_fetcher(problems),
+                log=lambda _m: None)
+        self.assertIn("open_proof_pr:X.R2.H1#11", result["reasons"])
+        self.assertEqual(result["verdict"], "contested")
+
+    def test_reduction_cap(self):
+        problems = {"X.R2.H1": {"id": "X.R2.H1", "parent": "X",
+                                "solved": False, "blocked": False,
+                                "refuted": False, "reduction_pr": None}}
+
+        def frontier_fetcher(url):
+            return {"files": [{"path": f"reductions/X.R2.H1.R{i}.lean"}
+                              for i in (1, 2, 3)]}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            result = triage_module.live_target_check(
+                "X.R2.H1", cache_dir=tmp, runner=self._empty_runner,
+                problem_fetcher=self._problem_fetcher(problems),
+                frontier_fetcher=frontier_fetcher, for_reduction=True)
+        self.assertEqual(result["existing_reductions"]["count"], 3)
+        self.assertTrue(result["existing_reductions"]["at_cap"])
+        self.assertIn("reductions_at_cap", result["reasons"])
+        self.assertEqual(result["verdict"], "premature")
+
+    def test_search_results_are_cached(self):
+        problems = {"X.R2.H1": {"id": "X.R2.H1", "parent": "X",
+                                "solved": False, "blocked": False,
+                                "refuted": False, "reduction_pr": None}}
+        calls = []
+
+        def runner(path):
+            calls.append(path)
+            return {"total_count": 0, "items": []}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for _ in range(2):
+                triage_module.live_target_check(
+                    "X.R2.H1", cache_dir=tmp, runner=runner,
+                    problem_fetcher=self._problem_fetcher(problems))
+            # Two nodes (X.R2.H1, X.R2) searched once each, then cached.
+            self.assertEqual(len(calls), 2)
+
+    def test_load_dedup_index_merges_live_search_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "api-cache"
+            (base / "live" / "pr-search").mkdir(parents=True)
+            (base / "live" / "pr-search" / "Foo.bar.json").write_text(
+                json.dumps({"fetched_at": 1.0, "prs": [
+                    {"number": 9, "title": "Foo.bar", "headRefName": ""}]}),
+                encoding="utf-8")
+            index = triage_module.load_dedup_index(tmp)
+        self.assertEqual(index.check("Foo.bar")[0], "open_pr")
+
+
 class TractabilityTests(unittest.TestCase):
     def test_short_elementary_beats_deep_monster(self):
         short = {

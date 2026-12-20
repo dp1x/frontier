@@ -1,0 +1,93 @@
+{
+  "checked": 3,
+  "clean": 1,
+  "results": [
+    {
+      "id": "mse-698178",
+      "checked_at": "2026-12-20T00:17:21Z",
+      "verdict": "unknown",
+      "clean": false,
+      "reasons": [
+        "problem_metadata_missing"
+      ],
+      "parent": null,
+      "open_prs": {
+        "mse-698178": []
+      },
+      "proof_prs": {
+        "mse-698178": []
+      },
+      "reduction_prs": {
+        "mse-698178": []
+      },
+      "uninspected_prs": {},
+      "problem": {},
+      "reduction_pr_open": null,
+      "existing_reductions": null
+    },
+    {
+      "id": "mse-698138",
+      "verdict": "unknown",
+      "clean": false,
+      "reasons": [
+        "gh api search/issues?q=repo:lefttosolve2%2Fopen-math-agents%20is:pr%20is:open%20mse-698138&per_page=100 failed: Get \"https://api.github.com/search/issues?q=repo:lefttosolve2%2Fopen-math-agents%20is:pr%20is:open%20mse-698138&per_page=100\": tls: failed to verify certificate: ASN1 unexpected end of data."
+      ]
+    },
+    {
+      "id": "oeis-a290653.R2.H2",
+      "checked_at": "2026-12-20T00:17:24Z",
+      "verdict": "clean",
+      "clean": true,
+      "reasons": [],
+      "parent": "oeis-a290653",
+      "open_prs": {
+        "oeis-a290653.R2.H2": [
+          {
+            "number": 311862,
+            "title": "[batch] 5 files: OeisA234694.conjecture_1.R1.H2.R1.H1.R1, OeisA234694.conjecture_1.R1.H2.R1.H2.R1, oeis-a000959.R4.H1.R1, oeis-a176934.R2.H2.R1, oeis-a290653.R1.H1.R1",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/311862",
+            "headRefName": ""
+          }
+        ],
+        "oeis-a290653.R2": [
+          {
+            "number": 311862,
+            "title": "[batch] 5 files: OeisA234694.conjecture_1.R1.H2.R1.H1.R1, OeisA234694.conjecture_1.R1.H2.R1.H2.R1, oeis-a000959.R4.H1.R1, oeis-a176934.R2.H2.R1, oeis-a290653.R1.H1.R1",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/311862",
+            "headRefName": ""
+          },
+          {
+            "number": 203778,
+            "title": "oeis-a290653",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/203778",
+            "headRefName": ""
+          }
+        ]
+      },
+      "proof_prs": {
+        "oeis-a290653.R2.H2": [],
+        "oeis-a290653.R2": []
+      },
+      "reduction_prs": {
+        "oeis-a290653.R2.H2": [],
+        "oeis-a290653.R2": []
+      },
+      "uninspected_prs": {},
+      "problem": {
+        "id": "oeis-a290653.R2.H2",
+        "kind": "step",
+        "solved": false,
+        "blocked": false,
+        "refuted": false,
+        "reduction": "oeis-a290653.R2",
+        "parent": "oeis-a290653",
+        "k": 2,
+        "reduction_pr": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/oeis-a290653.R2.lean",
+        "points": 26,
+        "has_solution": false
+      },
+      "reduction_pr_open": null,
+      "existing_reductions": null
+    }
+  ]
+}

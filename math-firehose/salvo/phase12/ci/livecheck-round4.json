@@ -1,0 +1,109 @@
+{
+  "checked": 2,
+  "clean": 2,
+  "results": [
+    {
+      "id": "CarmichaelTotient.carchimaelTotient_bound.R1.H1",
+      "checked_at": "2026-12-20T00:48:15Z",
+      "verdict": "clean",
+      "clean": true,
+      "reasons": [],
+      "parent": "CarmichaelTotient.carchimaelTotient_bound",
+      "open_prs": {
+        "CarmichaelTotient.carchimaelTotient_bound.R1.H1": [],
+        "CarmichaelTotient.carchimaelTotient_bound.R1": []
+      },
+      "proof_prs": {
+        "CarmichaelTotient.carchimaelTotient_bound.R1.H1": [],
+        "CarmichaelTotient.carchimaelTotient_bound.R1": []
+      },
+      "reduction_prs": {
+        "CarmichaelTotient.carchimaelTotient_bound.R1.H1": [],
+        "CarmichaelTotient.carchimaelTotient_bound.R1": []
+      },
+      "uninspected_prs": {},
+      "problem": {
+        "id": "CarmichaelTotient.carchimaelTotient_bound.R1.H1",
+        "kind": "step",
+        "solved": false,
+        "blocked": false,
+        "refuted": false,
+        "reduction": "CarmichaelTotient.carchimaelTotient_bound.R1",
+        "parent": "CarmichaelTotient.carchimaelTotient_bound",
+        "k": 1,
+        "reduction_pr": "https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/6237",
+        "points": 14,
+        "has_solution": false
+      },
+      "reduction_pr_open": false,
+      "existing_reductions": null
+    },
+    {
+      "id": "Green14.W_3_20.R2.H2",
+      "checked_at": "2026-12-20T00:48:26Z",
+      "verdict": "clean",
+      "clean": true,
+      "reasons": [],
+      "parent": "Green14.W_3_20",
+      "open_prs": {
+        "Green14.W_3_20.R2.H2": [],
+        "Green14.W_3_20.R2": [
+          {
+            "number": 316126,
+            "title": "Green14.W_3_20.R2.H4",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/316126",
+            "headRefName": ""
+          },
+          {
+            "number": 315895,
+            "title": "Green14.W_3_20.R2.H1",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/315895",
+            "headRefName": ""
+          },
+          {
+            "number": 315859,
+            "title": "[Green14.W_3_20.R2.H1]",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/315859",
+            "headRefName": ""
+          },
+          {
+            "number": 315845,
+            "title": "Green14.W_3_20.R2.H1",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/315845",
+            "headRefName": ""
+          },
+          {
+            "number": 316209,
+            "title": "Proof: Green14.W_3_20.R2.H1",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/316209",
+            "headRefName": ""
+          }
+        ]
+      },
+      "proof_prs": {
+        "Green14.W_3_20.R2.H2": [],
+        "Green14.W_3_20.R2": []
+      },
+      "reduction_prs": {
+        "Green14.W_3_20.R2.H2": [],
+        "Green14.W_3_20.R2": []
+      },
+      "uninspected_prs": {},
+      "problem": {
+        "id": "Green14.W_3_20.R2.H2",
+        "kind": "step",
+        "solved": false,
+        "blocked": false,
+        "refuted": false,
+        "reduction": "Green14.W_3_20.R2",
+        "parent": "Green14.W_3_20",
+        "k": 2,
+        "reduction_pr": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green14.W_3_20.R2.lean",
+        "points": 29,
+        "has_solution": false
+      },
+      "reduction_pr_open": null,
+      "existing_reductions": null
+    }
+  ]
+}

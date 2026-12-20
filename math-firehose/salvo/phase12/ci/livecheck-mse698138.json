@@ -1,0 +1,191 @@
+{
+  "checked": 1,
+  "clean": 0,
+  "results": [
+    {
+      "id": "mse-698138",
+      "checked_at": "2026-12-20T00:17:42Z",
+      "verdict": "contested",
+      "clean": false,
+      "reasons": [
+        "open_proof_pr:mse-698138#312352",
+        "open_proof_pr:mse-698138#291234",
+        "open_proof_pr:mse-698138#229167",
+        "open_proof_pr:mse-698138#213671",
+        "open_proof_pr:mse-698138#157865",
+        "open_proof_pr:mse-698138#157583",
+        "open_proof_pr:mse-698138#92649",
+        "open_proof_pr:mse-698138#291057"
+      ],
+      "parent": null,
+      "open_prs": {
+        "mse-698138": [
+          {
+            "number": 312352,
+            "title": "mse-698138",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/312352",
+            "headRefName": ""
+          },
+          {
+            "number": 291234,
+            "title": "mse-698138",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/291234",
+            "headRefName": ""
+          },
+          {
+            "number": 229167,
+            "title": "mse-698138",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/229167",
+            "headRefName": ""
+          },
+          {
+            "number": 213671,
+            "title": "mse-698138",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/213671",
+            "headRefName": ""
+          },
+          {
+            "number": 157865,
+            "title": "mse-698138",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/157865",
+            "headRefName": ""
+          },
+          {
+            "number": 157583,
+            "title": "mse-698138",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/157583",
+            "headRefName": ""
+          },
+          {
+            "number": 92649,
+            "title": "mse-698138",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/92649",
+            "headRefName": ""
+          },
+          {
+            "number": 291057,
+            "title": "[batch] 30 verified step proofs (reduction tree closures)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/291057",
+            "headRefName": ""
+          }
+        ]
+      },
+      "proof_prs": {
+        "mse-698138": [
+          {
+            "number": 312352,
+            "title": "mse-698138",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/312352",
+            "files": [
+              "proofs/mse-698138.lean"
+            ]
+          },
+          {
+            "number": 291234,
+            "title": "mse-698138",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/291234",
+            "files": [
+              "proofs/mse-698138.lean"
+            ]
+          },
+          {
+            "number": 229167,
+            "title": "mse-698138",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/229167",
+            "files": [
+              "proofs/mse-698138.lean"
+            ]
+          },
+          {
+            "number": 213671,
+            "title": "mse-698138",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/213671",
+            "files": [
+              "proofs/mse-698138.lean"
+            ]
+          },
+          {
+            "number": 157865,
+            "title": "mse-698138",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/157865",
+            "files": [
+              "proofs/mse-698138.lean"
+            ]
+          },
+          {
+            "number": 157583,
+            "title": "mse-698138",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/157583",
+            "files": [
+              "proofs/mse-698138.lean"
+            ]
+          },
+          {
+            "number": 92649,
+            "title": "mse-698138",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/92649",
+            "files": [
+              "proofs/mse-698138.lean"
+            ]
+          },
+          {
+            "number": 291057,
+            "title": "[batch] 30 verified step proofs (reduction tree closures)",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/291057",
+            "files": [
+              "proofs/mo-114075.lean",
+              "proofs/mo-140287.lean",
+              "proofs/mo-244732.lean",
+              "proofs/mo-251389.lean",
+              "proofs/mo-291318.lean",
+              "proofs/mo-302596.lean",
+              "proofs/mo-316758.lean",
+              "proofs/mo-333186.lean",
+              "proofs/mo-343816.lean",
+              "proofs/mo-401958.lean",
+              "proofs/mo-431996.lean",
+              "proofs/mo-452101.lean",
+              "proofs/mo-46950.lean",
+              "proofs/mo-483813.lean",
+              "proofs/mo-485341.lean",
+              "proofs/mo-486889.lean",
+              "proofs/mo-52516.lean",
+              "proofs/mo-66613.lean",
+              "proofs/mo-79100.lean",
+              "proofs/mse-100293.lean",
+              "proofs/mse-1697145.lean",
+              "proofs/mse-1726236.lean",
+              "proofs/mse-2076778.lean",
+              "proofs/mse-3089560.lean",
+              "proofs/mse-3131506.lean",
+              "proofs/mse-3268475.lean",
+              "proofs/mse-4265002.lean",
+              "proofs/mse-5011086.lean",
+              "proofs/mse-69325.lean",
+              "proofs/mse-698138.lean"
+            ]
+          }
+        ]
+      },
+      "reduction_prs": {
+        "mse-698138": []
+      },
+      "uninspected_prs": {},
+      "problem": {
+        "id": "mse-698138",
+        "kind": "known",
+        "solved": null,
+        "blocked": null,
+        "refuted": null,
+        "reduction": null,
+        "parent": null,
+        "k": null,
+        "reduction_pr": null,
+        "points": 28,
+        "has_solution": false
+      },
+      "reduction_pr_open": null,
+      "existing_reductions": null
+    }
+  ]
+}

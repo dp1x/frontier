@@ -7,7 +7,14 @@ Populates ``$FIREHOSE_SCRATCH/api-cache`` (consumed by
     ``GET https://lefttosolve.com/api/solved`` (large: cached until
     ``--max-age`` hours old unless ``--force``).
 ``oma-open-prs.json``
-    ``gh pr list --repo lefttosolve2/open-math-agents --state open``.
+    ``gh pr list --repo lefttosolve2/open-math-agents --state open`` (capped
+    at 1,000 by gh) plus ``oma-open-prs-meta.json`` recording the true
+    ``search/issues`` total and whether the snapshot is truncated.
+``live/``
+    Per-target live checks (Phase 12, ``--live``): ``search/issues`` for the
+    target and every ``R``/``H`` ancestor, the changed files of each matched
+    PR, ``/api/problems/<id>`` and the wiki reduction inventory.  This is the
+    authoritative source; the bulk snapshot is only a warm cache.
 ``fc-main-paths.json`` + ``fc-main/<path>``
     ``gh api repos/google-deepmind/formal-conjectures/git/trees/main`` and
     raw.githubusercontent.com files, fetched only for the target ids given.
@@ -103,7 +110,8 @@ def _gh_json(args: list[str]):
 
 
 def refresh(ids, cache_dir=None, max_age_h: float = 24.0, force: bool = False,
-            hf_ids_file=None, threads: int = 8, log=None) -> dict:
+            hf_ids_file=None, threads: int = 8, live: bool = False,
+            log=None) -> dict:
     """Fetch the upstream sources and return the per-target status audit."""
     log = log or (lambda message: print(message, file=sys.stderr))
     root = cache_root(cache_dir)
@@ -116,14 +124,23 @@ def refresh(ids, cache_dir=None, max_age_h: float = 24.0, force: bool = False,
     except (urllib.error.URLError, OSError, TimeoutError) as exc:
         log(f"solved: unavailable ({exc}); keeping the cached copy")
 
-    # 2. open PRs
+    # 2. open PRs (bulk snapshot; gh caps at 1000, record the truncation)
     try:
+        search = _gh_json(["api", "search/issues?q="
+                           f"repo:{OMA_REPO}+is:pr+is:open&per_page=1"])
+        total_open = int(search.get("total_count") or 0)
         prs = _gh_json(["pr", "list", "--repo", OMA_REPO, "--state", "open",
                         "--limit", "1000", "--json",
                         "number,title,headRefName"])
         (root / "oma-open-prs.json").write_text(
             json.dumps(prs, indent=1), encoding="utf-8")
-        log(f"open PRs: {len(prs)}")
+        meta = {"total_count": total_open, "fetched": len(prs),
+                "truncated": total_open > len(prs)}
+        (root / "oma-open-prs-meta.json").write_text(
+            json.dumps(meta, indent=1), encoding="utf-8")
+        log(f"open PRs: {len(prs)} fetched of {total_open}"
+            + (" (TRUNCATED; live per-target checks are authoritative)"
+               if meta["truncated"] else ""))
     except RuntimeError as exc:
         log(f"open PRs: unavailable ({exc}); keeping the cached copy")
 
@@ -175,40 +192,74 @@ def refresh(ids, cache_dir=None, max_age_h: float = 24.0, force: bool = False,
                            encoding="utf-8")
         log(f"hf ids: {hf_path}")
 
-    # 5. audit
+    # 5. live per-target checks (Phase 12): authoritative, unlike the capped
+    # bulk snapshot above.
+    live_results = {}
+    if live:
+        for position, pid in enumerate(ids, 1):
+            try:
+                result = triage.live_target_check(pid, cache_dir=root,
+                                                  refresh=force)
+            except triage.LiveCheckError as exc:
+                result = {"id": pid, "verdict": "unknown", "clean": False,
+                          "reasons": [str(exc)]}
+            live_results[pid] = result
+            log(f"live {position}/{len(ids)}: {pid} -> "
+                f"{result.get('verdict')}")
+
+    # 6. audit
     index = triage.load_dedup_index(root)
     targets = {}
     for pid in ids:
         found = index.matches(pid)
+        live = live_results.get(pid) or {}
+        live_verdict = live.get("verdict")
         solved_upstream = bool(found["api_solved"]
                                or found["formal_conjectures_main"] == "proved")
-        state = "unformalized"
-        if solved_upstream:
-            state = "already_solved_upstream"
-        elif found["open_pr"] is not None:
-            state = "open_pr_upstream"
-        elif found["hf_dataset"]:
-            state = "in_hf_dataset"
+        states = []
+        if solved_upstream or live_verdict == "solved_upstream":
+            states.append("already_solved_upstream")
+        if found["open_pr"] is not None or live_verdict == "contested":
+            states.append("open_pr_upstream")
+        if live_verdict == "premature":
+            states.append("premature_upstream")
+        if found["hf_dataset"]:
+            states.append("in_hf_dataset")
+        if live and live_verdict == "unknown":
+            states.append("live_unknown")
+        state = states[0] if states else "unformalized"
         targets[pid] = {
             "upstream_state": state,
+            "upstream_states": states,
             "api_solved": found["api_solved"],
             "open_pr": ((found["open_pr"] or {}).get("number")
                         if found["open_pr"] else None),
             "formal_conjectures_main": found["formal_conjectures_main"],
             "formal_conjectures_path": found["formal_conjectures_path"],
             "hf_dataset": found["hf_dataset"],
+            "live": ({key: live.get(key) for key in (
+                "verdict", "clean", "reasons", "parent", "proof_prs",
+                "reduction_prs", "existing_reductions")} if live else None),
         }
     return {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "cache_dir": str(root),
         "counts": {
             "targets": len(targets),
+            "live_checked": sum(1 for t in targets.values()
+                                if t.get("live")),
             "already_solved_upstream": sum(
                 1 for t in targets.values()
                 if t["upstream_state"] == "already_solved_upstream"),
             "open_pr_upstream": sum(
                 1 for t in targets.values()
                 if t["upstream_state"] == "open_pr_upstream"),
+            "premature_upstream": sum(
+                1 for t in targets.values()
+                if t["upstream_state"] == "premature_upstream"),
+            "live_unknown": sum(
+                1 for t in targets.values()
+                if t["upstream_state"] == "live_unknown"),
             "unformalized": sum(1 for t in targets.values()
                                 if t["upstream_state"] == "unformalized"),
         },
@@ -232,6 +283,13 @@ def main(argv=None) -> int:
                         help="JSON/text list of HuggingFace ids")
     parser.add_argument("--threads", type=int, default=8,
                         help="parallel fc-main file downloads (default 8)")
+    parser.add_argument("--live", dest="live", action="store_true",
+                        default=True,
+                        help="run the mandatory live per-target checks "
+                             "(default; the capped bulk snapshot is not "
+                             "authoritative)")
+    parser.add_argument("--no-live", dest="live", action="store_false",
+                        help="skip the live per-target checks (offline)")
     parser.add_argument("--status-out",
                         default="math-firehose/queues/dedup_status.json")
     args = parser.parse_args(argv)
@@ -245,7 +303,7 @@ def main(argv=None) -> int:
     try:
         audit = refresh(ids, cache_dir=args.cache_dir, max_age_h=args.max_age,
                         force=args.force, hf_ids_file=args.hf_ids,
-                        threads=args.threads)
+                        threads=args.threads, live=args.live)
     except RuntimeError as exc:
         print(f"dedup_refresh: {exc}", file=sys.stderr)
         return 1

@@ -1,0 +1,1964 @@
+{
+  "generated_at": "2026-12-19T23:54:12Z",
+  "checked": 124,
+  "want": 60,
+  "clean_count": 60,
+  "contested_count": 62,
+  "unknown_count": 2,
+  "ranking": "keyword score; not a probability",
+  "leaves": [
+    {
+      "node": "RamseyNumbers.ramsey_number_three_eight.R2.H2",
+      "parent": "RamseyNumbers.ramsey_number_three_eight",
+      "statement": "∀ G : SimpleGraph (Fin 28), ¬ G.Colorable 3 → ¬ G.CliqueFree 3 ∨ ¬ (Gᶜ).CliqueFree 8",
+      "file": "reductions/RamseyNumbers.ramsey_number_three_eight.R2.lean",
+      "name": "OMA.R_RamseyNumbers_ramsey_number_three_eight_R2.H2",
+      "ready": false,
+      "score": 13.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 SimpleGraph",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "RamseyNumbers.ramsey_number_three_eight",
+        "proof_prs": {
+          "RamseyNumbers.ramsey_number_three_eight.R2.H2": [],
+          "RamseyNumbers.ramsey_number_three_eight.R2": []
+        },
+        "reduction_prs": {
+          "RamseyNumbers.ramsey_number_three_eight.R2.H2": [],
+          "RamseyNumbers.ramsey_number_three_eight.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "RamseyNumbers.ramsey_number_five_five_upper_bound.R2.H2",
+      "parent": "RamseyNumbers.ramsey_number_five_five_upper_bound",
+      "statement": "∀ G : SimpleGraph (Fin 46), ¬ G.Colorable 11 → ¬ (Gᶜ).Colorable 11 → (¬ G.CliqueFree 5 ∨ ¬ (Gᶜ).CliqueFree 5)",
+      "file": "reductions/RamseyNumbers.ramsey_number_five_five_upper_bound.R2.lean",
+      "name": "OMA.R_RamseyNumbers_ramsey_number_five_five_upper_bound_R2.H2",
+      "ready": false,
+      "score": 13.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 SimpleGraph",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "RamseyNumbers.ramsey_number_five_five_upper_bound",
+        "proof_prs": {
+          "RamseyNumbers.ramsey_number_five_five_upper_bound.R2.H2": [],
+          "RamseyNumbers.ramsey_number_five_five_upper_bound.R2": []
+        },
+        "reduction_prs": {
+          "RamseyNumbers.ramsey_number_five_five_upper_bound.R2.H2": [],
+          "RamseyNumbers.ramsey_number_five_five_upper_bound.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "SkewesNumber.skewes_crossover_known_bounds.R1.H2",
+      "parent": "SkewesNumber.skewes_crossover_known_bounds",
+      "statement": "∃ n : ℕ, 2 ≤ n ∧ (n : ℝ) < Real.exp (72795134 / 100000) ∧ Real.logIntegral (n : ℝ) < (Nat.primeCounting n : ℝ)",
+      "file": "reductions/SkewesNumber.skewes_crossover_known_bounds.R1.lean",
+      "name": "OMA.R_SkewesNumber_skewes_crossover_known_bounds_R1.H2",
+      "ready": false,
+      "score": 13.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Int",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "SkewesNumber.skewes_crossover_known_bounds",
+        "proof_prs": {
+          "SkewesNumber.skewes_crossover_known_bounds.R1.H2": [],
+          "SkewesNumber.skewes_crossover_known_bounds.R1": []
+        },
+        "reduction_prs": {
+          "SkewesNumber.skewes_crossover_known_bounds.R1.H2": [],
+          "SkewesNumber.skewes_crossover_known_bounds.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed.R1.H1.R1.H2",
+      "parent": "TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed",
+      "statement": "∃ Delta0 C1 : ℕ, ∃ p : ℝ≥0∞, ∃ d : ℕ, ∀ {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj], Delta0 ≤ G.maxDegree → ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ), ∃ (B : V ⊕ G.edgeSet → Set Ω) (D : V ⊕ G.edgeSet → V ⊕ G.edgeSet → Prop), (∀ i, μ (B i) ≤ p) ∧ (∀ i, {j : V ⊕ G.edgeSet | D i j}.ncard ≤ d) ∧ (∀ i (S : Finset (V ⊕ G.edgeSet)), (∀ j ∈ S, ¬ D i j) → μ (B i ∩ ⋂ j ∈ S, (B j)ᶜ) ≤ p * μ (⋂ j ∈ S, (B j)ᶜ)) ∧ (ENNReal.ofReal (Real.exp 1)) * ((d + 1 : ℕ) : ℝ≥0∞) * p ≤ 1 ∧ (∀ ω, (∀ i, ω ∉ B i) → G.TotalColorable (G.maxDegree + C1))",
+      "file": "reductions/TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed.R1.H1.R1.lean",
+      "name": "OMA.R_TotalColoringConjecture_total_coloring_conjecture_variants_molloy_reed_R1_H1_R1.H2",
+      "ready": false,
+      "score": 13.0,
+      "reasons": [
+        "+3 Finset",
+        "+3 SimpleGraph",
+        "+2 Fintype",
+        "+2 Decidable",
+        "+1 Set ",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed.R1.H1",
+        "proof_prs": {
+          "TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed.R1.H1.R1.H2": [],
+          "TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed.R1.H1.R1": [],
+          "TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed.R1.H1": [],
+          "TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed.R1": []
+        },
+        "reduction_prs": {
+          "TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed.R1.H1.R1.H2": [],
+          "TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed.R1.H1.R1": [],
+          "TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed.R1.H1": [],
+          "TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2",
+      "parent": "wpc-vp-vs-vnp",
+      "statement": "∀ (K : Type) [Field K] [IsAlgClosed K] [Countable K] [CharP K 2], let u : (n : ℕ) → (Fin n → Bool) → ℕ := fun n x => let m := Nat.sqrt n (Finset.univ.filter fun y : Fin m → Bool => ∀ k : Fin n, ∀ hk : k.val < m * m, x k = true → ¬ (y ⟨k.val / m, Nat.div_lt_of_lt_mul hk⟩ = true ∧ y ⟨k.val % m, Nat.mod_lt k.val (Nat.pos_of_ne_zero fun hm => by simp [hm] at hk)⟩ = true)).card (∀ n x, 1 ≤ u n x ∧ u n x ≤ 2 ^ Nat.sqrt n) → let p : Family K (fun n => Fin n × Bool) := fun n => ∑ x : Fin n → Bool, MvPolynomial.C (u n x : K) * ∏ i, MvPolynomial.X (i, x i) ∀ C : ℕ, 1 ≤ C → ∃ N : ℕ, ∀ n ≥ N, ∀ s ≤ n ^ C, ¬ Computes s (p n)",
+      "file": "reductions/wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+      "name": "OMA.R_wpc_vp_vs_vnp_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1.H2",
+      "ready": false,
+      "score": 13.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 Bool",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2",
+        "proof_prs": {
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2": [],
+          "wpc-vp-vs-vnp.R1": []
+        },
+        "reduction_prs": {
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2": [],
+          "wpc-vp-vs-vnp.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1",
+      "parent": "wpc-vp-vs-vnp",
+      "statement": "∀ (K : Type) [Field K] [IsAlgClosed K] [Countable K] [CharZero K], let u : (n : ℕ) → (Fin n → Bool) → ℕ := fun n x => let m := Nat.sqrt n (Finset.univ.filter fun y : Fin m → Bool => ∀ k : Fin n, ∀ hk : k.val < m * m, x k = true → ¬ (y ⟨k.val / m, Nat.div_lt_of_lt_mul hk⟩ = true ∧ y ⟨k.val % m, Nat.mod_lt k.val (Nat.pos_of_ne_zero fun hm => by simp [hm] at hk)⟩ = true)).card (∀ n x, 1 ≤ u n x ∧ u n x ≤ 2 ^ Nat.sqrt n) → let p : Family K (fun n => Fin n × Bool) := fun n => ∑ x : Fin n → Bool, MvPolynomial.C (u n x : K) * ∏ i, MvPolynomial.X (i, x i) ∀ C : ℕ, 1 ≤ C → ∃ N : ℕ, ∀ n ≥ N, ∀ s ≤ n ^ C, ¬ Computes s (p n)",
+      "file": "reductions/wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+      "name": "OMA.R_wpc_vp_vs_vnp_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1.H1",
+      "ready": false,
+      "score": 13.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 Bool",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2",
+        "proof_prs": {
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2": [],
+          "wpc-vp-vs-vnp.R1": []
+        },
+        "reduction_prs": {
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2": [],
+          "wpc-vp-vs-vnp.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H3",
+      "parent": "wpc-vp-vs-vnp",
+      "statement": "∀ (q : ℕ), q.Prime → 3 ≤ q → ∀ (K : Type) [Field K] [IsAlgClosed K] [Countable K] [CharP K q], let u : (n : ℕ) → (Fin n → Bool) → ℕ := fun n x => let m := Nat.sqrt n (Finset.univ.filter fun y : Fin m → Bool => ∀ k : Fin n, ∀ hk : k.val < m * m, x k = true → ¬ (y ⟨k.val / m, Nat.div_lt_of_lt_mul hk⟩ = true ∧ y ⟨k.val % m, Nat.mod_lt k.val (Nat.pos_of_ne_zero fun hm => by simp [hm] at hk)⟩ = true)).card (∀ n x, 1 ≤ u n x ∧ u n x ≤ 2 ^ Nat.sqrt n) → let p : Family K (fun n => Fin n × Bool) := fun n => ∑ x : Fin n → Bool, MvPolynomial.C (u n x : K) * ∏ i, MvPolynomial.X (i, x i) ∀ C : ℕ, 1 ≤ C → ∃ N : ℕ, ∀ n ≥ N, ∀ s ≤ n ^ C, ¬ Computes s (p n)",
+      "file": "reductions/wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+      "name": "OMA.R_wpc_vp_vs_vnp_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1.H3",
+      "ready": false,
+      "score": 13.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 Bool",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2",
+        "proof_prs": {
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H3": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2": [],
+          "wpc-vp-vs-vnp.R1": []
+        },
+        "reduction_prs": {
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H3": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2.R1.H2": [],
+          "wpc-vp-vs-vnp.R1.H2.R1": [],
+          "wpc-vp-vs-vnp.R1.H2": [],
+          "wpc-vp-vs-vnp.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "Green14.W_3_19.R3.H1",
+      "parent": "Green14.W_3_19",
+      "statement": "∀ w : ℕ → Bool, (∀ a d : ℕ, 0<d → a+2*d<348 → ¬(w a=true ∧ w (a+d)=true ∧ w (a+2*d)=true)) → (∀ a d : ℕ, 0<d → a+18*d<348 → ∃ t : Fin 19, w (a+t.val*d)=true) → ¬ ∃ i : ℕ, i<348 ∧ w i=true ∧ i%19=6",
+      "file": "reductions/Green14.W_3_19.R3.lean",
+      "name": "OMA.R_Green14_W_3_19_R3.H1",
+      "ready": false,
+      "score": 12.0,
+      "reasons": [
+        "+3 Fin ",
+        "+2 Bool",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "Green14.W_3_19",
+        "proof_prs": {
+          "Green14.W_3_19.R3.H1": [],
+          "Green14.W_3_19.R3": []
+        },
+        "reduction_prs": {
+          "Green14.W_3_19.R3.H1": [],
+          "Green14.W_3_19.R3": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "wp-ryser-s-conjecture.R2.H2.R1.H2",
+      "parent": "wp-ryser-s-conjecture",
+      "statement": "∀ (r : ℕ), 3 ≤ r → ∀ (V : Type) [Fintype V] [DecidableEq V] (part : V → Fin r) (H : Finset (Finset V)), r ≤ H.card → (∀ e ∈ H, ∀ i : Fin r, ∃! v, v ∈ e ∧ part v = i) → (¬ ∃ M ⊆ H, (∀ e ∈ M, ∀ f ∈ M, e ≠ f → Disjoint e f) ∧ (∀ f ∈ H, ∃ e ∈ M, (f ∩ e).Nonempty) ∧ ∀ e ∈ M, (∃ a ∈ e, ∀ f ∈ H, f ≠ e → a ∈ f → ∃ w ∈ f, w ∈ e ∧ w ≠ a) ∨ (∃ a ∈ e, ∃ b ∈ e, a ≠ b ∧ ∃ c : V, ∀ f ∈ H, f ≠ e → (a ∈ f ∨ b ∈ f) → c ∈ f)) → ∃ T : Finset V, (∀ e ∈ H, (e ∩ T).Nonempty) ∧ ∃ M ⊆ H, (∀ e ∈ M, ∀ f ∈ M, e ≠ f → Disjoint e f) ∧ T.card ≤ (r - 1) * M.card",
+      "file": "reductions/wp-ryser-s-conjecture.R2.H2.R1.lean",
+      "name": "OMA.R_wp_ryser_s_conjecture_R2_H2_R1.H2",
+      "ready": false,
+      "score": 12.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 Fintype",
+        "+2 Decidable",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "wp-ryser-s-conjecture.R2.H2",
+        "proof_prs": {
+          "wp-ryser-s-conjecture.R2.H2.R1.H2": [],
+          "wp-ryser-s-conjecture.R2.H2.R1": [],
+          "wp-ryser-s-conjecture.R2.H2": [],
+          "wp-ryser-s-conjecture.R2": []
+        },
+        "reduction_prs": {
+          "wp-ryser-s-conjecture.R2.H2.R1.H2": [],
+          "wp-ryser-s-conjecture.R2.H2.R1": [],
+          "wp-ryser-s-conjecture.R2.H2": [],
+          "wp-ryser-s-conjecture.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "opg-d-urers-conjecture.R1.H2.R1.H2",
+      "parent": "opg-d-urers-conjecture",
+      "statement": "∀ S : Finset E3, 8 ≤ S.card → (0 : E3) ∈ interior (convexHull ℝ (S : Set E3)) → (∀ x ∈ S, x ∉ convexHull ℝ ((S : Set E3) \\ {x})) → HasNonOverlappingEdgeUnfolding (convexHull ℝ (S : Set E3))",
+      "file": "reductions/opg-d-urers-conjecture.R1.H2.R1.lean",
+      "name": "OMA.R_opg_d_urers_conjecture_R1_H2_R1.H2",
+      "ready": false,
+      "score": 11.0,
+      "reasons": [
+        "+3 Finset",
+        "+1 Set ",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "opg-d-urers-conjecture.R1.H2",
+        "proof_prs": {
+          "opg-d-urers-conjecture.R1.H2.R1.H2": [],
+          "opg-d-urers-conjecture.R1.H2.R1": [],
+          "opg-d-urers-conjecture.R1.H2": [],
+          "opg-d-urers-conjecture.R1": []
+        },
+        "reduction_prs": {
+          "opg-d-urers-conjecture.R1.H2.R1.H2": [],
+          "opg-d-urers-conjecture.R1.H2.R1": [],
+          "opg-d-urers-conjecture.R1.H2": [],
+          "opg-d-urers-conjecture.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "FermatCatalanConjecture.fermat_catalan.variants.darmon_granville.R1.H1",
+      "parent": "FermatCatalanConjecture.fermat_catalan.variants.darmon_granville",
+      "statement": "∀ m n k : ℕ, 3 ≤ m → 3 ≤ n → 3 ≤ k → (1 / m : ℝ) + 1 / n + 1 / k < 1 → {(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧ a ^ m + b ^ n = c ^ k ∧ ({a, b, c} : Set ℕ).Pairwise Nat.Coprime}.Finite",
+      "file": "reductions/FermatCatalanConjecture.fermat_catalan.variants.darmon_granville.R1.lean",
+      "name": "OMA.R_FermatCatalanConjecture_fermat_catalan_variants_darmon_granville_R1.H1",
+      "ready": false,
+      "score": 11.0,
+      "reasons": [
+        "+3 Nat",
+        "+1 Set ",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "FermatCatalanConjecture.fermat_catalan.variants.darmon_granville",
+        "proof_prs": {
+          "FermatCatalanConjecture.fermat_catalan.variants.darmon_granville.R1.H1": [],
+          "FermatCatalanConjecture.fermat_catalan.variants.darmon_granville.R1": []
+        },
+        "reduction_prs": {
+          "FermatCatalanConjecture.fermat_catalan.variants.darmon_granville.R1.H1": [],
+          "FermatCatalanConjecture.fermat_catalan.variants.darmon_granville.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "LovaszConjecture.lovasz_conjecture.variants.dense.R1.H1",
+      "parent": "LovaszConjecture.lovasz_conjecture.variants.dense",
+      "statement": "∀ ε : ℝ, 0 < ε → ∃ n₀ : ℕ, ∀ {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj], n₀ ≤ Fintype.card V → G.Connected → LovaszConjecture.IsVertexTransitive G → ε * Fintype.card V ≤ G.minDegree → ∃ (v : V) (c : G.Walk v v), c.IsHamiltonianCycle",
+      "file": "reductions/LovaszConjecture.lovasz_conjecture.variants.dense.R1.lean",
+      "name": "OMA.R_LovaszConjecture_lovasz_conjecture_variants_dense_R1.H1",
+      "ready": false,
+      "score": 11.0,
+      "reasons": [
+        "+3 SimpleGraph",
+        "+2 Fintype",
+        "+2 Decidable",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "LovaszConjecture.lovasz_conjecture.variants.dense",
+        "proof_prs": {
+          "LovaszConjecture.lovasz_conjecture.variants.dense.R1.H1": [],
+          "LovaszConjecture.lovasz_conjecture.variants.dense.R1": []
+        },
+        "reduction_prs": {
+          "LovaszConjecture.lovasz_conjecture.variants.dense.R1.H1": [],
+          "LovaszConjecture.lovasz_conjecture.variants.dense.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "Green14.W_3_19.R3.H2",
+      "parent": "Green14.W_3_19",
+      "statement": "∀ w : ℕ → Bool, (∀ a d : ℕ, 0<d → a+2*d<348 → ¬(w a=true ∧ w (a+d)=true ∧ w (a+2*d)=true)) → (∀ a d : ℕ, 0<d → a+18*d<348 → ∃ t : Fin 19, w (a+t.val*d)=true) → let occupied (k : ℕ) := ∃ i : ℕ, i<348 ∧ w i=true ∧ i%19=k ∀ x y : ℕ, occupied x → occupied y → ¬ ((x=8 ∧ y∈([9,11,13,14,15] : List ℕ)) ∨ (x=11 ∧ y∈([9,13] : List ℕ)))",
+      "file": "reductions/Green14.W_3_19.R3.lean",
+      "name": "OMA.R_Green14_W_3_19_R3.H2",
+      "ready": false,
+      "score": 11.0,
+      "reasons": [
+        "+3 Fin ",
+        "+2 List",
+        "+2 Bool",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "Green14.W_3_19",
+        "proof_prs": {
+          "Green14.W_3_19.R3.H2": [],
+          "Green14.W_3_19.R3": []
+        },
+        "reduction_prs": {
+          "Green14.W_3_19.R3.H2": [],
+          "Green14.W_3_19.R3": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "PartitionParity.ahlgren.odd.R1.H1.R1.H3",
+      "parent": "PartitionParity.ahlgren.odd",
+      "statement": "let pent : PowerSeries (ZMod 2) := PowerSeries.mk fun m => if ∃ k : ℤ, 2 * (m : ℤ) = k * (3 * k - 1) then 1 else 0 let delta : PowerSeries (ZMod 2) := PowerSeries.X * pent ^ 24 ∀ (A B u r₀ : ℕ), 3 ≤ A → 1 ≤ B → 1 < u → u.Coprime 6 → let M := 2 ^ A * 3 ^ B * u r₀ < M → ∃ (K L : ℕ) (k : ℤ) (F : CuspForm (↑(CongruenceSubgroup.Gamma1 L) : Subgroup (GL (Fin 2) ℝ)) k) (b : ℕ → ℤ), 0 < L ∧ (∀ m : ℕ, (UpperHalfPlane.qExpansion 1 F).coeff m = (b m : ℂ)) ∧ (∀ N : ℕ, 1 ≤ N → (b (N - 1) : ZMod 2) = PowerSeries.coeff N ((PowerSeries.mk fun m => if m % (24 * M) = 24 * r₀ then (Nat.partitionNumber (r₀ + M * (m / (24 * M))) : ZMod 2) else 0) * ((PowerSeries.mk fun m => if 24 * M ∣ m then PowerSeries.coeff (m / (24 * M)) delta else 0) ^ (2 ^ K)))) ∧ (∃ m₀ : ℕ, 1 ≤ m₀ ∧ Odd (b m₀))",
+      "file": "reductions/PartitionParity.ahlgren.odd.R1.H1.R1.lean",
+      "name": "OMA.R_PartitionParity_ahlgren_odd_R1_H1_R1.H3",
+      "ready": false,
+      "score": 11.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+3 ZMod",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "PartitionParity.ahlgren.odd.R1.H1",
+        "proof_prs": {
+          "PartitionParity.ahlgren.odd.R1.H1.R1.H3": [],
+          "PartitionParity.ahlgren.odd.R1.H1.R1": [],
+          "PartitionParity.ahlgren.odd.R1.H1": [],
+          "PartitionParity.ahlgren.odd.R1": []
+        },
+        "reduction_prs": {
+          "PartitionParity.ahlgren.odd.R1.H1.R1.H3": [],
+          "PartitionParity.ahlgren.odd.R1.H1.R1": [],
+          "PartitionParity.ahlgren.odd.R1.H1": [],
+          "PartitionParity.ahlgren.odd.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "Erdos138.erdos_138.variants.upper.R1.H2.R2.H3.R2.H1",
+      "parent": "Erdos138.erdos_138.variants.upper",
+      "statement": "∀ (k N P : ℕ) [NeZero P], 4 ≤ k → 2 ^ (2 ^ (2 ^ (2 ^ (k+8)))) ≤ N → P.Prime → 2*N < P → P ≤ 4*N → ∀ A : Finset ℕ, A ⊆ Icc 1 N → N ≤ 2*A.card → let δ : ℝ := (A.card : ℝ) / N let f (x : ZMod P) : ℝ := (if x.val ∈ A then 1 else 0) - δ * (if x.val ∈ Icc 1 N then 1 else 0) let D (t : Fin (k-3) → ZMod P) (x : ZMod P) := ∏ w : Fin (k-3) → Bool, f (x + ∑ j, if w j then t j else 0) let τ : ℝ := (1 / (256 * (k : ℝ)^2 * (2 : ℝ)^k)) ^ (2 ^ (k-1)) let η : ℝ := ((2 : ℝ) ^ (2 ^ (3 * 2 ^ (k+7))))⁻¹ let η₁ : ℝ := ((2 : ℝ) ^ (2 ^ (2 ^ (k+7))))⁻¹ τ/2 * (Fintype.card (Fin (k-3) → ZMod P) : ℝ) ≤ ((univ.filter (fun t : Fin (k-3) → ZMod P => ∃ ξ : ZMod P, τ/2 ≤ ‖ZMod.dft (fun x => (D t x : ℂ)) ξ / (P : ℂ)‖^2)).card : ℝ) → ∃ (m : ℕ) (a d L : Fin m → ℕ) (φ : Fin m → Fin (k-1) → ℝ), (∀ t, 1 ≤ d t ∧ 1 ≤ L t ∧ (N : ℝ)^η₁ ≤ (L t : ℝ)) ∧ (∀ t, ∀ i ∈ range (L t), a t + i * d t ∈ Icc 1 N) ∧ (∀ x ∈ Icc 1 N, ∃! p : Σ t : Fin m, range (L t), a p.1 + p.2.1 * d p.1 = x) ∧ 8 * η * N ≤ ∑ t : Fin m, ‖∑ i ∈ range (L t), (f ((",
+      "file": "reductions/Erdos138.erdos_138.variants.upper.R1.H2.R2.H3.R2.lean",
+      "name": "OMA.R_Erdos138_erdos_138_variants_upper_R1_H2_R2_H3_R2.H1",
+      "ready": false,
+      "score": 11.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 Finset",
+        "+3 ZMod",
+        "+2 Fintype",
+        "+2 Bool",
+        "-4 long",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "Erdos138.erdos_138.variants.upper.R1.H2.R2.H3",
+        "proof_prs": {
+          "Erdos138.erdos_138.variants.upper.R1.H2.R2.H3.R2.H1": [],
+          "Erdos138.erdos_138.variants.upper.R1.H2.R2.H3.R2": [],
+          "Erdos138.erdos_138.variants.upper.R1.H2.R2.H3": [],
+          "Erdos138.erdos_138.variants.upper.R1.H2.R2": [],
+          "Erdos138.erdos_138.variants.upper.R1.H2": [],
+          "Erdos138.erdos_138.variants.upper.R1": []
+        },
+        "reduction_prs": {
+          "Erdos138.erdos_138.variants.upper.R1.H2.R2.H3.R2.H1": [],
+          "Erdos138.erdos_138.variants.upper.R1.H2.R2.H3.R2": [],
+          "Erdos138.erdos_138.variants.upper.R1.H2.R2.H3": [],
+          "Erdos138.erdos_138.variants.upper.R1.H2.R2": [],
+          "Erdos138.erdos_138.variants.upper.R1.H2": [],
+          "Erdos138.erdos_138.variants.upper.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "Constant14.c14_upper_bound_improved.R1.H2",
+      "parent": "Constant14.c14_upper_bound_improved",
+      "statement": "∃ (n : ℕ) (_ : NeZero n) (M : Machine (Fin 2) (Fin n)), n ≤ 229 ∧ ¬ M.IsHalting ∧ 𝗭𝗙 ⊬ ∼Constant14.halts M",
+      "file": "reductions/Constant14.c14_upper_bound_improved.R1.lean",
+      "name": "OMA.R_Constant14_c14_upper_bound_improved_R1.H2",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Fin ",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "Constant14.c14_upper_bound_improved",
+        "proof_prs": {
+          "Constant14.c14_upper_bound_improved.R1.H2": [],
+          "Constant14.c14_upper_bound_improved.R1": []
+        },
+        "reduction_prs": {
+          "Constant14.c14_upper_bound_improved.R1.H2": [],
+          "Constant14.c14_upper_bound_improved.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "PartitionParity.bellaiche_nicolas.even_explicit.R1.H1",
+      "parent": "PartitionParity.bellaiche_nicolas.even_explicit",
+      "statement": "∀ x : ℝ, 3 ≤ x → 0.28 * sqrt x * sqrt (log (log x)) ≤ ({n : ℕ | n ≤ x ∧ Even (Nat.partitionNumber n)}.ncard : ℝ)",
+      "file": "reductions/PartitionParity.bellaiche_nicolas.even_explicit.R1.lean",
+      "name": "OMA.R_PartitionParity_bellaiche_nicolas_even_explicit_R1.H1",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Nat",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "PartitionParity.bellaiche_nicolas.even_explicit",
+        "proof_prs": {
+          "PartitionParity.bellaiche_nicolas.even_explicit.R1.H1": [],
+          "PartitionParity.bellaiche_nicolas.even_explicit.R1": []
+        },
+        "reduction_prs": {
+          "PartitionParity.bellaiche_nicolas.even_explicit.R1.H1": [],
+          "PartitionParity.bellaiche_nicolas.even_explicit.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "PartitionParity.ahlgren.odd.R1.H1.R1.H2",
+      "parent": "PartitionParity.ahlgren.odd",
+      "statement": "∀ (A B r₀ : ℕ), 3 ≤ A → 1 ≤ B → r₀ < 2 ^ A * 3 ^ B → ∃ n : ℕ, n ≡ r₀ [MOD 2 ^ A * 3 ^ B] ∧ Odd (Nat.partitionNumber n)",
+      "file": "reductions/PartitionParity.ahlgren.odd.R1.H1.R1.lean",
+      "name": "OMA.R_PartitionParity_ahlgren_odd_R1_H1_R1.H2",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Nat",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "PartitionParity.ahlgren.odd.R1.H1",
+        "proof_prs": {
+          "PartitionParity.ahlgren.odd.R1.H1.R1.H2": [],
+          "PartitionParity.ahlgren.odd.R1.H1.R1": [],
+          "PartitionParity.ahlgren.odd.R1.H1": [],
+          "PartitionParity.ahlgren.odd.R1": []
+        },
+        "reduction_prs": {
+          "PartitionParity.ahlgren.odd.R1.H1.R1.H2": [],
+          "PartitionParity.ahlgren.odd.R1.H1.R1": [],
+          "PartitionParity.ahlgren.odd.R1.H1": [],
+          "PartitionParity.ahlgren.odd.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "PartitionParity.subbarao.odd.R2.H1",
+      "parent": "PartitionParity.subbarao.odd",
+      "statement": "∀ (A B r₀ : ℕ), 3 ≤ A → 1 ≤ B → r₀ < 2 ^ A * 3 ^ B → ∃ n : ℕ, n ≡ r₀ [MOD 2 ^ A * 3 ^ B] ∧ Odd (Nat.partitionNumber n)",
+      "file": "reductions/PartitionParity.subbarao.odd.R2.lean",
+      "name": "OMA.R_PartitionParity_subbarao_odd_R2.H1",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Nat",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "PartitionParity.subbarao.odd",
+        "proof_prs": {
+          "PartitionParity.subbarao.odd.R2.H1": [],
+          "PartitionParity.subbarao.odd.R2": []
+        },
+        "reduction_prs": {
+          "PartitionParity.subbarao.odd.R2.H1": [],
+          "PartitionParity.subbarao.odd.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "oeis-a063535.R1.H1",
+      "parent": "oeis-a063535",
+      "statement": "∀ k : ℕ, 10 ^ 6 ≤ Nat.nth Nat.Prime k → (Nat.nth Nat.Prime (k + 1) - Nat.nth Nat.Prime k) ^ 2 < 2 * Nat.nth Nat.Prime k",
+      "file": "reductions/oeis-a063535.R1.lean",
+      "name": "OMA.R_oeis_a063535_R1.H1",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Nat",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "oeis-a063535",
+        "proof_prs": {
+          "oeis-a063535.R1.H1": [],
+          "oeis-a063535.R1": []
+        },
+        "reduction_prs": {
+          "oeis-a063535.R1.H1": [],
+          "oeis-a063535.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "SteinerSystems.infinitely_many_steiner_t5.R1.H1",
+      "parent": "SteinerSystems.infinitely_many_steiner_t5",
+      "statement": "∃ N₀ : ℕ, ∀ n ≥ N₀, (∀ i < 5, Nat.choose (6 - i) (5 - i) ∣ Nat.choose (n - i) (5 - i)) → Nonempty (SteinerSystems.SteinerSystem 5 6 n)",
+      "file": "reductions/SteinerSystems.infinitely_many_steiner_t5.R1.lean",
+      "name": "OMA.R_SteinerSystems_infinitely_many_steiner_t5_R1.H1",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Nat",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "SteinerSystems.infinitely_many_steiner_t5",
+        "proof_prs": {
+          "SteinerSystems.infinitely_many_steiner_t5.R1.H1": [],
+          "SteinerSystems.infinitely_many_steiner_t5.R1": []
+        },
+        "reduction_prs": {
+          "SteinerSystems.infinitely_many_steiner_t5.R1.H1": [],
+          "SteinerSystems.infinitely_many_steiner_t5.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "LatinSquare.oddOrderLeq9LatinSquareTransversal.R2.H2",
+      "parent": "LatinSquare.oddOrderLeq9LatinSquareTransversal",
+      "statement": "∀ (n : ℕ), n ≤ 9 → Odd n → ∀ (L : LatinSquare n), (¬ ∃ r c s : Fin n ≃ Fin n, ∀ i j, s (L.mat i j) = r i + c j) → ∃ σ, IsTransversal L σ",
+      "file": "reductions/LatinSquare.oddOrderLeq9LatinSquareTransversal.R2.lean",
+      "name": "OMA.R_LatinSquare_oddOrderLeq9LatinSquareTransversal_R2.H2",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Fin ",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "LatinSquare.oddOrderLeq9LatinSquareTransversal",
+        "proof_prs": {
+          "LatinSquare.oddOrderLeq9LatinSquareTransversal.R2.H2": [],
+          "LatinSquare.oddOrderLeq9LatinSquareTransversal.R2": []
+        },
+        "reduction_prs": {
+          "LatinSquare.oddOrderLeq9LatinSquareTransversal.R2.H2": [],
+          "LatinSquare.oddOrderLeq9LatinSquareTransversal.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "PartitionParity.subbarao.odd.R2.H2",
+      "parent": "PartitionParity.subbarao.odd",
+      "statement": "∀ (A B u r₀ : ℕ), 3 ≤ A → 1 ≤ B → 1 < u → u.Coprime 6 → let M := 2 ^ A * 3 ^ B * u r₀ < M → ∃ n : ℕ, n ≡ r₀ [MOD M] ∧ Odd (Nat.partitionNumber n)",
+      "file": "reductions/PartitionParity.subbarao.odd.R2.lean",
+      "name": "OMA.R_PartitionParity_subbarao_odd_R2.H2",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Nat",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "PartitionParity.subbarao.odd",
+        "proof_prs": {
+          "PartitionParity.subbarao.odd.R2.H2": [],
+          "PartitionParity.subbarao.odd.R2": []
+        },
+        "reduction_prs": {
+          "PartitionParity.subbarao.odd.R2.H2": [],
+          "PartitionParity.subbarao.odd.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "oeis-a237695",
+      "parent": "oeis-a237695",
+      "statement": "∀ C : ℕ, ∃ N : ℕ, ∀ f : ℕ → ℤ, (∀ k : ℕ, f k = 1 ∨ f k = -1) → ∃ d k : ℕ, 1 ≤ d ∧ 1 ≤ k ∧ d * k ≤ N ∧ (C : ℤ) < |∑ i ∈ Finset.Icc 1 k, f (d * i)|",
+      "file": "statements/oeis-a237695.lean",
+      "name": "OMA.S_oeis_a237695.main",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Finset",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": null,
+        "proof_prs": {
+          "oeis-a237695": []
+        },
+        "reduction_prs": {
+          "oeis-a237695": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "SteinerSystems.infinitely_many_steiner_t4.R1.H1.R1.H2",
+      "parent": "SteinerSystems.infinitely_many_steiner_t4",
+      "statement": "∃ N₀ : ℕ, ∀ n, N₀ ≤ n → 100000 < n → (∀ i < 4, Nat.choose (5 - i) (4 - i) ∣ Nat.choose (n - i) (4 - i)) → Nonempty (SteinerSystems.SteinerSystem 4 5 n)",
+      "file": "reductions/SteinerSystems.infinitely_many_steiner_t4.R1.H1.R1.lean",
+      "name": "OMA.R_SteinerSystems_infinitely_many_steiner_t4_R1_H1_R1.H2",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Nat",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "SteinerSystems.infinitely_many_steiner_t4.R1.H1",
+        "proof_prs": {
+          "SteinerSystems.infinitely_many_steiner_t4.R1.H1.R1.H2": [],
+          "SteinerSystems.infinitely_many_steiner_t4.R1.H1.R1": [],
+          "SteinerSystems.infinitely_many_steiner_t4.R1.H1": [],
+          "SteinerSystems.infinitely_many_steiner_t4.R1": []
+        },
+        "reduction_prs": {
+          "SteinerSystems.infinitely_many_steiner_t4.R1.H1.R1.H2": [],
+          "SteinerSystems.infinitely_many_steiner_t4.R1.H1.R1": [],
+          "SteinerSystems.infinitely_many_steiner_t4.R1.H1": [],
+          "SteinerSystems.infinitely_many_steiner_t4.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "oeis-a260554.R1.H1",
+      "parent": "oeis-a260554",
+      "statement": "∃ c : ℝ, 0 < c ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N → c * (N : ℝ) ^ 2 ≤ ∑ x ∈ Finset.range (N + 1), ∑ y ∈ Finset.range (N + 1), vonMangoldt x * vonMangoldt y * vonMangoldt (x ^ 2 + 4 * y ^ 2)",
+      "file": "reductions/oeis-a260554.R1.lean",
+      "name": "OMA.R_oeis_a260554_R1.H1",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Finset",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "oeis-a260554",
+        "proof_prs": {
+          "oeis-a260554.R1.H1": [],
+          "oeis-a260554.R1": []
+        },
+        "reduction_prs": {
+          "oeis-a260554.R1.H1": [],
+          "oeis-a260554.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "PoincareConjecture.poincare_conjecture.variants.smooth_for_three.R1.H1",
+      "parent": "PoincareConjecture.poincare_conjecture.variants.smooth_for_three",
+      "statement": "∀ (M : Type) [TopologicalSpace M] [T2Space M] [ChartedSpace (ℝ^3) M], (M ≃ₕ Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) → Nonempty (M ≃ₜ Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)",
+      "file": "reductions/PoincareConjecture.poincare_conjecture.variants.smooth_for_three.R1.lean",
+      "name": "OMA.R_PoincareConjecture_poincare_conjecture_variants_smooth_for_three_R1.H1",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Fin ",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "PoincareConjecture.poincare_conjecture.variants.smooth_for_three",
+        "proof_prs": {
+          "PoincareConjecture.poincare_conjecture.variants.smooth_for_three.R1.H1": [],
+          "PoincareConjecture.poincare_conjecture.variants.smooth_for_three.R1": []
+        },
+        "reduction_prs": {
+          "PoincareConjecture.poincare_conjecture.variants.smooth_for_three.R1.H1": [],
+          "PoincareConjecture.poincare_conjecture.variants.smooth_for_three.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "oeis-a030063.R1.H1",
+      "parent": "oeis-a030063",
+      "statement": "∀ s : Finset ℕ, IsDiophantineFiveTuple s → ∃ a ∈ s, ∃ b ∈ s, ∃ c ∈ s, ∃ d ∈ s, ∃ e ∈ s, a < b ∧ b < c ∧ c < d ∧ d < e ∧ d = a + b + c + 2*a*b*c + 2 * Nat.sqrt (a*b+1) * Nat.sqrt (a*c+1) * Nat.sqrt (b*c+1)",
+      "file": "reductions/oeis-a030063.R1.lean",
+      "name": "OMA.R_oeis_a030063_R1.H1",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Finset",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "oeis-a030063",
+        "proof_prs": {
+          "oeis-a030063.R1.H1": [],
+          "oeis-a030063.R1": []
+        },
+        "reduction_prs": {
+          "oeis-a030063.R1.H1": [],
+          "oeis-a030063.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "wp-sunflower-conjecture.R2.H2",
+      "parent": "wp-sunflower-conjecture",
+      "statement": "∀ r : ℕ, 2 < r → ∃ C K : ℕ, ∀ k n : ℕ, K ≤ k → ∀ F : Finset (Finset (Fin n)), (∀ A ∈ F, A.card = k) → F.card = C ^ k + 1 → C ^ k < k.factorial * (r - 1) ^ k → ∃ G : Finset (Finset (Fin n)), G ⊆ F ∧ G.card = r ∧ ∃ Y : Finset (Fin n), ∀ A ∈ G, ∀ B ∈ G, A ≠ B → A ∩ B = Y",
+      "file": "reductions/wp-sunflower-conjecture.R2.lean",
+      "name": "OMA.R_wp_sunflower_conjecture_R2.H2",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "wp-sunflower-conjecture",
+        "proof_prs": {
+          "wp-sunflower-conjecture.R2.H2": [],
+          "wp-sunflower-conjecture.R2": []
+        },
+        "reduction_prs": {
+          "wp-sunflower-conjecture.R2.H2": [],
+          "wp-sunflower-conjecture.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "Green14.W_3_16.R3.H2",
+      "parent": "Green14.W_3_16",
+      "statement": "∀ c : Icc (1 : ℕ) 238 → Fin 2, (¬ ∃ p : ℕ, 0 < p ∧ p ≤ 79 ∧ ∀ x y : Icc (1 : ℕ) 238, y.val = x.val + p → c y = c x) → (∃ s : Finset (Icc (1 : ℕ) 238), ({(x : ℕ) | x ∈ s}).IsAPOfLength 3 ∧ ∀ x ∈ s, c x = 0) ∨ (∃ s : Finset (Icc (1 : ℕ) 238), ({(x : ℕ) | x ∈ s}).IsAPOfLength 16 ∧ ∀ x ∈ s, c x = 1)",
+      "file": "reductions/Green14.W_3_16.R3.lean",
+      "name": "OMA.R_Green14_W_3_16_R3.H2",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "Green14.W_3_16",
+        "proof_prs": {
+          "Green14.W_3_16.R3.H2": [],
+          "Green14.W_3_16.R3": []
+        },
+        "reduction_prs": {
+          "Green14.W_3_16.R3.H2": [],
+          "Green14.W_3_16.R3": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "OeisA247824.conjecture_2.R1.H2",
+      "parent": "OeisA247824.conjecture_2",
+      "statement": "∀ k : ℕ, 1 ≤ k → k ≤ 64 → ∃ blocks : Finset (ℕ × ℕ), (∀ m : ℕ, 1 ≤ m → m < 1748116320732 → ∃ b ∈ blocks, b.1 ≤ m ∧ m ≤ b.2) ∧ ∀ b ∈ blocks, Nat.primeCounting (k*(b.2+1322164)-20868473) < b.1 ∨ b.2 ≤ Nat.primeCounting' (k*(b.1+1322164)-20868473) ∨ (b.1 = b.2 ∧ ¬ Nat.Prime (k*(b.1+1322164)-20868473))",
+      "file": "reductions/OeisA247824.conjecture_2.R1.lean",
+      "name": "OMA.R_OeisA247824_conjecture_2_R1.H2",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Finset",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "OeisA247824.conjecture_2",
+        "proof_prs": {
+          "OeisA247824.conjecture_2.R1.H2": [],
+          "OeisA247824.conjecture_2.R1": []
+        },
+        "reduction_prs": {
+          "OeisA247824.conjecture_2.R1.H2": [],
+          "OeisA247824.conjecture_2.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "wp-journal-of-algebra.R1.H1",
+      "parent": "wp-journal-of-algebra",
+      "statement": "∃ N : ℕ, ∀ (n r : ℕ), 5 ≤ n → 3 ≤ r → ∀ x : Fin r → Equiv.Perm (Fin n), IsGenusSystem 0 n r x → ∀ (S : Type) [Group S] [Finite S], IsSimpleGroup S → (∃ a b : S, a * b ≠ b * a) → (∀ m : ℕ, IsEmpty (S ≃* alternatingGroup (Fin m))) → IsCompositionFactor S (Subgroup.closure (Set.range x)) → Nat.card S ≤ N",
+      "file": "reductions/wp-journal-of-algebra.R1.lean",
+      "name": "OMA.R_wp_journal_of_algebra_R1.H1",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Fin ",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "wp-journal-of-algebra",
+        "proof_prs": {
+          "wp-journal-of-algebra.R1.H1": [],
+          "wp-journal-of-algebra.R1": []
+        },
+        "reduction_prs": {
+          "wp-journal-of-algebra.R1.H1": [],
+          "wp-journal-of-algebra.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "Green14.W_3_20.R2.H2",
+      "parent": "Green14.W_3_20",
+      "statement": "∀ c : Icc 1 (389 : ℕ) → Fin 2, (∃ s : Finset (Icc 1 (389 : ℕ)), ({(n : ℕ) | n ∈ s}).IsAPOfLength 19 ∧ ∀ x ∈ s, x.val ≤ 349 ∧ c x = 1) → (∃ s : Finset (Icc 1 (389 : ℕ)), ({(n : ℕ) | n ∈ s}).IsAPOfLength 3 ∧ ∀ x ∈ s, c x = 0) ∨ (∃ s : Finset (Icc 1 (389 : ℕ)), ({(n : ℕ) | n ∈ s}).IsAPOfLength 20 ∧ ∀ x ∈ s, c x = 1)",
+      "file": "reductions/Green14.W_3_20.R2.lean",
+      "name": "OMA.R_Green14_W_3_20_R2.H2",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 Finset",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "Green14.W_3_20",
+        "proof_prs": {
+          "Green14.W_3_20.R2.H2": [],
+          "Green14.W_3_20.R2": []
+        },
+        "reduction_prs": {
+          "Green14.W_3_20.R2.H2": [],
+          "Green14.W_3_20.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2.R1.H1",
+      "parent": "DiophantineTuple.noIntegralDiophantineFiveTuple",
+      "statement": "∀ a b c d e r z : ℕ, 0 < a → a < b → 3 ≤ b → 2 ≤ r → 0 < z → a * b + 1 = r ^ 2 → c * d + 1 = z ^ 2 → c = a + b + 2 * r → b + c + 2 * (b + r) ≤ d → d ≠ 4 * r * (a + r) * (b + r) → c + d + 2 * z ≤ e → 3 ≤ (({a, b, c, d, e} : Finset ℕ).filter (fun x => 4 ∣ x)).card → 3 ≤ (({a, b, c, d, e} : Finset ℕ).filter (fun x => 3 ∣ x)).card → ¬ IsIntegralDiophantineTuple {a, b, c, d, e}",
+      "file": "reductions/DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2.R1.lean",
+      "name": "OMA.R_DiophantineTuple_noIntegralDiophantineFiveTuple_R1_H2_R1.H1",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Int",
+        "+3 Finset",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2",
+        "proof_prs": {
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2.R1.H1": [],
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2.R1": [],
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2": [],
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1": []
+        },
+        "reduction_prs": {
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2.R1.H1": [],
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2.R1": [],
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2": [],
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "PartitionParity.ono_swaminathan.odd_bound.R1.H1.R1.H2",
+      "parent": "PartitionParity.ono_swaminathan.odd_bound",
+      "statement": "∀ (D : ℕ), 1 < D → Squarefree D → D % 24 = 23 → Even (Nat.partitionNumber ((D + 1) / 24)) → let w : ℤ := ((D + 1) / 4 : ℕ) let C (j : ℕ) : ℤ := ∑ m ∈ j.divisors, if m.Coprime 6 then (m : ℤ) * jacobiSym ((j / m : ℕ) : ℤ) D * (Nat.partitionNumber ((D * m ^ 2 + 1) / 24) : ℤ) else 0 ∀ A B : PowerSeries ℤ, PowerSeries.constantCoeff A = 1 → PowerSeries.constantCoeff B = 0 → (∀ n : ℕ, 1 ≤ n → (n : ℤ) * PowerSeries.coeff n A = ∑ j ∈ Finset.Icc 1 n, (-PowerSeries.coeff (n - j) A - 2 * w * PowerSeries.coeff (n - j) B) * C j) → (∀ n : ℕ, 1 ≤ n → (n : ℤ) * PowerSeries.coeff n B = ∑ j ∈ Finset.Icc 1 n, (2 * PowerSeries.coeff (n - j) A + PowerSeries.coeff (n - j) B) * C j) → ¬ ((∃ g₁ : PowerSeries (ZMod 2), PowerSeries.map (Int.castRingHom (ZMod 2)) A = g₁ ^ 2) ∧ (∃ g₂ : PowerSeries (ZMod 2), PowerSeries.map (Int.castRingHom (ZMod 2)) B = g₂ ^ 2))",
+      "file": "reductions/PartitionParity.ono_swaminathan.odd_bound.R1.H1.R1.lean",
+      "name": "OMA.R_PartitionParity_ono_swaminathan_odd_bound_R1_H1_R1.H2",
+      "ready": false,
+      "score": 10.0,
+      "reasons": [
+        "+3 Nat",
+        "+3 Int",
+        "+3 Finset",
+        "+3 ZMod",
+        "-4 long",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "PartitionParity.ono_swaminathan.odd_bound.R1.H1",
+        "proof_prs": {
+          "PartitionParity.ono_swaminathan.odd_bound.R1.H1.R1.H2": [],
+          "PartitionParity.ono_swaminathan.odd_bound.R1.H1.R1": [],
+          "PartitionParity.ono_swaminathan.odd_bound.R1.H1": [],
+          "PartitionParity.ono_swaminathan.odd_bound.R1": []
+        },
+        "reduction_prs": {
+          "PartitionParity.ono_swaminathan.odd_bound.R1.H1.R1.H2": [],
+          "PartitionParity.ono_swaminathan.odd_bound.R1.H1.R1": [],
+          "PartitionParity.ono_swaminathan.odd_bound.R1.H1": [],
+          "PartitionParity.ono_swaminathan.odd_bound.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "SnakeInBox.coil_small_dimensions.R2.H2",
+      "parent": "SnakeInBox.coil_small_dimensions",
+      "statement": "∀ k : ℕ, k < 9 → LongestCoilInTheBox k ≤ ([0, 0, 4, 6, 8, 14, 26, 48, 96] : List ℕ).getD k 0",
+      "file": "reductions/SnakeInBox.coil_small_dimensions.R2.lean",
+      "name": "OMA.R_SnakeInBox_coil_small_dimensions_R2.H2",
+      "ready": false,
+      "score": 9.0,
+      "reasons": [
+        "+2 List",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "SnakeInBox.coil_small_dimensions",
+        "proof_prs": {
+          "SnakeInBox.coil_small_dimensions.R2.H2": [],
+          "SnakeInBox.coil_small_dimensions.R2": []
+        },
+        "reduction_prs": {
+          "SnakeInBox.coil_small_dimensions.R2.H2": [],
+          "SnakeInBox.coil_small_dimensions.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "SnakeInBox.snake_small_dimensions.R2.H2",
+      "parent": "SnakeInBox.snake_small_dimensions",
+      "statement": "∀ k : ℕ, k < 9 → LongestSnakeInTheBox k ≤ ([0, 1, 2, 4, 7, 13, 26, 50, 98] : List ℕ).getD k 0",
+      "file": "reductions/SnakeInBox.snake_small_dimensions.R2.lean",
+      "name": "OMA.R_SnakeInBox_snake_small_dimensions_R2.H2",
+      "ready": false,
+      "score": 9.0,
+      "reasons": [
+        "+2 List",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "SnakeInBox.snake_small_dimensions",
+        "proof_prs": {
+          "SnakeInBox.snake_small_dimensions.R2.H2": [],
+          "SnakeInBox.snake_small_dimensions.R2": []
+        },
+        "reduction_prs": {
+          "SnakeInBox.snake_small_dimensions.R2.H2": [],
+          "SnakeInBox.snake_small_dimensions.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2",
+      "parent": "PerfectNumbers.odd_perfect_number.lower_bound",
+      "statement": "∀ n : ℕ, Odd n → Perfect n → (¬ 3 ∣ n ∨ 9 ∣ n) → n > 10^1500 ∧ n.primeFactorsList.length ≥ 101",
+      "file": "reductions/PerfectNumbers.odd_perfect_number.lower_bound.R2.lean",
+      "name": "OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R2.H2",
+      "ready": false,
+      "score": 9.0,
+      "reasons": [
+        "+2 List",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "PerfectNumbers.odd_perfect_number.lower_bound",
+        "proof_prs": {
+          "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2": [],
+          "PerfectNumbers.odd_perfect_number.lower_bound.R2": []
+        },
+        "reduction_prs": {
+          "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2": [],
+          "PerfectNumbers.odd_perfect_number.lower_bound.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "Green5.green_5.variants.kedlaya.R1.H1",
+      "parent": "Green5.green_5.variants.kedlaya",
+      "statement": "∃ a > (0 : ℝ), ∀ (Q : Type) [Group Q] [Fintype Q], IsSimpleGroup Q → (¬ ∀ x y : Q, x * y = y * x) → ∃ H : Subgroup Q, H ≠ ⊤ ∧ (H.index : ℝ) ≤ a * (Fintype.card Q : ℝ) ^ ((3 : ℝ) / 7)",
+      "file": "reductions/Green5.green_5.variants.kedlaya.R1.lean",
+      "name": "OMA.R_Green5_green_5_variants_kedlaya_R1.H1",
+      "ready": false,
+      "score": 9.0,
+      "reasons": [
+        "+2 Fintype",
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "Green5.green_5.variants.kedlaya",
+        "proof_prs": {
+          "Green5.green_5.variants.kedlaya.R1.H1": [],
+          "Green5.green_5.variants.kedlaya.R1": []
+        },
+        "reduction_prs": {
+          "Green5.green_5.variants.kedlaya.R1.H1": [],
+          "Green5.green_5.variants.kedlaya.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "opg-subgroup-formed-by-elements-of-order-dividing-n.R1.H2.R1.H2",
+      "parent": "opg-subgroup-formed-by-elements-of-order-dividing-n",
+      "statement": "∀ (G : Type) [Group G] [Fintype G] (n : ℕ), 0 < n → n ∣ Fintype.card G → (¬ ∃ (L : Subgroup G) (K : Subgroup L) (p a : ℕ), K.Normal ∧ p.Prime ∧ n = p ^ (a + 1) * Nat.card K ∧ n ∣ Nat.card L) → {x : G | x ^ n = 1}.ncard = n → (∃ a b : G, a * b ≠ b * a) → ∃ H : Subgroup G, ∀ x : G, x ∈ H ↔ x ^ n = 1",
+      "file": "reductions/opg-subgroup-formed-by-elements-of-order-dividing-n.R1.H2.R1.lean",
+      "name": "OMA.R_opg_subgroup_formed_by_elements_of_order_dividing_n_R1_H2_R1.H2",
+      "ready": false,
+      "score": 9.0,
+      "reasons": [
+        "+3 Nat",
+        "+2 Fintype",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "opg-subgroup-formed-by-elements-of-order-dividing-n.R1.H2",
+        "proof_prs": {
+          "opg-subgroup-formed-by-elements-of-order-dividing-n.R1.H2.R1.H2": [],
+          "opg-subgroup-formed-by-elements-of-order-dividing-n.R1.H2.R1": [],
+          "opg-subgroup-formed-by-elements-of-order-dividing-n.R1.H2": [],
+          "opg-subgroup-formed-by-elements-of-order-dividing-n.R1": []
+        },
+        "reduction_prs": {
+          "opg-subgroup-formed-by-elements-of-order-dividing-n.R1.H2.R1.H2": [],
+          "opg-subgroup-formed-by-elements-of-order-dividing-n.R1.H2.R1": [],
+          "opg-subgroup-formed-by-elements-of-order-dividing-n.R1.H2": [],
+          "opg-subgroup-formed-by-elements-of-order-dividing-n.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "Green14.W_3_17.R2.H3",
+      "parent": "Green14.W_3_17",
+      "statement": "∀ c : Nat → Bool, (∀ n h o : Nat, ((n=257 ∧ h=129) ∨ (n=280 ∧ h=140)) → o+h ≤ 279 → ∃ (b : Bool) (a d : Nat), 0<d ∧ a<h ∧ h≤a+(if b then 2 else 16)*d ∧ a+(if b then 2 else 16)*d<n ∧ ∀ t≤(if b then 2 else 16), c (o+min (a+t*d) (n-1-(a+t*d)))=b) → ∃ (b : Bool) (a d : Nat), 0<d ∧ a+(if b then 2 else 16)*d<279 ∧ ∀ t≤(if b then 2 else 16), c (a+t*d)=b",
+      "file": "reductions/Green14.W_3_17.R2.lean",
+      "name": "OMA.R_Green14_W_3_17_R2.H3",
+      "ready": false,
+      "score": 9.0,
+      "reasons": [
+        "+3 Nat",
+        "+2 Bool",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "Green14.W_3_17",
+        "proof_prs": {
+          "Green14.W_3_17.R2.H3": [],
+          "Green14.W_3_17.R2": []
+        },
+        "reduction_prs": {
+          "Green14.W_3_17.R2.H3": [],
+          "Green14.W_3_17.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "Green14.W_3_18.R2.H3",
+      "parent": "Green14.W_3_18",
+      "statement": "∀ c : Nat → Bool, (∀ n h o : Nat, ((n=313 ∧ h=157) ∨ (n=300 ∧ h=150)) → o+h ≤ 312 → ∃ (b : Bool) (a d : Nat), 0<d ∧ a<h ∧ h≤a+(if b then 2 else 17)*d ∧ a+(if b then 2 else 17)*d<n ∧ ∀ t≤(if b then 2 else 17), c (o+min (a+t*d) (n-1-(a+t*d)))=b) → ∃ (b : Bool) (a d : Nat), 0<d ∧ a+(if b then 2 else 17)*d<312 ∧ ∀ t≤(if b then 2 else 17), c (a+t*d)=b",
+      "file": "reductions/Green14.W_3_18.R2.lean",
+      "name": "OMA.R_Green14_W_3_18_R2.H3",
+      "ready": false,
+      "score": 9.0,
+      "reasons": [
+        "+3 Nat",
+        "+2 Bool",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "Green14.W_3_18",
+        "proof_prs": {
+          "Green14.W_3_18.R2.H3": [],
+          "Green14.W_3_18.R2": []
+        },
+        "reduction_prs": {
+          "Green14.W_3_18.R2.H3": [],
+          "Green14.W_3_18.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2",
+      "parent": "oeis-a203914",
+      "statement": "let F := Σ n : ℕ, List (Fin 3 → Fin n × Bool) let enc := fun f : F => ([f.1,f.2.length] ++ f.2.flatMap (fun c => [(c 0).1.val, if (c 0).2 then 1 else 0,(c 1).1.val, if (c 1).2 then 1 else 0,(c 2).1.val, if (c 2).2 then 1 else 0])).flatMap (fun n => List.replicate n true ++ [false]) let sat := fun f : F => ∃ a : Fin f.1 → Bool, ∀ c ∈ f.2, ∃ t : Fin 3, a (c t).1 = (c t).2 let bad := fun (f : F) (a : Fin f.1 → Bool) => f.2.countP (fun c => (List.finRange 3).all (fun t => a (c t).1 != (c t).2)) ∃ η : ℚ, 0 < η ∧ η ≤ 1 ∧ ∃ h : F → F, (∃ M : TM2ComputableInPolyTime enc enc h, ∀ k, Finite (M.tm.Γ k)) ∧ ∀ f, (h f).2 ≠ [] ∧ (sat f → sat (h f)) ∧ (¬ sat f → ∀ a, (η : ℝ) * (h f).2.length ≤ bad (h f) a)",
+      "file": "reductions/oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.lean",
+      "name": "OMA.R_oeis_a203914_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1.H2",
+      "ready": false,
+      "score": 9.0,
+      "reasons": [
+        "+3 Fin ",
+        "+2 List",
+        "+2 Bool",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1",
+        "proof_prs": {
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2": [],
+          "oeis-a203914.R1.H1.R1.H1.R1": [],
+          "oeis-a203914.R1.H1.R1.H1": [],
+          "oeis-a203914.R1.H1.R1": [],
+          "oeis-a203914.R1.H1": [],
+          "oeis-a203914.R1": []
+        },
+        "reduction_prs": {
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2": [],
+          "oeis-a203914.R1.H1.R1.H1.R1": [],
+          "oeis-a203914.R1.H1.R1.H1": [],
+          "oeis-a203914.R1.H1.R1": [],
+          "oeis-a203914.R1.H1": [],
+          "oeis-a203914.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "AlgebraicGeometry.resolution_of_singularities_of_charZero",
+      "parent": "AlgebraicGeometry.resolution_of_singularities_of_charZero",
+      "statement": "(k : Type u) [Field k] [CharZero k] {X : Scheme.{u}} (sX : X ⟶ Spec (.of k)) [IsIntegral X] [LocallyOfFiniteType sX] [QuasiCompact sX] [IsSeparated sX] : Scheme.HasResolution sX",
+      "file": "upstream/FormalConjectures/Wikipedia/ResolutionOfSingularities.lean",
+      "name": "AlgebraicGeometry.resolution_of_singularities_of_charZero",
+      "ready": false,
+      "score": 8.0,
+      "reasons": [
+        "+3 Int",
+        "+5 short"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": null,
+        "proof_prs": {
+          "AlgebraicGeometry.resolution_of_singularities_of_charZero": []
+        },
+        "reduction_prs": {
+          "AlgebraicGeometry.resolution_of_singularities_of_charZero": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "opg-d-urers-conjecture.R1.H2.R1.H1",
+      "parent": "opg-d-urers-conjecture",
+      "statement": "∀ S : Finset E3, 6 ≤ S.card → S.card ≤ 7 → (0 : E3) ∈ interior (convexHull ℝ (S : Set E3)) → (∀ x ∈ S, x ∉ convexHull ℝ ((S : Set E3) \\ {x})) → HasNonOverlappingEdgeUnfolding (convexHull ℝ (S : Set E3))",
+      "file": "reductions/opg-d-urers-conjecture.R1.H2.R1.lean",
+      "name": "OMA.R_opg_d_urers_conjecture_R1_H2_R1.H1",
+      "ready": false,
+      "score": 8.0,
+      "reasons": [
+        "+3 Finset",
+        "+1 Set ",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "opg-d-urers-conjecture.R1.H2",
+        "proof_prs": {
+          "opg-d-urers-conjecture.R1.H2.R1.H1": [],
+          "opg-d-urers-conjecture.R1.H2.R1": [],
+          "opg-d-urers-conjecture.R1.H2": [],
+          "opg-d-urers-conjecture.R1": []
+        },
+        "reduction_prs": {
+          "opg-d-urers-conjecture.R1.H2.R1.H1": [],
+          "opg-d-urers-conjecture.R1.H2.R1": [],
+          "opg-d-urers-conjecture.R1.H2": [],
+          "opg-d-urers-conjecture.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "CarmichaelTotient.carchimaelTotient_bound.R1.H1",
+      "parent": "CarmichaelTotient.carchimaelTotient_bound",
+      "statement": "∀ S : Set ℕ, (∀ T : Finset ℕ, (∀ q ∈ T, q ∈ S) → (6 * ∏ q ∈ T, q + 1).Prime → 6 * ∏ q ∈ T, q + 1 ∈ S) → (∀ T : Finset ℕ, (∀ q ∈ T, q ∈ S) → (12 * ∏ q ∈ T, q + 1).Prime → 12 * ∏ q ∈ T, q + 1 ∈ S) → ∃ F : Finset ℕ, (∀ p ∈ F, p ∈ S) ∧ 10 ^ (10 ^ 10) ≤ 36 * ∏ p ∈ F, p ^ 2",
+      "file": "reductions/CarmichaelTotient.carchimaelTotient_bound.R1.lean",
+      "name": "OMA.R_CarmichaelTotient_carchimaelTotient_bound_R1.H1",
+      "ready": false,
+      "score": 8.0,
+      "reasons": [
+        "+3 Finset",
+        "+1 Set ",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "CarmichaelTotient.carchimaelTotient_bound",
+        "proof_prs": {
+          "CarmichaelTotient.carchimaelTotient_bound.R1.H1": [],
+          "CarmichaelTotient.carchimaelTotient_bound.R1": []
+        },
+        "reduction_prs": {
+          "CarmichaelTotient.carchimaelTotient_bound.R1.H1": [],
+          "CarmichaelTotient.carchimaelTotient_bound.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "CarmichaelTotient.carchimaelTotient_bound.R1.H2",
+      "parent": "CarmichaelTotient.carchimaelTotient_bound",
+      "statement": "∀ S : Set ℕ, (∀ T : Finset ℕ, (∀ q ∈ T, q ∈ S) → (6 * ∏ q ∈ T, q + 1).Prime → 6 * ∏ q ∈ T, q + 1 ∈ S) → (∀ T : Finset ℕ, (∀ q ∈ T, q ∈ S) → (18 * ∏ q ∈ T, q + 1).Prime → 18 * ∏ q ∈ T, q + 1 ∈ S) → ∃ F : Finset ℕ, (∀ p ∈ F, p ∈ S) ∧ 10 ^ (10 ^ 10) ≤ 108 * ∏ p ∈ F, p ^ 2",
+      "file": "reductions/CarmichaelTotient.carchimaelTotient_bound.R1.lean",
+      "name": "OMA.R_CarmichaelTotient_carchimaelTotient_bound_R1.H2",
+      "ready": false,
+      "score": 8.0,
+      "reasons": [
+        "+3 Finset",
+        "+1 Set ",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "CarmichaelTotient.carchimaelTotient_bound",
+        "proof_prs": {
+          "CarmichaelTotient.carchimaelTotient_bound.R1.H2": [],
+          "CarmichaelTotient.carchimaelTotient_bound.R1": []
+        },
+        "reduction_prs": {
+          "CarmichaelTotient.carchimaelTotient_bound.R1.H2": [],
+          "CarmichaelTotient.carchimaelTotient_bound.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "oeis-a290653.R2.H2",
+      "parent": "oeis-a290653",
+      "statement": "IsLeast {n : ℕ | 2 ≤ n ∧ ∃ (L : ℝ) (S : Set Plane) (d : Fin n → ℤ) (v : Fin n → Plane), IsEquilateralTriangle L S ∧ (∀ i, d i ≠ 0) ∧ Function.Injective d ∧ (let T := fun i => (fun x => ((d i : ℝ) / L) • x + v i) '' S (⋃ i, T i) = S ∧ (∀ i j, i ≠ j → Disjoint (interior (T i)) (interior (T j))) ∧ ∀ i j, i ≠ j → ∀ w : Plane, T j ≠ (fun x => x + w) '' T i)} 15",
+      "file": "reductions/oeis-a290653.R2.lean",
+      "name": "OMA.R_oeis_a290653_R2.H2",
+      "ready": false,
+      "score": 8.0,
+      "reasons": [
+        "+3 Fin ",
+        "+1 Set ",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "oeis-a290653",
+        "proof_prs": {
+          "oeis-a290653.R2.H2": [],
+          "oeis-a290653.R2": []
+        },
+        "reduction_prs": {
+          "oeis-a290653.R2.H2": [],
+          "oeis-a290653.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "PoincareConjecture.poincare_conjecture.variants.dimension_four.R1.H4.R1.H3.R1.H2",
+      "parent": "PoincareConjecture.poincare_conjecture.variants.dimension_four",
+      "statement": "∀ (X : Type) [TopologicalSpace X] [T2Space X] [ChartedSpace (EuclideanSpace ℝ (Fin 4)) X] [SecondCountableTopology X] [ContractibleSpace X], (∀ K : Set X, IsCompact K → ∃ g : ↥(({0} : Set (EuclideanSpace ℝ (Fin 4)))ᶜ) → X, IsOpenEmbedding g ∧ Disjoint K (range g) ∧ IsCompact (range g)ᶜ) → ∀ K : Set X, IsCompact K → ∃ f : EuclideanSpace ℝ (Fin 4) → X, IsOpenEmbedding f ∧ K ⊆ range f",
+      "file": "reductions/PoincareConjecture.poincare_conjecture.variants.dimension_four.R1.H4.R1.H3.R1.lean",
+      "name": "OMA.R_PoincareConjecture_poincare_conjecture_variants_dimension_four_R1_H4_R1_H3_R1.H2",
+      "ready": false,
+      "score": 8.0,
+      "reasons": [
+        "+3 Fin ",
+        "+1 Set ",
+        "+2 medium",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "PoincareConjecture.poincare_conjecture.variants.dimension_four.R1.H4.R1.H3",
+        "proof_prs": {
+          "PoincareConjecture.poincare_conjecture.variants.dimension_four.R1.H4.R1.H3.R1.H2": [],
+          "PoincareConjecture.poincare_conjecture.variants.dimension_four.R1.H4.R1.H3.R1": [],
+          "PoincareConjecture.poincare_conjecture.variants.dimension_four.R1.H4.R1.H3": [],
+          "PoincareConjecture.poincare_conjecture.variants.dimension_four.R1.H4.R1": [],
+          "PoincareConjecture.poincare_conjecture.variants.dimension_four.R1.H4": [],
+          "PoincareConjecture.poincare_conjecture.variants.dimension_four.R1": []
+        },
+        "reduction_prs": {
+          "PoincareConjecture.poincare_conjecture.variants.dimension_four.R1.H4.R1.H3.R1.H2": [],
+          "PoincareConjecture.poincare_conjecture.variants.dimension_four.R1.H4.R1.H3.R1": [],
+          "PoincareConjecture.poincare_conjecture.variants.dimension_four.R1.H4.R1.H3": [],
+          "PoincareConjecture.poincare_conjecture.variants.dimension_four.R1.H4.R1": [],
+          "PoincareConjecture.poincare_conjecture.variants.dimension_four.R1.H4": [],
+          "PoincareConjecture.poincare_conjecture.variants.dimension_four.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "PartitionParity.ono_swaminathan.quadratic.R2.H2.R1.H1",
+      "parent": "PartitionParity.ono_swaminathan.quadratic",
+      "statement": "∀ D : ℕ, 1 < D → Squarefree D → D % 24 = 23 → let A : PowerSeries (ZMod 2) := PowerSeries.mk fun n => ∑ m ∈ n.divisors, if m.Coprime 6 ∧ (n / m).Coprime D then (partitionNumber ((D * m ^ 2 + 1) / 24) : ZMod 2) else 0 let J : PowerSeries (ZMod 2) := by classical exact PowerSeries.mk fun n => if Odd n ∧ IsSquare n then 1 else 0 IsAlgebraic (IntermediateField.adjoin (ZMod 2) {(J : (ZMod 2)⸨X⸩)}) (A : (ZMod 2)⸨X⸩)",
+      "file": "reductions/PartitionParity.ono_swaminathan.quadratic.R2.H2.R1.lean",
+      "name": "OMA.R_PartitionParity_ono_swaminathan_quadratic_R2_H2_R1.H1",
+      "ready": false,
+      "score": 8.0,
+      "reasons": [
+        "+3 Int",
+        "+3 ZMod",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "PartitionParity.ono_swaminathan.quadratic.R2.H2",
+        "proof_prs": {
+          "PartitionParity.ono_swaminathan.quadratic.R2.H2.R1.H1": [],
+          "PartitionParity.ono_swaminathan.quadratic.R2.H2.R1": [],
+          "PartitionParity.ono_swaminathan.quadratic.R2.H2": [],
+          "PartitionParity.ono_swaminathan.quadratic.R2": []
+        },
+        "reduction_prs": {
+          "PartitionParity.ono_swaminathan.quadratic.R2.H2.R1.H1": [],
+          "PartitionParity.ono_swaminathan.quadratic.R2.H2.R1": [],
+          "PartitionParity.ono_swaminathan.quadratic.R2.H2": [],
+          "PartitionParity.ono_swaminathan.quadratic.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "PartitionParity.ono_swaminathan.quadratic.R2.H1.R1.H1",
+      "parent": "PartitionParity.ono_swaminathan.quadratic",
+      "statement": "by classical exact ∀ D : ℕ, 1 < D → Squarefree D → D % 24 = 23 → let A : (ZMod 2)⸨X⸩ := PowerSeries.mk fun n => ∑ m ∈ n.divisors, if m.Coprime 6 ∧ (n/m).Coprime D then (partitionNumber ((D*m^2+1)/24) : ZMod 2) else 0 let T : PowerSeries (ZMod 2) := PowerSeries.mk fun n => if ∃ m : ℕ, n = m*(m+1)/2 then 1 else 0 IsAlgebraic (IntermediateField.adjoin (ZMod 2) {A}) ((PowerSeries.X * T^8 : PowerSeries (ZMod 2)) : (ZMod 2)⸨X⸩)",
+      "file": "reductions/PartitionParity.ono_swaminathan.quadratic.R2.H1.R1.lean",
+      "name": "OMA.R_PartitionParity_ono_swaminathan_quadratic_R2_H1_R1.H1",
+      "ready": false,
+      "score": 8.0,
+      "reasons": [
+        "+3 Int",
+        "+3 ZMod",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "PartitionParity.ono_swaminathan.quadratic.R2.H1",
+        "proof_prs": {
+          "PartitionParity.ono_swaminathan.quadratic.R2.H1.R1.H1": [],
+          "PartitionParity.ono_swaminathan.quadratic.R2.H1.R1": [],
+          "PartitionParity.ono_swaminathan.quadratic.R2.H1": [],
+          "PartitionParity.ono_swaminathan.quadratic.R2": []
+        },
+        "reduction_prs": {
+          "PartitionParity.ono_swaminathan.quadratic.R2.H1.R1.H1": [],
+          "PartitionParity.ono_swaminathan.quadratic.R2.H1.R1": [],
+          "PartitionParity.ono_swaminathan.quadratic.R2.H1": [],
+          "PartitionParity.ono_swaminathan.quadratic.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2.R1.H3",
+      "parent": "DiophantineTuple.noIntegralDiophantineFiveTuple",
+      "statement": "∀ a b c d e r s t z d_minus : ℕ, 0 < a → a < b → 3 ≤ b → 2 ≤ r → 0 < z → a * b + 1 = r ^ 2 → a * c + 1 = s ^ 2 → b * c + 1 = t ^ 2 → c * d + 1 = z ^ 2 → a + b + 2 * r < c → a + b + c + 2 * a * b * c + 2 * r * s * t < d → c + d + 2 * z ≤ e → 0 < d_minus → d_minus < c → IsIntegralDiophantineTuple {d_minus, a, b, c} → 3 ≤ (({a, b, c, d, e} : Finset ℕ).filter (fun x => 4 ∣ x)).card → 3 ≤ (({a, b, c, d, e} : Finset ℕ).filter (fun x => 3 ∣ x)).card → ¬ IsIntegralDiophantineTuple {a, b, c, d, e}",
+      "file": "reductions/DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2.R1.lean",
+      "name": "OMA.R_DiophantineTuple_noIntegralDiophantineFiveTuple_R1_H2_R1.H3",
+      "ready": false,
+      "score": 8.0,
+      "reasons": [
+        "+3 Int",
+        "+3 Finset",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2",
+        "proof_prs": {
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2.R1.H3": [],
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2.R1": [],
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2": [],
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1": []
+        },
+        "reduction_prs": {
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2.R1.H3": [],
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2.R1": [],
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2": [],
+          "DiophantineTuple.noIntegralDiophantineFiveTuple.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "PartitionParity.ono_swaminathan.odd_bound.R1.H2.R1.H1",
+      "parent": "PartitionParity.ono_swaminathan.odd_bound",
+      "statement": "∀ D : ℕ, 1 < D → Squarefree D → D % 24 = 23 → ∀ [Fact (Irreducible (Polynomial.X^2 + Polynomial.C (D : ℚ)))], let h := classNumber (AdjoinRoot (Polynomial.X^2 + Polynomial.C (D : ℚ))) let δ : (ZMod 2)⟦X⟧ := X * (pentagonalSeries (ZMod 2))^24 let F : (ZMod 2)⟦X⟧ := mk fun n ↦ ∑ m ∈ n.divisors, if m.Coprime 6 ∧ (n/m).Coprime D then (partitionNumber ((D*m^2+1)/24) : ZMod 2) else 0 ∃ (P : Polynomial (ZMod 2)) (g : ModularForm (CongruenceSubgroup.Gamma0 6 : Subgroup (GL (Fin 2) ℝ)) ((12*h+2 : ℕ) : ℤ)) (b : ℕ → ℤ), P.Monic ∧ P.natDegree = h ∧ (∀ n, (UpperHalfPlane.qExpansion 1 g).coeff n = (b n : ℂ)) ∧ (∑ i ∈ range (h+1), C (P.coeff i) * δ^(h-i)) * F = mk (fun n ↦ (b n : ZMod 2))",
+      "file": "reductions/PartitionParity.ono_swaminathan.odd_bound.R1.H2.R1.lean",
+      "name": "OMA.R_PartitionParity_ono_swaminathan_odd_bound_R1_H2_R1.H1",
+      "ready": false,
+      "score": 8.0,
+      "reasons": [
+        "+3 Fin ",
+        "+3 ZMod",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "PartitionParity.ono_swaminathan.odd_bound.R1.H2",
+        "proof_prs": {
+          "PartitionParity.ono_swaminathan.odd_bound.R1.H2.R1.H1": [],
+          "PartitionParity.ono_swaminathan.odd_bound.R1.H2.R1": [],
+          "PartitionParity.ono_swaminathan.odd_bound.R1.H2": [],
+          "PartitionParity.ono_swaminathan.odd_bound.R1": []
+        },
+        "reduction_prs": {
+          "PartitionParity.ono_swaminathan.odd_bound.R1.H2.R1.H1": [],
+          "PartitionParity.ono_swaminathan.odd_bound.R1.H2.R1": [],
+          "PartitionParity.ono_swaminathan.odd_bound.R1.H2": [],
+          "PartitionParity.ono_swaminathan.odd_bound.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2.R1.H1.R1.H1",
+      "parent": "oeis-a203914",
+      "statement": "∀ τ : ℚ, 0 < τ → ∃ ξ : ℚ, 0 < ξ ∧ ξ < 1/100 ∧ ∃ (q s : ℕ) (_ : 2 ≤ q) (_ : 1 ≤ s) (φ : Fin q ≃ (Fin s → ZMod 2)), let X := Σ n : ℕ, List (Fin n × Fin n × Fin n × Bool) let D := {x : X // x.2 ≠ [] ∧ ∀ e ∈ x.2, e.1 ≠ e.2.1 ∧ e.1 ≠ e.2.2.1 ∧ e.2.1 ≠ e.2.2.1} let I := Σ n : ℕ, List (Fin n × Fin n × Equiv.Perm (Fin q)) let unary := fun (ns : List ℕ) => ns.flatMap (fun n => List.replicate n true ++ [false]) ∃ g : D → I, (∃ M : TM2ComputableInPolyTime (fun x : D => unary ([x.val.1,x.val.2.length] ++ x.val.2.flatMap (fun (a,b,c,r) => [a.val,b.val,c.val,if r then 1 else 0]))) (fun p : I => unary ([p.1,q,p.2.length] ++ p.2.flatMap (fun (u,v,π) => [u.val,v.val] ++ (List.finRange q).map (fun i => (π i).val)))) g, ∀ k, Finite (M.tm.Γ k)) ∧ ∀ x, let src := fun (a : Fin x.val.1 → Bool) => ((x.val.2.countP (fun (i,j,k,r) => (xor (xor (a i) (a j)) (a k)) == r)) : ℚ) / x.val.2.length let es := (g x).2 let dst := fun (l : Fin (g x).1 → Fin q) => ((es.filter (fun (u,v,π) => decide (π (l u) = l v))).length",
+      "file": "reductions/oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2.R1.H1.R1.lean",
+      "name": "OMA.R_oeis_a203914_R1_H1_R1_H1_R1_H2_R1_H1_R1_H2_R1_H1_R1.H1",
+      "ready": false,
+      "score": 8.0,
+      "reasons": [
+        "+3 Fin ",
+        "+2 List",
+        "+3 ZMod",
+        "+2 Bool",
+        "-4 long",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2.R1.H1",
+        "proof_prs": {
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2.R1.H1.R1.H1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2.R1.H1.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2.R1.H1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2": [],
+          "oeis-a203914.R1.H1.R1.H1.R1": [],
+          "oeis-a203914.R1.H1.R1.H1": [],
+          "oeis-a203914.R1.H1.R1": [],
+          "oeis-a203914.R1.H1": [],
+          "oeis-a203914.R1": []
+        },
+        "reduction_prs": {
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2.R1.H1.R1.H1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2.R1.H1.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2.R1.H1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1.H1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2.R1": [],
+          "oeis-a203914.R1.H1.R1.H1.R1.H2": [],
+          "oeis-a203914.R1.H1.R1.H1.R1": [],
+          "oeis-a203914.R1.H1.R1.H1": [],
+          "oeis-a203914.R1.H1.R1": [],
+          "oeis-a203914.R1.H1": [],
+          "oeis-a203914.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "Green14.W_3_20.R2.H3",
+      "parent": "Green14.W_3_20",
+      "statement": "W 3 19 = 349",
+      "file": "reductions/Green14.W_3_20.R2.lean",
+      "name": "OMA.R_Green14_W_3_20_R2.H3",
+      "ready": false,
+      "score": 7.0,
+      "reasons": [
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "Green14.W_3_20",
+        "proof_prs": {
+          "Green14.W_3_20.R2.H3": [],
+          "Green14.W_3_20.R2": []
+        },
+        "reduction_prs": {
+          "Green14.W_3_20.R2.H3": [],
+          "Green14.W_3_20.R2": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "KaplanskyUInvariant.u_invariant_values.variants.two_pow_add_one.R1.H1",
+      "parent": "KaplanskyUInvariant.u_invariant_values.variants.two_pow_add_one",
+      "statement": "IsUInvariant 9",
+      "file": "reductions/KaplanskyUInvariant.u_invariant_values.variants.two_pow_add_one.R1.lean",
+      "name": "OMA.R_KaplanskyUInvariant_u_invariant_values_variants_two_pow_add_one_R1.H1",
+      "ready": false,
+      "score": 7.0,
+      "reasons": [
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "KaplanskyUInvariant.u_invariant_values.variants.two_pow_add_one",
+        "proof_prs": {
+          "KaplanskyUInvariant.u_invariant_values.variants.two_pow_add_one.R1.H1": [],
+          "KaplanskyUInvariant.u_invariant_values.variants.two_pow_add_one.R1": []
+        },
+        "reduction_prs": {
+          "KaplanskyUInvariant.u_invariant_values.variants.two_pow_add_one.R1.H1": [],
+          "KaplanskyUInvariant.u_invariant_values.variants.two_pow_add_one.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "Erdos416.erdos_416.variants.Ford",
+      "parent": "Erdos416.erdos_416.variants.Ford",
+      "statement": "let (C₁, C₂, C₃) : ℝ × ℝ × ℝ",
+      "file": "upstream/FormalConjectures/ErdosProblems/416.lean",
+      "name": "Erdos416.erdos_416.variants.Ford",
+      "ready": false,
+      "score": 7.0,
+      "reasons": [
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": null,
+        "proof_prs": {
+          "Erdos416.erdos_416.variants.Ford": []
+        },
+        "reduction_prs": {
+          "Erdos416.erdos_416.variants.Ford": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "oeis-a060843",
+      "parent": "oeis-a060843",
+      "statement": "busyBeaverSteps 5 = 47176870",
+      "file": "statements/oeis-a060843.lean",
+      "name": "OMA.S_oeis_a060843.main",
+      "ready": false,
+      "score": 7.0,
+      "reasons": [
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": null,
+        "proof_prs": {
+          "oeis-a060843": []
+        },
+        "reduction_prs": {
+          "oeis-a060843": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "oeis-a401365.R1.H2",
+      "parent": "oeis-a401365",
+      "statement": "∀ n : ℕ, 100000 < n → S n < 0",
+      "file": "reductions/oeis-a401365.R1.lean",
+      "name": "OMA.R_oeis_a401365_R1.H2",
+      "ready": false,
+      "score": 7.0,
+      "reasons": [
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "oeis-a401365",
+        "proof_prs": {
+          "oeis-a401365.R1.H2": [],
+          "oeis-a401365.R1": []
+        },
+        "reduction_prs": {
+          "oeis-a401365.R1.H2": [],
+          "oeis-a401365.R1": []
+        },
+        "existing_reductions": null
+      }
+    },
+    {
+      "node": "wpc-omega-equals-two.R1.H1",
+      "parent": "wpc-omega-equals-two",
+      "statement": "∀ (F : Type) [Field F] [CharZero F], omega F ≤ 2",
+      "file": "reductions/wpc-omega-equals-two.R1.lean",
+      "name": "OMA.R_wpc_omega_equals_two_R1.H1",
+      "ready": false,
+      "score": 7.0,
+      "reasons": [
+        "+5 short",
+        "+2 numerals"
+      ],
+      "live": {
+        "verdict": "clean",
+        "clean": true,
+        "reasons": [],
+        "parent": "wpc-omega-equals-two",
+        "proof_prs": {
+          "wpc-omega-equals-two.R1.H1": [],
+          "wpc-omega-equals-two.R1": []
+        },
+        "reduction_prs": {
+          "wpc-omega-equals-two.R1.H1": [],
+          "wpc-omega-equals-two.R1": []
+        },
+        "existing_reductions": null
+      }
+    }
+  ]
+}

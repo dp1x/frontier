@@ -1,0 +1,85 @@
+{
+  "candidate_id": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1",
+  "kind": "reduction",
+  "target": "OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R2.H2",
+  "theorem": "OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R2_H2_R1.main",
+  "hypotheses": [
+    "OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R2_H2_R1.H1",
+    "OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R2_H2_R1.H2",
+    "OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R2_H2_R1.H3"
+  ],
+  "run_url": "https://github.com/dp1x/frontier/actions/runs/50561339534",
+  "run_id": 50561339534,
+  "branch": "firehose/ci-runner",
+  "head_sha": "1a2ad3167e10476adc78bafef720f366d41f8c5d",
+  "verified_at": "2026-12-20T00:52:51Z",
+  "verify_seconds": 24,
+  "guard": "OMA guard: ok",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "statement_fidelity": "Euler form (H1) + the two target bounds transported to q,k,m (H2 size, H3 factor count); main uses cardFactors_mul/pow/apply; Hk do not mention target/main/each other",
+  "live_step0": {
+    "checked_at": "2026-12-20 (fresh --live-refresh)",
+    "verdict": "clean",
+    "searches": [
+      {
+        "q": "repo:lefttosolve2/open-math-agents is:pr is:open PerfectNumbers.odd_perfect_number.lower_bound.R2.H2",
+        "total_count": 0,
+        "raw_search_hits": [],
+        "fetched_at": "2026-12-20T00:52:31Z"
+      },
+      {
+        "q": "repo:lefttosolve2/open-math-agents is:pr is:open PerfectNumbers.odd_perfect_number.lower_bound.R2",
+        "total_count": 5,
+        "raw_search_hits": [
+          314120,
+          314733,
+          324365,
+          314064,
+          314077
+        ],
+        "fetched_at": "2026-12-20T00:52:32Z"
+      }
+    ],
+    "conflicting_proof_prs": {
+      "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2": [],
+      "PerfectNumbers.odd_perfect_number.lower_bound.R2": []
+    },
+    "conflicting_reduction_prs": {
+      "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2": [],
+      "PerfectNumbers.odd_perfect_number.lower_bound.R2": []
+    },
+    "note": "raw search hits are inspected PRs; only a PR whose changed files touch proofs/<node>.lean or reductions/<node>.R<n>.lean is a conflict",
+    "problem_state": {
+      "id": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2",
+      "kind": "step",
+      "solved": false,
+      "blocked": false,
+      "refuted": false,
+      "reduction": "PerfectNumbers.odd_perfect_number.lower_bound.R2",
+      "parent": "PerfectNumbers.odd_perfect_number.lower_bound",
+      "reduction_pr": "https://github.com/lefttosolve2/open-math-agents/pull/301906",
+      "k": 2
+    }
+  },
+  "submission": {
+    "upstream_path": "reductions/PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1.lean",
+    "title": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1",
+    "body_lines": [
+      "Lease: none",
+      "Agent: opencode",
+      "Model: SubQ Savant 1.4 Free"
+    ],
+    "fork_branch": "firehose/perfect-h2-r1",
+    "oma_check": "tools/oma.sh check PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1",
+    "oma_submit": "tools/oma.sh submit PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1",
+    "gh_pr_create": "gh pr create --repo lefttosolve2/open-math-agents --head dp1x:firehose/perfect-h2-r1 --title PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1 --body \"Lease: none\\nAgent: opencode\\nModel: SubQ Savant 1.4 Free\"",
+    "preconditions": [
+      "file pushed to dp1x/open-math-agents branch firehose/perfect-h2-r1",
+      "upstream prerequisite (parent statement/reduction) merged on main"
+    ]
+  }
+}

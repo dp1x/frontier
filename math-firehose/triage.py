@@ -36,7 +36,10 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -47,7 +50,10 @@ __all__ = ["fetch_problems", "classify", "classify_lane", "build_lanes",
            "load_open_pr_payload", "match_open_pr", "fc_file_for_id",
            "declaration_has_sorry", "apply_dedup", "load_dedup_index",
            "prioritise_known", "tractability_features", "tractability_score",
-           "rank_tractable", "main"]
+           "rank_tractable", "main",
+           "SearchRateLimiter", "search_open_prs", "fetch_problem",
+           "fetch_frontier_inventory", "pull_files", "pull_state",
+           "structural_ancestors", "reduction_inventory", "live_target_check"]
 
 QUEUES = (
     "queue0_warmup",
@@ -681,6 +687,20 @@ def load_dedup_index(cache_dir=None, fc_overrides=None) -> DedupIndex:
 
     solved = load_solved_payload(_json("solved.json", []))
     prs = load_open_pr_payload(_json("oma-open-prs.json", []))
+    # Merge the per-target live search cache (Phase 12): the bulk snapshot is
+    # capped at 1,000 PRs and must never be the only source.
+    live_dir = base / "live" / "pr-search"
+    if live_dir.is_dir():
+        seen = {pr.get("number") for pr in prs}
+        for path in sorted(live_dir.glob("*.json")):
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            for pr in payload.get("prs") or []:
+                if isinstance(pr, dict) and pr.get("number") not in seen:
+                    prs.append(pr)
+                    seen.add(pr.get("number"))
     fc_paths = [str(p) for p in _json("fc-main-paths.json", [])]
     fc_files = {}
     for rel in fc_paths:
@@ -696,6 +716,457 @@ def load_dedup_index(cache_dir=None, fc_overrides=None) -> DedupIndex:
         hf_ids=hf_ids,
         fc_overrides=fc_overrides,
     )
+
+
+# ---------------------------------------------------------------------------
+# Live per-target Step 0 checks (Phase 12)
+# ---------------------------------------------------------------------------
+#
+# ``oma-open-prs.json`` is a bulk snapshot capped at 1,000 PRs
+# (``gh pr list --limit 1000``) while upstream has tens of thousands of open
+# PRs, so it can miss a competing PR.  The helpers below query GitHub per
+# target instead (search API, 30 requests/minute, disk cache + exponential
+# backoff), query lefttosolve.com for the target's own state, and inspect the
+# changed files of every matched PR so that only a PR which really touches
+# ``proofs/<id>.lean`` (or a reduction of an ancestor node) counts as a
+# conflict.  Everything is cached under ``<scratch>/api-cache/live/``.
+
+LIVE_OMA_REPO = "lefttosolve2/open-math-agents"
+LIVE_SEARCH_URL = "https://api.github.com/search/issues"
+LIVE_PROBLEM_URL = "https://lefttosolve.com/api/problems/{id}"
+LIVE_FRONTIER_URL = "https://wiki.lefttosolve.com/api/problem/{id}"
+LIVE_SEARCH_PER_MINUTE = 30
+LIVE_SEARCH_TTL_S = 1800.0
+LIVE_PROBLEM_TTL_S = 21600.0
+LIVE_FRONTIER_TTL_S = 21600.0
+LIVE_PULL_TTL_S = 3600.0
+LIVE_MAX_PRS_PER_QUERY = 40
+
+
+class LiveCheckError(RuntimeError):
+    """A live Step 0 source could not be read."""
+
+
+class SearchRateLimiter:
+    """Sliding-window limiter for the GitHub search API (30/minute)."""
+
+    def __init__(self, max_calls=LIVE_SEARCH_PER_MINUTE, period_s=60.0,
+                 clock=time.monotonic, sleep=time.sleep):
+        self.max_calls = int(max_calls)
+        self.period_s = float(period_s)
+        self.clock = clock
+        self.sleep = sleep
+        self._calls = []
+        self._lock = threading.Lock()
+
+    def acquire(self):
+        with self._lock:
+            now = self.clock()
+            self._calls = [t for t in self._calls if now - t < self.period_s]
+            if len(self._calls) >= self.max_calls:
+                wait = self.period_s - (now - self._calls[0]) + 0.05
+                if wait > 0:
+                    self.sleep(wait)
+                now = self.clock()
+                self._calls = [t for t in self._calls
+                               if now - t < self.period_s]
+            self._calls.append(self.clock())
+
+
+_default_limiter = None
+_default_limiter_lock = threading.Lock()
+
+
+def _search_limiter() -> SearchRateLimiter:
+    global _default_limiter
+    with _default_limiter_lock:
+        if _default_limiter is None:
+            _default_limiter = SearchRateLimiter()
+        return _default_limiter
+
+
+def live_cache_root(cache_dir=None) -> Path:
+    """``<scratch>/api-cache`` (same root as the Step 0 dedup cache)."""
+    base = Path(cache_dir) if cache_dir is not None else (
+        Path(os.environ.get("FIREHOSE_SCRATCH") or r"R:\firehose"))
+    return base if base.name.lower() == "api-cache" else base / "api-cache"
+
+
+def _safe_cache_name(value) -> str:
+    text = re.sub(r"[^A-Za-z0-9._-]+", "-", str(value)).strip("-.")
+    return text or "target"
+
+
+def _cache_read(path: Path, ttl_s, force: bool = False):
+    if force or not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if ttl_s is not None:
+        try:
+            age = time.time() - float(payload.get("fetched_at") or 0)
+        except (TypeError, ValueError):
+            return None
+        if age > float(ttl_s):
+            return None
+    return payload
+
+
+def _cache_write(path: Path, payload) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.tmp{os.getpid()}")
+    tmp.write_text(json.dumps(payload, indent=1, ensure_ascii=False),
+                   encoding="utf-8")
+    tmp.replace(path)
+
+
+def _default_gh_runner(path: str):
+    proc = subprocess.run(["gh", "api", path], text=True, capture_output=True)
+    if proc.returncode != 0:
+        raise LiveCheckError(
+            f"gh api {path} failed: {(proc.stderr or proc.stdout).strip()[:800]}")
+    return json.loads(proc.stdout or "null")
+
+
+_RATE_HINTS = ("rate limit", "secondary rate", "abuse", "403", "429",
+               "too many requests")
+
+
+def _gh_api_with_retry(path: str, runner=None, limiter=None, attempts: int = 4,
+                       sleep=time.sleep, log=None):
+    runner = runner or _default_gh_runner
+    limiter = limiter if limiter is not None else _search_limiter()
+    last: Exception | None = None
+    for attempt in range(attempts):
+        limiter.acquire()
+        try:
+            return runner(path)
+        except LiveCheckError as exc:
+            last = exc
+            message = str(exc).lower()
+            if attempt == attempts - 1 or not any(
+                    hint in message for hint in _RATE_HINTS):
+                raise
+            wait = min(300.0, 15.0 * (2 ** attempt))
+            if log:
+                log(f"live: rate limited ({exc}); backing off {wait:.0f}s")
+            sleep(wait)
+    raise last if last else LiveCheckError(f"gh api {path} failed")
+
+
+def search_open_prs(problem_id, cache_dir=None, refresh: bool = False,
+                    runner=None, limiter=None, ttl_s=LIVE_SEARCH_TTL_S,
+                    log=None) -> list[dict]:
+    """Open upstream PRs whose title/body mention ``problem_id``.
+
+    Uses the GitHub search API (``is:pr is:open``) with a disk cache and the
+    30/minute limiter.  Results are *candidates*: callers inspect changed
+    files (``pull_files``) before treating one as a conflict.
+    """
+    pid = str(problem_id)
+    path = (live_cache_root(cache_dir) / "live" / "pr-search"
+            / f"{_safe_cache_name(pid)}.json")
+    cached = _cache_read(path, ttl_s, force=refresh)
+    if cached is not None:
+        return list(cached.get("prs") or [])
+    query = f"repo:{LIVE_OMA_REPO} is:pr is:open {pid}"
+    api_path = ("search/issues?q=" + urllib.parse.quote(query, safe=":")
+                + "&per_page=100")
+    payload = _gh_api_with_retry(api_path, runner=runner, limiter=limiter,
+                                 log=log)
+    prs = []
+    for item in (payload or {}).get("items") or []:
+        if not isinstance(item, dict) or item.get("number") is None:
+            continue
+        head = ((item.get("pull_request") or {}).get("head") or {})
+        prs.append({
+            "number": int(item["number"]),
+            "title": str(item.get("title") or ""),
+            "html_url": str(item.get("html_url") or ""),
+            "headRefName": str(head.get("ref") or ""),
+        })
+    _cache_write(path, {
+        "fetched_at": time.time(),
+        "query": query,
+        "total_count": (payload or {}).get("total_count"),
+        "prs": prs,
+    })
+    return prs
+
+
+def _default_http_fetcher(url: str):
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "math-firehose-step0/1.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            body = response.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return None
+        raise LiveCheckError(f"GET {url} -> HTTP {exc.code}") from exc
+    except (urllib.error.URLError, OSError, TimeoutError) as exc:
+        raise LiveCheckError(f"GET {url} failed: {exc}") from exc
+    if not body.strip():
+        return None
+    try:
+        return json.loads(body)
+    except json.JSONDecodeError as exc:
+        raise LiveCheckError(f"GET {url}: non-JSON response") from exc
+
+
+def fetch_problem(problem_id, cache_dir=None, refresh: bool = False,
+                  fetcher=None, ttl_s=LIVE_PROBLEM_TTL_S):
+    """``GET /api/problems/<id>`` (cached).  None means upstream 404."""
+    pid = str(problem_id)
+    path = (live_cache_root(cache_dir) / "live" / "problems"
+            / f"{_safe_cache_name(pid)}.json")
+    cached = _cache_read(path, ttl_s, force=refresh)
+    if cached is not None:
+        return cached.get("problem")
+    fetcher = fetcher or _default_http_fetcher
+    problem = fetcher(LIVE_PROBLEM_URL.format(id=urllib.parse.quote(pid)))
+    _cache_write(path, {"fetched_at": time.time(), "problem": problem})
+    return problem
+
+
+def fetch_frontier_inventory(root_id, cache_dir=None, refresh: bool = False,
+                             fetcher=None, ttl_s=LIVE_FRONTIER_TTL_S):
+    """``wiki /api/problem/<root>`` inventory (cached).  None on 404."""
+    rid = str(root_id)
+    path = (live_cache_root(cache_dir) / "live" / "frontier"
+            / f"{_safe_cache_name(rid)}.json")
+    cached = _cache_read(path, ttl_s, force=refresh)
+    if cached is not None:
+        return cached.get("inventory")
+    fetcher = fetcher or _default_http_fetcher
+    inventory = fetcher(LIVE_FRONTIER_URL.format(id=urllib.parse.quote(rid)))
+    _cache_write(path, {"fetched_at": time.time(), "inventory": inventory})
+    return inventory
+
+
+def pull_files(number, cache_dir=None, refresh: bool = False, runner=None,
+               ttl_s=LIVE_PULL_TTL_S, log=None) -> list[str]:
+    """Changed file paths of one upstream PR (all pages, cached)."""
+    num = int(number)
+    path = (live_cache_root(cache_dir) / "live" / "pr-files"
+            / f"{num}.json")
+    cached = _cache_read(path, ttl_s, force=refresh)
+    if cached is not None:
+        return list(cached.get("files") or [])
+    files: list[str] = []
+    page = 1
+    while True:
+        payload = _gh_api_with_retry(
+            f"repos/{LIVE_OMA_REPO}/pulls/{num}/files?per_page=100&page={page}",
+            runner=runner, limiter=SearchRateLimiter(  # core API, not search
+                max_calls=5000, period_s=3600.0), log=log)
+        if not payload:
+            break
+        files.extend(str(item.get("filename") or "")
+                     for item in payload if isinstance(item, dict))
+        if len(payload) < 100:
+            break
+        page += 1
+    files = [f for f in files if f]
+    _cache_write(path, {"fetched_at": time.time(), "files": files})
+    return files
+
+
+def pull_state(number, cache_dir=None, refresh: bool = False, runner=None,
+               ttl_s=LIVE_PULL_TTL_S) -> str | None:
+    """``open`` / ``closed`` state of one upstream PR (cached)."""
+    num = int(number)
+    path = live_cache_root(cache_dir) / "live" / "pr-state" / f"{num}.json"
+    cached = _cache_read(path, ttl_s, force=refresh)
+    if cached is not None:
+        return cached.get("state")
+    payload = _gh_api_with_retry(
+        f"repos/{LIVE_OMA_REPO}/pulls/{num}", runner=runner,
+        limiter=SearchRateLimiter(max_calls=5000, period_s=3600.0))
+    state = (payload or {}).get("state")
+    _cache_write(path, {"fetched_at": time.time(), "state": state})
+    return state
+
+
+def structural_ancestors(problem_id) -> list[str]:
+    """Proper ancestor nodes of ``id`` that end in ``.R<n>`` or ``.H<n>``.
+
+    ``X.R2.H1.R1`` -> ``["X.R2.H1", "X.R2"]`` (nearest first).  These are the
+    nodes whose own proof PR would make a descendant submission redundant.
+    """
+    parts = str(problem_id).split(".")
+    out = []
+    for cut in range(len(parts) - 1, 1, -1):
+        prefix = ".".join(parts[:cut])
+        if re.search(r"\.(?:R|H)\d+$", prefix):
+            out.append(prefix)
+    return out
+
+
+def reduction_inventory(node_id, root_id=None, cache_dir=None,
+                        refresh: bool = False, fetcher=None) -> dict:
+    """Existing direct reductions of ``node_id`` from the wiki inventory.
+
+    Returns ``{"root", "count", "files", "at_cap"}`` (``at_cap`` mirrors the
+    upstream rule of at most 3 reductions per problem).  ``count`` is None
+    when the inventory is unavailable.
+    """
+    node = str(node_id)
+    root = str(root_id or node)
+    inventory = fetch_frontier_inventory(root, cache_dir=cache_dir,
+                                         refresh=refresh, fetcher=fetcher)
+    if not inventory:
+        return {"root": root, "count": None, "files": [], "at_cap": None}
+    pattern = re.compile(r"^" + re.escape(node) + r"\.R(\d+)\.lean$")
+    files = []
+    for entry in inventory.get("files") or []:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("path") or "").rsplit("/", 1)[-1]
+        if pattern.match(name):
+            files.append(str(entry.get("path")))
+    files = sorted(set(files))
+    return {"root": root, "count": len(files), "files": files,
+            "at_cap": len(files) >= 3}
+
+
+def _root_for(problem_id, info) -> str:
+    if isinstance(info, dict) and info.get("parent"):
+        return str(info["parent"])
+    return str(problem_id)
+
+
+def live_target_check(problem_id, parent_id=None, cache_dir=None,
+                      refresh: bool = False, for_reduction: bool = False,
+                      runner=None, limiter=None, problem_fetcher=None,
+                      frontier_fetcher=None, log=None) -> dict:
+    """Mandatory live Step 0 check for one target.
+
+    Checks the target itself and every structural ancestor (``R``/``H``
+    prefixes) for open PRs, inspects each PR's changed files, reads
+    ``/api/problems/<id>`` for solved/blocked/refuted state, and (for
+    ``for_reduction``) counts the existing reductions.
+
+    ``verdict`` is ``clean`` only when every source was readable and nothing
+    upstream conflicts.  Anything else fails closed.
+    """
+    pid = str(problem_id)
+    info = fetch_problem(pid, cache_dir=cache_dir, refresh=refresh,
+                         fetcher=problem_fetcher)
+    parent = str(parent_id) if parent_id else (
+        str(info["parent"]) if isinstance(info, dict) and info.get("parent")
+        else None)
+    ancestors = structural_ancestors(pid)
+    if parent_id and str(parent_id) not in ancestors:
+        ancestors.insert(0, str(parent_id))
+    checked_nodes = [pid] + [a for a in ancestors if a != pid]
+
+    reasons: list[str] = []
+    open_prs: dict[str, list[dict]] = {}
+    proof_prs: dict[str, list[dict]] = {}
+    reduction_prs: dict[str, list[dict]] = {}
+    uninspected: dict[str, int] = {}
+    for node in checked_nodes:
+        prs = search_open_prs(node, cache_dir=cache_dir, refresh=refresh,
+                              runner=runner, limiter=limiter, log=log)
+        open_prs[node] = prs
+        proof_prs[node] = []
+        reduction_prs[node] = []
+        for pr in prs[:LIVE_MAX_PRS_PER_QUERY]:
+            try:
+                files = pull_files(pr["number"], cache_dir=cache_dir,
+                                   refresh=refresh, runner=runner, log=log)
+            except LiveCheckError as exc:
+                files = []
+                uninspected[node] = uninspected.get(node, 0) + 1
+                if log:
+                    log(f"live: cannot inspect PR #{pr['number']}: {exc}")
+            record = {"number": pr["number"], "title": pr["title"],
+                      "url": pr["html_url"], "files": files}
+            if f"proofs/{node}.lean" in files:
+                proof_prs[node].append(record)
+            if any(re.fullmatch(
+                    r"reductions/" + re.escape(node) + r"\.R\d+\.lean", f)
+                   for f in files):
+                reduction_prs[node].append(record)
+        if len(prs) > LIVE_MAX_PRS_PER_QUERY:
+            uninspected[node] = len(prs) - LIVE_MAX_PRS_PER_QUERY
+
+    problem_state = {}
+    if isinstance(info, dict):
+        problem_state = {key: info.get(key) for key in (
+            "id", "kind", "solved", "blocked", "refuted", "reduction",
+            "parent", "k", "reduction_pr", "points")}
+        problem_state["has_solution"] = info.get("solution") is not None
+    reduction_pr_open = None
+    if isinstance(info, dict) and info.get("reduction_pr"):
+        match = re.search(r"/pull/(\d+)", str(info["reduction_pr"]))
+        if match:
+            try:
+                reduction_pr_open = pull_state(
+                    match.group(1), cache_dir=cache_dir, refresh=refresh,
+                    runner=runner) == "open"
+            except LiveCheckError:
+                reduction_pr_open = None
+
+    reductions = None
+    if for_reduction:
+        reductions = reduction_inventory(pid, root_id=_root_for(pid, info),
+                                         cache_dir=cache_dir,
+                                         refresh=refresh,
+                                         fetcher=frontier_fetcher)
+
+    if info is None:
+        reasons.append("problem_metadata_missing")
+    elif isinstance(info, dict):
+        if info.get("solved") or info.get("solution") is not None:
+            reasons.append("solved_upstream")
+        if info.get("blocked"):
+            reasons.append("blocked_upstream")
+        if info.get("refuted"):
+            reasons.append("refuted_upstream")
+    if reduction_pr_open:
+        reasons.append("parent_reduction_pr_open")
+    for node, records in proof_prs.items():
+        for record in records:
+            reasons.append(f"open_proof_pr:{node}#{record['number']}")
+    for node, records in reduction_prs.items():
+        for record in records:
+            reasons.append(f"open_reduction_pr:{node}#{record['number']}")
+    for node, count in uninspected.items():
+        reasons.append(f"uninspected_prs:{node}:{count}")
+    if reductions and reductions.get("at_cap"):
+        reasons.append("reductions_at_cap")
+
+    contested = any(r.startswith((
+        "open_proof_pr", "problem_metadata_missing", "solved_upstream",
+        "blocked_upstream", "refuted_upstream", "parent_reduction_pr_open"))
+        for r in reasons)
+    if info is None:
+        verdict = "unknown"
+    elif contested:
+        verdict = "contested"
+    elif reasons:
+        verdict = "premature"
+    else:
+        verdict = "clean"
+    return {
+        "id": pid,
+        "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "verdict": verdict,
+        "clean": verdict == "clean",
+        "reasons": reasons,
+        "parent": parent,
+        "open_prs": open_prs,
+        "proof_prs": proof_prs,
+        "reduction_prs": reduction_prs,
+        "uninspected_prs": uninspected,
+        "problem": problem_state,
+        "reduction_pr_open": reduction_pr_open,
+        "existing_reductions": reductions,
+    }
 
 
 def prioritise_known(entries):
@@ -1023,11 +1494,54 @@ def main(argv=None) -> int:
                         metavar="ID",
                         help="target id (or prefix, e.g. Hilbert5.) dropped "
                              "before ranking (repeatable)")
+    parser.add_argument("--live-check", action="append", default=[],
+                        metavar="ID",
+                        help="mandatory live Step 0 check for ID (repeatable): "
+                             "GitHub search + /api/problems + ancestor PRs")
+    parser.add_argument("--live-check-parent", default=None, metavar="ID",
+                        help="extra parent node to check for --live-check")
+    parser.add_argument("--live-check-reduction", action="store_true",
+                        help="also require the target to have < 3 reductions")
+    parser.add_argument("--live-cache-dir", default=None, metavar="DIR",
+                        help="api-cache directory for live checks "
+                             "(default: $FIREHOSE_SCRATCH/api-cache)")
+    parser.add_argument("--live-refresh", action="store_true",
+                        help="ignore cached live-check responses")
+    parser.add_argument("--live-out", default=None, metavar="PATH",
+                        help="write the live-check JSON report here")
+    parser.add_argument("--live-require-clean", action="store_true",
+                        help="exit 4 when any live check is not clean")
     args = parser.parse_args(argv)
     if args.limit < 0 or args.offset < 0:
         parser.error("--limit and --offset must be non-negative")
     if (args.dedup or args.focus_known or args.rank_out) and not args.lanes_out:
         parser.error("--dedup/--focus-known/--rank-out require --lanes-out")
+
+    if args.live_check:
+        cache_dir = args.live_cache_dir or args.dedup_cache
+        results = []
+        for pid in args.live_check:
+            try:
+                result = live_target_check(
+                    pid, parent_id=args.live_check_parent,
+                    cache_dir=cache_dir, refresh=args.live_refresh,
+                    for_reduction=args.live_check_reduction)
+            except LiveCheckError as exc:
+                result = {"id": pid, "verdict": "unknown", "clean": False,
+                          "reasons": [str(exc)]}
+            results.append(result)
+        payload = {"checked": len(results),
+                   "clean": sum(1 for r in results if r.get("clean")),
+                   "results": results}
+        text = json.dumps(payload, indent=2, ensure_ascii=False)
+        if args.live_out:
+            out = Path(args.live_out)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(text + "\n", encoding="utf-8")
+        print(text)
+        if args.live_require_clean and payload["clean"] != payload["checked"]:
+            return 4
+        return 0
 
     if args.offline:
         try:

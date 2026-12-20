@@ -1,0 +1,102 @@
+{
+  "round": 4,
+  "branch": "firehose/ci-runner",
+  "head_sha": "54168adc9f1e91224469cea24205594bdc984cc0",
+  "run_id": 50560939873,
+  "run_url": "https://github.com/dp1x/frontier/actions/runs/50560939873",
+  "conclusion": "failure",
+  "passed": [
+    "CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1",
+    "Green14.W_3_20.R2.H2.R1"
+  ],
+  "failed": [
+    "CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1-1",
+    "Green14.W_3_20.R2.H2.R1-1",
+    "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1",
+    "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1-1"
+  ],
+  "shards": {
+    "CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1": {
+      "result": {
+        "candidate_id": "CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1",
+        "exit_code": 0,
+        "status": "pass",
+        "verify_outcome": "success"
+      },
+      "diagnostics": [
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 128,
+          "col": 0,
+          "severity": "warning",
+          "error_type": "other",
+          "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+          "goal_state": "",
+          "candidate_id": "CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1"
+        }
+      ],
+      "log_tail": "summary: 0 violation(s) in 1 file(s) checked\nstaged OMAStatements: S_mo_301039.lean, S_mse_4781908.lean, S_mse_4782732.lean, S_oeis_a245595.lean, S_oeis_a327035.lean, S_oeis_a389614.lean, S_oeis_a396354.lean, S_oeis_a401365.lean, S_wp_mckay_conjecture.lean, S_wp_ryser_s_conjecture.lean\nstaged OMAReductions: R_CarmichaelTotient_carchimaelTotient_bound_R1.lean, R_DiophantineTuple_noIntegralDiophantineFiveTuple_R1_H2_R1.lean, R_Erdos19_erdos_19_R1.lean, R_Erdos64_erdos_64_R1_H1_R1.lean, R_Erdos64_erdos_64_R1.lean, R_Green14_W_3_16_R3.lean, R_Green14_W_3_17_R2.lean, R_Green14_W_3_18_R1.lean, R_Green14_W_3_18_R2_H2_R1_H1_R1.lean, R_Green14_W_3_18_R2_H2_R1.lean, R_Green14_W_3_18_R2.lean, R_Green14_W_3_19_R3.lean, R_Green14_W_3_20_R2.lean, R_LovaszConjecture_lovasz_conjecture_variants_dense_R1.lean, R_PartitionParity_subbarao_odd_R2.lean, R_PerfectNumbers_odd_perfect_number_lower_bound_R2.lean, R_RamseyNumbers_ramsey_number_three_eight_R2.lean, R_SnakeInBox_snake_small_dimensions_R2.lean, R_mo_301039_R1.lean, R_opg_d_urers_conjecture_R1_H2_R1.lean, R_wp_journal_of_algebra_R1.lean, R_wp_mckay_conjecture_R1.lean, R_wp_ryser_s_conjecture_R2_H2_R1.lean, R_wp_ryser_s_conjecture_R2.lean\n--- /home/runner/work/frontier/frontier/math-firehose/candidates/batch/CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1.lean (metadata: sidecar) ---\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:128:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\nOMA guard: ok\nOMA_AUDIT_d7707bab41a8fa59\n'OMA.R_CarmichaelTotient_carchimaelTotient_bound_R1_H1_R1.main' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\nPASS /home/runner/work/frontier/frontier/math-firehose/candidates/batch/CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1.lean\nall candidates passed\nverify_seconds=23\n"
+    },
+    "Green14.W_3_20.R2.H2.R1": {
+      "result": {
+        "candidate_id": "Green14.W_3_20.R2.H2.R1",
+        "exit_code": 0,
+        "status": "pass",
+        "verify_outcome": "success"
+      },
+      "diagnostics": [
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 131,
+          "col": 0,
+          "severity": "warning",
+          "error_type": "other",
+          "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+          "goal_state": "",
+          "candidate_id": "Green14.W_3_20.R2.H2.R1"
+        }
+      ],
+      "log_tail": "summary: 0 violation(s) in 1 file(s) checked\nstaged OMAStatements: S_mo_301039.lean, S_mse_4781908.lean, S_mse_4782732.lean, S_oeis_a245595.lean, S_oeis_a327035.lean, S_oeis_a389614.lean, S_oeis_a396354.lean, S_oeis_a401365.lean, S_wp_mckay_conjecture.lean, S_wp_ryser_s_conjecture.lean\nstaged OMAReductions: R_CarmichaelTotient_carchimaelTotient_bound_R1.lean, R_DiophantineTuple_noIntegralDiophantineFiveTuple_R1_H2_R1.lean, R_Erdos19_erdos_19_R1.lean, R_Erdos64_erdos_64_R1_H1_R1.lean, R_Erdos64_erdos_64_R1.lean, R_Green14_W_3_16_R3.lean, R_Green14_W_3_17_R2.lean, R_Green14_W_3_18_R1.lean, R_Green14_W_3_18_R2_H2_R1_H1_R1.lean, R_Green14_W_3_18_R2_H2_R1.lean, R_Green14_W_3_18_R2.lean, R_Green14_W_3_19_R3.lean, R_Green14_W_3_20_R2.lean, R_LovaszConjecture_lovasz_conjecture_variants_dense_R1.lean, R_PartitionParity_subbarao_odd_R2.lean, R_PerfectNumbers_odd_perfect_number_lower_bound_R2.lean, R_RamseyNumbers_ramsey_number_three_eight_R2.lean, R_SnakeInBox_snake_small_dimensions_R2.lean, R_mo_301039_R1.lean, R_opg_d_urers_conjecture_R1_H2_R1.lean, R_wp_journal_of_algebra_R1.lean, R_wp_mckay_conjecture_R1.lean, R_wp_ryser_s_conjecture_R2_H2_R1.lean, R_wp_ryser_s_conjecture_R2.lean\n--- /home/runner/work/frontier/frontier/math-firehose/candidates/batch/Green14.W_3_20.R2.H2.R1.lean (metadata: sidecar) ---\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:131:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\nOMA guard: ok\nOMA_AUDIT_da7c40c3f96529ff\n'OMA.R_Green14_W_3_20_R2_H2_R1.main' depends on axioms: [propext, Classical.choice, Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n⚠ [8989/8990] Replayed OMAReductions.R_Green14_W_3_20_R2\nwarning: OMAReductions/R_Green14_W_3_20_R2.lean:37:17: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\nPASS /home/runner/work/frontier/frontier/math-firehose/candidates/batch/Green14.W_3_20.R2.H2.R1.lean\nall candidates passed\nverify_seconds=24\n"
+    },
+    "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1": {
+      "result": {
+        "candidate_id": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1",
+        "exit_code": 1,
+        "status": "fail",
+        "verify_outcome": "failure"
+      },
+      "diagnostics": [
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 130,
+          "col": 0,
+          "severity": "warning",
+          "error_type": "other",
+          "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+          "goal_state": "",
+          "candidate_id": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 198,
+          "col": 4,
+          "severity": "error",
+          "error_type": "no_goals",
+          "message": "No goals to be solved",
+          "goal_state": "",
+          "candidate_id": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1"
+        }
+      ],
+      "log_tail": "summary: 0 violation(s) in 1 file(s) checked\nFAIL /home/runner/work/frontier/frontier/math-firehose/candidates/batch/PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1.lean: lake lean exited 1\nFAIL /home/runner/work/frontier/frontier/math-firehose/candidates/batch/PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1.lean: forbidden token sorryAx in transcript\nFAIL /home/runner/work/frontier/frontier/math-firehose/candidates/batch/PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1.lean: OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R2_H2_R1.main: forbidden axiom(s) ['sorryAx']\nFAIL /home/runner/work/frontier/frontier/math-firehose/candidates/batch/PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1.lean: OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R2_H2_R1.main: axiom(s) outside the allowed set: ['sorryAx']\n1 candidate(s) failed\nstaged OMAStatements: S_mo_301039.lean, S_mse_4781908.lean, S_mse_4782732.lean, S_oeis_a245595.lean, S_oeis_a327035.lean, S_oeis_a389614.lean, S_oeis_a396354.lean, S_oeis_a401365.lean, S_wp_mckay_conjecture.lean, S_wp_ryser_s_conjecture.lean\nstaged OMAReductions: R_CarmichaelTotient_carchimaelTotient_bound_R1.lean, R_DiophantineTuple_noIntegralDiophantineFiveTuple_R1_H2_R1.lean, R_Erdos19_erdos_19_R1.lean, R_Erdos64_erdos_64_R1_H1_R1.lean, R_Erdos64_erdos_64_R1.lean, R_Green14_W_3_16_R3.lean, R_Green14_W_3_17_R2.lean, R_Green14_W_3_18_R1.lean, R_Green14_W_3_18_R2_H2_R1_H1_R1.lean, R_Green14_W_3_18_R2_H2_R1.lean, R_Green14_W_3_18_R2.lean, R_Green14_W_3_19_R3.lean, R_Green14_W_3_20_R2.lean, R_LovaszConjecture_lovasz_conjecture_variants_dense_R1.lean, R_PartitionParity_subbarao_odd_R2.lean, R_PerfectNumbers_odd_perfect_number_lower_bound_R2.lean, R_RamseyNumbers_ramsey_number_three_eight_R2.lean, R_SnakeInBox_snake_small_dimensions_R2.lean, R_mo_301039_R1.lean, R_opg_d_urers_conjecture_R1_H2_R1.lean, R_wp_journal_of_algebra_R1.lean, R_wp_mckay_conjecture_R1.lean, R_wp_ryser_s_conjecture_R2_H2_R1.lean, R_wp_ryser_s_conjecture_R2.lean\n--- /home/runner/work/frontier/frontier/math-firehose/candidates/batch/PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1.lean (metadata: sidecar) ---\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:130:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:198:4: error: No goals to be solved\nOMA guard: ok\nOMA_AUDIT_4fd45dd0656acb99\n'OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R2_H2_R1.main' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n⚠ [8989/8990] Replayed OMAReductions.R_PerfectNumbers_odd_perfect_number_lower_bound_R2\nwarning: OMAReductions/R_PerfectNumbers_odd_perfect_number_lower_bound_R2.lean:7:0: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\nverify_seconds=18\n"
+    },
+    "CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1-1": {
+      "log_tail": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:128:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\nOMA guard: ok\nOMA_AUDIT_d7707bab41a8fa59\n'OMA.R_CarmichaelTotient_carchimaelTotient_bound_R1_H1_R1.main' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n"
+    },
+    "Green14.W_3_20.R2.H2.R1-1": {
+      "log_tail": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:131:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\nOMA guard: ok\nOMA_AUDIT_da7c40c3f96529ff\n'OMA.R_Green14_W_3_20_R2_H2_R1.main' depends on axioms: [propext, Classical.choice, Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n⚠ [8989/8990] Replayed OMAReductions.R_Green14_W_3_20_R2\nwarning: OMAReductions/R_Green14_W_3_20_R2.lean:37:17: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n"
+    },
+    "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1-1": {
+      "log_tail": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:130:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:198:4: error: No goals to be solved\nOMA guard: ok\nOMA_AUDIT_4fd45dd0656acb99\n'OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R2_H2_R1.main' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n⚠ [8989/8990] Replayed OMAReductions.R_PerfectNumbers_odd_perfect_number_lower_bound_R2\nwarning: OMAReductions/R_PerfectNumbers_odd_perfect_number_lower_bound_R2.lean:7:0: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\n"
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "candidate_id": "PartitionParity.subbarao.odd.R2.H1.R1",
+  "kind": "reduction",
+  "target": "OMA.R_PartitionParity_subbarao_odd_R2.H1",
+  "theorem": "OMA.R_PartitionParity_subbarao_odd_R2_H1_R1.main",
+  "hypotheses": [
+    "OMA.R_PartitionParity_subbarao_odd_R2_H1_R1.H1",
+    "OMA.R_PartitionParity_subbarao_odd_R2_H1_R1.H2"
+  ],
+  "run_url": "https://github.com/dp1x/frontier/actions/runs/50560174324",
+  "run_id": 50560174324,
+  "branch": "firehose/ci-runner",
+  "head_sha": "95dc91a18c69005390da45f475240c6bd504d71c",
+  "verified_at": "2026-12-20T00:44:36Z",
+  "verify_seconds": 23,
+  "guard": "OMA guard: ok",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "statement_fidelity": "team-provided H1/H2 are Radu's propagation step (Crelle 672, Lemma 5.5, Q=1) and the odd half of Kolberg's theorem; neither mentions the target, main, or each other; main is ModEq bookkeeping",
+  "live_step0": {
+    "checked_at": "2026-12-20 (fresh --live-refresh)",
+    "verdict": "clean",
+    "searches": [
+      {
+        "q": "repo:lefttosolve2/open-math-agents is:pr is:open PartitionParity.subbarao.odd.R2.H1",
+        "total_count": 0,
+        "fetched_at": "2026-12-20T00:44:06Z",
+        "raw_search_hits": []
+      },
+      {
+        "q": "repo:lefttosolve2/open-math-agents is:pr is:open PartitionParity.subbarao.odd.R2",
+        "total_count": 0,
+        "fetched_at": "2026-12-20T00:44:07Z",
+        "raw_search_hits": []
+      }
+    ],
+    "problem_state": {
+      "id": "PartitionParity.subbarao.odd.R2.H1",
+      "kind": "step",
+      "solved": false,
+      "blocked": false,
+      "refuted": false,
+      "reduction": "PartitionParity.subbarao.odd.R2",
+      "parent": "PartitionParity.subbarao.odd",
+      "reduction_pr": "https://github.com/lefttosolve2/open-math-agents/pull/285273",
+      "k": 1
+    },
+    "conflicting_proof_prs": {
+      "PartitionParity.subbarao.odd.R2.H1": [],
+      "PartitionParity.subbarao.odd.R2": []
+    },
+    "conflicting_reduction_prs": {
+      "PartitionParity.subbarao.odd.R2.H1": [],
+      "PartitionParity.subbarao.odd.R2": []
+    },
+    "note": "raw search hits are inspected PRs; only a PR whose changed files touch proofs/<node>.lean or reductions/<node>.R<n>.lean is a conflict"
+  },
+  "submission": {
+    "upstream_path": "reductions/PartitionParity.subbarao.odd.R2.H1.R1.lean",
+    "title": "PartitionParity.subbarao.odd.R2.H1.R1",
+    "body_lines": [
+      "Lease: none",
+      "Agent: opencode",
+      "Model: SubQ Savant 1.4 Free"
+    ],
+    "fork_branch": "firehose/partition-subbarao-h1-r1",
+    "oma_check": "tools/oma.sh check PartitionParity.subbarao.odd.R2.H1.R1",
+    "oma_submit": "tools/oma.sh submit PartitionParity.subbarao.odd.R2.H1.R1",
+    "gh_pr_create": "gh pr create --repo lefttosolve2/open-math-agents --head dp1x:firehose/partition-subbarao-h1-r1 --title PartitionParity.subbarao.odd.R2.H1.R1 --body \"Lease: none\\nAgent: opencode\\nModel: SubQ Savant 1.4 Free\"",
+    "preconditions": [
+      "file pushed to dp1x/open-math-agents branch firehose/partition-subbarao-h1-r1",
+      "upstream prerequisite (parent statement/reduction) merged on main"
+    ]
+  }
+}

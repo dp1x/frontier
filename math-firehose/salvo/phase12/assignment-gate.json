@@ -1,0 +1,105 @@
+{
+ "checked": 14,
+ "results": [
+  {
+   "id": "Green14.W_3_19.R3.H1",
+   "verdict": "clean",
+   "clean": true,
+   "reasons": [],
+   "parent": "Green14.W_3_19"
+  },
+  {
+   "id": "Green14.W_3_19.R3.H2",
+   "verdict": "clean",
+   "clean": true,
+   "reasons": [],
+   "parent": "Green14.W_3_19"
+  },
+  {
+   "id": "Green14.W_3_16.R3.H2",
+   "verdict": "clean",
+   "clean": true,
+   "reasons": [],
+   "parent": "Green14.W_3_16"
+  },
+  {
+   "id": "Erdos207.erdos_207.R1.H2",
+   "verdict": "contested",
+   "clean": false,
+   "reasons": [
+    "open_proof_pr:Erdos207.erdos_207.R1.H2#238704"
+   ],
+   "parent": "Erdos207.erdos_207"
+  },
+  {
+   "id": "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2.R1.H1",
+   "verdict": "clean",
+   "clean": true,
+   "reasons": [],
+   "parent": "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2"
+  },
+  {
+   "id": "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2.R1.H3",
+   "verdict": "clean",
+   "clean": true,
+   "reasons": [],
+   "parent": "DiophantineTuple.noIntegralDiophantineFiveTuple.R1.H2"
+  },
+  {
+   "id": "LovaszConjecture.lovasz_conjecture.variants.dense.R1.H1",
+   "verdict": "clean",
+   "clean": true,
+   "reasons": [],
+   "parent": "LovaszConjecture.lovasz_conjecture.variants.dense"
+  },
+  {
+   "id": "opg-d-urers-conjecture.R1.H2.R1.H2",
+   "verdict": "clean",
+   "clean": true,
+   "reasons": [],
+   "parent": "opg-d-urers-conjecture.R1.H2"
+  },
+  {
+   "id": "wp-ryser-s-conjecture.R2.H2.R1.H2",
+   "verdict": "clean",
+   "clean": true,
+   "reasons": [],
+   "parent": "wp-ryser-s-conjecture.R2.H2"
+  },
+  {
+   "id": "wp-journal-of-algebra.R1.H1",
+   "verdict": "clean",
+   "clean": true,
+   "reasons": [],
+   "parent": "wp-journal-of-algebra"
+  },
+  {
+   "id": "PartitionParity.subbarao.odd.R2.H1",
+   "verdict": "clean",
+   "clean": true,
+   "reasons": [],
+   "parent": "PartitionParity.subbarao.odd"
+  },
+  {
+   "id": "CarmichaelTotient.carchimaelTotient_bound.R1.H1",
+   "verdict": "clean",
+   "clean": true,
+   "reasons": [],
+   "parent": "CarmichaelTotient.carchimaelTotient_bound"
+  },
+  {
+   "id": "Green14.W_3_20.R2.H2",
+   "verdict": "clean",
+   "clean": true,
+   "reasons": [],
+   "parent": "Green14.W_3_20"
+  },
+  {
+   "id": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2",
+   "verdict": "clean",
+   "clean": true,
+   "reasons": [],
+   "parent": "PerfectNumbers.odd_perfect_number.lower_bound"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+  "oeis": "A245595",
+  "claim_checked": "a(20239789) = 0, i.e. prime(20239789) divides the large Schroder number S(20239789)",
+  "n": 20239789,
+  "p": 378309887,
+  "pi_p": 20239789,
+  "p_is_prime": true,
+  "schroder_S_n_mod_p": 0,
+  "method": "odd-only sieve for pi(p); recurrence (n+1)S_n = 3(2n-1)S_{n-1} - (n-2)S_{n-2} mod p",
+  "lean_statement_main": "part (ii): forall n > 2, prime(n) does not divide Bell(2n)  [this witness does NOT touch it]",
+  "verdict": "part (i) failure independently reproduced; the platform main is part (ii), still open",
+  "sources": {
+    "prime_index_check.rs": "6675c7d48567cc50637d3bc43dc9336f95188b30fe4e497e047b816da8f1facd",
+    "schroder_witness.rs": "12d3f8d8f3cf0d530c45a7a1f893714dbcd8d26b32085be83f40642041e53b7e"
+  }
+}

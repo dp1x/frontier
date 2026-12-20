@@ -1,0 +1,248 @@
+{
+  "round": 3,
+  "branch": "firehose/ci-runner",
+  "head_sha": "95dc91a18c69005390da45f475240c6bd504d71c",
+  "run_id": 50560174324,
+  "run_url": "https://github.com/dp1x/frontier/actions/runs/50560174324",
+  "conclusion": "failure",
+  "passed": [
+    "PartitionParity.subbarao.odd.R2.H1.R1"
+  ],
+  "failed": [
+    "CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1",
+    "CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1-1",
+    "Green14.W_3_20.R2.H2.R1",
+    "Green14.W_3_20.R2.H2.R1-1",
+    "PartitionParity.subbarao.odd.R2.H1.R1-1",
+    "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1",
+    "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1-1"
+  ],
+  "shards": {
+    "CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1": {
+      "result": {
+        "candidate_id": "CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1",
+        "exit_code": 1,
+        "status": "fail",
+        "verify_outcome": "failure"
+      },
+      "diagnostics": [
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 128,
+          "col": 0,
+          "severity": "warning",
+          "error_type": "other",
+          "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+          "goal_state": "",
+          "candidate_id": "CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1"
+        }
+      ],
+      "log_tail": "summary: 0 violation(s) in 1 file(s) checked\nFAIL /home/runner/work/frontier/frontier/math-firehose/candidates/batch/CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1.lean: OMA.R_CarmichaelTotient_carchimaelTotient_bound_R1_H1_R1.main: expected exactly one axiom report line, found 0\n1 candidate(s) failed\nstaged OMAStatements: S_mo_301039.lean, S_mse_4781908.lean, S_mse_4782732.lean, S_oeis_a245595.lean, S_oeis_a327035.lean, S_oeis_a389614.lean, S_oeis_a396354.lean, S_oeis_a401365.lean, S_wp_mckay_conjecture.lean, S_wp_ryser_s_conjecture.lean\nstaged OMAReductions: R_CarmichaelTotient_carchimaelTotient_bound_R1.lean, R_DiophantineTuple_noIntegralDiophantineFiveTuple_R1_H2_R1.lean, R_Erdos19_erdos_19_R1.lean, R_Erdos64_erdos_64_R1_H1_R1.lean, R_Erdos64_erdos_64_R1.lean, R_Green14_W_3_16_R3.lean, R_Green14_W_3_17_R2.lean, R_Green14_W_3_18_R1.lean, R_Green14_W_3_18_R2_H2_R1_H1_R1.lean, R_Green14_W_3_18_R2_H2_R1.lean, R_Green14_W_3_18_R2.lean, R_Green14_W_3_19_R3.lean, R_Green14_W_3_20_R2.lean, R_LovaszConjecture_lovasz_conjecture_variants_dense_R1.lean, R_PartitionParity_subbarao_odd_R2.lean, R_PerfectNumbers_odd_perfect_number_lower_bound_R2.lean, R_RamseyNumbers_ramsey_number_three_eight_R2.lean, R_SnakeInBox_snake_small_dimensions_R2.lean, R_mo_301039_R1.lean, R_opg_d_urers_conjecture_R1_H2_R1.lean, R_wp_journal_of_algebra_R1.lean, R_wp_mckay_conjecture_R1.lean, R_wp_ryser_s_conjecture_R2_H2_R1.lean, R_wp_ryser_s_conjecture_R2.lean\n--- /home/runner/work/frontier/frontier/math-firehose/candidates/batch/CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1.lean (metadata: sidecar) ---\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:128:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\nOMA guard: ok\nOMA_AUDIT_7a1d5d3cfe74db28\n'OMA.R_CarmichaelTotient_carchimaelTotient_bound_R1_H1_R1.main' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\nverify_seconds=18\n"
+    },
+    "Green14.W_3_20.R2.H2.R1": {
+      "result": {
+        "candidate_id": "Green14.W_3_20.R2.H2.R1",
+        "exit_code": 1,
+        "status": "fail",
+        "verify_outcome": "failure"
+      },
+      "diagnostics": [
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 131,
+          "col": 0,
+          "severity": "warning",
+          "error_type": "other",
+          "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+          "goal_state": "",
+          "candidate_id": "Green14.W_3_20.R2.H2.R1"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 161,
+          "col": 9,
+          "severity": "error",
+          "error_type": "lean.unknownIdentifier",
+          "message": "Unknown identifier `Icc`",
+          "goal_state": "",
+          "candidate_id": "Green14.W_3_20.R2.H2.R1"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 161,
+          "col": 47,
+          "severity": "error",
+          "error_type": "lean.unknownIdentifier",
+          "message": "Unknown identifier `Icc`",
+          "goal_state": "",
+          "candidate_id": "Green14.W_3_20.R2.H2.R1"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 165,
+          "col": 19,
+          "severity": "error",
+          "error_type": "lean.unknownIdentifier",
+          "message": "Unknown identifier `Icc`",
+          "goal_state": "",
+          "candidate_id": "Green14.W_3_20.R2.H2.R1"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 167,
+          "col": 19,
+          "severity": "error",
+          "error_type": "lean.unknownIdentifier",
+          "message": "Unknown identifier `Icc`",
+          "goal_state": "",
+          "candidate_id": "Green14.W_3_20.R2.H2.R1"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 168,
+          "col": 19,
+          "severity": "error",
+          "error_type": "lean.unknownIdentifier",
+          "message": "Unknown identifier `Icc`",
+          "goal_state": "",
+          "candidate_id": "Green14.W_3_20.R2.H2.R1"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 173,
+          "col": 9,
+          "severity": "error",
+          "error_type": "lean.unknownIdentifier",
+          "message": "Unknown identifier `Icc`",
+          "goal_state": "",
+          "candidate_id": "Green14.W_3_20.R2.H2.R1"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 173,
+          "col": 47,
+          "severity": "error",
+          "error_type": "lean.unknownIdentifier",
+          "message": "Unknown identifier `Icc`",
+          "goal_state": "",
+          "candidate_id": "Green14.W_3_20.R2.H2.R1"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 177,
+          "col": 21,
+          "severity": "error",
+          "error_type": "lean.unknownIdentifier",
+          "message": "Unknown identifier `Icc`",
+          "goal_state": "",
+          "candidate_id": "Green14.W_3_20.R2.H2.R1"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 179,
+          "col": 19,
+          "severity": "error",
+          "error_type": "lean.unknownIdentifier",
+          "message": "Unknown identifier `Icc`",
+          "goal_state": "",
+          "candidate_id": "Green14.W_3_20.R2.H2.R1"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 180,
+          "col": 19,
+          "severity": "error",
+          "error_type": "lean.unknownIdentifier",
+          "message": "Unknown identifier `Icc`",
+          "goal_state": "",
+          "candidate_id": "Green14.W_3_20.R2.H2.R1"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 187,
+          "col": 30,
+          "severity": "error",
+          "error_type": "lean.unknownIdentifier",
+          "message": "Unknown identifier `Icc`",
+          "goal_state": "",
+          "candidate_id": "Green14.W_3_20.R2.H2.R1"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 182,
+          "col": 55,
+          "severity": "error",
+          "error_type": "unsolved_goals",
+          "message": "unsolved goals",
+          "goal_state": "h1 : H1\nh2 : H2\nc : ↑(Set.Icc 1 389) → Fin 2\ns : Finset ↑(Set.Icc 1 389)\nhs : {x | ∃ n ∈ s, ↑n = x}.IsAPOfLength 19\nhb : ∀ x ∈ s, ↑x ≤ 349 ∧ c x = 1\nhmax : ∀ x ∈ s, ↑x ≤ 349\nhc : ∀ x ∈ s, c x = 1\n⊢ (∃ s, {x | ∃ n ∈ s, ↑n = x}.IsAPOfLength 3 ∧ ∀ x ∈ s, c x = 0) ∨\n    ∃ s, {x | ∃ n ∈ s, ↑n = x}.IsAPOfLength 20 ∧ ∀ x ∈ s, c x = 1\nOMA guard: ok\nOMA_AUDIT_8b8bb60027c324c5\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n⚠ [8989/8990] Replayed OMAReductions.R_Green14_W_3_20_R2\nwarning: OMAReductions/R_Green14_W_3_20_R2.lean:37:17: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\nverify_seconds=18",
+          "candidate_id": "Green14.W_3_20.R2.H2.R1"
+        }
+      ],
+      "log_tail": "64_erdos_64_R1.lean, R_Green14_W_3_16_R3.lean, R_Green14_W_3_17_R2.lean, R_Green14_W_3_18_R1.lean, R_Green14_W_3_18_R2_H2_R1_H1_R1.lean, R_Green14_W_3_18_R2_H2_R1.lean, R_Green14_W_3_18_R2.lean, R_Green14_W_3_19_R3.lean, R_Green14_W_3_20_R2.lean, R_LovaszConjecture_lovasz_conjecture_variants_dense_R1.lean, R_PartitionParity_subbarao_odd_R2.lean, R_PerfectNumbers_odd_perfect_number_lower_bound_R2.lean, R_RamseyNumbers_ramsey_number_three_eight_R2.lean, R_SnakeInBox_snake_small_dimensions_R2.lean, R_mo_301039_R1.lean, R_opg_d_urers_conjecture_R1_H2_R1.lean, R_wp_journal_of_algebra_R1.lean, R_wp_mckay_conjecture_R1.lean, R_wp_ryser_s_conjecture_R2_H2_R1.lean, R_wp_ryser_s_conjecture_R2.lean\n--- /home/runner/work/frontier/frontier/math-firehose/candidates/batch/Green14.W_3_20.R2.H2.R1.lean (metadata: sidecar) ---\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:131:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:161:9: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:161:47: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:165:19: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:167:19: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:168:19: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:173:9: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:173:47: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:177:21: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:179:19: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:180:19: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:187:30: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:182:55: error: unsolved goals\nh1 : H1\nh2 : H2\nc : ↑(Set.Icc 1 389) → Fin 2\ns : Finset ↑(Set.Icc 1 389)\nhs : {x | ∃ n ∈ s, ↑n = x}.IsAPOfLength 19\nhb : ∀ x ∈ s, ↑x ≤ 349 ∧ c x = 1\nhmax : ∀ x ∈ s, ↑x ≤ 349\nhc : ∀ x ∈ s, c x = 1\n⊢ (∃ s, {x | ∃ n ∈ s, ↑n = x}.IsAPOfLength 3 ∧ ∀ x ∈ s, c x = 0) ∨\n    ∃ s, {x | ∃ n ∈ s, ↑n = x}.IsAPOfLength 20 ∧ ∀ x ∈ s, c x = 1\nOMA guard: ok\nOMA_AUDIT_8b8bb60027c324c5\n'OMA.R_Green14_W_3_20_R2_H2_R1.main' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n⚠ [8989/8990] Replayed OMAReductions.R_Green14_W_3_20_R2\nwarning: OMAReductions/R_Green14_W_3_20_R2.lean:37:17: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\nverify_seconds=18\n"
+    },
+    "PartitionParity.subbarao.odd.R2.H1.R1": {
+      "result": {
+        "candidate_id": "PartitionParity.subbarao.odd.R2.H1.R1",
+        "exit_code": 0,
+        "status": "pass",
+        "verify_outcome": "success"
+      },
+      "diagnostics": [
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 128,
+          "col": 0,
+          "severity": "warning",
+          "error_type": "other",
+          "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+          "goal_state": "",
+          "candidate_id": "PartitionParity.subbarao.odd.R2.H1.R1"
+        }
+      ],
+      "log_tail": "summary: 0 violation(s) in 1 file(s) checked\nstaged OMAStatements: S_mo_301039.lean, S_mse_4781908.lean, S_mse_4782732.lean, S_oeis_a245595.lean, S_oeis_a327035.lean, S_oeis_a389614.lean, S_oeis_a396354.lean, S_oeis_a401365.lean, S_wp_mckay_conjecture.lean, S_wp_ryser_s_conjecture.lean\nstaged OMAReductions: R_CarmichaelTotient_carchimaelTotient_bound_R1.lean, R_DiophantineTuple_noIntegralDiophantineFiveTuple_R1_H2_R1.lean, R_Erdos19_erdos_19_R1.lean, R_Erdos64_erdos_64_R1_H1_R1.lean, R_Erdos64_erdos_64_R1.lean, R_Green14_W_3_16_R3.lean, R_Green14_W_3_17_R2.lean, R_Green14_W_3_18_R1.lean, R_Green14_W_3_18_R2_H2_R1_H1_R1.lean, R_Green14_W_3_18_R2_H2_R1.lean, R_Green14_W_3_18_R2.lean, R_Green14_W_3_19_R3.lean, R_Green14_W_3_20_R2.lean, R_LovaszConjecture_lovasz_conjecture_variants_dense_R1.lean, R_PartitionParity_subbarao_odd_R2.lean, R_PerfectNumbers_odd_perfect_number_lower_bound_R2.lean, R_RamseyNumbers_ramsey_number_three_eight_R2.lean, R_SnakeInBox_snake_small_dimensions_R2.lean, R_mo_301039_R1.lean, R_opg_d_urers_conjecture_R1_H2_R1.lean, R_wp_journal_of_algebra_R1.lean, R_wp_mckay_conjecture_R1.lean, R_wp_ryser_s_conjecture_R2_H2_R1.lean, R_wp_ryser_s_conjecture_R2.lean\n--- /home/runner/work/frontier/frontier/math-firehose/candidates/batch/PartitionParity.subbarao.odd.R2.H1.R1.lean (metadata: sidecar) ---\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:128:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\nOMA guard: ok\nOMA_AUDIT_bcdc6bb0ae18b923\n'OMA.R_PartitionParity_subbarao_odd_R2_H1_R1.main' depends on axioms: [propext, Classical.choice, Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\nPASS /home/runner/work/frontier/frontier/math-firehose/candidates/batch/PartitionParity.subbarao.odd.R2.H1.R1.lean\nall candidates passed\nverify_seconds=23\n"
+    },
+    "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1": {
+      "result": {
+        "candidate_id": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1",
+        "exit_code": 1,
+        "status": "fail",
+        "verify_outcome": "failure"
+      },
+      "diagnostics": [
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 130,
+          "col": 0,
+          "severity": "warning",
+          "error_type": "other",
+          "message": "This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).",
+          "goal_state": "",
+          "candidate_id": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 191,
+          "col": 45,
+          "severity": "error",
+          "error_type": "unsolved_goals",
+          "message": "unsolved goals",
+          "goal_state": "h1 : H1\nh2 : H2\nh3 : H3\nn : ℕ\nhn : Odd n\nhp : n.Perfect\nh3n : ¬3 ∣ n ∨ 9 ∣ n\nq k m : ℕ\nhq : Nat.Prime q\nhq4 : q % 4 = 1\nhk4 : k % 4 = 1\nhqm : ¬q ∣ m\nhn_eq : n = q ^ k * m ^ 2\nhsize : 10 ^ 1500 < q ^ k * m ^ 2\nhcount : 101 ≤ k + 2 * m.primeFactorsList.length\nhm0 : m ≠ 0\n⊢ k + ArithmeticFunction.cardFactors m * 2 = k + m.primeFactorsList.length * 2\nOMA guard: ok\nOMA_AUDIT_75dd6bfdd8fbf7f1\n sorryAx,\n Classical.choice,\n Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n⚠ [8989/8990] Replayed OMAReductions.R_PerfectNumbers_odd_perfect_number_lower_bound_R2\nwarning: OMAReductions/R_PerfectNumbers_odd_perfect_number_lower_bound_R2.lean:5:0: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\nverify_seconds=18",
+          "candidate_id": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1"
+        }
+      ],
+      "log_tail": "summary: 0 violation(s) in 1 file(s) checked\nFAIL /home/runner/work/frontier/frontier/math-firehose/candidates/batch/PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1.lean: lake lean exited 1\nFAIL /home/runner/work/frontier/frontier/math-firehose/candidates/batch/PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1.lean: forbidden token sorryAx in transcript\nFAIL /home/runner/work/frontier/frontier/math-firehose/candidates/batch/PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1.lean: OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R2_H2_R1.main: expected exactly one axiom report line, found 0\n1 candidate(s) failed\nstaged OMAStatements: S_mo_301039.lean, S_mse_4781908.lean, S_mse_4782732.lean, S_oeis_a245595.lean, S_oeis_a327035.lean, S_oeis_a389614.lean, S_oeis_a396354.lean, S_oeis_a401365.lean, S_wp_mckay_conjecture.lean, S_wp_ryser_s_conjecture.lean\nstaged OMAReductions: R_CarmichaelTotient_carchimaelTotient_bound_R1.lean, R_DiophantineTuple_noIntegralDiophantineFiveTuple_R1_H2_R1.lean, R_Erdos19_erdos_19_R1.lean, R_Erdos64_erdos_64_R1_H1_R1.lean, R_Erdos64_erdos_64_R1.lean, R_Green14_W_3_16_R3.lean, R_Green14_W_3_17_R2.lean, R_Green14_W_3_18_R1.lean, R_Green14_W_3_18_R2_H2_R1_H1_R1.lean, R_Green14_W_3_18_R2_H2_R1.lean, R_Green14_W_3_18_R2.lean, R_Green14_W_3_19_R3.lean, R_Green14_W_3_20_R2.lean, R_LovaszConjecture_lovasz_conjecture_variants_dense_R1.lean, R_PartitionParity_subbarao_odd_R2.lean, R_PerfectNumbers_odd_perfect_number_lower_bound_R2.lean, R_RamseyNumbers_ramsey_number_three_eight_R2.lean, R_SnakeInBox_snake_small_dimensions_R2.lean, R_mo_301039_R1.lean, R_opg_d_urers_conjecture_R1_H2_R1.lean, R_wp_journal_of_algebra_R1.lean, R_wp_mckay_conjecture_R1.lean, R_wp_ryser_s_conjecture_R2_H2_R1.lean, R_wp_ryser_s_conjecture_R2.lean\n--- /home/runner/work/frontier/frontier/math-firehose/candidates/batch/PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1.lean (metadata: sidecar) ---\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:130:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\nTry this:\n  [apply] ring_nf\n  \n  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.\n    \n  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:191:45: error: unsolved goals\nh1 : H1\nh2 : H2\nh3 : H3\nn : ℕ\nhn : Odd n\nhp : n.Perfect\nh3n : ¬3 ∣ n ∨ 9 ∣ n\nq k m : ℕ\nhq : Nat.Prime q\nhq4 : q % 4 = 1\nhk4 : k % 4 = 1\nhqm : ¬q ∣ m\nhn_eq : n = q ^ k * m ^ 2\nhsize : 10 ^ 1500 < q ^ k * m ^ 2\nhcount : 101 ≤ k + 2 * m.primeFactorsList.length\nhm0 : m ≠ 0\n⊢ k + ArithmeticFunction.cardFactors m * 2 = k + m.primeFactorsList.length * 2\nOMA guard: ok\nOMA_AUDIT_75dd6bfdd8fbf7f1\n'OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R2_H2_R1.main' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n⚠ [8989/8990] Replayed OMAReductions.R_PerfectNumbers_odd_perfect_number_lower_bound_R2\nwarning: OMAReductions/R_PerfectNumbers_odd_perfect_number_lower_bound_R2.lean:5:0: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\nverify_seconds=18\n"
+    },
+    "CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1-1": {
+      "log_tail": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:128:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\nOMA guard: ok\nOMA_AUDIT_7a1d5d3cfe74db28\n'OMA.R_CarmichaelTotient_carchimaelTotient_bound_R1_H1_R1.main' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n"
+    },
+    "Green14.W_3_20.R2.H2.R1-1": {
+      "log_tail": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:131:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:161:9: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:161:47: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:165:19: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:167:19: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:168:19: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:173:9: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:173:47: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:177:21: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:179:19: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:180:19: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:187:30: error(lean.unknownIdentifier): Unknown identifier `Icc`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:182:55: error: unsolved goals\nh1 : H1\nh2 : H2\nc : ↑(Set.Icc 1 389) → Fin 2\ns : Finset ↑(Set.Icc 1 389)\nhs : {x | ∃ n ∈ s, ↑n = x}.IsAPOfLength 19\nhb : ∀ x ∈ s, ↑x ≤ 349 ∧ c x = 1\nhmax : ∀ x ∈ s, ↑x ≤ 349\nhc : ∀ x ∈ s, c x = 1\n⊢ (∃ s, {x | ∃ n ∈ s, ↑n = x}.IsAPOfLength 3 ∧ ∀ x ∈ s, c x = 0) ∨\n    ∃ s, {x | ∃ n ∈ s, ↑n = x}.IsAPOfLength 20 ∧ ∀ x ∈ s, c x = 1\nOMA guard: ok\nOMA_AUDIT_8b8bb60027c324c5\n'OMA.R_Green14_W_3_20_R2_H2_R1.main' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n⚠ [8989/8990] Replayed OMAReductions.R_Green14_W_3_20_R2\nwarning: OMAReductions/R_Green14_W_3_20_R2.lean:37:17: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n"
+    },
+    "PartitionParity.subbarao.odd.R2.H1.R1-1": {
+      "log_tail": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:128:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\nOMA guard: ok\nOMA_AUDIT_bcdc6bb0ae18b923\n'OMA.R_PartitionParity_subbarao_odd_R2_H1_R1.main' depends on axioms: [propext, Classical.choice, Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n"
+    },
+    "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1-1": {
+      "log_tail": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:130:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\nTry this:\n  [apply] ring_nf\n  \n  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.\n    \n  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:191:45: error: unsolved goals\nh1 : H1\nh2 : H2\nh3 : H3\nn : ℕ\nhn : Odd n\nhp : n.Perfect\nh3n : ¬3 ∣ n ∨ 9 ∣ n\nq k m : ℕ\nhq : Nat.Prime q\nhq4 : q % 4 = 1\nhk4 : k % 4 = 1\nhqm : ¬q ∣ m\nhn_eq : n = q ^ k * m ^ 2\nhsize : 10 ^ 1500 < q ^ k * m ^ 2\nhcount : 101 ≤ k + 2 * m.primeFactorsList.length\nhm0 : m ≠ 0\n⊢ k + ArithmeticFunction.cardFactors m * 2 = k + m.primeFactorsList.length * 2\nOMA guard: ok\nOMA_AUDIT_75dd6bfdd8fbf7f1\n'OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R2_H2_R1.main' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n⚠ [8989/8990] Replayed OMAReductions.R_PerfectNumbers_odd_perfect_number_lower_bound_R2\nwarning: OMAReductions/R_PerfectNumbers_odd_perfect_number_lower_bound_R2.lean:5:0: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\n"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "target": "OeisA247824.conjecture_2",
+  "value_index": 1322164,
+  "value": 2636932401176,
+  "expected_property": "a(1322164) = 2636932401176, where a(n) is the least m>0 with (m+n) | prime(m)+prime(n) (prime(k) = k-th prime, 1-indexed). If true, then a(1322164) = 2636932401176 > 1748116320732 = 1322164*1322163, disproving the conjecture a(n) < n(n-1).",
+  "verified_by": "PARTIAL. Verified here: m=2636932401176 is a valid solution. prime(1322164)=20868473 (sieve to 1e8, pi(1e8)=5761455 checked). 81744924555067 is prime (deterministic Miller-Rabin, a247824_prime_candidate.py) and pi(81744924555067)=2636932401176 (Lucy prime counting, lucy.rs; validated against the published values pi(10^10)=455052511, pi(10^11)=4118054813, pi(10^12)=37607912018, pi(10^13)=346065536839), with pi(81744924555066)=2636932401175, so prime(2636932401176)=81744924555067. And 81744924555067 + 20868473 = 81744945423540 = 31 * 2636933723340 = 31*(m+n), so (m+n) | prime(m)+prime(n). Also a(1..5)=1,5,5,5,2 matches the pinned formal-conjectures test theorems, and no m <= 5761455 is a solution for n=1322164.",
+  "program": "lucy.rs",
+  "extra_programs": ["a247824_partial.rs", "a247824_prime_candidate.py", "lehmer_pi.rs (superseded, abandoned)"],
+  "status": "partial",
+  "not_verified": "Minimality of m: that no m' < 2636932401176 (indeed no m' < 1748116320732) satisfies the divisibility. This needs prime(m') over ~1.7e12 indices, i.e. prime counting near 5e13 over the whole range. The upstream OMA reduction (cached wiki-frontier statements) does exactly this with block certificates; it is far beyond a bounded independent program. Hence 'a(1322164) = m' itself is NOT independently confirmed; only 'a(1322164) <= m'."
+}

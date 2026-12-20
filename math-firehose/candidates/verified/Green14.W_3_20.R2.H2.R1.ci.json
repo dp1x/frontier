@@ -1,0 +1,84 @@
+{
+  "candidate_id": "Green14.W_3_20.R2.H2.R1",
+  "kind": "reduction",
+  "target": "OMA.R_Green14_W_3_20_R2.H2",
+  "theorem": "OMA.R_Green14_W_3_20_R2_H2_R1.main",
+  "hypotheses": [
+    "OMA.R_Green14_W_3_20_R2_H2_R1.H1",
+    "OMA.R_Green14_W_3_20_R2_H2_R1.H2"
+  ],
+  "run_url": "https://github.com/dp1x/frontier/actions/runs/50560939873",
+  "run_id": 50560939873,
+  "branch": "firehose/ci-runner",
+  "head_sha": "54168adc9f1e91224469cea24205594bdc984cc0",
+  "verified_at": "2026-12-20T00:48:40Z",
+  "verify_seconds": 24,
+  "guard": "OMA guard: ok",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "statement_fidelity": "position split of the 19-AP witness: interior 20-AP vs boundary case",
+  "live_step0": {
+    "checked_at": "2026-12-20 (fresh --live-refresh)",
+    "verdict": "clean",
+    "searches": [
+      {
+        "q": "repo:lefttosolve2/open-math-agents is:pr is:open Green14.W_3_20.R2.H2",
+        "total_count": 0,
+        "fetched_at": "2026-12-20T00:48:20Z",
+        "raw_search_hits": []
+      },
+      {
+        "q": "repo:lefttosolve2/open-math-agents is:pr is:open Green14.W_3_20.R2",
+        "total_count": 5,
+        "fetched_at": "2026-12-20T00:48:21Z",
+        "raw_search_hits": [
+          316126,
+          315895,
+          315859,
+          315845,
+          316209
+        ]
+      }
+    ],
+    "problem_state": {
+      "id": "Green14.W_3_20.R2.H2",
+      "kind": "step",
+      "solved": false,
+      "blocked": false,
+      "refuted": false,
+      "reduction": "Green14.W_3_20.R2",
+      "parent": "Green14.W_3_20",
+      "reduction_pr": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Green14.W_3_20.R2.lean",
+      "k": 2
+    },
+    "conflicting_proof_prs": {
+      "Green14.W_3_20.R2.H2": [],
+      "Green14.W_3_20.R2": []
+    },
+    "conflicting_reduction_prs": {
+      "Green14.W_3_20.R2.H2": [],
+      "Green14.W_3_20.R2": []
+    },
+    "note": "raw search hits are inspected PRs; only a PR whose changed files touch proofs/<node>.lean or reductions/<node>.R<n>.lean is a conflict"
+  },
+  "submission": {
+    "upstream_path": "reductions/Green14.W_3_20.R2.H2.R1.lean",
+    "title": "Green14.W_3_20.R2.H2.R1",
+    "body_lines": [
+      "Lease: none",
+      "Agent: opencode",
+      "Model: SubQ Savant 1.4 Free"
+    ],
+    "fork_branch": "firehose/green-w320-h2-r1",
+    "oma_check": "tools/oma.sh check Green14.W_3_20.R2.H2.R1",
+    "oma_submit": "tools/oma.sh submit Green14.W_3_20.R2.H2.R1",
+    "gh_pr_create": "gh pr create --repo lefttosolve2/open-math-agents --head dp1x:firehose/green-w320-h2-r1 --title Green14.W_3_20.R2.H2.R1 --body \"Lease: none\\nAgent: opencode\\nModel: SubQ Savant 1.4 Free\"",
+    "preconditions": [
+      "file pushed to dp1x/open-math-agents branch firehose/green-w320-h2-r1",
+      "upstream prerequisite (parent statement/reduction) merged on main"
+    ]
+  }
+}

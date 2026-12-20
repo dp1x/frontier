@@ -1,0 +1,323 @@
+{
+ "pool": "steps-phase11.json",
+ "checked": 40,
+ "counts": {
+  "contested": 10,
+  "premature": 11,
+  "clean": 19
+ },
+ "results": [
+  {
+   "node": "mse-4781908",
+   "verdict": "contested",
+   "reasons": [
+    "open_proof_pr:mse-4781908#285762",
+    "open_proof_pr:mse-4781908#242556",
+    "open_proof_pr:mse-4781908#213782",
+    "open_proof_pr:mse-4781908#212052",
+    "open_proof_pr:mse-4781908#127179",
+    "open_proof_pr:mse-4781908#154889",
+    "open_proof_pr:mse-4781908#85490",
+    "open_proof_pr:mse-4781908#108895",
+    "open_proof_pr:mse-4781908#111802",
+    "open_proof_pr:mse-4781908#108835",
+    "open_proof_pr:mse-4781908#280759"
+   ],
+   "parent": null
+  },
+  {
+   "node": "opg-what-is-the-largest-graph-of-positive-curvature.R1.H2",
+   "verdict": "contested",
+   "reasons": [
+    "open_proof_pr:opg-what-is-the-largest-graph-of-positive-curvature.R1.H2#294193",
+    "open_reduction_pr:opg-what-is-the-largest-graph-of-positive-curvature.R1.H2#288791"
+   ],
+   "parent": "opg-what-is-the-largest-graph-of-positive-curvature"
+  },
+  {
+   "node": "RamseyNumbers.ramsey_number_three_eight.R2.H3",
+   "verdict": "contested",
+   "reasons": [
+    "open_proof_pr:RamseyNumbers.ramsey_number_three_eight.R2.H3#314437"
+   ],
+   "parent": "RamseyNumbers.ramsey_number_three_eight"
+  },
+  {
+   "node": "RamseyNumbers.ramsey_number_three_eight.R2.H1",
+   "verdict": "contested",
+   "reasons": [
+    "open_proof_pr:RamseyNumbers.ramsey_number_three_eight.R2.H1#325102",
+    "open_proof_pr:RamseyNumbers.ramsey_number_three_eight.R2.H1#314372",
+    "open_proof_pr:RamseyNumbers.ramsey_number_three_eight.R2.H1#314740"
+   ],
+   "parent": "RamseyNumbers.ramsey_number_three_eight"
+  },
+  {
+   "node": "SkewesNumber.skewes_crossover_known_bounds.R1.H1",
+   "verdict": "premature",
+   "reasons": [
+    "open_reduction_pr:SkewesNumber.skewes_crossover_known_bounds.R1.H1#245550",
+    "open_reduction_pr:SkewesNumber.skewes_crossover_known_bounds.R1.H1#257482"
+   ],
+   "parent": "SkewesNumber.skewes_crossover_known_bounds"
+  },
+  {
+   "node": "RamseyNumbers.ramsey_number_three_eight.R2.H2",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "RamseyNumbers.ramsey_number_three_eight"
+  },
+  {
+   "node": "RamseyNumbers.ramsey_number_six_six_upper_bound.R2.H1",
+   "verdict": "contested",
+   "reasons": [
+    "open_proof_pr:RamseyNumbers.ramsey_number_six_six_upper_bound.R2.H1#315841",
+    "open_proof_pr:RamseyNumbers.ramsey_number_six_six_upper_bound.R2.H1#315770",
+    "open_proof_pr:RamseyNumbers.ramsey_number_six_six_upper_bound.R2.H1#315873"
+   ],
+   "parent": "RamseyNumbers.ramsey_number_six_six_upper_bound"
+  },
+  {
+   "node": "RamseyNumbers.ramsey_number_five_five_upper_bound.R2.H1",
+   "verdict": "contested",
+   "reasons": [
+    "open_proof_pr:RamseyNumbers.ramsey_number_five_five_upper_bound.R2.H1#325073",
+    "open_proof_pr:RamseyNumbers.ramsey_number_five_five_upper_bound.R2.H1#314383",
+    "open_proof_pr:RamseyNumbers.ramsey_number_five_five_upper_bound.R2.H1#314735"
+   ],
+   "parent": "RamseyNumbers.ramsey_number_five_five_upper_bound"
+  },
+  {
+   "node": "RamseyNumbers.ramsey_number_six_six_upper_bound.R2.H2",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "RamseyNumbers.ramsey_number_six_six_upper_bound"
+  },
+  {
+   "node": "RamseyNumbers.ramsey_number_five_five_upper_bound.R2.H2",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "RamseyNumbers.ramsey_number_five_five_upper_bound"
+  },
+  {
+   "node": "SkewesNumber.skewes_crossover_known_bounds.R1.H2",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "SkewesNumber.skewes_crossover_known_bounds"
+  },
+  {
+   "node": "Erdos1162.erdos_1162.variants.roney_dougal_tracey_bounds.R1.H2.R1.H1",
+   "verdict": "contested",
+   "reasons": [
+    "open_proof_pr:Erdos1162.erdos_1162.variants.roney_dougal_tracey_bounds.R1.H2.R1.H1#296661",
+    "open_reduction_pr:Erdos1162.erdos_1162.variants.roney_dougal_tracey_bounds.R1.H2#277112"
+   ],
+   "parent": "Erdos1162.erdos_1162.variants.roney_dougal_tracey_bounds.R1.H2"
+  },
+  {
+   "node": "Erdos23.erdos_23.variants.n5.R3.H2.R1.H2.R1.H1.R1.H2",
+   "verdict": "premature",
+   "reasons": [
+    "open_reduction_pr:Erdos23.erdos_23.variants.n5.R3.H2.R1.H2.R1.H1.R1.H2#312625",
+    "open_reduction_pr:Erdos23.erdos_23.variants.n5.R3.H2.R1.H2.R1.H1#324420",
+    "uninspected_prs:Erdos23.erdos_23.variants.n5.R3.H2.R1.H2.R1.H1.R1.H2:9",
+    "uninspected_prs:Erdos23.erdos_23.variants.n5.R3.H2.R1.H2.R1.H1.R1:9",
+    "uninspected_prs:Erdos23.erdos_23.variants.n5.R3.H2.R1.H2.R1.H1:9",
+    "uninspected_prs:Erdos23.erdos_23.variants.n5.R3.H2.R1.H2.R1:13",
+    "uninspected_prs:Erdos23.erdos_23.variants.n5.R3.H2.R1.H2:13",
+    "uninspected_prs:Erdos23.erdos_23.variants.n5.R3.H2.R1:13",
+    "uninspected_prs:Erdos23.erdos_23.variants.n5.R3.H2:19",
+    "uninspected_prs:Erdos23.erdos_23.variants.n5.R3:24"
+   ],
+   "parent": "Erdos23.erdos_23.variants.n5.R3.H2.R1.H2.R1.H1"
+  },
+  {
+   "node": "TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed.R1.H1.R1.H2",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "TotalColoringConjecture.total_coloring_conjecture.variants.molloy_reed.R1.H1"
+  },
+  {
+   "node": "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2"
+  },
+  {
+   "node": "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2"
+  },
+  {
+   "node": "Erdos743.erdos_743.variants.bounded_degree.R3.H1.R2.H1",
+   "verdict": "premature",
+   "reasons": [
+    "open_reduction_pr:Erdos743.erdos_743.variants.bounded_degree.R3.H1#282386"
+   ],
+   "parent": "Erdos743.erdos_743.variants.bounded_degree.R3.H1"
+  },
+  {
+   "node": "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H3",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "wpc-vp-vs-vnp.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2"
+  },
+  {
+   "node": "Green14.W_3_18.R2.H1",
+   "verdict": "contested",
+   "reasons": [
+    "open_proof_pr:Green14.W_3_18.R2.H1#308393",
+    "open_proof_pr:Green14.W_3_18.R2.H1#110632"
+   ],
+   "parent": "Green14.W_3_18"
+  },
+  {
+   "node": "Green14.W_3_19.R3.H1",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "Green14.W_3_19"
+  },
+  {
+   "node": "BollobasEldridgeCatlinConjecture.bollobas_eldridge_catlin_conjecture.variants.maxDegree_three_large_n.R1.H2",
+   "verdict": "premature",
+   "reasons": [
+    "open_reduction_pr:BollobasEldridgeCatlinConjecture.bollobas_eldridge_catlin_conjecture.variants.maxDegree_three_large_n.R1.H2#219909"
+   ],
+   "parent": "BollobasEldridgeCatlinConjecture.bollobas_eldridge_catlin_conjecture.variants.maxDegree_three_large_n"
+  },
+  {
+   "node": "wp-ryser-s-conjecture.R2.H2.R1.H2",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "wp-ryser-s-conjecture.R2.H2"
+  },
+  {
+   "node": "Erdos19.erdos_19.variants.large_n.R2.H1",
+   "verdict": "premature",
+   "reasons": [
+    "open_reduction_pr:Erdos19.erdos_19.variants.large_n.R2.H1#323122"
+   ],
+   "parent": "Erdos19.erdos_19.variants.large_n"
+  },
+  {
+   "node": "SumnerUniversalTournamentConjecture.sumner_conjecture.variants.large_n.R1.H2.R1.H1",
+   "verdict": "contested",
+   "reasons": [
+    "open_proof_pr:SumnerUniversalTournamentConjecture.sumner_conjecture.variants.large_n.R1.H2#309475"
+   ],
+   "parent": "SumnerUniversalTournamentConjecture.sumner_conjecture.variants.large_n.R1.H2"
+  },
+  {
+   "node": "opg-d-urers-conjecture.R1.H2.R1.H2",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "opg-d-urers-conjecture.R1.H2"
+  },
+  {
+   "node": "Erdos210.erdos_210.variants.green_tao.R1.H1",
+   "verdict": "premature",
+   "reasons": [
+    "open_reduction_pr:Erdos210.erdos_210.variants.green_tao.R1.H1#277120"
+   ],
+   "parent": "Erdos210.erdos_210.variants.green_tao"
+  },
+  {
+   "node": "FermatCatalanConjecture.fermat_catalan.variants.darmon_granville.R1.H1",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "FermatCatalanConjecture.fermat_catalan.variants.darmon_granville"
+  },
+  {
+   "node": "wp-mckay-conjecture.R1.H2.R1.H1",
+   "verdict": "premature",
+   "reasons": [
+    "open_reduction_pr:wp-mckay-conjecture.R1.H2#289654"
+   ],
+   "parent": "wp-mckay-conjecture.R1.H2"
+  },
+  {
+   "node": "LovaszConjecture.lovasz_conjecture.variants.dense.R1.H1",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "LovaszConjecture.lovasz_conjecture.variants.dense"
+  },
+  {
+   "node": "wp-mckay-conjecture.R1.H2.R1.H2",
+   "verdict": "premature",
+   "reasons": [
+    "open_reduction_pr:wp-mckay-conjecture.R1.H2#289654"
+   ],
+   "parent": "wp-mckay-conjecture.R1.H2"
+  },
+  {
+   "node": "Green14.W_3_19.R3.H2",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "Green14.W_3_19"
+  },
+  {
+   "node": "PartitionParity.ahlgren.odd.R1.H1.R1.H3",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "PartitionParity.ahlgren.odd.R1.H1"
+  },
+  {
+   "node": "PartitionParity.ahlgren.odd.R1.H2.R1.H2",
+   "verdict": "premature",
+   "reasons": [
+    "open_reduction_pr:PartitionParity.ahlgren.odd.R1.H2.R1.H2#300343"
+   ],
+   "parent": "PartitionParity.ahlgren.odd.R1.H2"
+  },
+  {
+   "node": "Erdos138.erdos_138.variants.upper.R1.H2.R2.H3.R2.H1",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "Erdos138.erdos_138.variants.upper.R1.H2.R2.H3"
+  },
+  {
+   "node": "opg-goldbergs-conjecture.R2.H1",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "opg-goldbergs-conjecture"
+  },
+  {
+   "node": "opg-seymours-r-graph-conjecture.R2.H1",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "opg-seymours-r-graph-conjecture"
+  },
+  {
+   "node": "wp-goldberg-seymour-conjecture.R2.H1",
+   "verdict": "clean",
+   "reasons": [],
+   "parent": "wp-goldberg-seymour-conjecture"
+  },
+  {
+   "node": "oeis-a245595",
+   "verdict": "contested",
+   "reasons": [
+    "open_proof_pr:oeis-a245595#110464"
+   ],
+   "parent": null
+  },
+  {
+   "node": "Erdos5.erdos_5.variants.merikoski_measure.R1.H1.R1.H1",
+   "verdict": "premature",
+   "reasons": [
+    "open_reduction_pr:Erdos5.erdos_5.variants.merikoski_measure.R1.H1.R1.H1#285793",
+    "open_reduction_pr:Erdos5.erdos_5.variants.merikoski_measure.R1.H1#285190"
+   ],
+   "parent": "Erdos5.erdos_5.variants.merikoski_measure.R1.H1"
+  },
+  {
+   "node": "TernaryGoldbachConjecture.ternaryGoldbach.R1.H2",
+   "verdict": "premature",
+   "reasons": [
+    "open_reduction_pr:TernaryGoldbachConjecture.ternaryGoldbach.R1.H2#211361"
+   ],
+   "parent": "TernaryGoldbachConjecture.ternaryGoldbach"
+  }
+ ]
+}

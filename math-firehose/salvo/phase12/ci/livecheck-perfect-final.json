@@ -1,0 +1,73 @@
+{
+  "checked": 1,
+  "clean": 1,
+  "results": [
+    {
+      "id": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2",
+      "checked_at": "2026-12-20T00:52:38Z",
+      "verdict": "clean",
+      "clean": true,
+      "reasons": [],
+      "parent": "PerfectNumbers.odd_perfect_number.lower_bound",
+      "open_prs": {
+        "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2": [],
+        "PerfectNumbers.odd_perfect_number.lower_bound.R2": [
+          {
+            "number": 314120,
+            "title": "[PerfectNumbers.odd_perfect_number.lower_bound.R2.H1]",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/314120",
+            "headRefName": ""
+          },
+          {
+            "number": 314733,
+            "title": "Proof: PerfectNumbers.odd_perfect_number.lower_bound.R2.H1",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/314733",
+            "headRefName": ""
+          },
+          {
+            "number": 324365,
+            "title": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H1",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/324365",
+            "headRefName": ""
+          },
+          {
+            "number": 314064,
+            "title": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H1",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/314064",
+            "headRefName": ""
+          },
+          {
+            "number": 314077,
+            "title": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H1",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/314077",
+            "headRefName": ""
+          }
+        ]
+      },
+      "proof_prs": {
+        "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2": [],
+        "PerfectNumbers.odd_perfect_number.lower_bound.R2": []
+      },
+      "reduction_prs": {
+        "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2": [],
+        "PerfectNumbers.odd_perfect_number.lower_bound.R2": []
+      },
+      "uninspected_prs": {},
+      "problem": {
+        "id": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2",
+        "kind": "step",
+        "solved": false,
+        "blocked": false,
+        "refuted": false,
+        "reduction": "PerfectNumbers.odd_perfect_number.lower_bound.R2",
+        "parent": "PerfectNumbers.odd_perfect_number.lower_bound",
+        "k": 2,
+        "reduction_pr": "https://github.com/lefttosolve2/open-math-agents/pull/301906",
+        "points": 15,
+        "has_solution": false
+      },
+      "reduction_pr_open": false,
+      "existing_reductions": null
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "target": "oeis-a245595",
+  "value_index": 20239789,
+  "value": 378309887,
+  "expected_property": "prime(20239789) divides the large Schroeder number: A006318(20239789) mod 378309887 = 0. Convention: prime(n) is 1-indexed (prime(1)=2); S(k) = A006318(k) with offset 0. This is the refuted part (i) of Sun's conjecture recorded in OEIS A245595.",
+  "verified_by": "Rust program a245595.rs: odd-only bitset sieve to 4.2e8 (self-check pi(1e8)=5761455), extracted the 20239789-th prime p=378309887, primality of p confirmed by trial division to sqrt(p) against the sieve, pi(p)=20239789 by construction. Computed S(k) mod p with the division-free recurrence W(k)=(k+1)!*S(k), W(k)=(6k-3)W(k-1)-k(k-2)W(k-2), S(k)=W(k)*inv((k+1)!) mod p. Cross-checks: S(0..10) equals A006318 and matches the direct division recurrence; S(10000) mod p = 298797709 matches an exact big-integer Python computation (a245595_exact_check.py). Over k in [20239786, 20239792] the unique zero is k=20239789.",
+  "program": "a245595.rs",
+  "extra_programs": ["a245595_exact_check.py"],
+  "not_verified": "The word 'first': that no n < 20239789 fails. Checking all n < N costs O(N^2) modular steps (~2e14 for N=2e7), infeasible here."
+}

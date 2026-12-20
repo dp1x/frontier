@@ -1,0 +1,10 @@
+{
+  "target": "oeis-a401365",
+  "value_index": null,
+  "value": null,
+  "expected_property": "Sun's conjecture: S_{-4}(n) < 0 for all n >= 1, where S(n) = sum_{k=1..n} (-1)^(k - Omega(k)) * chi_{-4}(k), chi_{-4}(k) = k%4==1 ? 1 : k%4==3 ? -1 : 0.",
+  "verified_by": "NEGATIVE RESULT (no witness found). Segmented factorization sieve in Rust (a401365_search.rs to 4e9; a401365_extend.rs, u64 variant, to 7,096,762,368 under a 240 s cap), cross-checked against an independent Python SPF-sieve implementation (a401365_brute.py). Direct summation finds S(n) < 0 for every n <= 7096762368; max S = -1 (visited only 3 times, last at n=17), min S = -90079, S(7.1e9) = -21182. No n with S(n) >= 0 exists in the searched range, so the claimed Gallego 2026 counterexample lies beyond it.",
+  "program": "a401365_search.rs",
+  "extra_programs": ["a401365_brute.py", "a401365_extend.rs"],
+  "note": "The statement is expected to be false (Gallego 2026, Corollary 4 per the OMA docstring), but the explicit counterexample index is not available locally and no web search was permitted, so it could not be verified."
+}

@@ -60,6 +60,18 @@ class CheckTranscriptTests(unittest.TestCase):
     def test_named_theorem_present_once_passes(self):
         self.assertEqual([], self.problems(GOOD, ["OMA.solution"]))
 
+    def test_wrapped_axiom_list_is_one_report(self):
+        # Lean wraps long reports across lines (long reduction namespaces).
+        text = ("'OMA.R_Some_Very_Long_Namespace_R1_H1_R1.main' depends on axioms: "
+                "[propext,\n Classical.choice,\n Quot.sound]\n")
+        theorem = "OMA.R_Some_Very_Long_Namespace_R1_H1_R1.main"
+        self.assertEqual([], self.problems(text, [theorem]))
+
+    def test_wrapped_axiom_list_still_rejects_sorry(self):
+        text = ("'OMA.R_Long_R1_H1_R1.main' depends on axioms: [propext,\n"
+                " sorryAx,\n Quot.sound]\n")
+        self.assertProblem(self.problems(text), "sorryAx")
+
     # -- forbidden axioms ---------------------------------------------------
     def test_sorry_ax_rejected(self):
         problems = self.problems("'OMA.solution' depends on axioms: [sorryAx]\n")

@@ -1,0 +1,1011 @@
+{
+  "checked": 3,
+  "clean": 0,
+  "results": [
+    {
+      "id": "oeis-a389614",
+      "checked_at": "2026-12-19T23:55:22Z",
+      "verdict": "contested",
+      "clean": false,
+      "reasons": [
+        "open_proof_pr:oeis-a389614#312163",
+        "open_proof_pr:oeis-a389614#285818",
+        "open_proof_pr:oeis-a389614#232418",
+        "open_proof_pr:oeis-a389614#221137",
+        "open_proof_pr:oeis-a389614#211794",
+        "open_proof_pr:oeis-a389614#160026",
+        "open_proof_pr:oeis-a389614#85549",
+        "open_proof_pr:oeis-a389614#125783",
+        "open_proof_pr:oeis-a389614#278659",
+        "open_proof_pr:oeis-a389614#246698",
+        "open_proof_pr:oeis-a389614#244172"
+      ],
+      "parent": null,
+      "open_prs": {
+        "oeis-a389614": [
+          {
+            "number": 312163,
+            "title": "oeis-a389614",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/312163",
+            "headRefName": ""
+          },
+          {
+            "number": 285818,
+            "title": "oeis-a389614",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/285818",
+            "headRefName": ""
+          },
+          {
+            "number": 232418,
+            "title": "oeis-a389614",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/232418",
+            "headRefName": ""
+          },
+          {
+            "number": 221137,
+            "title": "oeis-a389614",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/221137",
+            "headRefName": ""
+          },
+          {
+            "number": 211794,
+            "title": "oeis-a389614",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/211794",
+            "headRefName": ""
+          },
+          {
+            "number": 160026,
+            "title": "oeis-a389614",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/160026",
+            "headRefName": ""
+          },
+          {
+            "number": 85549,
+            "title": "oeis-a389614",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/85549",
+            "headRefName": ""
+          },
+          {
+            "number": 125783,
+            "title": "oeis-a389614",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/125783",
+            "headRefName": ""
+          },
+          {
+            "number": 126005,
+            "title": "oeis-a389614: statement fix (merged statement is vacuous)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/126005",
+            "headRefName": ""
+          },
+          {
+            "number": 278659,
+            "title": "[batch] 2 verified step proofs (reduction tree closures)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/278659",
+            "headRefName": ""
+          },
+          {
+            "number": 126001,
+            "title": "oeis-a396354: statement fix (merged statement is vacuous)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/126001",
+            "headRefName": ""
+          },
+          {
+            "number": 246698,
+            "title": "[batch] 20 reuse leaf proofs (deepseek 2)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/246698",
+            "headRefName": ""
+          },
+          {
+            "number": 126016,
+            "title": "oeis-a327035: statement fix (merged statement is vacuous)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/126016",
+            "headRefName": ""
+          },
+          {
+            "number": 126013,
+            "title": "oeis-a193138: statement fix (merged statement is vacuous)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/126013",
+            "headRefName": ""
+          },
+          {
+            "number": 126007,
+            "title": "oeis-a006468: statement fix (merged statement is vacuous)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/126007",
+            "headRefName": ""
+          },
+          {
+            "number": 164233,
+            "title": "check.sh: reject statements whose main holds by rfl alone",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/164233",
+            "headRefName": ""
+          },
+          {
+            "number": 244172,
+            "title": "[batch] 77 files: 14 full OEIS root proofs, 31 step proofs, and 32 structural reductions",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/244172",
+            "headRefName": ""
+          }
+        ]
+      },
+      "proof_prs": {
+        "oeis-a389614": [
+          {
+            "number": 312163,
+            "title": "oeis-a389614",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/312163",
+            "files": [
+              "proofs/oeis-a389614.lean"
+            ]
+          },
+          {
+            "number": 285818,
+            "title": "oeis-a389614",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/285818",
+            "files": [
+              "proofs/oeis-a389614.lean"
+            ]
+          },
+          {
+            "number": 232418,
+            "title": "oeis-a389614",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/232418",
+            "files": [
+              "proofs/oeis-a389614.lean"
+            ]
+          },
+          {
+            "number": 221137,
+            "title": "oeis-a389614",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/221137",
+            "files": [
+              "proofs/oeis-a389614.lean"
+            ]
+          },
+          {
+            "number": 211794,
+            "title": "oeis-a389614",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/211794",
+            "files": [
+              "proofs/oeis-a389614.lean"
+            ]
+          },
+          {
+            "number": 160026,
+            "title": "oeis-a389614",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/160026",
+            "files": [
+              "proofs/oeis-a389614.lean"
+            ]
+          },
+          {
+            "number": 85549,
+            "title": "oeis-a389614",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/85549",
+            "files": [
+              "proofs/oeis-a389614.lean"
+            ]
+          },
+          {
+            "number": 125783,
+            "title": "oeis-a389614",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/125783",
+            "files": [
+              "proofs/oeis-a389614.lean"
+            ]
+          },
+          {
+            "number": 278659,
+            "title": "[batch] 2 verified step proofs (reduction tree closures)",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/278659",
+            "files": [
+              "proofs/oeis-a389614.lean",
+              "proofs/oeis-a396354.lean"
+            ]
+          },
+          {
+            "number": 246698,
+            "title": "[batch] 20 reuse leaf proofs (deepseek 2)",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/246698",
+            "files": [
+              "proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean",
+              "proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.lean",
+              "proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.lean",
+              "proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean",
+              "proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean",
+              "proofs/Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R2.H1.R1.H1.R1.H2.lean",
+              "proofs/Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R2.H1.R1.H2.lean",
+              "proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R2.H1.R1.H2.R1.H2.R1.H2.R1.H3.lean",
+              "proofs/Erdos396.erdos_396.R3.H2.R2.H2.R3.H3.R1.H2.R2.H2.R3.H1.lean",
+              "proofs/oeis-a006415.lean",
+              "proofs/oeis-a007478.lean",
+              "proofs/oeis-a217494.R1.H1.lean",
+              "proofs/oeis-a254639.R1.H1.lean",
+              "proofs/oeis-a254677.R1.H1.lean",
+              "proofs/oeis-a256224.R1.H1.lean",
+              "proofs/oeis-a304721.R1.H1.lean",
+              "proofs/oeis-a330191.lean",
+              "proofs/oeis-a367742.R1.H1.lean",
+              "proofs/oeis-a389614.lean",
+              "proofs/oeis-a396354.lean"
+            ]
+          },
+          {
+            "number": 244172,
+            "title": "[batch] 77 files: 14 full OEIS root proofs, 31 step proofs, and 32 structural reductions",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/244172",
+            "files": [
+              "proofs/RiemannHypothesis.lagarias_criterion.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R1.H1.lean",
+              "proofs/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R2.H2.lean",
+              "proofs/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R2.H3.R1.H1.R1.H1.lean",
+              "proofs/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R2.H3.R1.H1.R1.H2.lean",
+              "proofs/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R2.H3.R1.H2.lean",
+              "proofs/mo-485166.R1.H1.lean",
+              "proofs/oeis-a007473.lean",
+              "proofs/oeis-a007478.lean",
+              "proofs/oeis-a143105.lean",
+              "proofs/oeis-a175425.lean",
+              "proofs/oeis-a194441.lean",
+              "proofs/oeis-a202055.lean",
+              "proofs/oeis-a211008.lean",
+              "proofs/oeis-a236508.R1.H1.lean",
+              "proofs/oeis-a271673.lean",
+              "proofs/oeis-a296343.lean",
+              "proofs/oeis-a327035.lean",
+              "proofs/oeis-a338422.lean",
+              "proofs/oeis-a350417.lean",
+              "proofs/oeis-a389614.lean",
+              "proofs/oeis-a396354.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.lean",
+              "reductions/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R1.lean",
+              "reductions/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R2.H3.R1.H1.R1.lean",
+              "reductions/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R2.H3.R1.lean",
+              "reductions/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R2.lean",
+              "reductions/mo-485166.R1.lean"
+            ]
+          }
+        ]
+      },
+      "reduction_prs": {
+        "oeis-a389614": []
+      },
+      "uninspected_prs": {},
+      "problem": {
+        "id": "oeis-a389614",
+        "kind": "known",
+        "solved": null,
+        "blocked": null,
+        "refuted": null,
+        "reduction": null,
+        "parent": null,
+        "k": null,
+        "reduction_pr": null,
+        "points": 16,
+        "has_solution": false
+      },
+      "reduction_pr_open": null,
+      "existing_reductions": null
+    },
+    {
+      "id": "oeis-a396354",
+      "checked_at": "2026-12-19T23:55:36Z",
+      "verdict": "contested",
+      "clean": false,
+      "reasons": [
+        "open_proof_pr:oeis-a396354#285824",
+        "open_proof_pr:oeis-a396354#233389",
+        "open_proof_pr:oeis-a396354#221090",
+        "open_proof_pr:oeis-a396354#212036",
+        "open_proof_pr:oeis-a396354#173847",
+        "open_proof_pr:oeis-a396354#83477",
+        "open_proof_pr:oeis-a396354#143248",
+        "open_proof_pr:oeis-a396354#111599",
+        "open_proof_pr:oeis-a396354#278659",
+        "open_proof_pr:oeis-a396354#246698",
+        "open_proof_pr:oeis-a396354#244172"
+      ],
+      "parent": null,
+      "open_prs": {
+        "oeis-a396354": [
+          {
+            "number": 285824,
+            "title": "oeis-a396354",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/285824",
+            "headRefName": ""
+          },
+          {
+            "number": 233389,
+            "title": "oeis-a396354",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/233389",
+            "headRefName": ""
+          },
+          {
+            "number": 221090,
+            "title": "oeis-a396354",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/221090",
+            "headRefName": ""
+          },
+          {
+            "number": 212036,
+            "title": "oeis-a396354",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/212036",
+            "headRefName": ""
+          },
+          {
+            "number": 173847,
+            "title": "oeis-a396354",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/173847",
+            "headRefName": ""
+          },
+          {
+            "number": 83477,
+            "title": "oeis-a396354",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/83477",
+            "headRefName": ""
+          },
+          {
+            "number": 143248,
+            "title": "oeis-a396354",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/143248",
+            "headRefName": ""
+          },
+          {
+            "number": 111599,
+            "title": "oeis-a396354",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/111599",
+            "headRefName": ""
+          },
+          {
+            "number": 124131,
+            "title": "oeis-a396354 (statement fix)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/124131",
+            "headRefName": ""
+          },
+          {
+            "number": 126001,
+            "title": "oeis-a396354: statement fix (merged statement is vacuous)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/126001",
+            "headRefName": ""
+          },
+          {
+            "number": 278659,
+            "title": "[batch] 2 verified step proofs (reduction tree closures)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/278659",
+            "headRefName": ""
+          },
+          {
+            "number": 193860,
+            "title": "[infra] Restate six OEIS statements that are true by construction",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/193860",
+            "headRefName": ""
+          },
+          {
+            "number": 246698,
+            "title": "[batch] 20 reuse leaf proofs (deepseek 2)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/246698",
+            "headRefName": ""
+          },
+          {
+            "number": 126016,
+            "title": "oeis-a327035: statement fix (merged statement is vacuous)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/126016",
+            "headRefName": ""
+          },
+          {
+            "number": 126013,
+            "title": "oeis-a193138: statement fix (merged statement is vacuous)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/126013",
+            "headRefName": ""
+          },
+          {
+            "number": 126005,
+            "title": "oeis-a389614: statement fix (merged statement is vacuous)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/126005",
+            "headRefName": ""
+          },
+          {
+            "number": 126007,
+            "title": "oeis-a006468: statement fix (merged statement is vacuous)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/126007",
+            "headRefName": ""
+          },
+          {
+            "number": 164233,
+            "title": "check.sh: reject statements whose main holds by rfl alone",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/164233",
+            "headRefName": ""
+          },
+          {
+            "number": 244172,
+            "title": "[batch] 77 files: 14 full OEIS root proofs, 31 step proofs, and 32 structural reductions",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/244172",
+            "headRefName": ""
+          },
+          {
+            "number": 118631,
+            "title": "lint: refuse statements whose main says nothing (tautology, copied OEIS terms, restated definition)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/118631",
+            "headRefName": ""
+          }
+        ]
+      },
+      "proof_prs": {
+        "oeis-a396354": [
+          {
+            "number": 285824,
+            "title": "oeis-a396354",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/285824",
+            "files": [
+              "proofs/oeis-a396354.lean"
+            ]
+          },
+          {
+            "number": 233389,
+            "title": "oeis-a396354",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/233389",
+            "files": [
+              "proofs/oeis-a396354.lean"
+            ]
+          },
+          {
+            "number": 221090,
+            "title": "oeis-a396354",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/221090",
+            "files": [
+              "proofs/oeis-a396354.lean"
+            ]
+          },
+          {
+            "number": 212036,
+            "title": "oeis-a396354",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/212036",
+            "files": [
+              "proofs/oeis-a396354.lean"
+            ]
+          },
+          {
+            "number": 173847,
+            "title": "oeis-a396354",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/173847",
+            "files": [
+              "proofs/oeis-a396354.lean"
+            ]
+          },
+          {
+            "number": 83477,
+            "title": "oeis-a396354",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/83477",
+            "files": [
+              "proofs/oeis-a396354.lean"
+            ]
+          },
+          {
+            "number": 143248,
+            "title": "oeis-a396354",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/143248",
+            "files": [
+              "proofs/oeis-a396354.lean"
+            ]
+          },
+          {
+            "number": 111599,
+            "title": "oeis-a396354",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/111599",
+            "files": [
+              "proofs/oeis-a396354.lean"
+            ]
+          },
+          {
+            "number": 278659,
+            "title": "[batch] 2 verified step proofs (reduction tree closures)",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/278659",
+            "files": [
+              "proofs/oeis-a389614.lean",
+              "proofs/oeis-a396354.lean"
+            ]
+          },
+          {
+            "number": 246698,
+            "title": "[batch] 20 reuse leaf proofs (deepseek 2)",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/246698",
+            "files": [
+              "proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean",
+              "proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.lean",
+              "proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.lean",
+              "proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean",
+              "proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean",
+              "proofs/Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R2.H1.R1.H1.R1.H2.lean",
+              "proofs/Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R2.H1.R1.H2.lean",
+              "proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R2.H1.R1.H2.R1.H2.R1.H2.R1.H3.lean",
+              "proofs/Erdos396.erdos_396.R3.H2.R2.H2.R3.H3.R1.H2.R2.H2.R3.H1.lean",
+              "proofs/oeis-a006415.lean",
+              "proofs/oeis-a007478.lean",
+              "proofs/oeis-a217494.R1.H1.lean",
+              "proofs/oeis-a254639.R1.H1.lean",
+              "proofs/oeis-a254677.R1.H1.lean",
+              "proofs/oeis-a256224.R1.H1.lean",
+              "proofs/oeis-a304721.R1.H1.lean",
+              "proofs/oeis-a330191.lean",
+              "proofs/oeis-a367742.R1.H1.lean",
+              "proofs/oeis-a389614.lean",
+              "proofs/oeis-a396354.lean"
+            ]
+          },
+          {
+            "number": 244172,
+            "title": "[batch] 77 files: 14 full OEIS root proofs, 31 step proofs, and 32 structural reductions",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/244172",
+            "files": [
+              "proofs/RiemannHypothesis.lagarias_criterion.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+              "proofs/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R1.H1.lean",
+              "proofs/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R2.H2.lean",
+              "proofs/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R2.H3.R1.H1.R1.H1.lean",
+              "proofs/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R2.H3.R1.H1.R1.H2.lean",
+              "proofs/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R2.H3.R1.H2.lean",
+              "proofs/mo-485166.R1.H1.lean",
+              "proofs/oeis-a007473.lean",
+              "proofs/oeis-a007478.lean",
+              "proofs/oeis-a143105.lean",
+              "proofs/oeis-a175425.lean",
+              "proofs/oeis-a194441.lean",
+              "proofs/oeis-a202055.lean",
+              "proofs/oeis-a211008.lean",
+              "proofs/oeis-a236508.R1.H1.lean",
+              "proofs/oeis-a271673.lean",
+              "proofs/oeis-a296343.lean",
+              "proofs/oeis-a327035.lean",
+              "proofs/oeis-a338422.lean",
+              "proofs/oeis-a350417.lean",
+              "proofs/oeis-a389614.lean",
+              "proofs/oeis-a396354.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.lagarias_criterion_rhs.R1.H2.R1.H1.R1.lean",
+              "reductions/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R1.H2.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R1.H2.R1.lean",
+              "reductions/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R1.lean",
+              "reductions/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R2.H3.R1.H1.R1.lean",
+              "reductions/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R2.H3.R1.lean",
+              "reductions/RiemannHypothesis.robin_criterion.R1.H1.R1.H2.R1.H1.R2.lean",
+              "reductions/mo-485166.R1.lean"
+            ]
+          }
+        ]
+      },
+      "reduction_prs": {
+        "oeis-a396354": []
+      },
+      "uninspected_prs": {},
+      "problem": {
+        "id": "oeis-a396354",
+        "kind": "known",
+        "solved": null,
+        "blocked": null,
+        "refuted": null,
+        "reduction": null,
+        "parent": null,
+        "k": null,
+        "reduction_pr": null,
+        "points": 15,
+        "has_solution": false
+      },
+      "reduction_pr_open": null,
+      "existing_reductions": null
+    },
+    {
+      "id": "mse-4782732",
+      "checked_at": "2026-12-19T23:55:53Z",
+      "verdict": "contested",
+      "clean": false,
+      "reasons": [
+        "open_proof_pr:mse-4782732#312528",
+        "open_proof_pr:mse-4782732#285767",
+        "open_proof_pr:mse-4782732#246506",
+        "open_proof_pr:mse-4782732#236363",
+        "open_proof_pr:mse-4782732#229500",
+        "open_proof_pr:mse-4782732#213668",
+        "open_proof_pr:mse-4782732#202547",
+        "open_proof_pr:mse-4782732#85344",
+        "open_proof_pr:mse-4782732#155132",
+        "open_proof_pr:mse-4782732#173169",
+        "open_proof_pr:mse-4782732#171483",
+        "open_proof_pr:mse-4782732#164530",
+        "open_proof_pr:mse-4782732#233436",
+        "open_proof_pr:mse-4782732#280154"
+      ],
+      "parent": null,
+      "open_prs": {
+        "mse-4782732": [
+          {
+            "number": 312528,
+            "title": "mse-4782732",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/312528",
+            "headRefName": ""
+          },
+          {
+            "number": 285767,
+            "title": "mse-4782732",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/285767",
+            "headRefName": ""
+          },
+          {
+            "number": 246506,
+            "title": "mse-4782732",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/246506",
+            "headRefName": ""
+          },
+          {
+            "number": 236363,
+            "title": "mse-4782732",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/236363",
+            "headRefName": ""
+          },
+          {
+            "number": 229500,
+            "title": "mse-4782732",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/229500",
+            "headRefName": ""
+          },
+          {
+            "number": 213668,
+            "title": "mse-4782732",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/213668",
+            "headRefName": ""
+          },
+          {
+            "number": 202547,
+            "title": "mse-4782732",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/202547",
+            "headRefName": ""
+          },
+          {
+            "number": 85344,
+            "title": "mse-4782732",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/85344",
+            "headRefName": ""
+          },
+          {
+            "number": 155132,
+            "title": "mse-4782732",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/155132",
+            "headRefName": ""
+          },
+          {
+            "number": 173169,
+            "title": "mse-4782732",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/173169",
+            "headRefName": ""
+          },
+          {
+            "number": 171483,
+            "title": "mse-4782732",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/171483",
+            "headRefName": ""
+          },
+          {
+            "number": 164530,
+            "title": "mse-4782732",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/164530",
+            "headRefName": ""
+          },
+          {
+            "number": 233436,
+            "title": "[batch] 47 files: verified complete open roots part 2 (2064 pts)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/233436",
+            "headRefName": ""
+          },
+          {
+            "number": 280154,
+            "title": "[batch] 30 verified step proofs (reduction tree closures)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/280154",
+            "headRefName": ""
+          }
+        ]
+      },
+      "proof_prs": {
+        "mse-4782732": [
+          {
+            "number": 312528,
+            "title": "mse-4782732",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/312528",
+            "files": [
+              "proofs/mse-4782732.lean"
+            ]
+          },
+          {
+            "number": 285767,
+            "title": "mse-4782732",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/285767",
+            "files": [
+              "proofs/mse-4782732.lean"
+            ]
+          },
+          {
+            "number": 246506,
+            "title": "mse-4782732",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/246506",
+            "files": [
+              "proofs/mse-4782732.lean"
+            ]
+          },
+          {
+            "number": 236363,
+            "title": "mse-4782732",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/236363",
+            "files": [
+              "proofs/mse-4782732.lean"
+            ]
+          },
+          {
+            "number": 229500,
+            "title": "mse-4782732",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/229500",
+            "files": [
+              "proofs/mse-4782732.lean"
+            ]
+          },
+          {
+            "number": 213668,
+            "title": "mse-4782732",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/213668",
+            "files": [
+              "proofs/mse-4782732.lean"
+            ]
+          },
+          {
+            "number": 202547,
+            "title": "mse-4782732",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/202547",
+            "files": [
+              "proofs/mse-4782732.lean"
+            ]
+          },
+          {
+            "number": 85344,
+            "title": "mse-4782732",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/85344",
+            "files": [
+              "proofs/mse-4782732.lean"
+            ]
+          },
+          {
+            "number": 155132,
+            "title": "mse-4782732",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/155132",
+            "files": [
+              "proofs/mse-4782732.lean"
+            ]
+          },
+          {
+            "number": 173169,
+            "title": "mse-4782732",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/173169",
+            "files": [
+              "proofs/mse-4782732.lean"
+            ]
+          },
+          {
+            "number": 171483,
+            "title": "mse-4782732",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/171483",
+            "files": [
+              "proofs/mse-4782732.lean"
+            ]
+          },
+          {
+            "number": 164530,
+            "title": "mse-4782732",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/164530",
+            "files": [
+              "proofs/mse-4782732.lean"
+            ]
+          },
+          {
+            "number": 233436,
+            "title": "[batch] 47 files: verified complete open roots part 2 (2064 pts)",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/233436",
+            "files": [
+              "proofs/mo-139793.lean",
+              "proofs/mo-158836.lean",
+              "proofs/mo-172405.lean",
+              "proofs/mo-187699.lean",
+              "proofs/mo-193485.lean",
+              "proofs/mo-194961.lean",
+              "proofs/mo-210278.lean",
+              "proofs/mo-214871.lean",
+              "proofs/mo-220040.lean",
+              "proofs/mo-230490.lean",
+              "proofs/mo-238012.lean",
+              "proofs/mo-250339.lean",
+              "proofs/mo-250671.lean",
+              "proofs/mo-253990.lean",
+              "proofs/mo-262054.lean",
+              "proofs/mo-263535.lean",
+              "proofs/mo-266008.lean",
+              "proofs/mo-275343.lean",
+              "proofs/mo-315215.lean",
+              "proofs/mo-320639.lean",
+              "proofs/mo-321862.lean",
+              "proofs/mo-330509.lean",
+              "proofs/mo-331213.lean",
+              "proofs/mo-333515.lean",
+              "proofs/mo-336955.lean",
+              "proofs/mo-344015.lean",
+              "proofs/mo-345785.lean",
+              "proofs/mo-346962.lean",
+              "proofs/mo-356257.lean",
+              "proofs/mo-364769.lean",
+              "proofs/mo-372469.lean",
+              "proofs/mo-376076.lean",
+              "proofs/mo-380192.lean",
+              "proofs/mo-381308.lean",
+              "proofs/mo-381382.lean",
+              "proofs/mo-417212.lean",
+              "proofs/mo-466405.lean",
+              "proofs/mo-76941.lean",
+              "proofs/mse-1542692.lean",
+              "proofs/mse-1726236.lean",
+              "proofs/mse-3385196.lean",
+              "proofs/mse-4157573.lean",
+              "proofs/mse-4263930.lean",
+              "proofs/mse-4265002.lean",
+              "proofs/mse-4499061.lean",
+              "proofs/mse-4782732.lean",
+              "proofs/mse-5011086.lean"
+            ]
+          },
+          {
+            "number": 280154,
+            "title": "[batch] 30 verified step proofs (reduction tree closures)",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/280154",
+            "files": [
+              "proofs/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.H3.R1.H3.R1.H3.lean",
+              "proofs/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.H4.R1.H4.lean",
+              "proofs/Erdos101.erdos_101.R13.H2.R1.H3.R1.H2.R1.H1.lean",
+              "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R4.H1.R2.H1.lean",
+              "proofs/Erdos263.erdos_263.parts.i.R4.H2.lean",
+              "proofs/Green46.green_46.variants.lower.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.lean",
+              "proofs/mo-131787.lean",
+              "proofs/mo-139793.lean",
+              "proofs/mo-164983.lean",
+              "proofs/mo-169218.lean",
+              "proofs/mo-172405.lean",
+              "proofs/mo-228220.lean",
+              "proofs/mo-314219.lean",
+              "proofs/mo-331279.lean",
+              "proofs/mo-391547.lean",
+              "proofs/mo-396107.lean",
+              "proofs/mo-412023.lean",
+              "proofs/mo-424040.lean",
+              "proofs/mo-43679.R1.H1.lean",
+              "proofs/mo-448180.lean",
+              "proofs/mse-4782732.lean",
+              "proofs/oeis-a088884.R1.H2.lean",
+              "proofs/oeis-a121255.R1.H1.lean",
+              "proofs/oeis-a121255.R1.H2.lean",
+              "proofs/oeis-a167440.R1.H2.lean",
+              "proofs/oeis-a205493.R1.H2.lean",
+              "proofs/oeis-a271673.lean",
+              "proofs/oeis-a290251.R1.H1.lean",
+              "proofs/oeis-a297997.R1.H1.lean",
+              "proofs/oeis-a297997.R1.H2.lean"
+            ]
+          }
+        ]
+      },
+      "reduction_prs": {
+        "mse-4782732": []
+      },
+      "uninspected_prs": {},
+      "problem": {
+        "id": "mse-4782732",
+        "kind": "known",
+        "solved": null,
+        "blocked": null,
+        "refuted": null,
+        "reduction": null,
+        "parent": null,
+        "k": null,
+        "reduction_pr": null,
+        "points": 27,
+        "has_solution": false
+      },
+      "reduction_pr_open": null,
+      "existing_reductions": null
+    }
+  ]
+}

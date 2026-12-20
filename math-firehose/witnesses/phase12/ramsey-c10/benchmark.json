@@ -1,0 +1,42 @@
+{
+  "purpose": "compiled cycle-scan helper for ramsey_c9.collect_cycles (Phase 11 bottleneck: Python cycle scan hit its budget at 235 s for K_20)",
+  "implementation": "Rust (no C++ toolchain on host), bitmask DFS, start=min vertex, undirected cycles = directed/2",
+  "counts_match_python": {
+    "n12_L6": {
+      "python": 331,
+      "rust": 331
+    },
+    "n14_L7": {
+      "python": 8370,
+      "rust": 8370
+    },
+    "n16_L8": {
+      "python": 99780,
+      "rust": 99780
+    }
+  },
+  "wall_seconds": {
+    "n14_L7": {
+      "python": 0.181,
+      "rust": 0.0056,
+      "speedup": 32
+    },
+    "n16_L8": {
+      "python": 3.027,
+      "rust": 0.0101,
+      "speedup": 300
+    },
+    "n20_L10": {
+      "python": "budget-exhausted in Phase 11 (235 s)",
+      "rust": 1.0,
+      "note": "two runs: 0.99 s and 2.03 s"
+    }
+  },
+  "node_throughput": {
+    "rust_nodes_per_s": "40M-82M",
+    "python_nodes_per_s_at_n16": 176000
+  },
+  "graph_model": "K_n thinned by deterministic LCG (seed 7, 50 percent); identical in both implementations",
+  "remaining_work": "return cycle edge tuples (not just counts) to plug into the CEGAR clause loop; SAT solving itself is unchanged",
+  "source_sha256": "39b5958d11b608156546eae1f814a6e77e9e4e549e3613374f2e1414cb6a5ca8"
+}

@@ -1,0 +1,10 @@
+{
+  "problem": "attempt",
+  "kind": "reduction",
+  "theorem": "OMA.R_CarmichaelTotient_carchimaelTotient_bound_R1_H1_R1.main",
+  "target": "OMA.R_CarmichaelTotient_carchimaelTotient_bound_R1.H1",
+  "hypotheses": [
+    "OMA.R_CarmichaelTotient_carchimaelTotient_bound_R1_H1_R1.H1",
+    "OMA.R_CarmichaelTotient_carchimaelTotient_bound_R1_H1_R1.H2"
+  ]
+}

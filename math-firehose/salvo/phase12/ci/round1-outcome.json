@@ -1,0 +1,40 @@
+{
+  "round": 1,
+  "branch": "firehose/ci-runner",
+  "head_sha": "8dccfb3c3f26ae875847129cae59630e221bc8f6",
+  "run_id": 50557439597,
+  "run_url": "https://github.com/dp1x/frontier/actions/runs/50557439597",
+  "conclusion": "failure",
+  "passed": [
+    "mse-4781908"
+  ],
+  "failed": [
+    "Green14.W_3_18.R2.H1.R1",
+    "mse-4781908-1"
+  ],
+  "shards": {
+    "Green14.W_3_18.R2.H1.R1": {
+      "result": {
+        "candidate_id": "Green14.W_3_18.R2.H1.R1",
+        "exit_code": 1,
+        "status": "fail",
+        "verify_outcome": "failure"
+      },
+      "diagnostics": [],
+      "log_tail": "summary: 0 violation(s) in 1 file(s) checked\nFAIL /home/runner/work/frontier/frontier/math-firehose/candidates/batch/Green14.W_3_18.R2.H1.R1.lean: no target: add a sidecar with 'target'\n1 candidate(s) failed\nstaged OMAStatements: S_mo_301039.lean, S_mse_4781908.lean, S_mse_4782732.lean, S_oeis_a245595.lean, S_oeis_a327035.lean, S_oeis_a389614.lean, S_oeis_a396354.lean, S_oeis_a401365.lean, S_wp_mckay_conjecture.lean, S_wp_ryser_s_conjecture.lean\nstaged OMAReductions: R_CarmichaelTotient_carchimaelTotient_bound_R1.lean, R_DiophantineTuple_noIntegralDiophantineFiveTuple_R1_H2_R1.lean, R_Erdos19_erdos_19_R1.lean, R_Erdos64_erdos_64_R1_H1_R1.lean, R_Erdos64_erdos_64_R1.lean, R_Green14_W_3_16_R3.lean, R_Green14_W_3_17_R2.lean, R_Green14_W_3_18_R1.lean, R_Green14_W_3_18_R2_H2_R1_H1_R1.lean, R_Green14_W_3_18_R2_H2_R1.lean, R_Green14_W_3_18_R2.lean, R_Green14_W_3_19_R3.lean, R_Green14_W_3_20_R2.lean, R_LovaszConjecture_lovasz_conjecture_variants_dense_R1.lean, R_PartitionParity_subbarao_odd_R2.lean, R_PerfectNumbers_odd_perfect_number_lower_bound_R2.lean, R_RamseyNumbers_ramsey_number_three_eight_R2.lean, R_SnakeInBox_snake_small_dimensions_R2.lean, R_mo_301039_R1.lean, R_opg_d_urers_conjecture_R1_H2_R1.lean, R_wp_journal_of_algebra_R1.lean, R_wp_mckay_conjecture_R1.lean, R_wp_ryser_s_conjecture_R2_H2_R1.lean, R_wp_ryser_s_conjecture_R2.lean\nverify_seconds=1\n"
+    },
+    "mse-4781908": {
+      "result": {
+        "candidate_id": "mse-4781908",
+        "exit_code": 0,
+        "status": "pass",
+        "verify_outcome": "success"
+      },
+      "diagnostics": [],
+      "log_tail": "summary: 0 violation(s) in 1 file(s) checked\nstaged OMAStatements: S_mo_301039.lean, S_mse_4781908.lean, S_mse_4782732.lean, S_oeis_a245595.lean, S_oeis_a327035.lean, S_oeis_a389614.lean, S_oeis_a396354.lean, S_oeis_a401365.lean, S_wp_mckay_conjecture.lean, S_wp_ryser_s_conjecture.lean\nstaged OMAReductions: R_CarmichaelTotient_carchimaelTotient_bound_R1.lean, R_DiophantineTuple_noIntegralDiophantineFiveTuple_R1_H2_R1.lean, R_Erdos19_erdos_19_R1.lean, R_Erdos64_erdos_64_R1_H1_R1.lean, R_Erdos64_erdos_64_R1.lean, R_Green14_W_3_16_R3.lean, R_Green14_W_3_17_R2.lean, R_Green14_W_3_18_R1.lean, R_Green14_W_3_18_R2_H2_R1_H1_R1.lean, R_Green14_W_3_18_R2_H2_R1.lean, R_Green14_W_3_18_R2.lean, R_Green14_W_3_19_R3.lean, R_Green14_W_3_20_R2.lean, R_LovaszConjecture_lovasz_conjecture_variants_dense_R1.lean, R_PartitionParity_subbarao_odd_R2.lean, R_PerfectNumbers_odd_perfect_number_lower_bound_R2.lean, R_RamseyNumbers_ramsey_number_three_eight_R2.lean, R_SnakeInBox_snake_small_dimensions_R2.lean, R_mo_301039_R1.lean, R_opg_d_urers_conjecture_R1_H2_R1.lean, R_wp_journal_of_algebra_R1.lean, R_wp_mckay_conjecture_R1.lean, R_wp_ryser_s_conjecture_R2_H2_R1.lean, R_wp_ryser_s_conjecture_R2.lean\n--- /home/runner/work/frontier/frontier/math-firehose/candidates/batch/mse-4781908.lean (metadata: inferred) ---\nOMA guard: ok\nOMA_AUDIT_d96ba6c667c23d7d\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n⚠ [8706/8707] Replayed OMAStatements.S_mse_4781908\nwarning: OMAStatements/S_mse_4781908.lean:32:8: declaration uses `sorry`\nPASS /home/runner/work/frontier/frontier/math-firehose/candidates/batch/mse-4781908.lean\nall candidates passed\nverify_seconds=18\n"
+    },
+    "mse-4781908-1": {
+      "log_tail": "OMA guard: ok\nOMA_AUDIT_d96ba6c667c23d7d\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n⚠ [8706/8707] Replayed OMAStatements.S_mse_4781908\nwarning: OMAStatements/S_mse_4781908.lean:32:8: declaration uses `sorry`\n"
+    }
+  }
+}

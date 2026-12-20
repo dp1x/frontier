@@ -1,0 +1,42 @@
+{
+  "checked": 1,
+  "clean": 1,
+  "results": [
+    {
+      "id": "PartitionParity.subbarao.odd.R2.H1",
+      "checked_at": "2026-12-20T00:44:08Z",
+      "verdict": "clean",
+      "clean": true,
+      "reasons": [],
+      "parent": "PartitionParity.subbarao.odd",
+      "open_prs": {
+        "PartitionParity.subbarao.odd.R2.H1": [],
+        "PartitionParity.subbarao.odd.R2": []
+      },
+      "proof_prs": {
+        "PartitionParity.subbarao.odd.R2.H1": [],
+        "PartitionParity.subbarao.odd.R2": []
+      },
+      "reduction_prs": {
+        "PartitionParity.subbarao.odd.R2.H1": [],
+        "PartitionParity.subbarao.odd.R2": []
+      },
+      "uninspected_prs": {},
+      "problem": {
+        "id": "PartitionParity.subbarao.odd.R2.H1",
+        "kind": "step",
+        "solved": false,
+        "blocked": false,
+        "refuted": false,
+        "reduction": "PartitionParity.subbarao.odd.R2",
+        "parent": "PartitionParity.subbarao.odd",
+        "k": 1,
+        "reduction_pr": "https://github.com/lefttosolve2/open-math-agents/pull/285273",
+        "points": 14,
+        "has_solution": false
+      },
+      "reduction_pr_open": false,
+      "existing_reductions": null
+    }
+  ]
+}
