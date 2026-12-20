@@ -70,7 +70,7 @@ theorem main : H1 → H2 → H3 →
       ArithmeticFunction.cardFactors_apply_prime_pow hq,
       ArithmeticFunction.cardFactors_pow,
       ArithmeticFunction.cardFactors_apply]
-    ring
+    try ring
   exact ⟨by rw [hn_eq]; exact hsize, by rw [hn_eq, hcard]; exact hcount⟩
 
 end OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R2_H2_R1
