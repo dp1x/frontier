@@ -59,6 +59,58 @@ only repo record (`witnesses/phase12/ramsey-c10/benchmark.json`) attributes
 the CEGAR level (SAT solving now dominates), after a 300x faster cycle scan.
 Artifacts: `math-firehose/witnesses/phase13/ramsey-bench/`.
 
-## 4. OEIS RECURRENCE / MODULAR PROVER SALVO
+## 4. OEIS RECURRENCE / MODULAR PROVER SALVO (0/2 CI-GREEN)
 
-PENDING (2 subagents, batch CI round pending).
+Mining funnel (live `/api/problems?source=OEIS`, 2026-12-20):
+
+| stage | count |
+|---|---|
+| OEIS-sourced problems | 461 |
+| `kind=open`, not solved | 353 |
+| no solution and no existing reduction steps | 15 |
+| rejected: `.answer` placeholders | 12 |
+| genuine conjectures | 3 |
+| live Step-0 clean (0 conflicting PRs) | 2 |
+
+The 15 no-existing-work roots (rank order): `OeisA71524.conjecture2`,
+`OeisA110475.conjecture` (premature: open reduction PR #6370),
+`OeisA119563.conjecture`, then 12 `.answer` placeholders:
+`OeisA113257.conjecture2`, `OeisA86766.conjecture1`, `OeisA70518.conjecture`,
+`OeisA102847.conjecture`, `OeisA116150.conjecture`, `OeisA107247.conjecture`,
+`OeisA113271.conjecture1`, `OeisA113257.conjecture1`, `OeisA113213.conjecture`,
+`OeisA71532.conjecture3_value`, `OeisA53067.conjecture`, `OeisA86766.conjecture3`.
+
+The 12 placeholders define `conjecture.answer = ...`; per the brief they are
+rejected, not proved. The 3 genuine ones are open research conjectures
+(determinant nonvanishing, infinitely many primes of a Fermat/Mersenne-type
+sequence, and a representation iff), so the 16-agent salvo was scaled to the
+2 live-clean targets by evidence, not filled to 16.
+
+| round | dispatched | complete `OMA.solution` | CI-green |
+|---|---|---|---|
+| R1 (subagent pass) | 2 | 0 | 0 |
+| R2-R4 | not run - nothing to repair into a submission |
+
+Both agents produced lint-clean partial attempts, preserved in
+`math-firehose/candidates/attempts/phase13/`:
+- `OeisA71524.conjecture2`: `generalMatrix`/`generalDet_eq_det`, `a = generalDet 1`,
+  `generalDet m 0 = 1`, `generalDet m 1 = 1`, diagonal entries; blocked because
+  `m = 1` is the open `conjecture1`.
+- `OeisA119563.conjecture`: positivity, exact successor identity,
+  `Coprime (a n) (a (n+1))`, oddness, `a 0 = 2` prime; blocked because
+  infinitely many prime terms is open.
+
+No batch CI round was run: a file without a complete `OMA.solution` fails the
+upstream format gate by construction, so running a 20-shard workflow on it
+would only burn runners. Winning tactics: none (no proof closed).
+
+Euler odd-perfect-number staged dry-run: **not attempted**. It is a
+multi-hour formalization (Euler form needs `padicValNat`/LTE machinery) with no
+local Lean toolchain; staging a guess would be unverified noise.
+
+## 5. NEXT PR MANIFEST (AWAITING SIGN-OFF)
+
+Empty: no new candidate was CI-green, `#oma_guard`-verified and live-Step-0
+clean in this phase. The two partial OEIS attempts are negative results, not
+submissions.
+
