@@ -42,3 +42,10 @@ Wave 0 verdict: 0 live-clean leads; 0 PRs opened; no PIDs spawned.
 - CI round 1 on firehose/ci-runner: run 50694440031 (sha 102342ef) - mo-92966 failed (rewrite pattern, unknown Finset.card_insert_of_not_mem); round 2 dispatched.
 - Reductions triaged: new tiny reductions pair trivial H1 with open-problem H2 (steps pay only when the tree closes) -> excluded from the unattended lane.
 - R: usage ~120 MiB + CI worktree; 0 broad kills; pids.json all clean so far.
+
+### Wave 1 update (dedup hardening)
+
+- Discovered the API solved flag lags upstream merges: mo-92966 and mo-331545 both already have merged proofs on main (live check had called them clean). New ground truth: proofs-index of upstream main (77,661 files) checked OFFLINE before any live check or proof effort; gate now fails closed on it.
+- mo-331545 CI round 3: GREEN (OMA guard ok, axioms exactly propext/Classical.choice/Quot.sound) - independent proof of an already-solved target, archived to candidates/superseded_upstream (no PR).
+- mo-92966: round 1-2 red (rewrite pattern + unknown lemma, then targeted fixes), then found already solved upstream; round-2 work archived.
+- 24 live-clean targets locked this wave; triage subagent classifying them.

@@ -1,0 +1,11 @@
+{
+ "target": "mo-331545",
+ "kind": "proof",
+ "target_decl": "OMA.S_mo_331545.main",
+ "checked_at": "2026-12-20T23:47:06.893802+00:00",
+ "gate2_lint": [],
+ "gate3_semantics": [],
+ "gate4_ci": [],
+ "gate1_live": [],
+ "all_gates_pass": true
+}

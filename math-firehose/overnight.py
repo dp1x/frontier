@@ -55,7 +55,8 @@ def now_iso() -> str:
 def sh(args, cwd=None, check=True, timeout=None, input_text=None):
     proc = subprocess.run(
         [str(a) for a in args], cwd=str(cwd) if cwd else None,
-        text=True, capture_output=True, timeout=timeout, input=input_text)
+        text=True, encoding="utf-8", errors="strict", capture_output=True,
+        timeout=timeout, input=input_text)
     if check and proc.returncode != 0:
         raise RuntimeError(
             f"{' '.join(map(str, args))} exited {proc.returncode}: "
@@ -240,6 +241,58 @@ def fetch_statement(pid: str, dest: Path) -> bool:
     return True
 
 
+PROOFS_INDEX = SCRATCH / "api-cache" / "proofs-index.json"
+PROOFS_INDEX_TTL_S = 7200
+
+
+def proofs_index(force: bool = False) -> set:
+    """Names under upstream proofs/ (cached; one trees API call when stale)."""
+    cached = read_json(PROOFS_INDEX, {})
+    if (not force and cached
+            and time.time() - float(cached.get("fetched_at") or 0) < PROOFS_INDEX_TTL_S):
+        return set(cached.get("proofs") or [])
+    head = gh_json("api", f"repos/{UPSTREAM}/commits/main")["sha"]
+    root = gh_json("api", f"repos/{UPSTREAM}/git/trees/{head}")
+    sha = next(e["sha"] for e in root["tree"]
+               if e["path"] == "proofs" and e["type"] == "tree")
+    sub = gh_json("api", f"repos/{UPSTREAM}/git/trees/{sha}")
+    proofs = [e["path"] for e in sub["tree"] if e["type"] == "blob"]
+    write_json(PROOFS_INDEX, {"fetched_at": time.time(), "head": head,
+                             "proofs": proofs})
+    return set(proofs)
+
+
+def already_on_main(target: str, kind: str) -> bool:
+    """True when the exact submission file already exists on upstream main.
+
+    Fail CLOSED: a lookup error other than a definitive 404 retries with
+    backoff and then raises, so an unattended wave never mistakes throttling
+    for 'not solved'.
+    """
+    path = f"proofs/{target}.lean"
+    if kind == "reduction":
+        path = f"reductions/{target}.lean"
+        proc = sh(["gh", "api", f"repos/{UPSTREAM}/contents/{path}"], check=False)
+        if proc.returncode == 0:
+            return True
+        if "404" in (proc.stderr or "") or "Not Found" in (proc.stderr or ""):
+            return False
+        raise RuntimeError(f"dedup lookup failed for {path}: {proc.stderr[:300]}")
+    try:
+        return f"{target}.lean" in proofs_index()
+    except Exception:
+        pass
+    for attempt in range(4):
+        proc = sh(["gh", "api", f"repos/{UPSTREAM}/contents/{path}"], check=False)
+        if proc.returncode == 0:
+            return True
+        err = (proc.stderr or proc.stdout or "").strip()
+        if "404" in err or "Not Found" in err:
+            return False
+        time.sleep(30 * (2 ** attempt))
+    raise RuntimeError(f"dedup lookup failed for {path} after retries")
+
+
 def cmd_lock(args) -> int:
     sys.path.insert(0, str(REPO / "math-firehose"))
     import triage
@@ -268,6 +321,17 @@ def cmd_lock(args) -> int:
         if pid in have or pid in tried or pid in solved:
             continue
         checked += 1
+        try:
+            if already_on_main(pid, "proof"):
+                record_tried({"id": pid, "wave": args.wave,
+                              "outcome": "already_on_main"})
+                print(f"drop {pid}: already_on_main (merged proof exists)")
+                continue
+        except Exception as exc:
+            record_tried({"id": pid, "wave": args.wave,
+                          "outcome": "dedup_unknown", "error": str(exc)[:300]})
+            print(f"drop {pid}: dedup lookup unknown ({exc})")
+            continue
         try:
             res = triage.live_target_check(pid, cache_dir=str(cache))
         except Exception as exc:  # fail closed, never assume clean
@@ -380,6 +444,8 @@ def gate_live(target: str, kind: str) -> tuple:
     solved = set(read_json(SCRATCH / "api-cache" / "solved.json", []) or [])
     if target in solved:
         return False, ["target is in /api/solved"]
+    if already_on_main(target, kind):
+        return False, [f"submission file for {target} already exists on upstream main"]
     try:
         res = triage.live_target_check(target, cache_dir=str(SCRATCH / "api-cache"),
                                        for_reduction=(kind == "reduction"))
@@ -410,15 +476,19 @@ def open_pr(candidate: Path, target: str, kind: str, ci_outcome: dict) -> dict:
         if age < PR_SPACING_S:
             time.sleep(PR_SPACING_S - age)
     text = candidate.read_text(encoding="utf-8")
-    sha_local = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    # Branch on the fork, synced to upstream main.
-    sh(["gh", "api", "-X", "POST", f"repos/{FORK}/merge-upstream",
-        "-f", "branch=main"], check=False)
-    time.sleep(2)
+    data = candidate.read_bytes()
+    sha_local = hashlib.sha256(data).hexdigest()
+    # Branch on the fork. merge-upstream may be refused (e.g. OAuth app lacks
+    # the workflow scope); that is not fatal: fork main is an ancestor of
+    # upstream main, so a branch from it still yields a one-file PR diff.
+    sync = sh(["gh", "api", "-X", "POST", f"repos/{FORK}/merge-upstream",
+               "-f", "branch=main"], check=False)
+    sync_ok = sync.returncode == 0
     main_sha = gh_json("api", f"repos/{FORK}/commits/main")["sha"]
     up_sha = gh_json("api", f"repos/{UPSTREAM}/commits/main")["sha"]
-    if main_sha != up_sha:
-        raise SystemExit(f"fork main {main_sha[:10]} != upstream {up_sha[:10]}: sync failed")
+    if not sync_ok:
+        print(f"open_pr: fork sync unavailable ({sync.stderr.strip()[:200]}); "
+              f"branching from fork main {main_sha[:10]} (upstream {up_sha[:10]})")
     slug = re.sub(r"[^A-Za-z0-9._-]+", "-", target).strip("-").lower()
     branch = f"firehose/{slug}"
     existing = sh(["gh", "api", f"repos/{FORK}/git/ref/heads/{branch}"], check=False)
@@ -432,16 +502,16 @@ def open_pr(candidate: Path, target: str, kind: str, ci_outcome: dict) -> dict:
     upstream_path = f"proofs/{target}.lean" if kind in ("proof", "disproof") else ""
     if not upstream_path:
         raise SystemExit("auto-PR packaging for reductions needs a reductions/ path")
-    content_b64 = base64.b64encode(text.encode("utf-8")).decode("ascii")
+    content_b64 = base64.b64encode(data).decode("ascii")
     put = sh(["gh", "api", "-X", "PUT", f"repos/{FORK}/contents/{upstream_path}",
               "-f", f"message=firehose: {target} ({kind})",
               "-f", f"content={content_b64}", "-f", f"branch={branch}"])
     put_payload = json.loads(put.stdout)
     blob_sha = (put_payload.get("content") or {}).get("sha")
-    # Byte-identical verification: read the file back from the fork branch.
-    raw = sh(["gh", "api", f"repos/{FORK}/contents/{upstream_path}?ref={branch}",
-              "-H", "Accept: application/vnd.github.raw"]).stdout
-    sha_remote = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    # Byte-identical verification: read the packaged blob back (base64 -> bytes).
+    back = gh_json("api", f"repos/{FORK}/contents/{upstream_path}?ref={branch}")
+    raw_bytes = base64.b64decode((back.get("content") or "").replace("\n", ""))
+    sha_remote = hashlib.sha256(raw_bytes).hexdigest()
     if sha_remote != sha_local:
         raise SystemExit(f"packaged file differs: local {sha_local[:12]} remote {sha_remote[:12]}")
     body = ("Lease: none\nAgent: opencode\nModel: subq-savant-1.4-free")
@@ -453,7 +523,8 @@ def open_pr(candidate: Path, target: str, kind: str, ci_outcome: dict) -> dict:
                "commit": put_payload.get("commit", {}).get("sha"),
                "blob_sha": blob_sha, "file_sha256": sha_local,
                "ci_run_url": ci_outcome.get("run_url"), "pr_url": url,
-               "opened_at": now_iso(), "fork_main": main_sha}
+               "opened_at": now_iso(), "fork_main": main_sha,
+               "upstream_main": up_sha, "fork_synced": sync_ok}
     with (SALVO / "OPENED-PRS.md").open("a", encoding="utf-8") as handle:
         handle.write(f"| {url.rsplit('/', 1)[-1]} | {target} | {kind} | {branch} | "
                      f"{(receipt['commit'] or '')[:10]} | {ci_outcome.get('run_url') or ''} | "

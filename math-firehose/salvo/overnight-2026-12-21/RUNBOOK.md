@@ -33,7 +33,9 @@ graceful stop at 9h45m. No local Lean: verification is GitHub Actions only.
    firehose/ci-runner --limit 1 --json status` every 30 s).
 6. **Auto-PR only through the gate**: `overnight.py gate --open-pr` after ALL
    of: final live dedup clean (0 conflicting open PRs on target and every R/H
-   ancestor, not in /api/solved), lint 0 violations, literal target pin
+   ancestor, not in /api/solved, **and proofs/<id>.lean absent from upstream
+   main** - the API solved flag lags merges, so the file index in
+   `overnight.py already_on_main` is the ground truth), lint 0 violations, literal target pin
    (`type_of% @OMA.S_<id>.main`, no `@H1` loophole), CI green with
    `OMA guard: ok` and axioms ⊆ {propext, Classical.choice, Quot.sound},
    byte-identical packaging. Max 25 PRs, >= 20 s apart. If upstream rejects a

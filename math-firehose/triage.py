@@ -831,7 +831,7 @@ def _default_gh_runner(path: str):
 
 
 _RATE_HINTS = ("rate limit", "secondary rate", "abuse", "403", "429",
-               "too many requests")
+               "too many requests", "gitmon", "fail-fast")
 
 
 def _gh_api_with_retry(path: str, runner=None, limiter=None, attempts: int = 4,
