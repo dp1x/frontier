@@ -1,0 +1,148 @@
+{
+  "checked": 3,
+  "clean": 2,
+  "results": [
+    {
+      "id": "OeisA71524.conjecture2",
+      "checked_at": "2026-12-20T13:45:24Z",
+      "verdict": "clean",
+      "clean": true,
+      "reasons": [],
+      "parent": null,
+      "open_prs": {
+        "OeisA71524.conjecture2": [
+          {
+            "number": 253454,
+            "title": "[batch] 1 files: OeisA71524.conjecture2.R1",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/253454",
+            "headRefName": ""
+          },
+          {
+            "number": 193970,
+            "title": "Open conjectures batch 14 (Arhangel'skii, WOWII #72, OEIS A071524, A160324, A179524, A190969, A208425, A212334, A229232)",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/193970",
+            "headRefName": ""
+          }
+        ]
+      },
+      "proof_prs": {
+        "OeisA71524.conjecture2": []
+      },
+      "reduction_prs": {
+        "OeisA71524.conjecture2": []
+      },
+      "uninspected_prs": {},
+      "problem": {
+        "id": "OeisA71524.conjecture2",
+        "kind": "open",
+        "solved": null,
+        "blocked": null,
+        "refuted": null,
+        "reduction": null,
+        "parent": null,
+        "k": null,
+        "reduction_pr": null,
+        "points": 36,
+        "has_solution": false
+      },
+      "reduction_pr_open": null,
+      "existing_reductions": null
+    },
+    {
+      "id": "OeisA110475.conjecture",
+      "checked_at": "2026-12-20T13:45:32Z",
+      "verdict": "premature",
+      "clean": false,
+      "reasons": [
+        "open_reduction_pr:OeisA110475.conjecture#6370"
+      ],
+      "parent": null,
+      "open_prs": {
+        "OeisA110475.conjecture": [
+          {
+            "number": 6370,
+            "title": "OeisA110475.conjecture.R1",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/6370",
+            "headRefName": ""
+          },
+          {
+            "number": 276576,
+            "title": "[batch] 5 files: OeisA110475.conjecture.R2, OeisA187759.conjecture.R2, OeisA191004.conjecture_3.R2, OeisA262824.conjecture_4.R2, OeisA93818.conjecture.R2",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/276576",
+            "headRefName": ""
+          },
+          {
+            "number": 249644,
+            "title": "[batch] 100 files: arxiv-1804.05479, arxiv-1807.11899, arxiv-1809.03462, arxiv-1911.07193, arxiv-1912.05319, arxiv-1912.08783, arxiv-1912.13328, arxiv-2005.08831, arxiv-2107.08521, arxiv-2108.1161...",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/249644",
+            "headRefName": ""
+          }
+        ]
+      },
+      "proof_prs": {
+        "OeisA110475.conjecture": []
+      },
+      "reduction_prs": {
+        "OeisA110475.conjecture": [
+          {
+            "number": 6370,
+            "title": "OeisA110475.conjecture.R1",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/6370",
+            "files": [
+              "reductions/OeisA110475.conjecture.R1.lean"
+            ]
+          }
+        ]
+      },
+      "uninspected_prs": {},
+      "problem": {
+        "id": "OeisA110475.conjecture",
+        "kind": "open",
+        "solved": null,
+        "blocked": null,
+        "refuted": null,
+        "reduction": null,
+        "parent": null,
+        "k": null,
+        "reduction_pr": null,
+        "points": 38,
+        "has_solution": false
+      },
+      "reduction_pr_open": null,
+      "existing_reductions": null
+    },
+    {
+      "id": "OeisA119563.conjecture",
+      "checked_at": "2026-12-20T13:45:35Z",
+      "verdict": "clean",
+      "clean": true,
+      "reasons": [],
+      "parent": null,
+      "open_prs": {
+        "OeisA119563.conjecture": []
+      },
+      "proof_prs": {
+        "OeisA119563.conjecture": []
+      },
+      "reduction_prs": {
+        "OeisA119563.conjecture": []
+      },
+      "uninspected_prs": {},
+      "problem": {
+        "id": "OeisA119563.conjecture",
+        "kind": "open",
+        "solved": null,
+        "blocked": null,
+        "refuted": null,
+        "reduction": null,
+        "parent": null,
+        "k": null,
+        "reduction_pr": null,
+        "points": 35,
+        "has_solution": false
+      },
+      "reduction_pr_open": null,
+      "existing_reductions": null
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "checked": 2,
+  "clean": 2,
+  "results": [
+    {
+      "id": "PartitionParity.subbarao.odd.R2.H1",
+      "checked_at": "2026-12-20T13:05:41Z",
+      "verdict": "clean",
+      "clean": true,
+      "reasons": [],
+      "parent": "PartitionParity.subbarao.odd",
+      "open_prs": {
+        "PartitionParity.subbarao.odd.R2.H1": [],
+        "PartitionParity.subbarao.odd.R2": []
+      },
+      "proof_prs": {
+        "PartitionParity.subbarao.odd.R2.H1": [],
+        "PartitionParity.subbarao.odd.R2": []
+      },
+      "reduction_prs": {
+        "PartitionParity.subbarao.odd.R2.H1": [],
+        "PartitionParity.subbarao.odd.R2": []
+      },
+      "uninspected_prs": {},
+      "problem": {
+        "id": "PartitionParity.subbarao.odd.R2.H1",
+        "kind": "step",
+        "solved": false,
+        "blocked": false,
+        "refuted": false,
+        "reduction": "PartitionParity.subbarao.odd.R2",
+        "parent": "PartitionParity.subbarao.odd",
+        "k": 1,
+        "reduction_pr": "https://github.com/lefttosolve2/open-math-agents/pull/285273",
+        "points": 14,
+        "has_solution": false
+      },
+      "reduction_pr_open": false,
+      "existing_reductions": {
+        "root": "PartitionParity.subbarao.odd",
+        "count": 0,
+        "files": [],
+        "at_cap": false
+      }
+    },
+    {
+      "id": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2",
+      "checked_at": "2026-12-20T13:05:52Z",
+      "verdict": "clean",
+      "clean": true,
+      "reasons": [],
+      "parent": "PerfectNumbers.odd_perfect_number.lower_bound",
+      "open_prs": {
+        "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2": [],
+        "PerfectNumbers.odd_perfect_number.lower_bound.R2": [
+          {
+            "number": 314120,
+            "title": "[PerfectNumbers.odd_perfect_number.lower_bound.R2.H1]",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/314120",
+            "headRefName": ""
+          },
+          {
+            "number": 314733,
+            "title": "Proof: PerfectNumbers.odd_perfect_number.lower_bound.R2.H1",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/314733",
+            "headRefName": ""
+          },
+          {
+            "number": 326556,
+            "title": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H1",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/326556",
+            "headRefName": ""
+          },
+          {
+            "number": 314064,
+            "title": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H1",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/314064",
+            "headRefName": ""
+          },
+          {
+            "number": 314077,
+            "title": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H1",
+            "html_url": "https://github.com/lefttosolve2/open-math-agents/pull/314077",
+            "headRefName": ""
+          }
+        ]
+      },
+      "proof_prs": {
+        "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2": [],
+        "PerfectNumbers.odd_perfect_number.lower_bound.R2": []
+      },
+      "reduction_prs": {
+        "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2": [],
+        "PerfectNumbers.odd_perfect_number.lower_bound.R2": []
+      },
+      "uninspected_prs": {},
+      "problem": {
+        "id": "PerfectNumbers.odd_perfect_number.lower_bound.R2.H2",
+        "kind": "step",
+        "solved": false,
+        "blocked": false,
+        "refuted": false,
+        "reduction": "PerfectNumbers.odd_perfect_number.lower_bound.R2",
+        "parent": "PerfectNumbers.odd_perfect_number.lower_bound",
+        "k": 2,
+        "reduction_pr": "https://github.com/lefttosolve2/open-math-agents/pull/301906",
+        "points": 15,
+        "has_solution": false
+      },
+      "reduction_pr_open": false,
+      "existing_reductions": {
+        "root": "PerfectNumbers.odd_perfect_number.lower_bound",
+        "count": 0,
+        "files": [],
+        "at_cap": false
+      }
+    }
+  ]
+}
