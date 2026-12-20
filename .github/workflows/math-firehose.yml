@@ -18,6 +18,16 @@ name: math-firehose
 #   * verify_candidate.py uses `lake lean` (which honours [leanOptions] from
 #     lakefile.toml) instead of `lake env lean`.
 #
+# Phase 12 (branch-scoped cache):
+#   GitHub Actions caches are scoped to the branch that saved them, so pushing
+#   each round to a brand-new `firehose/batch-*` branch always missed the warm
+#   `-v3` cache and re-ran the whole prepare-cache job (Phase 11: 5m01s).
+#   All Phase 12 rounds are therefore commits on ONE reusable branch,
+#   `firehose/ci-runner` (math-firehose/ci_runner.py), so every run after the
+#   first restores the elan toolchain, Mathlib oleans and FormalConjecturesUtil
+#   from cache. The job-level cache key never contains the branch name; the
+#   scoping is GitHub-side, which is exactly why the branch is reused.
+#
 # No secrets; contents: read. Elan install mirrors formal.yml.
 
 on:
@@ -149,7 +159,11 @@ jobs:
       - name: Stage merged OMA libraries
         shell: bash
         run: python math-firehose/stage_oma.py --lean-dir math-firehose/lean
+      # On an exact cache hit the Mathlib oleans are already restored, so the
+      # cache download/verification is pure waste (Phase 12: it was ~184 s even
+      # on a warm branch).  A partial restore-key hit still refreshes below.
       - name: Fetch Mathlib cache once (no lake update; manifest is pinned)
+        if: steps.cache.outputs.cache-hit != 'true'
         shell: bash
         working-directory: math-firehose/lean
         run: |
