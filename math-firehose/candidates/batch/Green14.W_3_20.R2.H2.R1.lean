@@ -30,6 +30,8 @@ only the case distinction.
 
 namespace OMA.R_Green14_W_3_20_R2_H2_R1
 
+open Set
+
 /-- Interior case: the 19-term progression of ones is contained in a 20-term
 progression that stays inside `{1, ..., 349}`. -/
 def H1 : Prop :=

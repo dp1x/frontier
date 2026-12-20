@@ -68,7 +68,8 @@ theorem main : H1 → H2 → H3 →
     rw [ArithmeticFunction.cardFactors_mul (pow_pos hq.pos k).ne'
         (pow_pos (Nat.pos_of_ne_zero hm0) 2).ne',
       ArithmeticFunction.cardFactors_apply_prime_pow hq,
-      ArithmeticFunction.cardFactors_pow]
+      ArithmeticFunction.cardFactors_pow,
+      ArithmeticFunction.cardFactors_apply]
     ring
   exact ⟨by rw [hn_eq]; exact hsize, by rw [hn_eq, hcard]; exact hcount⟩
 

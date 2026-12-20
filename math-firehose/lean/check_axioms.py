@@ -22,8 +22,11 @@ from pathlib import Path
 
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 FORBIDDEN = {"sorryAx", "Lean.ofReduceBool", "Lean.trustCompiler"}
+# The axiom list may be line-wrapped by Lean's pretty printer (long theorem
+# names), so match over the whole text instead of line by line.
 LINE = re.compile(
-    r"^'(.*?)' (?:(?:depends on axioms: \[(.*)\]|does not depend on any axioms))$"
+    r"'(?P<name>[^']*)' (?:(?:depends on axioms: "
+    r"\[(?P<axioms>[A-Za-z0-9_.,\s]*?)\]|does not depend on any axioms))"
 )
 
 
@@ -34,11 +37,8 @@ def check_transcript(text: str, theorems: list[str] | None = None) -> list[str]:
         if bad in text:
             problems.append(f"forbidden token {bad} in transcript")
     seen: dict[str, int] = {}
-    for raw in text.splitlines():
-        match = LINE.match(raw.strip())
-        if not match:
-            continue
-        name, axioms = match.group(1), match.group(2)
+    for match in LINE.finditer(text):
+        name, axioms = match.group("name"), match.group("axioms")
         seen[name] = seen.get(name, 0) + 1
         names = {a.strip() for a in axioms.split(",")} if axioms else set()
         bad = names & FORBIDDEN
