@@ -1,0 +1,24 @@
+[
+ {
+  "pid": 320,
+  "start_time_iso": "2026-12-21T03:08:29.4214100+04:00",
+  "cmd_hint": "Start-Sleep",
+  "wave": 99,
+  "status": "closed_after_test",
+  "recorded_at": "2026-12-20T23:08:30.834801+00:00",
+  "reaped_at": "2026-12-20T23:08:31.330643+00:00",
+  "kill_output": "SUCCESS: The process with PID 11848 (child process of PID 320) has been terminated.\nSUCCESS: The process with PID 320 (child process of PID 7736) has been terminated."
+ },
+ {
+  "pid": 1344,
+  "start_time_iso": "1999-01-01T00:00:00.0000000+00:00",
+  "cmd_hint": "Start-Sleep",
+  "wave": 98,
+  "status": "closed_after_test",
+  "observed": {
+   "cmd": "\"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -Command Start-Sleep 60 ",
+   "pid": 1344,
+   "start": "2026-12-21T03:08:38.6951960+04:00"
+  }
+ }
+]

@@ -1,0 +1,104 @@
+{
+ "mse-2012619": {
+  "verdict": "clean",
+  "reasons": [],
+  "size": 547
+ },
+ "mo-152938": {
+  "verdict": "contested",
+  "reasons": [
+   "open_proof_pr:mo-152938#328076",
+   "open_proof_pr:mo-152938#328072",
+   "open_proof_pr:mo-152938#328071",
+   "open_proof_pr:mo-152938#328069",
+   "open_proof_pr:mo-152938#276622",
+   "open_proof_pr:mo-152938#328081"
+  ],
+  "size": 711
+ },
+ "mo-186183": {
+  "verdict": "clean",
+  "reasons": [],
+  "size": 739
+ },
+ "mo-441209": {
+  "verdict": "clean",
+  "reasons": [],
+  "size": 771
+ },
+ "seven-symbol-superpermutation": {
+  "verdict": "clean",
+  "reasons": [],
+  "size": 784
+ },
+ "mo-101611": {
+  "verdict": "contested",
+  "reasons": [
+   "open_proof_pr:mo-101611#323365",
+   "open_proof_pr:mo-101611#323383",
+   "open_proof_pr:mo-101611#323370",
+   "open_proof_pr:mo-101611#323366",
+   "open_proof_pr:mo-101611#323359"
+  ],
+  "size": 804
+ },
+ "mo-219684": {
+  "verdict": "contested",
+  "reasons": [
+   "solved_upstream"
+  ],
+  "size": 825
+ },
+ "mo-133430": {
+  "verdict": "contested",
+  "reasons": [
+   "open_proof_pr:mo-133430#323717",
+   "open_proof_pr:mo-133430#323731",
+   "open_proof_pr:mo-133430#323879",
+   "open_proof_pr:mo-133430#323728",
+   "open_proof_pr:mo-133430#323718"
+  ],
+  "size": 836
+ },
+ "mo-344519": {
+  "verdict": "contested",
+  "reasons": [
+   "open_proof_pr:mo-344519#323580",
+   "open_proof_pr:mo-344519#323581",
+   "open_proof_pr:mo-344519#323611",
+   "open_proof_pr:mo-344519#323591",
+   "open_proof_pr:mo-344519#323587"
+  ],
+  "size": 864
+ },
+ "mo-264605": {
+  "verdict": "contested",
+  "reasons": [
+   "open_proof_pr:mo-264605#317805",
+   "open_proof_pr:mo-264605#266734"
+  ],
+  "size": 870
+ },
+ "mo-371102": {
+  "verdict": "contested",
+  "reasons": [
+   "open_proof_pr:mo-371102#323268",
+   "open_proof_pr:mo-371102#323290",
+   "open_proof_pr:mo-371102#323273",
+   "open_proof_pr:mo-371102#323269",
+   "open_proof_pr:mo-371102#202117"
+  ],
+  "size": 874
+ },
+ "mo-438325": {
+  "verdict": "contested",
+  "reasons": [
+   "open_proof_pr:mo-438325#323629",
+   "open_proof_pr:mo-438325#323630",
+   "open_proof_pr:mo-438325#323636",
+   "open_proof_pr:mo-438325#323632",
+   "open_proof_pr:mo-438325#240899"
+  ],
+  "size": 879
+ }
+}

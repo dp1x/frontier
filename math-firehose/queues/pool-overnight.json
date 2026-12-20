@@ -1,0 +1,9362 @@
+{
+"generated_at": "2026-12-21",
+"upstream_head": "c05a7eef474ad70deba218eda38f69c3bfd199d3",
+"solved_excluded": true,
+"pool": [
+{
+"id": "mse-2012619",
+"path": "statements/mse-2012619.lean",
+"size": 547
+},
+{
+"id": "mo-152938",
+"path": "statements/mo-152938.lean",
+"size": 711
+},
+{
+"id": "mo-186183",
+"path": "statements/mo-186183.lean",
+"size": 739
+},
+{
+"id": "mo-441209",
+"path": "statements/mo-441209.lean",
+"size": 771
+},
+{
+"id": "seven-symbol-superpermutation",
+"path": "statements/seven-symbol-superpermutation.lean",
+"size": 784
+},
+{
+"id": "mo-101611",
+"path": "statements/mo-101611.lean",
+"size": 804
+},
+{
+"id": "mo-219684",
+"path": "statements/mo-219684.lean",
+"size": 825
+},
+{
+"id": "mo-133430",
+"path": "statements/mo-133430.lean",
+"size": 836
+},
+{
+"id": "mo-344519",
+"path": "statements/mo-344519.lean",
+"size": 864
+},
+{
+"id": "mo-264605",
+"path": "statements/mo-264605.lean",
+"size": 870
+},
+{
+"id": "mo-371102",
+"path": "statements/mo-371102.lean",
+"size": 874
+},
+{
+"id": "mo-438325",
+"path": "statements/mo-438325.lean",
+"size": 879
+},
+{
+"id": "mo-122039",
+"path": "statements/mo-122039.lean",
+"size": 885
+},
+{
+"id": "mo-262506",
+"path": "statements/mo-262506.lean",
+"size": 914
+},
+{
+"id": "mo-153544",
+"path": "statements/mo-153544.lean",
+"size": 921
+},
+{
+"id": "mo-11865",
+"path": "statements/mo-11865.lean",
+"size": 926
+},
+{
+"id": "mo-158669",
+"path": "statements/mo-158669.lean",
+"size": 937
+},
+{
+"id": "mo-104453",
+"path": "statements/mo-104453.lean",
+"size": 940
+},
+{
+"id": "mo-270682",
+"path": "statements/mo-270682.lean",
+"size": 945
+},
+{
+"id": "mo-102353",
+"path": "statements/mo-102353.lean",
+"size": 950
+},
+{
+"id": "mo-499265",
+"path": "statements/mo-499265.lean",
+"size": 958
+},
+{
+"id": "mo-483607",
+"path": "statements/mo-483607.lean",
+"size": 961
+},
+{
+"id": "mo-177713",
+"path": "statements/mo-177713.lean",
+"size": 968
+},
+{
+"id": "mo-199752",
+"path": "statements/mo-199752.lean",
+"size": 970
+},
+{
+"id": "mo-427887",
+"path": "statements/mo-427887.lean",
+"size": 970
+},
+{
+"id": "mo-137536",
+"path": "statements/mo-137536.lean",
+"size": 974
+},
+{
+"id": "mo-499165",
+"path": "statements/mo-499165.lean",
+"size": 974
+},
+{
+"id": "mo-381011",
+"path": "statements/mo-381011.lean",
+"size": 977
+},
+{
+"id": "mo-184288",
+"path": "statements/mo-184288.lean",
+"size": 985
+},
+{
+"id": "mo-449300",
+"path": "statements/mo-449300.lean",
+"size": 1006
+},
+{
+"id": "mo-345725",
+"path": "statements/mo-345725.lean",
+"size": 1009
+},
+{
+"id": "mo-375533",
+"path": "statements/mo-375533.lean",
+"size": 1012
+},
+{
+"id": "mo-118931",
+"path": "statements/mo-118931.lean",
+"size": 1014
+},
+{
+"id": "mo-150558",
+"path": "statements/mo-150558.lean",
+"size": 1015
+},
+{
+"id": "mo-155879",
+"path": "statements/mo-155879.lean",
+"size": 1021
+},
+{
+"id": "mo-306032",
+"path": "statements/mo-306032.lean",
+"size": 1025
+},
+{
+"id": "mo-134444",
+"path": "statements/mo-134444.lean",
+"size": 1032
+},
+{
+"id": "mo-81223",
+"path": "statements/mo-81223.lean",
+"size": 1034
+},
+{
+"id": "factorial-separation-from-perfect-powers",
+"path": "statements/factorial-separation-from-perfect-powers.lean",
+"size": 1037
+},
+{
+"id": "mo-396645",
+"path": "statements/mo-396645.lean",
+"size": 1041
+},
+{
+"id": "mo-109636",
+"path": "statements/mo-109636.lean",
+"size": 1045
+},
+{
+"id": "mo-279339",
+"path": "statements/mo-279339.lean",
+"size": 1045
+},
+{
+"id": "mo-370589",
+"path": "statements/mo-370589.lean",
+"size": 1047
+},
+{
+"id": "mo-126682",
+"path": "statements/mo-126682.lean",
+"size": 1050
+},
+{
+"id": "mo-185406",
+"path": "statements/mo-185406.lean",
+"size": 1053
+},
+{
+"id": "mo-364162",
+"path": "statements/mo-364162.lean",
+"size": 1053
+},
+{
+"id": "mo-490216",
+"path": "statements/mo-490216.lean",
+"size": 1055
+},
+{
+"id": "mo-448374",
+"path": "statements/mo-448374.lean",
+"size": 1061
+},
+{
+"id": "mo-137801",
+"path": "statements/mo-137801.lean",
+"size": 1065
+},
+{
+"id": "mo-163448",
+"path": "statements/mo-163448.lean",
+"size": 1065
+},
+{
+"id": "mo-134483",
+"path": "statements/mo-134483.lean",
+"size": 1066
+},
+{
+"id": "mo-408786",
+"path": "statements/mo-408786.lean",
+"size": 1067
+},
+{
+"id": "mo-100876",
+"path": "statements/mo-100876.lean",
+"size": 1071
+},
+{
+"id": "mo-344466",
+"path": "statements/mo-344466.lean",
+"size": 1077
+},
+{
+"id": "mo-56158",
+"path": "statements/mo-56158.lean",
+"size": 1078
+},
+{
+"id": "mo-362232",
+"path": "statements/mo-362232.lean",
+"size": 1080
+},
+{
+"id": "mo-140595",
+"path": "statements/mo-140595.lean",
+"size": 1082
+},
+{
+"id": "mo-107779",
+"path": "statements/mo-107779.lean",
+"size": 1086
+},
+{
+"id": "mo-206362",
+"path": "statements/mo-206362.lean",
+"size": 1089
+},
+{
+"id": "mo-267920",
+"path": "statements/mo-267920.lean",
+"size": 1093
+},
+{
+"id": "mo-331545",
+"path": "statements/mo-331545.lean",
+"size": 1094
+},
+{
+"id": "mo-46346",
+"path": "statements/mo-46346.lean",
+"size": 1094
+},
+{
+"id": "mo-381075",
+"path": "statements/mo-381075.lean",
+"size": 1095
+},
+{
+"id": "mo-393231",
+"path": "statements/mo-393231.lean",
+"size": 1096
+},
+{
+"id": "mo-383063",
+"path": "statements/mo-383063.lean",
+"size": 1100
+},
+{
+"id": "mo-123478",
+"path": "statements/mo-123478.lean",
+"size": 1108
+},
+{
+"id": "mo-359195",
+"path": "statements/mo-359195.lean",
+"size": 1113
+},
+{
+"id": "mo-135173",
+"path": "statements/mo-135173.lean",
+"size": 1123
+},
+{
+"id": "mo-121251",
+"path": "statements/mo-121251.lean",
+"size": 1126
+},
+{
+"id": "mo-95966",
+"path": "statements/mo-95966.lean",
+"size": 1127
+},
+{
+"id": "mo-292130",
+"path": "statements/mo-292130.lean",
+"size": 1128
+},
+{
+"id": "mo-137193",
+"path": "statements/mo-137193.lean",
+"size": 1129
+},
+{
+"id": "mo-227870",
+"path": "statements/mo-227870.lean",
+"size": 1132
+},
+{
+"id": "mo-119906",
+"path": "statements/mo-119906.lean",
+"size": 1140
+},
+{
+"id": "mo-509682",
+"path": "statements/mo-509682.lean",
+"size": 1142
+},
+{
+"id": "mo-132441",
+"path": "statements/mo-132441.lean",
+"size": 1144
+},
+{
+"id": "mo-259630",
+"path": "statements/mo-259630.lean",
+"size": 1145
+},
+{
+"id": "mo-148526",
+"path": "statements/mo-148526.lean",
+"size": 1149
+},
+{
+"id": "mo-184241",
+"path": "statements/mo-184241.lean",
+"size": 1153
+},
+{
+"id": "mo-145481",
+"path": "statements/mo-145481.lean",
+"size": 1160
+},
+{
+"id": "mo-420201",
+"path": "statements/mo-420201.lean",
+"size": 1161
+},
+{
+"id": "mo-505932",
+"path": "statements/mo-505932.lean",
+"size": 1163
+},
+{
+"id": "mo-491140",
+"path": "statements/mo-491140.lean",
+"size": 1168
+},
+{
+"id": "mo-412006",
+"path": "statements/mo-412006.lean",
+"size": 1170
+},
+{
+"id": "mo-153994",
+"path": "statements/mo-153994.lean",
+"size": 1171
+},
+{
+"id": "mo-287595",
+"path": "statements/mo-287595.lean",
+"size": 1173
+},
+{
+"id": "mo-397315",
+"path": "statements/mo-397315.lean",
+"size": 1174
+},
+{
+"id": "mo-176735",
+"path": "statements/mo-176735.lean",
+"size": 1189
+},
+{
+"id": "mo-290596",
+"path": "statements/mo-290596.lean",
+"size": 1189
+},
+{
+"id": "mo-18932",
+"path": "statements/mo-18932.lean",
+"size": 1190
+},
+{
+"id": "mo-140448",
+"path": "statements/mo-140448.lean",
+"size": 1197
+},
+{
+"id": "mo-304128",
+"path": "statements/mo-304128.lean",
+"size": 1200
+},
+{
+"id": "mo-105713",
+"path": "statements/mo-105713.lean",
+"size": 1211
+},
+{
+"id": "mo-140760",
+"path": "statements/mo-140760.lean",
+"size": 1212
+},
+{
+"id": "mo-146966",
+"path": "statements/mo-146966.lean",
+"size": 1213
+},
+{
+"id": "mo-293739",
+"path": "statements/mo-293739.lean",
+"size": 1216
+},
+{
+"id": "mo-347021",
+"path": "statements/mo-347021.lean",
+"size": 1218
+},
+{
+"id": "mo-206075",
+"path": "statements/mo-206075.lean",
+"size": 1224
+},
+{
+"id": "mo-304958",
+"path": "statements/mo-304958.lean",
+"size": 1227
+},
+{
+"id": "mo-426338",
+"path": "statements/mo-426338.lean",
+"size": 1227
+},
+{
+"id": "mo-500643",
+"path": "statements/mo-500643.lean",
+"size": 1227
+},
+{
+"id": "mo-121589",
+"path": "statements/mo-121589.lean",
+"size": 1230
+},
+{
+"id": "mo-144256",
+"path": "statements/mo-144256.lean",
+"size": 1235
+},
+{
+"id": "mo-115003",
+"path": "statements/mo-115003.lean",
+"size": 1237
+},
+{
+"id": "mo-407141",
+"path": "statements/mo-407141.lean",
+"size": 1238
+},
+{
+"id": "mo-34829",
+"path": "statements/mo-34829.lean",
+"size": 1245
+},
+{
+"id": "mo-189050",
+"path": "statements/mo-189050.lean",
+"size": 1248
+},
+{
+"id": "mo-152180",
+"path": "statements/mo-152180.lean",
+"size": 1252
+},
+{
+"id": "mo-126788",
+"path": "statements/mo-126788.lean",
+"size": 1254
+},
+{
+"id": "mo-442646",
+"path": "statements/mo-442646.lean",
+"size": 1254
+},
+{
+"id": "mo-146002",
+"path": "statements/mo-146002.lean",
+"size": 1257
+},
+{
+"id": "mo-449400",
+"path": "statements/mo-449400.lean",
+"size": 1261
+},
+{
+"id": "mo-234713",
+"path": "statements/mo-234713.lean",
+"size": 1263
+},
+{
+"id": "mo-359966",
+"path": "statements/mo-359966.lean",
+"size": 1263
+},
+{
+"id": "mo-397131",
+"path": "statements/mo-397131.lean",
+"size": 1263
+},
+{
+"id": "mo-298494",
+"path": "statements/mo-298494.lean",
+"size": 1270
+},
+{
+"id": "mo-319683",
+"path": "statements/mo-319683.lean",
+"size": 1277
+},
+{
+"id": "mo-284835",
+"path": "statements/mo-284835.lean",
+"size": 1278
+},
+{
+"id": "mo-513175",
+"path": "statements/mo-513175.lean",
+"size": 1281
+},
+{
+"id": "mo-138619",
+"path": "statements/mo-138619.lean",
+"size": 1284
+},
+{
+"id": "mo-177214",
+"path": "statements/mo-177214.lean",
+"size": 1285
+},
+{
+"id": "mo-479019",
+"path": "statements/mo-479019.lean",
+"size": 1286
+},
+{
+"id": "mo-143288",
+"path": "statements/mo-143288.lean",
+"size": 1288
+},
+{
+"id": "mo-41501",
+"path": "statements/mo-41501.lean",
+"size": 1294
+},
+{
+"id": "restricted-perfect-numbers-exponent-threshold",
+"path": "statements/restricted-perfect-numbers-exponent-threshold.lean",
+"size": 1294
+},
+{
+"id": "mo-160588",
+"path": "statements/mo-160588.lean",
+"size": 1298
+},
+{
+"id": "mo-486453",
+"path": "statements/mo-486453.lean",
+"size": 1302
+},
+{
+"id": "mo-194610",
+"path": "statements/mo-194610.lean",
+"size": 1303
+},
+{
+"id": "mo-209416",
+"path": "statements/mo-209416.lean",
+"size": 1304
+},
+{
+"id": "mo-379836",
+"path": "statements/mo-379836.lean",
+"size": 1310
+},
+{
+"id": "mo-235288",
+"path": "statements/mo-235288.lean",
+"size": 1319
+},
+{
+"id": "mo-448716",
+"path": "statements/mo-448716.lean",
+"size": 1322
+},
+{
+"id": "mo-202443",
+"path": "statements/mo-202443.lean",
+"size": 1329
+},
+{
+"id": "mo-451412",
+"path": "statements/mo-451412.lean",
+"size": 1332
+},
+{
+"id": "mo-415921",
+"path": "statements/mo-415921.lean",
+"size": 1344
+},
+{
+"id": "mo-87132",
+"path": "statements/mo-87132.lean",
+"size": 1351
+},
+{
+"id": "mo-294113",
+"path": "statements/mo-294113.lean",
+"size": 1364
+},
+{
+"id": "mo-228310",
+"path": "statements/mo-228310.lean",
+"size": 1366
+},
+{
+"id": "mo-259540",
+"path": "statements/mo-259540.lean",
+"size": 1369
+},
+{
+"id": "mo-396891",
+"path": "statements/mo-396891.lean",
+"size": 1372
+},
+{
+"id": "minc-gyires-permanent-ratio-inequality",
+"path": "statements/minc-gyires-permanent-ratio-inequality.lean",
+"size": 1377
+},
+{
+"id": "mo-448206",
+"path": "statements/mo-448206.lean",
+"size": 1380
+},
+{
+"id": "mo-115747",
+"path": "statements/mo-115747.lean",
+"size": 1387
+},
+{
+"id": "mo-131802",
+"path": "statements/mo-131802.lean",
+"size": 1388
+},
+{
+"id": "mo-252909",
+"path": "statements/mo-252909.lean",
+"size": 1388
+},
+{
+"id": "mo-364509",
+"path": "statements/mo-364509.lean",
+"size": 1391
+},
+{
+"id": "mo-249885",
+"path": "statements/mo-249885.lean",
+"size": 1393
+},
+{
+"id": "mo-130696",
+"path": "statements/mo-130696.lean",
+"size": 1401
+},
+{
+"id": "mo-435410",
+"path": "statements/mo-435410.lean",
+"size": 1403
+},
+{
+"id": "mo-229263",
+"path": "statements/mo-229263.lean",
+"size": 1406
+},
+{
+"id": "mo-316981",
+"path": "statements/mo-316981.lean",
+"size": 1419
+},
+{
+"id": "mo-116080",
+"path": "statements/mo-116080.lean",
+"size": 1420
+},
+{
+"id": "mo-389789",
+"path": "statements/mo-389789.lean",
+"size": 1423
+},
+{
+"id": "mo-263444",
+"path": "statements/mo-263444.lean",
+"size": 1425
+},
+{
+"id": "mo-154432",
+"path": "statements/mo-154432.lean",
+"size": 1426
+},
+{
+"id": "mo-256326",
+"path": "statements/mo-256326.lean",
+"size": 1428
+},
+{
+"id": "mo-373560",
+"path": "statements/mo-373560.lean",
+"size": 1428
+},
+{
+"id": "mo-339800",
+"path": "statements/mo-339800.lean",
+"size": 1432
+},
+{
+"id": "minc-brualdi-cohesiveness-almost-all-ones-matrix",
+"path": "statements/minc-brualdi-cohesiveness-almost-all-ones-matrix.lean",
+"size": 1435
+},
+{
+"id": "mo-392447",
+"path": "statements/mo-392447.lean",
+"size": 1437
+},
+{
+"id": "mo-104559",
+"path": "statements/mo-104559.lean",
+"size": 1438
+},
+{
+"id": "mo-492011",
+"path": "statements/mo-492011.lean",
+"size": 1438
+},
+{
+"id": "mo-331914",
+"path": "statements/mo-331914.lean",
+"size": 1445
+},
+{
+"id": "mo-308250",
+"path": "statements/mo-308250.lean",
+"size": 1446
+},
+{
+"id": "minc-lih-wang-permanent-convexity-inequality",
+"path": "statements/minc-lih-wang-permanent-convexity-inequality.lean",
+"size": 1455
+},
+{
+"id": "minc-integer-regular-minimum-permanent",
+"path": "statements/minc-integer-regular-minimum-permanent.lean",
+"size": 1462
+},
+{
+"id": "mo-326956",
+"path": "statements/mo-326956.lean",
+"size": 1469
+},
+{
+"id": "mo-476598",
+"path": "statements/mo-476598.lean",
+"size": 1473
+},
+{
+"id": "mo-46830",
+"path": "statements/mo-46830.lean",
+"size": 1475
+},
+{
+"id": "mo-144483",
+"path": "statements/mo-144483.lean",
+"size": 1476
+},
+{
+"id": "mo-216289",
+"path": "statements/mo-216289.lean",
+"size": 1476
+},
+{
+"id": "mo-107947",
+"path": "statements/mo-107947.lean",
+"size": 1482
+},
+{
+"id": "mo-372426",
+"path": "statements/mo-372426.lean",
+"size": 1483
+},
+{
+"id": "mo-301068",
+"path": "statements/mo-301068.lean",
+"size": 1486
+},
+{
+"id": "mo-242143",
+"path": "statements/mo-242143.lean",
+"size": 1488
+},
+{
+"id": "mo-61795",
+"path": "statements/mo-61795.lean",
+"size": 1489
+},
+{
+"id": "mo-380325",
+"path": "statements/mo-380325.lean",
+"size": 1492
+},
+{
+"id": "mo-289889",
+"path": "statements/mo-289889.lean",
+"size": 1494
+},
+{
+"id": "mo-413581",
+"path": "statements/mo-413581.lean",
+"size": 1499
+},
+{
+"id": "mo-238147",
+"path": "statements/mo-238147.lean",
+"size": 1502
+},
+{
+"id": "mo-335205",
+"path": "statements/mo-335205.lean",
+"size": 1504
+},
+{
+"id": "mo-63707",
+"path": "statements/mo-63707.lean",
+"size": 1509
+},
+{
+"id": "mo-256288",
+"path": "statements/mo-256288.lean",
+"size": 1519
+},
+{
+"id": "mo-286696",
+"path": "statements/mo-286696.lean",
+"size": 1521
+},
+{
+"id": "mo-305009",
+"path": "statements/mo-305009.lean",
+"size": 1523
+},
+{
+"id": "mo-287850",
+"path": "statements/mo-287850.lean",
+"size": 1529
+},
+{
+"id": "mo-466499",
+"path": "statements/mo-466499.lean",
+"size": 1532
+},
+{
+"id": "mo-69641",
+"path": "statements/mo-69641.lean",
+"size": 1532
+},
+{
+"id": "mo-409690",
+"path": "statements/mo-409690.lean",
+"size": 1533
+},
+{
+"id": "mo-152447",
+"path": "statements/mo-152447.lean",
+"size": 1536
+},
+{
+"id": "mo-346975",
+"path": "statements/mo-346975.lean",
+"size": 1539
+},
+{
+"id": "mo-60880",
+"path": "statements/mo-60880.lean",
+"size": 1542
+},
+{
+"id": "mo-479924",
+"path": "statements/mo-479924.lean",
+"size": 1545
+},
+{
+"id": "mo-200744",
+"path": "statements/mo-200744.lean",
+"size": 1546
+},
+{
+"id": "mo-403309",
+"path": "statements/mo-403309.lean",
+"size": 1549
+},
+{
+"id": "mo-154138",
+"path": "statements/mo-154138.lean",
+"size": 1550
+},
+{
+"id": "mo-209549",
+"path": "statements/mo-209549.lean",
+"size": 1550
+},
+{
+"id": "mo-454256",
+"path": "statements/mo-454256.lean",
+"size": 1573
+},
+{
+"id": "mo-335408",
+"path": "statements/mo-335408.lean",
+"size": 1579
+},
+{
+"id": "mo-224650",
+"path": "statements/mo-224650.lean",
+"size": 1580
+},
+{
+"id": "mo-242767",
+"path": "statements/mo-242767.lean",
+"size": 1591
+},
+{
+"id": "mo-463904",
+"path": "statements/mo-463904.lean",
+"size": 1592
+},
+{
+"id": "mo-393579",
+"path": "statements/mo-393579.lean",
+"size": 1600
+},
+{
+"id": "mo-476153",
+"path": "statements/mo-476153.lean",
+"size": 1600
+},
+{
+"id": "mo-401200",
+"path": "statements/mo-401200.lean",
+"size": 1602
+},
+{
+"id": "mo-295657",
+"path": "statements/mo-295657.lean",
+"size": 1603
+},
+{
+"id": "mo-309954",
+"path": "statements/mo-309954.lean",
+"size": 1604
+},
+{
+"id": "mo-514072",
+"path": "statements/mo-514072.lean",
+"size": 1604
+},
+{
+"id": "mo-416864",
+"path": "statements/mo-416864.lean",
+"size": 1605
+},
+{
+"id": "mo-326218",
+"path": "statements/mo-326218.lean",
+"size": 1613
+},
+{
+"id": "mo-319692",
+"path": "statements/mo-319692.lean",
+"size": 1619
+},
+{
+"id": "mo-133135",
+"path": "statements/mo-133135.lean",
+"size": 1627
+},
+{
+"id": "mo-153531",
+"path": "statements/mo-153531.lean",
+"size": 1628
+},
+{
+"id": "mo-199110",
+"path": "statements/mo-199110.lean",
+"size": 1633
+},
+{
+"id": "mo-67512",
+"path": "statements/mo-67512.lean",
+"size": 1634
+},
+{
+"id": "oeis-a335297",
+"path": "statements/oeis-a335297.lean",
+"size": 1638
+},
+{
+"id": "mo-471760",
+"path": "statements/mo-471760.lean",
+"size": 1641
+},
+{
+"id": "mo-167918",
+"path": "statements/mo-167918.lean",
+"size": 1642
+},
+{
+"id": "mo-337774",
+"path": "statements/mo-337774.lean",
+"size": 1645
+},
+{
+"id": "mo-284602",
+"path": "statements/mo-284602.lean",
+"size": 1648
+},
+{
+"id": "mo-337320",
+"path": "statements/mo-337320.lean",
+"size": 1653
+},
+{
+"id": "mo-425709",
+"path": "statements/mo-425709.lean",
+"size": 1655
+},
+{
+"id": "mo-440895",
+"path": "statements/mo-440895.lean",
+"size": 1655
+},
+{
+"id": "mo-454107",
+"path": "statements/mo-454107.lean",
+"size": 1660
+},
+{
+"id": "mo-278709",
+"path": "statements/mo-278709.lean",
+"size": 1662
+},
+{
+"id": "mo-88611",
+"path": "statements/mo-88611.lean",
+"size": 1662
+},
+{
+"id": "mo-275674",
+"path": "statements/mo-275674.lean",
+"size": 1665
+},
+{
+"id": "mo-195210",
+"path": "statements/mo-195210.lean",
+"size": 1666
+},
+{
+"id": "mo-468408",
+"path": "statements/mo-468408.lean",
+"size": 1668
+},
+{
+"id": "mo-157952",
+"path": "statements/mo-157952.lean",
+"size": 1669
+},
+{
+"id": "mo-50672",
+"path": "statements/mo-50672.lean",
+"size": 1670
+},
+{
+"id": "mo-436400",
+"path": "statements/mo-436400.lean",
+"size": 1673
+},
+{
+"id": "mo-245146",
+"path": "statements/mo-245146.lean",
+"size": 1683
+},
+{
+"id": "mo-220421",
+"path": "statements/mo-220421.lean",
+"size": 1687
+},
+{
+"id": "mo-327731",
+"path": "statements/mo-327731.lean",
+"size": 1687
+},
+{
+"id": "mo-186364",
+"path": "statements/mo-186364.lean",
+"size": 1690
+},
+{
+"id": "mo-501508",
+"path": "statements/mo-501508.lean",
+"size": 1698
+},
+{
+"id": "mo-33670",
+"path": "statements/mo-33670.lean",
+"size": 1700
+},
+{
+"id": "mo-362117",
+"path": "statements/mo-362117.lean",
+"size": 1707
+},
+{
+"id": "mo-389735",
+"path": "statements/mo-389735.lean",
+"size": 1708
+},
+{
+"id": "mo-366730",
+"path": "statements/mo-366730.lean",
+"size": 1710
+},
+{
+"id": "mo-112295",
+"path": "statements/mo-112295.lean",
+"size": 1714
+},
+{
+"id": "mo-302380",
+"path": "statements/mo-302380.lean",
+"size": 1718
+},
+{
+"id": "independent-transversals-count-at-twice-maximum-degree",
+"path": "statements/independent-transversals-count-at-twice-maximum-degree.lean",
+"size": 1720
+},
+{
+"id": "mo-186138",
+"path": "statements/mo-186138.lean",
+"size": 1721
+},
+{
+"id": "community-hadwigerdebrunner-s-three-of-four-piercing-problem",
+"path": "statements/community-hadwigerdebrunner-s-three-of-four-piercing-problem.lean",
+"size": 1725
+},
+{
+"id": "mo-299516",
+"path": "statements/mo-299516.lean",
+"size": 1727
+},
+{
+"id": "mo-268347",
+"path": "statements/mo-268347.lean",
+"size": 1737
+},
+{
+"id": "mo-59088",
+"path": "statements/mo-59088.lean",
+"size": 1740
+},
+{
+"id": "mo-418360",
+"path": "statements/mo-418360.lean",
+"size": 1742
+},
+{
+"id": "mo-144713",
+"path": "statements/mo-144713.lean",
+"size": 1755
+},
+{
+"id": "mo-294394",
+"path": "statements/mo-294394.lean",
+"size": 1761
+},
+{
+"id": "mo-385928",
+"path": "statements/mo-385928.lean",
+"size": 1773
+},
+{
+"id": "mo-257526",
+"path": "statements/mo-257526.lean",
+"size": 1780
+},
+{
+"id": "mo-324003",
+"path": "statements/mo-324003.lean",
+"size": 1784
+},
+{
+"id": "mo-221247",
+"path": "statements/mo-221247.lean",
+"size": 1788
+},
+{
+"id": "mo-282173",
+"path": "statements/mo-282173.lean",
+"size": 1791
+},
+{
+"id": "mo-143402",
+"path": "statements/mo-143402.lean",
+"size": 1794
+},
+{
+"id": "mo-355655",
+"path": "statements/mo-355655.lean",
+"size": 1796
+},
+{
+"id": "mo-198471",
+"path": "statements/mo-198471.lean",
+"size": 1801
+},
+{
+"id": "mo-421973",
+"path": "statements/mo-421973.lean",
+"size": 1802
+},
+{
+"id": "mo-462587",
+"path": "statements/mo-462587.lean",
+"size": 1814
+},
+{
+"id": "mo-444125",
+"path": "statements/mo-444125.lean",
+"size": 1816
+},
+{
+"id": "mo-513186",
+"path": "statements/mo-513186.lean",
+"size": 1816
+},
+{
+"id": "mo-500179",
+"path": "statements/mo-500179.lean",
+"size": 1819
+},
+{
+"id": "mo-314641",
+"path": "statements/mo-314641.lean",
+"size": 1822
+},
+{
+"id": "sharp-counting-progression-free-subsets",
+"path": "statements/sharp-counting-progression-free-subsets.lean",
+"size": 1822
+},
+{
+"id": "mo-93456",
+"path": "statements/mo-93456.lean",
+"size": 1827
+},
+{
+"id": "mo-306196",
+"path": "statements/mo-306196.lean",
+"size": 1828
+},
+{
+"id": "mo-386810",
+"path": "statements/mo-386810.lean",
+"size": 1833
+},
+{
+"id": "mo-250958",
+"path": "statements/mo-250958.lean",
+"size": 1835
+},
+{
+"id": "mo-446700",
+"path": "statements/mo-446700.lean",
+"size": 1837
+},
+{
+"id": "mo-188241",
+"path": "statements/mo-188241.lean",
+"size": 1842
+},
+{
+"id": "mo-377302",
+"path": "statements/mo-377302.lean",
+"size": 1842
+},
+{
+"id": "mo-145821",
+"path": "statements/mo-145821.lean",
+"size": 1843
+},
+{
+"id": "mo-19328",
+"path": "statements/mo-19328.lean",
+"size": 1844
+},
+{
+"id": "mo-483655",
+"path": "statements/mo-483655.lean",
+"size": 1844
+},
+{
+"id": "mo-202581",
+"path": "statements/mo-202581.lean",
+"size": 1848
+},
+{
+"id": "mo-452742",
+"path": "statements/mo-452742.lean",
+"size": 1851
+},
+{
+"id": "mo-451217",
+"path": "statements/mo-451217.lean",
+"size": 1852
+},
+{
+"id": "mo-482141",
+"path": "statements/mo-482141.lean",
+"size": 1854
+},
+{
+"id": "mo-176680",
+"path": "statements/mo-176680.lean",
+"size": 1857
+},
+{
+"id": "mo-328517",
+"path": "statements/mo-328517.lean",
+"size": 1858
+},
+{
+"id": "mo-427362",
+"path": "statements/mo-427362.lean",
+"size": 1861
+},
+{
+"id": "mo-221026",
+"path": "statements/mo-221026.lean",
+"size": 1867
+},
+{
+"id": "mo-212065",
+"path": "statements/mo-212065.lean",
+"size": 1870
+},
+{
+"id": "mo-226247",
+"path": "statements/mo-226247.lean",
+"size": 1870
+},
+{
+"id": "mo-286068",
+"path": "statements/mo-286068.lean",
+"size": 1875
+},
+{
+"id": "mo-426670",
+"path": "statements/mo-426670.lean",
+"size": 1876
+},
+{
+"id": "mo-360093",
+"path": "statements/mo-360093.lean",
+"size": 1878
+},
+{
+"id": "mo-294628",
+"path": "statements/mo-294628.lean",
+"size": 1884
+},
+{
+"id": "mo-430794",
+"path": "statements/mo-430794.lean",
+"size": 1884
+},
+{
+"id": "mo-507588",
+"path": "statements/mo-507588.lean",
+"size": 1884
+},
+{
+"id": "mo-466032",
+"path": "statements/mo-466032.lean",
+"size": 1885
+},
+{
+"id": "mo-321436",
+"path": "statements/mo-321436.lean",
+"size": 1887
+},
+{
+"id": "mo-162182",
+"path": "statements/mo-162182.lean",
+"size": 1889
+},
+{
+"id": "mo-268533",
+"path": "statements/mo-268533.lean",
+"size": 1890
+},
+{
+"id": "mo-200816",
+"path": "statements/mo-200816.lean",
+"size": 1891
+},
+{
+"id": "mo-271418",
+"path": "statements/mo-271418.lean",
+"size": 1906
+},
+{
+"id": "mo-446886",
+"path": "statements/mo-446886.lean",
+"size": 1906
+},
+{
+"id": "mo-430497",
+"path": "statements/mo-430497.lean",
+"size": 1909
+},
+{
+"id": "mo-283741",
+"path": "statements/mo-283741.lean",
+"size": 1910
+},
+{
+"id": "mo-298413",
+"path": "statements/mo-298413.lean",
+"size": 1911
+},
+{
+"id": "mo-265852",
+"path": "statements/mo-265852.lean",
+"size": 1920
+},
+{
+"id": "mo-479316",
+"path": "statements/mo-479316.lean",
+"size": 1925
+},
+{
+"id": "mo-454616",
+"path": "statements/mo-454616.lean",
+"size": 1930
+},
+{
+"id": "mo-431956",
+"path": "statements/mo-431956.lean",
+"size": 1931
+},
+{
+"id": "mo-334100",
+"path": "statements/mo-334100.lean",
+"size": 1934
+},
+{
+"id": "mo-132523",
+"path": "statements/mo-132523.lean",
+"size": 1936
+},
+{
+"id": "mo-23347",
+"path": "statements/mo-23347.lean",
+"size": 1953
+},
+{
+"id": "mo-145851",
+"path": "statements/mo-145851.lean",
+"size": 1955
+},
+{
+"id": "mo-270481",
+"path": "statements/mo-270481.lean",
+"size": 1956
+},
+{
+"id": "mo-128668",
+"path": "statements/mo-128668.lean",
+"size": 1958
+},
+{
+"id": "mo-449367",
+"path": "statements/mo-449367.lean",
+"size": 1964
+},
+{
+"id": "mo-216075",
+"path": "statements/mo-216075.lean",
+"size": 1965
+},
+{
+"id": "mo-184826",
+"path": "statements/mo-184826.lean",
+"size": 1967
+},
+{
+"id": "mo-312891",
+"path": "statements/mo-312891.lean",
+"size": 1967
+},
+{
+"id": "square-free-words-from-three-letter-lists",
+"path": "statements/square-free-words-from-three-letter-lists.lean",
+"size": 1974
+},
+{
+"id": "mo-420655",
+"path": "statements/mo-420655.lean",
+"size": 1975
+},
+{
+"id": "mo-92966",
+"path": "statements/mo-92966.lean",
+"size": 1977
+},
+{
+"id": "mo-291716",
+"path": "statements/mo-291716.lean",
+"size": 1980
+},
+{
+"id": "mo-470195",
+"path": "statements/mo-470195.lean",
+"size": 1980
+},
+{
+"id": "mo-71989",
+"path": "statements/mo-71989.lean",
+"size": 1982
+},
+{
+"id": "mo-500429",
+"path": "statements/mo-500429.lean",
+"size": 1987
+},
+{
+"id": "mo-102658",
+"path": "statements/mo-102658.lean",
+"size": 1992
+},
+{
+"id": "mo-357996",
+"path": "statements/mo-357996.lean",
+"size": 1992
+},
+{
+"id": "mo-353214",
+"path": "statements/mo-353214.lean",
+"size": 2000
+},
+{
+"id": "mo-445379",
+"path": "statements/mo-445379.lean",
+"size": 2000
+},
+{
+"id": "mo-395934",
+"path": "statements/mo-395934.lean",
+"size": 2006
+},
+{
+"id": "mo-160383",
+"path": "statements/mo-160383.lean",
+"size": 2009
+},
+{
+"id": "mo-428999",
+"path": "statements/mo-428999.lean",
+"size": 2010
+},
+{
+"id": "mo-513891",
+"path": "statements/mo-513891.lean",
+"size": 2010
+},
+{
+"id": "mo-262979",
+"path": "statements/mo-262979.lean",
+"size": 2011
+},
+{
+"id": "mo-291186",
+"path": "statements/mo-291186.lean",
+"size": 2011
+},
+{
+"id": "mo-350309",
+"path": "statements/mo-350309.lean",
+"size": 2019
+},
+{
+"id": "mo-196451",
+"path": "statements/mo-196451.lean",
+"size": 2020
+},
+{
+"id": "mo-224142",
+"path": "statements/mo-224142.lean",
+"size": 2021
+},
+{
+"id": "mo-316305",
+"path": "statements/mo-316305.lean",
+"size": 2021
+},
+{
+"id": "mo-476811",
+"path": "statements/mo-476811.lean",
+"size": 2021
+},
+{
+"id": "mo-84954",
+"path": "statements/mo-84954.lean",
+"size": 2021
+},
+{
+"id": "mo-3471",
+"path": "statements/mo-3471.lean",
+"size": 2022
+},
+{
+"id": "mo-184648",
+"path": "statements/mo-184648.lean",
+"size": 2025
+},
+{
+"id": "mo-304595",
+"path": "statements/mo-304595.lean",
+"size": 2025
+},
+{
+"id": "mo-294681",
+"path": "statements/mo-294681.lean",
+"size": 2028
+},
+{
+"id": "mo-269453",
+"path": "statements/mo-269453.lean",
+"size": 2031
+},
+{
+"id": "mo-284789",
+"path": "statements/mo-284789.lean",
+"size": 2031
+},
+{
+"id": "mo-132419",
+"path": "statements/mo-132419.lean",
+"size": 2033
+},
+{
+"id": "mo-459996",
+"path": "statements/mo-459996.lean",
+"size": 2034
+},
+{
+"id": "mo-287992",
+"path": "statements/mo-287992.lean",
+"size": 2035
+},
+{
+"id": "mo-415486",
+"path": "statements/mo-415486.lean",
+"size": 2049
+},
+{
+"id": "mo-296183",
+"path": "statements/mo-296183.lean",
+"size": 2050
+},
+{
+"id": "mo-414317",
+"path": "statements/mo-414317.lean",
+"size": 2052
+},
+{
+"id": "mo-447394",
+"path": "statements/mo-447394.lean",
+"size": 2055
+},
+{
+"id": "mo-426660",
+"path": "statements/mo-426660.lean",
+"size": 2056
+},
+{
+"id": "mo-464786",
+"path": "statements/mo-464786.lean",
+"size": 2061
+},
+{
+"id": "mo-195001",
+"path": "statements/mo-195001.lean",
+"size": 2063
+},
+{
+"id": "mo-36802",
+"path": "statements/mo-36802.lean",
+"size": 2065
+},
+{
+"id": "mo-446459",
+"path": "statements/mo-446459.lean",
+"size": 2065
+},
+{
+"id": "mo-287711",
+"path": "statements/mo-287711.lean",
+"size": 2067
+},
+{
+"id": "mo-176295",
+"path": "statements/mo-176295.lean",
+"size": 2069
+},
+{
+"id": "mo-126515",
+"path": "statements/mo-126515.lean",
+"size": 2072
+},
+{
+"id": "mo-296894",
+"path": "statements/mo-296894.lean",
+"size": 2074
+},
+{
+"id": "mo-414501",
+"path": "statements/mo-414501.lean",
+"size": 2074
+},
+{
+"id": "mo-295615",
+"path": "statements/mo-295615.lean",
+"size": 2076
+},
+{
+"id": "mo-353043",
+"path": "statements/mo-353043.lean",
+"size": 2080
+},
+{
+"id": "mo-73432",
+"path": "statements/mo-73432.lean",
+"size": 2080
+},
+{
+"id": "mo-366130",
+"path": "statements/mo-366130.lean",
+"size": 2081
+},
+{
+"id": "mo-294676",
+"path": "statements/mo-294676.lean",
+"size": 2085
+},
+{
+"id": "mo-249392",
+"path": "statements/mo-249392.lean",
+"size": 2086
+},
+{
+"id": "mo-430584",
+"path": "statements/mo-430584.lean",
+"size": 2086
+},
+{
+"id": "mo-386403",
+"path": "statements/mo-386403.lean",
+"size": 2094
+},
+{
+"id": "mo-360295",
+"path": "statements/mo-360295.lean",
+"size": 2099
+},
+{
+"id": "mo-343171",
+"path": "statements/mo-343171.lean",
+"size": 2109
+},
+{
+"id": "mo-181727",
+"path": "statements/mo-181727.lean",
+"size": 2113
+},
+{
+"id": "mo-284348",
+"path": "statements/mo-284348.lean",
+"size": 2115
+},
+{
+"id": "mo-490824",
+"path": "statements/mo-490824.lean",
+"size": 2115
+},
+{
+"id": "mo-474497",
+"path": "statements/mo-474497.lean",
+"size": 2116
+},
+{
+"id": "mo-265071",
+"path": "statements/mo-265071.lean",
+"size": 2118
+},
+{
+"id": "mo-229315",
+"path": "statements/mo-229315.lean",
+"size": 2124
+},
+{
+"id": "mo-283096",
+"path": "statements/mo-283096.lean",
+"size": 2124
+},
+{
+"id": "mo-337233",
+"path": "statements/mo-337233.lean",
+"size": 2125
+},
+{
+"id": "mo-512356",
+"path": "statements/mo-512356.lean",
+"size": 2125
+},
+{
+"id": "mo-18981",
+"path": "statements/mo-18981.lean",
+"size": 2126
+},
+{
+"id": "mo-16813",
+"path": "statements/mo-16813.lean",
+"size": 2127
+},
+{
+"id": "mo-42284",
+"path": "statements/mo-42284.lean",
+"size": 2128
+},
+{
+"id": "mo-378040",
+"path": "statements/mo-378040.lean",
+"size": 2130
+},
+{
+"id": "mo-338772",
+"path": "statements/mo-338772.lean",
+"size": 2132
+},
+{
+"id": "mo-345830",
+"path": "statements/mo-345830.lean",
+"size": 2134
+},
+{
+"id": "mo-432505",
+"path": "statements/mo-432505.lean",
+"size": 2134
+},
+{
+"id": "mo-476559",
+"path": "statements/mo-476559.lean",
+"size": 2134
+},
+{
+"id": "mo-253815",
+"path": "statements/mo-253815.lean",
+"size": 2146
+},
+{
+"id": "mo-46219",
+"path": "statements/mo-46219.lean",
+"size": 2146
+},
+{
+"id": "mo-392026",
+"path": "statements/mo-392026.lean",
+"size": 2153
+},
+{
+"id": "mo-446795",
+"path": "statements/mo-446795.lean",
+"size": 2153
+},
+{
+"id": "mo-82442",
+"path": "statements/mo-82442.lean",
+"size": 2154
+},
+{
+"id": "mo-92417",
+"path": "statements/mo-92417.lean",
+"size": 2154
+},
+{
+"id": "mo-430482",
+"path": "statements/mo-430482.lean",
+"size": 2158
+},
+{
+"id": "mo-514801",
+"path": "statements/mo-514801.lean",
+"size": 2158
+},
+{
+"id": "mo-275979",
+"path": "statements/mo-275979.lean",
+"size": 2161
+},
+{
+"id": "mo-78436",
+"path": "statements/mo-78436.lean",
+"size": 2161
+},
+{
+"id": "mo-470556",
+"path": "statements/mo-470556.lean",
+"size": 2166
+},
+{
+"id": "mo-291249",
+"path": "statements/mo-291249.lean",
+"size": 2174
+},
+{
+"id": "mo-75325",
+"path": "statements/mo-75325.lean",
+"size": 2175
+},
+{
+"id": "mo-154179",
+"path": "statements/mo-154179.lean",
+"size": 2179
+},
+{
+"id": "mo-263760",
+"path": "statements/mo-263760.lean",
+"size": 2181
+},
+{
+"id": "mo-449224",
+"path": "statements/mo-449224.lean",
+"size": 2186
+},
+{
+"id": "mo-82303",
+"path": "statements/mo-82303.lean",
+"size": 2189
+},
+{
+"id": "mo-134810",
+"path": "statements/mo-134810.lean",
+"size": 2190
+},
+{
+"id": "mo-196756",
+"path": "statements/mo-196756.lean",
+"size": 2190
+},
+{
+"id": "mo-451026",
+"path": "statements/mo-451026.lean",
+"size": 2191
+},
+{
+"id": "mo-195711",
+"path": "statements/mo-195711.lean",
+"size": 2200
+},
+{
+"id": "mo-500209",
+"path": "statements/mo-500209.lean",
+"size": 2206
+},
+{
+"id": "mo-166193",
+"path": "statements/mo-166193.lean",
+"size": 2215
+},
+{
+"id": "mo-401135",
+"path": "statements/mo-401135.lean",
+"size": 2216
+},
+{
+"id": "mo-370031",
+"path": "statements/mo-370031.lean",
+"size": 2219
+},
+{
+"id": "mo-218083",
+"path": "statements/mo-218083.lean",
+"size": 2223
+},
+{
+"id": "mo-98655",
+"path": "statements/mo-98655.lean",
+"size": 2236
+},
+{
+"id": "mo-121879",
+"path": "statements/mo-121879.lean",
+"size": 2238
+},
+{
+"id": "mo-234091",
+"path": "statements/mo-234091.lean",
+"size": 2244
+},
+{
+"id": "mo-261335",
+"path": "statements/mo-261335.lean",
+"size": 2253
+},
+{
+"id": "mo-155125",
+"path": "statements/mo-155125.lean",
+"size": 2258
+},
+{
+"id": "mo-512906",
+"path": "statements/mo-512906.lean",
+"size": 2259
+},
+{
+"id": "mo-131982",
+"path": "statements/mo-131982.lean",
+"size": 2263
+},
+{
+"id": "mo-332973",
+"path": "statements/mo-332973.lean",
+"size": 2264
+},
+{
+"id": "mo-184346",
+"path": "statements/mo-184346.lean",
+"size": 2266
+},
+{
+"id": "mo-206630",
+"path": "statements/mo-206630.lean",
+"size": 2270
+},
+{
+"id": "mo-406268",
+"path": "statements/mo-406268.lean",
+"size": 2270
+},
+{
+"id": "mo-435127",
+"path": "statements/mo-435127.lean",
+"size": 2273
+},
+{
+"id": "mo-283897",
+"path": "statements/mo-283897.lean",
+"size": 2277
+},
+{
+"id": "mo-332691",
+"path": "statements/mo-332691.lean",
+"size": 2286
+},
+{
+"id": "mo-479446",
+"path": "statements/mo-479446.lean",
+"size": 2286
+},
+{
+"id": "mo-320502",
+"path": "statements/mo-320502.lean",
+"size": 2295
+},
+{
+"id": "mo-397681",
+"path": "statements/mo-397681.lean",
+"size": 2297
+},
+{
+"id": "mo-438436",
+"path": "statements/mo-438436.lean",
+"size": 2298
+},
+{
+"id": "mo-108722",
+"path": "statements/mo-108722.lean",
+"size": 2299
+},
+{
+"id": "mo-372018",
+"path": "statements/mo-372018.lean",
+"size": 2308
+},
+{
+"id": "mo-137841",
+"path": "statements/mo-137841.lean",
+"size": 2309
+},
+{
+"id": "mo-38130",
+"path": "statements/mo-38130.lean",
+"size": 2309
+},
+{
+"id": "mo-319845",
+"path": "statements/mo-319845.lean",
+"size": 2311
+},
+{
+"id": "mo-485143",
+"path": "statements/mo-485143.lean",
+"size": 2314
+},
+{
+"id": "mo-438252",
+"path": "statements/mo-438252.lean",
+"size": 2318
+},
+{
+"id": "mo-441604",
+"path": "statements/mo-441604.lean",
+"size": 2323
+},
+{
+"id": "mo-315699",
+"path": "statements/mo-315699.lean",
+"size": 2326
+},
+{
+"id": "mo-418244",
+"path": "statements/mo-418244.lean",
+"size": 2332
+},
+{
+"id": "mo-424900",
+"path": "statements/mo-424900.lean",
+"size": 2332
+},
+{
+"id": "mo-397923",
+"path": "statements/mo-397923.lean",
+"size": 2335
+},
+{
+"id": "mo-353748",
+"path": "statements/mo-353748.lean",
+"size": 2337
+},
+{
+"id": "mo-338447",
+"path": "statements/mo-338447.lean",
+"size": 2340
+},
+{
+"id": "mse-380643",
+"path": "statements/mse-380643.lean",
+"size": 2341
+},
+{
+"id": "mo-86067",
+"path": "statements/mo-86067.lean",
+"size": 2342
+},
+{
+"id": "mo-315588",
+"path": "statements/mo-315588.lean",
+"size": 2343
+},
+{
+"id": "mo-500633",
+"path": "statements/mo-500633.lean",
+"size": 2347
+},
+{
+"id": "mo-480508",
+"path": "statements/mo-480508.lean",
+"size": 2352
+},
+{
+"id": "mo-364094",
+"path": "statements/mo-364094.lean",
+"size": 2354
+},
+{
+"id": "mo-165929",
+"path": "statements/mo-165929.lean",
+"size": 2359
+},
+{
+"id": "mo-298826",
+"path": "statements/mo-298826.lean",
+"size": 2361
+},
+{
+"id": "mo-448933",
+"path": "statements/mo-448933.lean",
+"size": 2368
+},
+{
+"id": "mo-373642",
+"path": "statements/mo-373642.lean",
+"size": 2371
+},
+{
+"id": "mo-447793",
+"path": "statements/mo-447793.lean",
+"size": 2374
+},
+{
+"id": "mo-456726",
+"path": "statements/mo-456726.lean",
+"size": 2377
+},
+{
+"id": "mo-316622",
+"path": "statements/mo-316622.lean",
+"size": 2378
+},
+{
+"id": "mo-377373",
+"path": "statements/mo-377373.lean",
+"size": 2380
+},
+{
+"id": "mo-479486",
+"path": "statements/mo-479486.lean",
+"size": 2380
+},
+{
+"id": "mo-455962",
+"path": "statements/mo-455962.lean",
+"size": 2382
+},
+{
+"id": "mo-410120",
+"path": "statements/mo-410120.lean",
+"size": 2401
+},
+{
+"id": "mo-282082",
+"path": "statements/mo-282082.lean",
+"size": 2405
+},
+{
+"id": "mo-488598",
+"path": "statements/mo-488598.lean",
+"size": 2411
+},
+{
+"id": "mo-345222",
+"path": "statements/mo-345222.lean",
+"size": 2415
+},
+{
+"id": "mo-314625",
+"path": "statements/mo-314625.lean",
+"size": 2417
+},
+{
+"id": "mo-488591",
+"path": "statements/mo-488591.lean",
+"size": 2419
+},
+{
+"id": "mo-281582",
+"path": "statements/mo-281582.lean",
+"size": 2423
+},
+{
+"id": "mo-450153",
+"path": "statements/mo-450153.lean",
+"size": 2427
+},
+{
+"id": "mo-382189",
+"path": "statements/mo-382189.lean",
+"size": 2428
+},
+{
+"id": "mo-311391",
+"path": "statements/mo-311391.lean",
+"size": 2431
+},
+{
+"id": "mo-266307",
+"path": "statements/mo-266307.lean",
+"size": 2432
+},
+{
+"id": "mo-153629",
+"path": "statements/mo-153629.lean",
+"size": 2436
+},
+{
+"id": "mo-342331",
+"path": "statements/mo-342331.lean",
+"size": 2438
+},
+{
+"id": "mo-389682",
+"path": "statements/mo-389682.lean",
+"size": 2438
+},
+{
+"id": "mo-511470",
+"path": "statements/mo-511470.lean",
+"size": 2438
+},
+{
+"id": "mo-164682",
+"path": "statements/mo-164682.lean",
+"size": 2443
+},
+{
+"id": "mo-512332",
+"path": "statements/mo-512332.lean",
+"size": 2449
+},
+{
+"id": "mo-248009",
+"path": "statements/mo-248009.lean",
+"size": 2450
+},
+{
+"id": "mo-398277",
+"path": "statements/mo-398277.lean",
+"size": 2450
+},
+{
+"id": "mo-218732",
+"path": "statements/mo-218732.lean",
+"size": 2455
+},
+{
+"id": "mo-379742",
+"path": "statements/mo-379742.lean",
+"size": 2455
+},
+{
+"id": "mo-165140",
+"path": "statements/mo-165140.lean",
+"size": 2456
+},
+{
+"id": "mo-223093",
+"path": "statements/mo-223093.lean",
+"size": 2457
+},
+{
+"id": "mo-275204",
+"path": "statements/mo-275204.lean",
+"size": 2457
+},
+{
+"id": "mo-145781",
+"path": "statements/mo-145781.lean",
+"size": 2463
+},
+{
+"id": "mo-227611",
+"path": "statements/mo-227611.lean",
+"size": 2466
+},
+{
+"id": "mo-110052",
+"path": "statements/mo-110052.lean",
+"size": 2475
+},
+{
+"id": "mo-314730",
+"path": "statements/mo-314730.lean",
+"size": 2476
+},
+{
+"id": "mo-108437",
+"path": "statements/mo-108437.lean",
+"size": 2479
+},
+{
+"id": "mo-441758",
+"path": "statements/mo-441758.lean",
+"size": 2479
+},
+{
+"id": "mo-269404",
+"path": "statements/mo-269404.lean",
+"size": 2481
+},
+{
+"id": "mo-409981",
+"path": "statements/mo-409981.lean",
+"size": 2481
+},
+{
+"id": "mo-488967",
+"path": "statements/mo-488967.lean",
+"size": 2481
+},
+{
+"id": "mo-269607",
+"path": "statements/mo-269607.lean",
+"size": 2491
+},
+{
+"id": "mo-466255",
+"path": "statements/mo-466255.lean",
+"size": 2492
+},
+{
+"id": "mo-303960",
+"path": "statements/mo-303960.lean",
+"size": 2496
+},
+{
+"id": "mo-492457",
+"path": "statements/mo-492457.lean",
+"size": 2496
+},
+{
+"id": "mo-394098",
+"path": "statements/mo-394098.lean",
+"size": 2502
+},
+{
+"id": "mo-141951",
+"path": "statements/mo-141951.lean",
+"size": 2506
+},
+{
+"id": "mo-94901",
+"path": "statements/mo-94901.lean",
+"size": 2507
+},
+{
+"id": "mo-288592",
+"path": "statements/mo-288592.lean",
+"size": 2509
+},
+{
+"id": "mo-195079",
+"path": "statements/mo-195079.lean",
+"size": 2510
+},
+{
+"id": "mo-128461",
+"path": "statements/mo-128461.lean",
+"size": 2511
+},
+{
+"id": "mo-330880",
+"path": "statements/mo-330880.lean",
+"size": 2515
+},
+{
+"id": "mo-286708",
+"path": "statements/mo-286708.lean",
+"size": 2521
+},
+{
+"id": "mo-479456",
+"path": "statements/mo-479456.lean",
+"size": 2526
+},
+{
+"id": "mo-171633",
+"path": "statements/mo-171633.lean",
+"size": 2531
+},
+{
+"id": "mo-293768",
+"path": "statements/mo-293768.lean",
+"size": 2539
+},
+{
+"id": "mo-140153",
+"path": "statements/mo-140153.lean",
+"size": 2540
+},
+{
+"id": "mo-466118",
+"path": "statements/mo-466118.lean",
+"size": 2547
+},
+{
+"id": "mo-406231",
+"path": "statements/mo-406231.lean",
+"size": 2549
+},
+{
+"id": "mo-338093",
+"path": "statements/mo-338093.lean",
+"size": 2552
+},
+{
+"id": "mo-491004",
+"path": "statements/mo-491004.lean",
+"size": 2552
+},
+{
+"id": "mo-254115",
+"path": "statements/mo-254115.lean",
+"size": 2553
+},
+{
+"id": "mo-393949",
+"path": "statements/mo-393949.lean",
+"size": 2555
+},
+{
+"id": "mo-132059",
+"path": "statements/mo-132059.lean",
+"size": 2556
+},
+{
+"id": "mo-233870",
+"path": "statements/mo-233870.lean",
+"size": 2561
+},
+{
+"id": "mo-72764",
+"path": "statements/mo-72764.lean",
+"size": 2563
+},
+{
+"id": "mo-423537",
+"path": "statements/mo-423537.lean",
+"size": 2567
+},
+{
+"id": "mo-299043",
+"path": "statements/mo-299043.lean",
+"size": 2568
+},
+{
+"id": "mo-489237",
+"path": "statements/mo-489237.lean",
+"size": 2571
+},
+{
+"id": "mo-375806",
+"path": "statements/mo-375806.lean",
+"size": 2572
+},
+{
+"id": "mo-429138",
+"path": "statements/mo-429138.lean",
+"size": 2575
+},
+{
+"id": "mo-138146",
+"path": "statements/mo-138146.lean",
+"size": 2579
+},
+{
+"id": "mo-429513",
+"path": "statements/mo-429513.lean",
+"size": 2579
+},
+{
+"id": "mo-491797",
+"path": "statements/mo-491797.lean",
+"size": 2584
+},
+{
+"id": "mo-515535",
+"path": "statements/mo-515535.lean",
+"size": 2584
+},
+{
+"id": "mo-204298",
+"path": "statements/mo-204298.lean",
+"size": 2585
+},
+{
+"id": "mo-361513",
+"path": "statements/mo-361513.lean",
+"size": 2587
+},
+{
+"id": "mo-217558",
+"path": "statements/mo-217558.lean",
+"size": 2591
+},
+{
+"id": "mo-229693",
+"path": "statements/mo-229693.lean",
+"size": 2596
+},
+{
+"id": "mo-325539",
+"path": "statements/mo-325539.lean",
+"size": 2596
+},
+{
+"id": "mo-431773",
+"path": "statements/mo-431773.lean",
+"size": 2598
+},
+{
+"id": "mo-265953",
+"path": "statements/mo-265953.lean",
+"size": 2600
+},
+{
+"id": "mo-491369",
+"path": "statements/mo-491369.lean",
+"size": 2602
+},
+{
+"id": "mo-429624",
+"path": "statements/mo-429624.lean",
+"size": 2604
+},
+{
+"id": "mo-500562",
+"path": "statements/mo-500562.lean",
+"size": 2604
+},
+{
+"id": "mo-316866",
+"path": "statements/mo-316866.lean",
+"size": 2605
+},
+{
+"id": "mo-172965",
+"path": "statements/mo-172965.lean",
+"size": 2609
+},
+{
+"id": "mo-216225",
+"path": "statements/mo-216225.lean",
+"size": 2610
+},
+{
+"id": "mo-513923",
+"path": "statements/mo-513923.lean",
+"size": 2615
+},
+{
+"id": "mo-369153",
+"path": "statements/mo-369153.lean",
+"size": 2620
+},
+{
+"id": "mo-338041",
+"path": "statements/mo-338041.lean",
+"size": 2627
+},
+{
+"id": "mo-425894",
+"path": "statements/mo-425894.lean",
+"size": 2637
+},
+{
+"id": "mo-496324",
+"path": "statements/mo-496324.lean",
+"size": 2637
+},
+{
+"id": "mo-253951",
+"path": "statements/mo-253951.lean",
+"size": 2640
+},
+{
+"id": "mo-319169",
+"path": "statements/mo-319169.lean",
+"size": 2645
+},
+{
+"id": "mo-212598",
+"path": "statements/mo-212598.lean",
+"size": 2647
+},
+{
+"id": "mo-363613",
+"path": "statements/mo-363613.lean",
+"size": 2654
+},
+{
+"id": "mo-478904",
+"path": "statements/mo-478904.lean",
+"size": 2654
+},
+{
+"id": "mo-433042",
+"path": "statements/mo-433042.lean",
+"size": 2656
+},
+{
+"id": "mo-476698",
+"path": "statements/mo-476698.lean",
+"size": 2656
+},
+{
+"id": "mo-445241",
+"path": "statements/mo-445241.lean",
+"size": 2660
+},
+{
+"id": "mo-478237",
+"path": "statements/mo-478237.lean",
+"size": 2666
+},
+{
+"id": "mo-401674",
+"path": "statements/mo-401674.lean",
+"size": 2670
+},
+{
+"id": "mo-154174",
+"path": "statements/mo-154174.lean",
+"size": 2677
+},
+{
+"id": "mo-279733",
+"path": "statements/mo-279733.lean",
+"size": 2683
+},
+{
+"id": "mo-406069",
+"path": "statements/mo-406069.lean",
+"size": 2689
+},
+{
+"id": "mo-414170",
+"path": "statements/mo-414170.lean",
+"size": 2689
+},
+{
+"id": "mo-496276",
+"path": "statements/mo-496276.lean",
+"size": 2690
+},
+{
+"id": "mo-344742",
+"path": "statements/mo-344742.lean",
+"size": 2691
+},
+{
+"id": "mo-117369",
+"path": "statements/mo-117369.lean",
+"size": 2709
+},
+{
+"id": "mo-291910",
+"path": "statements/mo-291910.lean",
+"size": 2714
+},
+{
+"id": "mo-416991",
+"path": "statements/mo-416991.lean",
+"size": 2714
+},
+{
+"id": "mo-503717",
+"path": "statements/mo-503717.lean",
+"size": 2715
+},
+{
+"id": "mo-195088",
+"path": "statements/mo-195088.lean",
+"size": 2727
+},
+{
+"id": "minc-marcus-block-permanent-inequality",
+"path": "statements/minc-marcus-block-permanent-inequality.lean",
+"size": 2737
+},
+{
+"id": "mo-294769",
+"path": "statements/mo-294769.lean",
+"size": 2737
+},
+{
+"id": "mo-323003",
+"path": "statements/mo-323003.lean",
+"size": 2745
+},
+{
+"id": "mo-290654",
+"path": "statements/mo-290654.lean",
+"size": 2749
+},
+{
+"id": "mo-363002",
+"path": "statements/mo-363002.lean",
+"size": 2750
+},
+{
+"id": "mo-120278",
+"path": "statements/mo-120278.lean",
+"size": 2758
+},
+{
+"id": "mo-196477",
+"path": "statements/mo-196477.lean",
+"size": 2758
+},
+{
+"id": "mo-392872",
+"path": "statements/mo-392872.lean",
+"size": 2763
+},
+{
+"id": "mo-81906",
+"path": "statements/mo-81906.lean",
+"size": 2763
+},
+{
+"id": "mo-481999",
+"path": "statements/mo-481999.lean",
+"size": 2772
+},
+{
+"id": "mo-222561",
+"path": "statements/mo-222561.lean",
+"size": 2774
+},
+{
+"id": "mo-60219",
+"path": "statements/mo-60219.lean",
+"size": 2776
+},
+{
+"id": "mo-438419",
+"path": "statements/mo-438419.lean",
+"size": 2782
+},
+{
+"id": "mo-290690",
+"path": "statements/mo-290690.lean",
+"size": 2786
+},
+{
+"id": "mo-173530",
+"path": "statements/mo-173530.lean",
+"size": 2789
+},
+{
+"id": "mo-406669",
+"path": "statements/mo-406669.lean",
+"size": 2789
+},
+{
+"id": "mo-339981",
+"path": "statements/mo-339981.lean",
+"size": 2791
+},
+{
+"id": "mo-249845",
+"path": "statements/mo-249845.lean",
+"size": 2794
+},
+{
+"id": "mo-414884",
+"path": "statements/mo-414884.lean",
+"size": 2806
+},
+{
+"id": "mo-203935",
+"path": "statements/mo-203935.lean",
+"size": 2808
+},
+{
+"id": "mo-508711",
+"path": "statements/mo-508711.lean",
+"size": 2810
+},
+{
+"id": "mo-382555",
+"path": "statements/mo-382555.lean",
+"size": 2820
+},
+{
+"id": "mo-385603",
+"path": "statements/mo-385603.lean",
+"size": 2827
+},
+{
+"id": "mo-209604",
+"path": "statements/mo-209604.lean",
+"size": 2830
+},
+{
+"id": "mo-334882",
+"path": "statements/mo-334882.lean",
+"size": 2831
+},
+{
+"id": "mo-483548",
+"path": "statements/mo-483548.lean",
+"size": 2834
+},
+{
+"id": "mo-228996",
+"path": "statements/mo-228996.lean",
+"size": 2835
+},
+{
+"id": "mo-432182",
+"path": "statements/mo-432182.lean",
+"size": 2837
+},
+{
+"id": "mo-336044",
+"path": "statements/mo-336044.lean",
+"size": 2838
+},
+{
+"id": "mo-409654",
+"path": "statements/mo-409654.lean",
+"size": 2841
+},
+{
+"id": "mo-450711",
+"path": "statements/mo-450711.lean",
+"size": 2846
+},
+{
+"id": "mo-85984",
+"path": "statements/mo-85984.lean",
+"size": 2862
+},
+{
+"id": "mo-155580",
+"path": "statements/mo-155580.lean",
+"size": 2863
+},
+{
+"id": "mo-102400",
+"path": "statements/mo-102400.lean",
+"size": 2867
+},
+{
+"id": "mo-422515",
+"path": "statements/mo-422515.lean",
+"size": 2870
+},
+{
+"id": "mo-515046",
+"path": "statements/mo-515046.lean",
+"size": 2870
+},
+{
+"id": "misere-octal-0552-0553-algebraic-periodicity",
+"path": "statements/misere-octal-0552-0553-algebraic-periodicity.lean",
+"size": 2873
+},
+{
+"id": "mo-146057",
+"path": "statements/mo-146057.lean",
+"size": 2873
+},
+{
+"id": "mo-445234",
+"path": "statements/mo-445234.lean",
+"size": 2874
+},
+{
+"id": "mo-290277",
+"path": "statements/mo-290277.lean",
+"size": 2875
+},
+{
+"id": "mo-466754",
+"path": "statements/mo-466754.lean",
+"size": 2884
+},
+{
+"id": "mo-137834",
+"path": "statements/mo-137834.lean",
+"size": 2887
+},
+{
+"id": "mo-128740",
+"path": "statements/mo-128740.lean",
+"size": 2894
+},
+{
+"id": "mo-347110",
+"path": "statements/mo-347110.lean",
+"size": 2895
+},
+{
+"id": "mo-500549",
+"path": "statements/mo-500549.lean",
+"size": 2909
+},
+{
+"id": "mo-480024",
+"path": "statements/mo-480024.lean",
+"size": 2911
+},
+{
+"id": "mo-494957",
+"path": "statements/mo-494957.lean",
+"size": 2911
+},
+{
+"id": "mo-130575",
+"path": "statements/mo-130575.lean",
+"size": 2916
+},
+{
+"id": "mo-295380",
+"path": "statements/mo-295380.lean",
+"size": 2918
+},
+{
+"id": "mo-426353",
+"path": "statements/mo-426353.lean",
+"size": 2925
+},
+{
+"id": "mo-335867",
+"path": "statements/mo-335867.lean",
+"size": 2926
+},
+{
+"id": "mo-373409",
+"path": "statements/mo-373409.lean",
+"size": 2931
+},
+{
+"id": "mo-419943",
+"path": "statements/mo-419943.lean",
+"size": 2944
+},
+{
+"id": "mo-404715",
+"path": "statements/mo-404715.lean",
+"size": 2948
+},
+{
+"id": "mo-218156",
+"path": "statements/mo-218156.lean",
+"size": 2951
+},
+{
+"id": "mo-184333",
+"path": "statements/mo-184333.lean",
+"size": 2952
+},
+{
+"id": "mo-412710",
+"path": "statements/mo-412710.lean",
+"size": 2952
+},
+{
+"id": "mo-310327",
+"path": "statements/mo-310327.lean",
+"size": 2955
+},
+{
+"id": "mo-334783",
+"path": "statements/mo-334783.lean",
+"size": 2956
+},
+{
+"id": "mo-240194",
+"path": "statements/mo-240194.lean",
+"size": 2962
+},
+{
+"id": "mo-509695",
+"path": "statements/mo-509695.lean",
+"size": 2968
+},
+{
+"id": "mo-364548",
+"path": "statements/mo-364548.lean",
+"size": 2972
+},
+{
+"id": "mo-306777",
+"path": "statements/mo-306777.lean",
+"size": 2974
+},
+{
+"id": "mo-162640",
+"path": "statements/mo-162640.lean",
+"size": 2991
+},
+{
+"id": "mo-456431",
+"path": "statements/mo-456431.lean",
+"size": 2996
+},
+{
+"id": "mo-468469",
+"path": "statements/mo-468469.lean",
+"size": 2997
+},
+{
+"id": "mo-478776",
+"path": "statements/mo-478776.lean",
+"size": 2998
+},
+{
+"id": "mo-382443",
+"path": "statements/mo-382443.lean",
+"size": 3002
+},
+{
+"id": "mo-62389",
+"path": "statements/mo-62389.lean",
+"size": 3010
+},
+{
+"id": "mo-324598",
+"path": "statements/mo-324598.lean",
+"size": 3011
+},
+{
+"id": "mo-473433",
+"path": "statements/mo-473433.lean",
+"size": 3013
+},
+{
+"id": "mo-445349",
+"path": "statements/mo-445349.lean",
+"size": 3027
+},
+{
+"id": "mo-172927",
+"path": "statements/mo-172927.lean",
+"size": 3038
+},
+{
+"id": "mo-406879",
+"path": "statements/mo-406879.lean",
+"size": 3044
+},
+{
+"id": "mo-317248",
+"path": "statements/mo-317248.lean",
+"size": 3049
+},
+{
+"id": "mo-277823",
+"path": "statements/mo-277823.lean",
+"size": 3060
+},
+{
+"id": "mo-248771",
+"path": "statements/mo-248771.lean",
+"size": 3063
+},
+{
+"id": "mo-467392",
+"path": "statements/mo-467392.lean",
+"size": 3063
+},
+{
+"id": "mo-479441",
+"path": "statements/mo-479441.lean",
+"size": 3068
+},
+{
+"id": "mo-135747",
+"path": "statements/mo-135747.lean",
+"size": 3069
+},
+{
+"id": "mo-395672",
+"path": "statements/mo-395672.lean",
+"size": 3069
+},
+{
+"id": "mo-214827",
+"path": "statements/mo-214827.lean",
+"size": 3071
+},
+{
+"id": "mo-337435",
+"path": "statements/mo-337435.lean",
+"size": 3078
+},
+{
+"id": "mo-282156",
+"path": "statements/mo-282156.lean",
+"size": 3080
+},
+{
+"id": "mo-327215",
+"path": "statements/mo-327215.lean",
+"size": 3081
+},
+{
+"id": "mo-293301",
+"path": "statements/mo-293301.lean",
+"size": 3082
+},
+{
+"id": "mo-311911",
+"path": "statements/mo-311911.lean",
+"size": 3091
+},
+{
+"id": "mo-319120",
+"path": "statements/mo-319120.lean",
+"size": 3096
+},
+{
+"id": "mo-293472",
+"path": "statements/mo-293472.lean",
+"size": 3101
+},
+{
+"id": "mo-500856",
+"path": "statements/mo-500856.lean",
+"size": 3101
+},
+{
+"id": "mo-451125",
+"path": "statements/mo-451125.lean",
+"size": 3106
+},
+{
+"id": "mo-284091",
+"path": "statements/mo-284091.lean",
+"size": 3114
+},
+{
+"id": "mo-495969",
+"path": "statements/mo-495969.lean",
+"size": 3118
+},
+{
+"id": "mo-355093",
+"path": "statements/mo-355093.lean",
+"size": 3120
+},
+{
+"id": "mo-391026",
+"path": "statements/mo-391026.lean",
+"size": 3137
+},
+{
+"id": "mo-323910",
+"path": "statements/mo-323910.lean",
+"size": 3144
+},
+{
+"id": "mo-289374",
+"path": "statements/mo-289374.lean",
+"size": 3157
+},
+{
+"id": "mo-361723",
+"path": "statements/mo-361723.lean",
+"size": 3172
+},
+{
+"id": "mo-512667",
+"path": "statements/mo-512667.lean",
+"size": 3179
+},
+{
+"id": "mo-103646",
+"path": "statements/mo-103646.lean",
+"size": 3189
+},
+{
+"id": "mo-168463",
+"path": "statements/mo-168463.lean",
+"size": 3189
+},
+{
+"id": "mo-278101",
+"path": "statements/mo-278101.lean",
+"size": 3196
+},
+{
+"id": "mo-487672",
+"path": "statements/mo-487672.lean",
+"size": 3196
+},
+{
+"id": "mo-264208",
+"path": "statements/mo-264208.lean",
+"size": 3198
+},
+{
+"id": "mo-386774",
+"path": "statements/mo-386774.lean",
+"size": 3205
+},
+{
+"id": "mo-368355",
+"path": "statements/mo-368355.lean",
+"size": 3213
+},
+{
+"id": "mo-496649",
+"path": "statements/mo-496649.lean",
+"size": 3222
+},
+{
+"id": "mo-409692",
+"path": "statements/mo-409692.lean",
+"size": 3227
+},
+{
+"id": "mo-438613",
+"path": "statements/mo-438613.lean",
+"size": 3229
+},
+{
+"id": "mo-472595",
+"path": "statements/mo-472595.lean",
+"size": 3233
+},
+{
+"id": "mo-496171",
+"path": "statements/mo-496171.lean",
+"size": 3236
+},
+{
+"id": "mo-393175",
+"path": "statements/mo-393175.lean",
+"size": 3243
+},
+{
+"id": "mo-511764",
+"path": "statements/mo-511764.lean",
+"size": 3246
+},
+{
+"id": "mo-327547",
+"path": "statements/mo-327547.lean",
+"size": 3257
+},
+{
+"id": "mo-48219",
+"path": "statements/mo-48219.lean",
+"size": 3257
+},
+{
+"id": "mo-369940",
+"path": "statements/mo-369940.lean",
+"size": 3259
+},
+{
+"id": "mo-438636",
+"path": "statements/mo-438636.lean",
+"size": 3260
+},
+{
+"id": "mo-428361",
+"path": "statements/mo-428361.lean",
+"size": 3265
+},
+{
+"id": "mo-356424",
+"path": "statements/mo-356424.lean",
+"size": 3276
+},
+{
+"id": "mo-394516",
+"path": "statements/mo-394516.lean",
+"size": 3281
+},
+{
+"id": "mo-476732",
+"path": "statements/mo-476732.lean",
+"size": 3282
+},
+{
+"id": "mo-223844",
+"path": "statements/mo-223844.lean",
+"size": 3283
+},
+{
+"id": "mo-369910",
+"path": "statements/mo-369910.lean",
+"size": 3294
+},
+{
+"id": "mo-223404",
+"path": "statements/mo-223404.lean",
+"size": 3295
+},
+{
+"id": "mo-424719",
+"path": "statements/mo-424719.lean",
+"size": 3297
+},
+{
+"id": "mo-366246",
+"path": "statements/mo-366246.lean",
+"size": 3298
+},
+{
+"id": "mo-470574",
+"path": "statements/mo-470574.lean",
+"size": 3298
+},
+{
+"id": "mo-289063",
+"path": "statements/mo-289063.lean",
+"size": 3301
+},
+{
+"id": "mo-440940",
+"path": "statements/mo-440940.lean",
+"size": 3303
+},
+{
+"id": "mo-451006",
+"path": "statements/mo-451006.lean",
+"size": 3305
+},
+{
+"id": "mo-327832",
+"path": "statements/mo-327832.lean",
+"size": 3313
+},
+{
+"id": "mo-290467",
+"path": "statements/mo-290467.lean",
+"size": 3314
+},
+{
+"id": "mo-472573",
+"path": "statements/mo-472573.lean",
+"size": 3319
+},
+{
+"id": "mo-282060",
+"path": "statements/mo-282060.lean",
+"size": 3320
+},
+{
+"id": "mo-372739",
+"path": "statements/mo-372739.lean",
+"size": 3323
+},
+{
+"id": "mo-269590",
+"path": "statements/mo-269590.lean",
+"size": 3324
+},
+{
+"id": "mo-280855",
+"path": "statements/mo-280855.lean",
+"size": 3330
+},
+{
+"id": "mo-401060",
+"path": "statements/mo-401060.lean",
+"size": 3344
+},
+{
+"id": "mo-450221",
+"path": "statements/mo-450221.lean",
+"size": 3347
+},
+{
+"id": "mo-180096",
+"path": "statements/mo-180096.lean",
+"size": 3354
+},
+{
+"id": "mo-295778",
+"path": "statements/mo-295778.lean",
+"size": 3358
+},
+{
+"id": "mo-444314",
+"path": "statements/mo-444314.lean",
+"size": 3360
+},
+{
+"id": "mo-58945",
+"path": "statements/mo-58945.lean",
+"size": 3360
+},
+{
+"id": "mo-133996",
+"path": "statements/mo-133996.lean",
+"size": 3361
+},
+{
+"id": "mo-471120",
+"path": "statements/mo-471120.lean",
+"size": 3361
+},
+{
+"id": "mo-159096",
+"path": "statements/mo-159096.lean",
+"size": 3363
+},
+{
+"id": "mo-489886",
+"path": "statements/mo-489886.lean",
+"size": 3384
+},
+{
+"id": "mo-302009",
+"path": "statements/mo-302009.lean",
+"size": 3390
+},
+{
+"id": "mo-290682",
+"path": "statements/mo-290682.lean",
+"size": 3403
+},
+{
+"id": "mo-109521",
+"path": "statements/mo-109521.lean",
+"size": 3408
+},
+{
+"id": "mo-439931",
+"path": "statements/mo-439931.lean",
+"size": 3418
+},
+{
+"id": "mo-237919",
+"path": "statements/mo-237919.lean",
+"size": 3419
+},
+{
+"id": "mo-262958",
+"path": "statements/mo-262958.lean",
+"size": 3427
+},
+{
+"id": "mo-428405",
+"path": "statements/mo-428405.lean",
+"size": 3431
+},
+{
+"id": "mo-293640",
+"path": "statements/mo-293640.lean",
+"size": 3434
+},
+{
+"id": "mo-329857",
+"path": "statements/mo-329857.lean",
+"size": 3441
+},
+{
+"id": "mo-413652",
+"path": "statements/mo-413652.lean",
+"size": 3442
+},
+{
+"id": "mo-232572",
+"path": "statements/mo-232572.lean",
+"size": 3445
+},
+{
+"id": "mo-223636",
+"path": "statements/mo-223636.lean",
+"size": 3448
+},
+{
+"id": "mo-23341",
+"path": "statements/mo-23341.lean",
+"size": 3449
+},
+{
+"id": "mo-376499",
+"path": "statements/mo-376499.lean",
+"size": 3450
+},
+{
+"id": "mo-483808",
+"path": "statements/mo-483808.lean",
+"size": 3458
+},
+{
+"id": "mo-159657",
+"path": "statements/mo-159657.lean",
+"size": 3462
+},
+{
+"id": "mo-296246",
+"path": "statements/mo-296246.lean",
+"size": 3463
+},
+{
+"id": "mo-156577",
+"path": "statements/mo-156577.lean",
+"size": 3478
+},
+{
+"id": "mo-511610",
+"path": "statements/mo-511610.lean",
+"size": 3480
+},
+{
+"id": "mo-470698",
+"path": "statements/mo-470698.lean",
+"size": 3484
+},
+{
+"id": "mo-371757",
+"path": "statements/mo-371757.lean",
+"size": 3494
+},
+{
+"id": "mo-322863",
+"path": "statements/mo-322863.lean",
+"size": 3499
+},
+{
+"id": "mo-382812",
+"path": "statements/mo-382812.lean",
+"size": 3500
+},
+{
+"id": "mo-112368",
+"path": "statements/mo-112368.lean",
+"size": 3502
+},
+{
+"id": "mo-406336",
+"path": "statements/mo-406336.lean",
+"size": 3512
+},
+{
+"id": "mo-343304",
+"path": "statements/mo-343304.lean",
+"size": 3514
+},
+{
+"id": "mo-475905",
+"path": "statements/mo-475905.lean",
+"size": 3516
+},
+{
+"id": "mo-439448",
+"path": "statements/mo-439448.lean",
+"size": 3517
+},
+{
+"id": "mo-338070",
+"path": "statements/mo-338070.lean",
+"size": 3522
+},
+{
+"id": "mo-319082",
+"path": "statements/mo-319082.lean",
+"size": 3526
+},
+{
+"id": "mo-156542",
+"path": "statements/mo-156542.lean",
+"size": 3532
+},
+{
+"id": "mo-85187",
+"path": "statements/mo-85187.lean",
+"size": 3541
+},
+{
+"id": "mo-487624",
+"path": "statements/mo-487624.lean",
+"size": 3543
+},
+{
+"id": "mo-253906",
+"path": "statements/mo-253906.lean",
+"size": 3545
+},
+{
+"id": "mo-362613",
+"path": "statements/mo-362613.lean",
+"size": 3547
+},
+{
+"id": "mo-394119",
+"path": "statements/mo-394119.lean",
+"size": 3550
+},
+{
+"id": "mo-379055",
+"path": "statements/mo-379055.lean",
+"size": 3560
+},
+{
+"id": "mo-488270",
+"path": "statements/mo-488270.lean",
+"size": 3566
+},
+{
+"id": "mo-495435",
+"path": "statements/mo-495435.lean",
+"size": 3569
+},
+{
+"id": "mo-445442",
+"path": "statements/mo-445442.lean",
+"size": 3570
+},
+{
+"id": "mo-497847",
+"path": "statements/mo-497847.lean",
+"size": 3573
+},
+{
+"id": "mo-82866",
+"path": "statements/mo-82866.lean",
+"size": 3575
+},
+{
+"id": "mo-270348",
+"path": "statements/mo-270348.lean",
+"size": 3576
+},
+{
+"id": "mo-183064",
+"path": "statements/mo-183064.lean",
+"size": 3577
+},
+{
+"id": "mo-495439",
+"path": "statements/mo-495439.lean",
+"size": 3577
+},
+{
+"id": "mo-270403",
+"path": "statements/mo-270403.lean",
+"size": 3583
+},
+{
+"id": "mo-280693",
+"path": "statements/mo-280693.lean",
+"size": 3584
+},
+{
+"id": "mo-215770",
+"path": "statements/mo-215770.lean",
+"size": 3589
+},
+{
+"id": "mo-228645",
+"path": "statements/mo-228645.lean",
+"size": 3598
+},
+{
+"id": "mo-475304",
+"path": "statements/mo-475304.lean",
+"size": 3599
+},
+{
+"id": "mo-139101",
+"path": "statements/mo-139101.lean",
+"size": 3601
+},
+{
+"id": "mo-433666",
+"path": "statements/mo-433666.lean",
+"size": 3604
+},
+{
+"id": "mo-269286",
+"path": "statements/mo-269286.lean",
+"size": 3606
+},
+{
+"id": "mo-505946",
+"path": "statements/mo-505946.lean",
+"size": 3609
+},
+{
+"id": "mo-38741",
+"path": "statements/mo-38741.lean",
+"size": 3610
+},
+{
+"id": "mo-425432",
+"path": "statements/mo-425432.lean",
+"size": 3615
+},
+{
+"id": "mo-354170",
+"path": "statements/mo-354170.lean",
+"size": 3624
+},
+{
+"id": "mo-404691",
+"path": "statements/mo-404691.lean",
+"size": 3624
+},
+{
+"id": "mo-449594",
+"path": "statements/mo-449594.lean",
+"size": 3625
+},
+{
+"id": "mo-347062",
+"path": "statements/mo-347062.lean",
+"size": 3627
+},
+{
+"id": "mo-394454",
+"path": "statements/mo-394454.lean",
+"size": 3631
+},
+{
+"id": "mo-153264",
+"path": "statements/mo-153264.lean",
+"size": 3634
+},
+{
+"id": "mo-133389",
+"path": "statements/mo-133389.lean",
+"size": 3643
+},
+{
+"id": "mo-368240",
+"path": "statements/mo-368240.lean",
+"size": 3643
+},
+{
+"id": "mo-440115",
+"path": "statements/mo-440115.lean",
+"size": 3643
+},
+{
+"id": "mo-472915",
+"path": "statements/mo-472915.lean",
+"size": 3663
+},
+{
+"id": "mo-238021",
+"path": "statements/mo-238021.lean",
+"size": 3677
+},
+{
+"id": "mo-168435",
+"path": "statements/mo-168435.lean",
+"size": 3682
+},
+{
+"id": "mo-233020",
+"path": "statements/mo-233020.lean",
+"size": 3683
+},
+{
+"id": "mo-267283",
+"path": "statements/mo-267283.lean",
+"size": 3685
+},
+{
+"id": "mo-337274",
+"path": "statements/mo-337274.lean",
+"size": 3685
+},
+{
+"id": "mo-234144",
+"path": "statements/mo-234144.lean",
+"size": 3688
+},
+{
+"id": "mo-325314",
+"path": "statements/mo-325314.lean",
+"size": 3688
+},
+{
+"id": "mo-61136",
+"path": "statements/mo-61136.lean",
+"size": 3691
+},
+{
+"id": "mo-225366",
+"path": "statements/mo-225366.lean",
+"size": 3695
+},
+{
+"id": "mo-427064",
+"path": "statements/mo-427064.lean",
+"size": 3696
+},
+{
+"id": "mo-220553",
+"path": "statements/mo-220553.lean",
+"size": 3698
+},
+{
+"id": "mo-372253",
+"path": "statements/mo-372253.lean",
+"size": 3708
+},
+{
+"id": "mo-343502",
+"path": "statements/mo-343502.lean",
+"size": 3709
+},
+{
+"id": "mo-481616",
+"path": "statements/mo-481616.lean",
+"size": 3711
+},
+{
+"id": "mo-291176",
+"path": "statements/mo-291176.lean",
+"size": 3712
+},
+{
+"id": "mo-365379",
+"path": "statements/mo-365379.lean",
+"size": 3715
+},
+{
+"id": "mo-58500",
+"path": "statements/mo-58500.lean",
+"size": 3715
+},
+{
+"id": "mo-366916",
+"path": "statements/mo-366916.lean",
+"size": 3718
+},
+{
+"id": "mo-481851",
+"path": "statements/mo-481851.lean",
+"size": 3724
+},
+{
+"id": "mo-152127",
+"path": "statements/mo-152127.lean",
+"size": 3725
+},
+{
+"id": "mo-158130",
+"path": "statements/mo-158130.lean",
+"size": 3729
+},
+{
+"id": "mo-373579",
+"path": "statements/mo-373579.lean",
+"size": 3731
+},
+{
+"id": "mo-469101",
+"path": "statements/mo-469101.lean",
+"size": 3743
+},
+{
+"id": "mo-277013",
+"path": "statements/mo-277013.lean",
+"size": 3749
+},
+{
+"id": "mo-218044",
+"path": "statements/mo-218044.lean",
+"size": 3751
+},
+{
+"id": "mo-363419",
+"path": "statements/mo-363419.lean",
+"size": 3756
+},
+{
+"id": "mo-468409",
+"path": "statements/mo-468409.lean",
+"size": 3762
+},
+{
+"id": "mo-296607",
+"path": "statements/mo-296607.lean",
+"size": 3772
+},
+{
+"id": "mo-277737",
+"path": "statements/mo-277737.lean",
+"size": 3774
+},
+{
+"id": "mo-425073",
+"path": "statements/mo-425073.lean",
+"size": 3778
+},
+{
+"id": "mo-212452",
+"path": "statements/mo-212452.lean",
+"size": 3789
+},
+{
+"id": "mo-361573",
+"path": "statements/mo-361573.lean",
+"size": 3790
+},
+{
+"id": "mo-432040",
+"path": "statements/mo-432040.lean",
+"size": 3790
+},
+{
+"id": "mo-353195",
+"path": "statements/mo-353195.lean",
+"size": 3795
+},
+{
+"id": "mo-450746",
+"path": "statements/mo-450746.lean",
+"size": 3795
+},
+{
+"id": "mo-470913",
+"path": "statements/mo-470913.lean",
+"size": 3796
+},
+{
+"id": "mo-333580",
+"path": "statements/mo-333580.lean",
+"size": 3806
+},
+{
+"id": "mo-351529",
+"path": "statements/mo-351529.lean",
+"size": 3807
+},
+{
+"id": "mo-265272",
+"path": "statements/mo-265272.lean",
+"size": 3821
+},
+{
+"id": "mo-410078",
+"path": "statements/mo-410078.lean",
+"size": 3822
+},
+{
+"id": "mo-283629",
+"path": "statements/mo-283629.lean",
+"size": 3828
+},
+{
+"id": "mo-509544",
+"path": "statements/mo-509544.lean",
+"size": 3830
+},
+{
+"id": "mo-350384",
+"path": "statements/mo-350384.lean",
+"size": 3846
+},
+{
+"id": "mo-513685",
+"path": "statements/mo-513685.lean",
+"size": 3847
+},
+{
+"id": "mo-119332",
+"path": "statements/mo-119332.lean",
+"size": 3855
+},
+{
+"id": "mo-448533",
+"path": "statements/mo-448533.lean",
+"size": 3858
+},
+{
+"id": "mo-77206",
+"path": "statements/mo-77206.lean",
+"size": 3860
+},
+{
+"id": "mo-463410",
+"path": "statements/mo-463410.lean",
+"size": 3862
+},
+{
+"id": "mo-492716",
+"path": "statements/mo-492716.lean",
+"size": 3868
+},
+{
+"id": "mo-106971",
+"path": "statements/mo-106971.lean",
+"size": 3871
+},
+{
+"id": "mo-477565",
+"path": "statements/mo-477565.lean",
+"size": 3873
+},
+{
+"id": "mo-135713",
+"path": "statements/mo-135713.lean",
+"size": 3876
+},
+{
+"id": "mo-218868",
+"path": "statements/mo-218868.lean",
+"size": 3876
+},
+{
+"id": "mo-366636",
+"path": "statements/mo-366636.lean",
+"size": 3891
+},
+{
+"id": "mo-67872",
+"path": "statements/mo-67872.lean",
+"size": 3915
+},
+{
+"id": "mo-483541",
+"path": "statements/mo-483541.lean",
+"size": 3917
+},
+{
+"id": "mo-503647",
+"path": "statements/mo-503647.lean",
+"size": 3925
+},
+{
+"id": "mo-252641",
+"path": "statements/mo-252641.lean",
+"size": 3927
+},
+{
+"id": "mo-157615",
+"path": "statements/mo-157615.lean",
+"size": 3929
+},
+{
+"id": "mo-415382",
+"path": "statements/mo-415382.lean",
+"size": 3931
+},
+{
+"id": "mo-252397",
+"path": "statements/mo-252397.lean",
+"size": 3935
+},
+{
+"id": "mo-390407",
+"path": "statements/mo-390407.lean",
+"size": 3942
+},
+{
+"id": "mo-464815",
+"path": "statements/mo-464815.lean",
+"size": 3957
+},
+{
+"id": "mo-299031",
+"path": "statements/mo-299031.lean",
+"size": 3960
+},
+{
+"id": "mo-309970",
+"path": "statements/mo-309970.lean",
+"size": 3964
+},
+{
+"id": "mo-461467",
+"path": "statements/mo-461467.lean",
+"size": 3969
+},
+{
+"id": "mo-355979",
+"path": "statements/mo-355979.lean",
+"size": 3982
+},
+{
+"id": "mo-391620",
+"path": "statements/mo-391620.lean",
+"size": 3983
+},
+{
+"id": "mo-477685",
+"path": "statements/mo-477685.lean",
+"size": 3990
+},
+{
+"id": "mo-375313",
+"path": "statements/mo-375313.lean",
+"size": 3996
+},
+{
+"id": "mo-199579",
+"path": "statements/mo-199579.lean",
+"size": 3999
+},
+{
+"id": "mo-342742",
+"path": "statements/mo-342742.lean",
+"size": 3999
+},
+{
+"id": "mo-216081",
+"path": "statements/mo-216081.lean",
+"size": 4016
+},
+{
+"id": "mo-375124",
+"path": "statements/mo-375124.lean",
+"size": 4018
+},
+{
+"id": "mo-513303",
+"path": "statements/mo-513303.lean",
+"size": 4022
+},
+{
+"id": "mo-492156",
+"path": "statements/mo-492156.lean",
+"size": 4040
+},
+{
+"id": "mo-384481",
+"path": "statements/mo-384481.lean",
+"size": 4052
+},
+{
+"id": "mo-469530",
+"path": "statements/mo-469530.lean",
+"size": 4052
+},
+{
+"id": "mo-195233",
+"path": "statements/mo-195233.lean",
+"size": 4056
+},
+{
+"id": "mo-455953",
+"path": "statements/mo-455953.lean",
+"size": 4072
+},
+{
+"id": "mo-152748",
+"path": "statements/mo-152748.lean",
+"size": 4078
+},
+{
+"id": "mo-290597",
+"path": "statements/mo-290597.lean",
+"size": 4083
+},
+{
+"id": "mo-300116",
+"path": "statements/mo-300116.lean",
+"size": 4088
+},
+{
+"id": "mo-359636",
+"path": "statements/mo-359636.lean",
+"size": 4101
+},
+{
+"id": "mo-322532",
+"path": "statements/mo-322532.lean",
+"size": 4104
+},
+{
+"id": "mo-81797",
+"path": "statements/mo-81797.lean",
+"size": 4124
+},
+{
+"id": "mo-143331",
+"path": "statements/mo-143331.lean",
+"size": 4127
+},
+{
+"id": "oeis-a194697",
+"path": "statements/oeis-a194697.lean",
+"size": 4134
+},
+{
+"id": "mo-506346",
+"path": "statements/mo-506346.lean",
+"size": 4139
+},
+{
+"id": "mo-209536",
+"path": "statements/mo-209536.lean",
+"size": 4146
+},
+{
+"id": "mo-87864",
+"path": "statements/mo-87864.lean",
+"size": 4163
+},
+{
+"id": "mo-385734",
+"path": "statements/mo-385734.lean",
+"size": 4184
+},
+{
+"id": "mo-435498",
+"path": "statements/mo-435498.lean",
+"size": 4186
+},
+{
+"id": "mo-341814",
+"path": "statements/mo-341814.lean",
+"size": 4196
+},
+{
+"id": "mo-459186",
+"path": "statements/mo-459186.lean",
+"size": 4198
+},
+{
+"id": "mo-296146",
+"path": "statements/mo-296146.lean",
+"size": 4203
+},
+{
+"id": "mo-371893",
+"path": "statements/mo-371893.lean",
+"size": 4213
+},
+{
+"id": "mo-159418",
+"path": "statements/mo-159418.lean",
+"size": 4219
+},
+{
+"id": "mo-343485",
+"path": "statements/mo-343485.lean",
+"size": 4220
+},
+{
+"id": "mo-439079",
+"path": "statements/mo-439079.lean",
+"size": 4235
+},
+{
+"id": "mo-269147",
+"path": "statements/mo-269147.lean",
+"size": 4236
+},
+{
+"id": "mo-373078",
+"path": "statements/mo-373078.lean",
+"size": 4249
+},
+{
+"id": "mo-85469",
+"path": "statements/mo-85469.lean",
+"size": 4251
+},
+{
+"id": "mo-504078",
+"path": "statements/mo-504078.lean",
+"size": 4260
+},
+{
+"id": "mo-64363",
+"path": "statements/mo-64363.lean",
+"size": 4263
+},
+{
+"id": "mo-119318",
+"path": "statements/mo-119318.lean",
+"size": 4272
+},
+{
+"id": "mo-102872",
+"path": "statements/mo-102872.lean",
+"size": 4273
+},
+{
+"id": "mo-252127",
+"path": "statements/mo-252127.lean",
+"size": 4277
+},
+{
+"id": "mo-247019",
+"path": "statements/mo-247019.lean",
+"size": 4280
+},
+{
+"id": "mo-510404",
+"path": "statements/mo-510404.lean",
+"size": 4280
+},
+{
+"id": "mo-349647",
+"path": "statements/mo-349647.lean",
+"size": 4283
+},
+{
+"id": "mo-433914",
+"path": "statements/mo-433914.lean",
+"size": 4285
+},
+{
+"id": "mo-333343",
+"path": "statements/mo-333343.lean",
+"size": 4288
+},
+{
+"id": "mo-346266",
+"path": "statements/mo-346266.lean",
+"size": 4289
+},
+{
+"id": "mo-138423",
+"path": "statements/mo-138423.lean",
+"size": 4294
+},
+{
+"id": "mo-461286",
+"path": "statements/mo-461286.lean",
+"size": 4318
+},
+{
+"id": "mo-262067",
+"path": "statements/mo-262067.lean",
+"size": 4321
+},
+{
+"id": "mo-383949",
+"path": "statements/mo-383949.lean",
+"size": 4321
+},
+{
+"id": "mo-335980",
+"path": "statements/mo-335980.lean",
+"size": 4329
+},
+{
+"id": "mo-430132",
+"path": "statements/mo-430132.lean",
+"size": 4330
+},
+{
+"id": "mo-153870",
+"path": "statements/mo-153870.lean",
+"size": 4333
+},
+{
+"id": "mo-426072",
+"path": "statements/mo-426072.lean",
+"size": 4342
+},
+{
+"id": "mo-480283",
+"path": "statements/mo-480283.lean",
+"size": 4346
+},
+{
+"id": "mo-49577",
+"path": "statements/mo-49577.lean",
+"size": 4349
+},
+{
+"id": "mo-508409",
+"path": "statements/mo-508409.lean",
+"size": 4350
+},
+{
+"id": "mo-165722",
+"path": "statements/mo-165722.lean",
+"size": 4356
+},
+{
+"id": "mo-286864",
+"path": "statements/mo-286864.lean",
+"size": 4361
+},
+{
+"id": "mo-384311",
+"path": "statements/mo-384311.lean",
+"size": 4370
+},
+{
+"id": "mo-491347",
+"path": "statements/mo-491347.lean",
+"size": 4370
+},
+{
+"id": "mo-327246",
+"path": "statements/mo-327246.lean",
+"size": 4383
+},
+{
+"id": "mo-373619",
+"path": "statements/mo-373619.lean",
+"size": 4400
+},
+{
+"id": "mo-224882",
+"path": "statements/mo-224882.lean",
+"size": 4405
+},
+{
+"id": "mo-426576",
+"path": "statements/mo-426576.lean",
+"size": 4410
+},
+{
+"id": "mo-192210",
+"path": "statements/mo-192210.lean",
+"size": 4422
+},
+{
+"id": "mo-178234",
+"path": "statements/mo-178234.lean",
+"size": 4427
+},
+{
+"id": "mo-468532",
+"path": "statements/mo-468532.lean",
+"size": 4430
+},
+{
+"id": "mo-203597",
+"path": "statements/mo-203597.lean",
+"size": 4432
+},
+{
+"id": "mo-401099",
+"path": "statements/mo-401099.lean",
+"size": 4448
+},
+{
+"id": "mo-456836",
+"path": "statements/mo-456836.lean",
+"size": 4454
+},
+{
+"id": "mo-62654",
+"path": "statements/mo-62654.lean",
+"size": 4456
+},
+{
+"id": "mo-131171",
+"path": "statements/mo-131171.lean",
+"size": 4470
+},
+{
+"id": "mo-58663",
+"path": "statements/mo-58663.lean",
+"size": 4481
+},
+{
+"id": "mo-322761",
+"path": "statements/mo-322761.lean",
+"size": 4482
+},
+{
+"id": "mo-370684",
+"path": "statements/mo-370684.lean",
+"size": 4488
+},
+{
+"id": "mo-434583",
+"path": "statements/mo-434583.lean",
+"size": 4498
+},
+{
+"id": "mo-507766",
+"path": "statements/mo-507766.lean",
+"size": 4502
+},
+{
+"id": "mo-512638",
+"path": "statements/mo-512638.lean",
+"size": 4502
+},
+{
+"id": "mo-509353",
+"path": "statements/mo-509353.lean",
+"size": 4513
+},
+{
+"id": "mo-338347",
+"path": "statements/mo-338347.lean",
+"size": 4539
+},
+{
+"id": "mo-420727",
+"path": "statements/mo-420727.lean",
+"size": 4551
+},
+{
+"id": "mo-302796",
+"path": "statements/mo-302796.lean",
+"size": 4561
+},
+{
+"id": "mo-310657",
+"path": "statements/mo-310657.lean",
+"size": 4562
+},
+{
+"id": "mo-499965",
+"path": "statements/mo-499965.lean",
+"size": 4565
+},
+{
+"id": "mo-282378",
+"path": "statements/mo-282378.lean",
+"size": 4571
+},
+{
+"id": "mo-108963",
+"path": "statements/mo-108963.lean",
+"size": 4574
+},
+{
+"id": "mo-424905",
+"path": "statements/mo-424905.lean",
+"size": 4576
+},
+{
+"id": "mo-377751",
+"path": "statements/mo-377751.lean",
+"size": 4583
+},
+{
+"id": "mo-380973",
+"path": "statements/mo-380973.lean",
+"size": 4587
+},
+{
+"id": "mo-120316",
+"path": "statements/mo-120316.lean",
+"size": 4601
+},
+{
+"id": "mo-355552",
+"path": "statements/mo-355552.lean",
+"size": 4603
+},
+{
+"id": "mo-274979",
+"path": "statements/mo-274979.lean",
+"size": 4614
+},
+{
+"id": "mo-440704",
+"path": "statements/mo-440704.lean",
+"size": 4657
+},
+{
+"id": "mo-358692",
+"path": "statements/mo-358692.lean",
+"size": 4662
+},
+{
+"id": "mo-241868",
+"path": "statements/mo-241868.lean",
+"size": 4670
+},
+{
+"id": "mo-346936",
+"path": "statements/mo-346936.lean",
+"size": 4673
+},
+{
+"id": "mo-315094",
+"path": "statements/mo-315094.lean",
+"size": 4684
+},
+{
+"id": "mo-457572",
+"path": "statements/mo-457572.lean",
+"size": 4685
+},
+{
+"id": "wpc-langlands-functoriality",
+"path": "statements/wpc-langlands-functoriality.lean",
+"size": 4701
+},
+{
+"id": "mo-405364",
+"path": "statements/mo-405364.lean",
+"size": 4708
+},
+{
+"id": "mo-366918",
+"path": "statements/mo-366918.lean",
+"size": 4731
+},
+{
+"id": "mo-467837",
+"path": "statements/mo-467837.lean",
+"size": 4738
+},
+{
+"id": "mo-211416",
+"path": "statements/mo-211416.lean",
+"size": 4757
+},
+{
+"id": "oeis-a224316",
+"path": "statements/oeis-a224316.lean",
+"size": 4769
+},
+{
+"id": "mo-300822",
+"path": "statements/mo-300822.lean",
+"size": 4771
+},
+{
+"id": "mo-435419",
+"path": "statements/mo-435419.lean",
+"size": 4774
+},
+{
+"id": "mo-442333",
+"path": "statements/mo-442333.lean",
+"size": 4792
+},
+{
+"id": "mo-10958",
+"path": "statements/mo-10958.lean",
+"size": 4799
+},
+{
+"id": "mo-372931",
+"path": "statements/mo-372931.lean",
+"size": 4808
+},
+{
+"id": "mo-370597",
+"path": "statements/mo-370597.lean",
+"size": 4824
+},
+{
+"id": "mo-299652",
+"path": "statements/mo-299652.lean",
+"size": 4825
+},
+{
+"id": "mo-509980",
+"path": "statements/mo-509980.lean",
+"size": 4826
+},
+{
+"id": "mo-335530",
+"path": "statements/mo-335530.lean",
+"size": 4830
+},
+{
+"id": "mo-492460",
+"path": "statements/mo-492460.lean",
+"size": 4831
+},
+{
+"id": "mo-120958",
+"path": "statements/mo-120958.lean",
+"size": 4840
+},
+{
+"id": "mo-365773",
+"path": "statements/mo-365773.lean",
+"size": 4840
+},
+{
+"id": "mo-477492",
+"path": "statements/mo-477492.lean",
+"size": 4840
+},
+{
+"id": "mo-428833",
+"path": "statements/mo-428833.lean",
+"size": 4883
+},
+{
+"id": "mo-215054",
+"path": "statements/mo-215054.lean",
+"size": 4892
+},
+{
+"id": "mo-449916",
+"path": "statements/mo-449916.lean",
+"size": 4901
+},
+{
+"id": "mo-377984",
+"path": "statements/mo-377984.lean",
+"size": 4913
+},
+{
+"id": "mo-461255",
+"path": "statements/mo-461255.lean",
+"size": 4952
+},
+{
+"id": "mo-279159",
+"path": "statements/mo-279159.lean",
+"size": 4992
+},
+{
+"id": "mo-390059",
+"path": "statements/mo-390059.lean",
+"size": 5020
+},
+{
+"id": "mo-393719",
+"path": "statements/mo-393719.lean",
+"size": 5031
+},
+{
+"id": "mo-511777",
+"path": "statements/mo-511777.lean",
+"size": 5037
+},
+{
+"id": "mo-186098",
+"path": "statements/mo-186098.lean",
+"size": 5049
+},
+{
+"id": "mo-254248",
+"path": "statements/mo-254248.lean",
+"size": 5054
+},
+{
+"id": "mo-52170",
+"path": "statements/mo-52170.lean",
+"size": 5062
+},
+{
+"id": "mo-406895",
+"path": "statements/mo-406895.lean",
+"size": 5065
+},
+{
+"id": "mo-499151",
+"path": "statements/mo-499151.lean",
+"size": 5066
+},
+{
+"id": "mo-402428",
+"path": "statements/mo-402428.lean",
+"size": 5072
+},
+{
+"id": "mo-142166",
+"path": "statements/mo-142166.lean",
+"size": 5076
+},
+{
+"id": "mo-363298",
+"path": "statements/mo-363298.lean",
+"size": 5078
+},
+{
+"id": "mo-337926",
+"path": "statements/mo-337926.lean",
+"size": 5093
+},
+{
+"id": "mo-391013",
+"path": "statements/mo-391013.lean",
+"size": 5093
+},
+{
+"id": "mo-438100",
+"path": "statements/mo-438100.lean",
+"size": 5095
+},
+{
+"id": "mo-325090",
+"path": "statements/mo-325090.lean",
+"size": 5101
+},
+{
+"id": "mo-272171",
+"path": "statements/mo-272171.lean",
+"size": 5115
+},
+{
+"id": "mo-405874",
+"path": "statements/mo-405874.lean",
+"size": 5120
+},
+{
+"id": "mo-275721",
+"path": "statements/mo-275721.lean",
+"size": 5133
+},
+{
+"id": "mo-309113",
+"path": "statements/mo-309113.lean",
+"size": 5154
+},
+{
+"id": "mo-442311",
+"path": "statements/mo-442311.lean",
+"size": 5155
+},
+{
+"id": "mo-310340",
+"path": "statements/mo-310340.lean",
+"size": 5163
+},
+{
+"id": "mo-372161",
+"path": "statements/mo-372161.lean",
+"size": 5170
+},
+{
+"id": "mo-506815",
+"path": "statements/mo-506815.lean",
+"size": 5171
+},
+{
+"id": "mo-228842",
+"path": "statements/mo-228842.lean",
+"size": 5190
+},
+{
+"id": "mo-181183",
+"path": "statements/mo-181183.lean",
+"size": 5198
+},
+{
+"id": "mo-497694",
+"path": "statements/mo-497694.lean",
+"size": 5200
+},
+{
+"id": "mo-293893",
+"path": "statements/mo-293893.lean",
+"size": 5206
+},
+{
+"id": "mo-371225",
+"path": "statements/mo-371225.lean",
+"size": 5208
+},
+{
+"id": "mo-299062",
+"path": "statements/mo-299062.lean",
+"size": 5217
+},
+{
+"id": "mo-362269",
+"path": "statements/mo-362269.lean",
+"size": 5224
+},
+{
+"id": "mo-366759",
+"path": "statements/mo-366759.lean",
+"size": 5226
+},
+{
+"id": "mo-446272",
+"path": "statements/mo-446272.lean",
+"size": 5239
+},
+{
+"id": "mo-439242",
+"path": "statements/mo-439242.lean",
+"size": 5246
+},
+{
+"id": "mo-167906",
+"path": "statements/mo-167906.lean",
+"size": 5260
+},
+{
+"id": "mo-412559",
+"path": "statements/mo-412559.lean",
+"size": 5260
+},
+{
+"id": "mo-437082",
+"path": "statements/mo-437082.lean",
+"size": 5283
+},
+{
+"id": "mo-442763",
+"path": "statements/mo-442763.lean",
+"size": 5284
+},
+{
+"id": "arxiv-2007.13267",
+"path": "statements/arxiv-2007.13267.lean",
+"size": 5292
+},
+{
+"id": "mo-408626",
+"path": "statements/mo-408626.lean",
+"size": 5292
+},
+{
+"id": "mo-44966",
+"path": "statements/mo-44966.lean",
+"size": 5304
+},
+{
+"id": "mo-470309",
+"path": "statements/mo-470309.lean",
+"size": 5316
+},
+{
+"id": "mo-402123",
+"path": "statements/mo-402123.lean",
+"size": 5318
+},
+{
+"id": "mo-489303",
+"path": "statements/mo-489303.lean",
+"size": 5323
+},
+{
+"id": "mo-431962",
+"path": "statements/mo-431962.lean",
+"size": 5359
+},
+{
+"id": "mo-243624",
+"path": "statements/mo-243624.lean",
+"size": 5372
+},
+{
+"id": "mo-341794",
+"path": "statements/mo-341794.lean",
+"size": 5390
+},
+{
+"id": "mo-142069",
+"path": "statements/mo-142069.lean",
+"size": 5395
+},
+{
+"id": "mo-345220",
+"path": "statements/mo-345220.lean",
+"size": 5401
+},
+{
+"id": "mo-224756",
+"path": "statements/mo-224756.lean",
+"size": 5418
+},
+{
+"id": "mo-408721",
+"path": "statements/mo-408721.lean",
+"size": 5424
+},
+{
+"id": "mo-332531",
+"path": "statements/mo-332531.lean",
+"size": 5431
+},
+{
+"id": "mo-321836",
+"path": "statements/mo-321836.lean",
+"size": 5432
+},
+{
+"id": "mo-443768",
+"path": "statements/mo-443768.lean",
+"size": 5435
+},
+{
+"id": "mo-158629",
+"path": "statements/mo-158629.lean",
+"size": 5437
+},
+{
+"id": "mo-484466",
+"path": "statements/mo-484466.lean",
+"size": 5439
+},
+{
+"id": "mo-314812",
+"path": "statements/mo-314812.lean",
+"size": 5448
+},
+{
+"id": "mo-488011",
+"path": "statements/mo-488011.lean",
+"size": 5452
+},
+{
+"id": "mo-423060",
+"path": "statements/mo-423060.lean",
+"size": 5454
+},
+{
+"id": "mo-286737",
+"path": "statements/mo-286737.lean",
+"size": 5455
+},
+{
+"id": "mo-236276",
+"path": "statements/mo-236276.lean",
+"size": 5479
+},
+{
+"id": "mo-271688",
+"path": "statements/mo-271688.lean",
+"size": 5486
+},
+{
+"id": "mo-41918",
+"path": "statements/mo-41918.lean",
+"size": 5486
+},
+{
+"id": "mo-375807",
+"path": "statements/mo-375807.lean",
+"size": 5497
+},
+{
+"id": "mo-258340",
+"path": "statements/mo-258340.lean",
+"size": 5510
+},
+{
+"id": "mo-265779",
+"path": "statements/mo-265779.lean",
+"size": 5530
+},
+{
+"id": "mo-304781",
+"path": "statements/mo-304781.lean",
+"size": 5547
+},
+{
+"id": "mo-234725",
+"path": "statements/mo-234725.lean",
+"size": 5549
+},
+{
+"id": "mo-369136",
+"path": "statements/mo-369136.lean",
+"size": 5558
+},
+{
+"id": "mo-242791",
+"path": "statements/mo-242791.lean",
+"size": 5563
+},
+{
+"id": "mo-511322",
+"path": "statements/mo-511322.lean",
+"size": 5566
+},
+{
+"id": "mo-491525",
+"path": "statements/mo-491525.lean",
+"size": 5590
+},
+{
+"id": "mo-394790",
+"path": "statements/mo-394790.lean",
+"size": 5592
+},
+{
+"id": "mo-366891",
+"path": "statements/mo-366891.lean",
+"size": 5596
+},
+{
+"id": "mo-273536",
+"path": "statements/mo-273536.lean",
+"size": 5598
+},
+{
+"id": "mo-301748",
+"path": "statements/mo-301748.lean",
+"size": 5627
+},
+{
+"id": "mo-221305",
+"path": "statements/mo-221305.lean",
+"size": 5628
+},
+{
+"id": "mo-412675",
+"path": "statements/mo-412675.lean",
+"size": 5640
+},
+{
+"id": "mo-422918",
+"path": "statements/mo-422918.lean",
+"size": 5644
+},
+{
+"id": "mo-277680",
+"path": "statements/mo-277680.lean",
+"size": 5645
+},
+{
+"id": "mo-109620",
+"path": "statements/mo-109620.lean",
+"size": 5649
+},
+{
+"id": "mo-314567",
+"path": "statements/mo-314567.lean",
+"size": 5651
+},
+{
+"id": "mo-492623",
+"path": "statements/mo-492623.lean",
+"size": 5652
+},
+{
+"id": "mo-478910",
+"path": "statements/mo-478910.lean",
+"size": 5682
+},
+{
+"id": "mo-452799",
+"path": "statements/mo-452799.lean",
+"size": 5738
+},
+{
+"id": "mo-495119",
+"path": "statements/mo-495119.lean",
+"size": 5741
+},
+{
+"id": "mo-373884",
+"path": "statements/mo-373884.lean",
+"size": 5753
+},
+{
+"id": "mo-489562",
+"path": "statements/mo-489562.lean",
+"size": 5770
+},
+{
+"id": "mo-511317",
+"path": "statements/mo-511317.lean",
+"size": 5799
+},
+{
+"id": "mo-285374",
+"path": "statements/mo-285374.lean",
+"size": 5803
+},
+{
+"id": "mo-380427",
+"path": "statements/mo-380427.lean",
+"size": 5810
+},
+{
+"id": "mo-156881",
+"path": "statements/mo-156881.lean",
+"size": 5862
+},
+{
+"id": "mo-450345",
+"path": "statements/mo-450345.lean",
+"size": 5863
+},
+{
+"id": "mo-498222",
+"path": "statements/mo-498222.lean",
+"size": 5879
+},
+{
+"id": "mo-361038",
+"path": "statements/mo-361038.lean",
+"size": 5887
+},
+{
+"id": "mo-355261",
+"path": "statements/mo-355261.lean",
+"size": 5893
+},
+{
+"id": "mo-376529",
+"path": "statements/mo-376529.lean",
+"size": 5893
+},
+{
+"id": "mo-279060",
+"path": "statements/mo-279060.lean",
+"size": 5905
+},
+{
+"id": "mo-196437",
+"path": "statements/mo-196437.lean",
+"size": 5906
+},
+{
+"id": "mo-423142",
+"path": "statements/mo-423142.lean",
+"size": 5921
+},
+{
+"id": "mo-115341",
+"path": "statements/mo-115341.lean",
+"size": 5932
+},
+{
+"id": "mo-287708",
+"path": "statements/mo-287708.lean",
+"size": 5944
+},
+{
+"id": "mo-394719",
+"path": "statements/mo-394719.lean",
+"size": 5950
+},
+{
+"id": "mo-315580",
+"path": "statements/mo-315580.lean",
+"size": 5957
+},
+{
+"id": "mo-333754",
+"path": "statements/mo-333754.lean",
+"size": 5957
+},
+{
+"id": "mo-485497",
+"path": "statements/mo-485497.lean",
+"size": 5959
+},
+{
+"id": "mo-414606",
+"path": "statements/mo-414606.lean",
+"size": 5967
+},
+{
+"id": "mo-207177",
+"path": "statements/mo-207177.lean",
+"size": 5978
+},
+{
+"id": "mo-265689",
+"path": "statements/mo-265689.lean",
+"size": 5986
+},
+{
+"id": "mo-487024",
+"path": "statements/mo-487024.lean",
+"size": 5995
+},
+{
+"id": "mo-386220",
+"path": "statements/mo-386220.lean",
+"size": 6003
+},
+{
+"id": "mo-373102",
+"path": "statements/mo-373102.lean",
+"size": 6009
+},
+{
+"id": "mo-95082",
+"path": "statements/mo-95082.lean",
+"size": 6032
+},
+{
+"id": "mo-507226",
+"path": "statements/mo-507226.lean",
+"size": 6074
+},
+{
+"id": "mo-133154",
+"path": "statements/mo-133154.lean",
+"size": 6095
+},
+{
+"id": "mo-62934",
+"path": "statements/mo-62934.lean",
+"size": 6099
+},
+{
+"id": "mo-168997",
+"path": "statements/mo-168997.lean",
+"size": 6103
+},
+{
+"id": "mo-426108",
+"path": "statements/mo-426108.lean",
+"size": 6118
+},
+{
+"id": "mo-497839",
+"path": "statements/mo-497839.lean",
+"size": 6128
+},
+{
+"id": "mo-251536",
+"path": "statements/mo-251536.lean",
+"size": 6129
+},
+{
+"id": "mo-286703",
+"path": "statements/mo-286703.lean",
+"size": 6141
+},
+{
+"id": "mo-55744",
+"path": "statements/mo-55744.lean",
+"size": 6172
+},
+{
+"id": "mo-258246",
+"path": "statements/mo-258246.lean",
+"size": 6173
+},
+{
+"id": "mo-319258",
+"path": "statements/mo-319258.lean",
+"size": 6180
+},
+{
+"id": "mse-359158",
+"path": "statements/mse-359158.lean",
+"size": 6190
+},
+{
+"id": "mo-260002",
+"path": "statements/mo-260002.lean",
+"size": 6228
+},
+{
+"id": "mo-254043",
+"path": "statements/mo-254043.lean",
+"size": 6237
+},
+{
+"id": "mo-237703",
+"path": "statements/mo-237703.lean",
+"size": 6256
+},
+{
+"id": "mo-281240",
+"path": "statements/mo-281240.lean",
+"size": 6256
+},
+{
+"id": "mo-469423",
+"path": "statements/mo-469423.lean",
+"size": 6263
+},
+{
+"id": "mo-41414",
+"path": "statements/mo-41414.lean",
+"size": 6287
+},
+{
+"id": "mo-395289",
+"path": "statements/mo-395289.lean",
+"size": 6299
+},
+{
+"id": "mo-500770",
+"path": "statements/mo-500770.lean",
+"size": 6315
+},
+{
+"id": "mo-271412",
+"path": "statements/mo-271412.lean",
+"size": 6336
+},
+{
+"id": "mo-275196",
+"path": "statements/mo-275196.lean",
+"size": 6344
+},
+{
+"id": "mse-2728171",
+"path": "statements/mse-2728171.lean",
+"size": 6344
+},
+{
+"id": "mo-445563",
+"path": "statements/mo-445563.lean",
+"size": 6346
+},
+{
+"id": "mo-207744",
+"path": "statements/mo-207744.lean",
+"size": 6364
+},
+{
+"id": "mo-511397",
+"path": "statements/mo-511397.lean",
+"size": 6378
+},
+{
+"id": "mo-102915",
+"path": "statements/mo-102915.lean",
+"size": 6384
+},
+{
+"id": "mo-394764",
+"path": "statements/mo-394764.lean",
+"size": 6401
+},
+{
+"id": "mo-356391",
+"path": "statements/mo-356391.lean",
+"size": 6406
+},
+{
+"id": "mo-458801",
+"path": "statements/mo-458801.lean",
+"size": 6437
+},
+{
+"id": "mo-277317",
+"path": "statements/mo-277317.lean",
+"size": 6451
+},
+{
+"id": "mo-397111",
+"path": "statements/mo-397111.lean",
+"size": 6455
+},
+{
+"id": "mo-306756",
+"path": "statements/mo-306756.lean",
+"size": 6511
+},
+{
+"id": "mo-446395",
+"path": "statements/mo-446395.lean",
+"size": 6548
+},
+{
+"id": "mo-341945",
+"path": "statements/mo-341945.lean",
+"size": 6554
+},
+{
+"id": "mo-298868",
+"path": "statements/mo-298868.lean",
+"size": 6573
+},
+{
+"id": "mo-273945",
+"path": "statements/mo-273945.lean",
+"size": 6575
+},
+{
+"id": "mo-95088",
+"path": "statements/mo-95088.lean",
+"size": 6590
+},
+{
+"id": "mo-476353",
+"path": "statements/mo-476353.lean",
+"size": 6602
+},
+{
+"id": "mo-328252",
+"path": "statements/mo-328252.lean",
+"size": 6606
+},
+{
+"id": "mo-491312",
+"path": "statements/mo-491312.lean",
+"size": 6609
+},
+{
+"id": "mo-120435",
+"path": "statements/mo-120435.lean",
+"size": 6613
+},
+{
+"id": "mo-404005",
+"path": "statements/mo-404005.lean",
+"size": 6622
+},
+{
+"id": "mo-295406",
+"path": "statements/mo-295406.lean",
+"size": 6660
+},
+{
+"id": "mo-444172",
+"path": "statements/mo-444172.lean",
+"size": 6662
+},
+{
+"id": "mo-361617",
+"path": "statements/mo-361617.lean",
+"size": 6689
+},
+{
+"id": "mo-155690",
+"path": "statements/mo-155690.lean",
+"size": 6690
+},
+{
+"id": "mo-390387",
+"path": "statements/mo-390387.lean",
+"size": 6698
+},
+{
+"id": "mo-76583",
+"path": "statements/mo-76583.lean",
+"size": 6719
+},
+{
+"id": "mo-379592",
+"path": "statements/mo-379592.lean",
+"size": 6731
+},
+{
+"id": "mo-342611",
+"path": "statements/mo-342611.lean",
+"size": 6735
+},
+{
+"id": "mo-476921",
+"path": "statements/mo-476921.lean",
+"size": 6749
+},
+{
+"id": "mo-355717",
+"path": "statements/mo-355717.lean",
+"size": 6793
+},
+{
+"id": "mo-374992",
+"path": "statements/mo-374992.lean",
+"size": 6805
+},
+{
+"id": "mo-69793",
+"path": "statements/mo-69793.lean",
+"size": 6805
+},
+{
+"id": "mo-312422",
+"path": "statements/mo-312422.lean",
+"size": 6823
+},
+{
+"id": "mo-314701",
+"path": "statements/mo-314701.lean",
+"size": 6830
+},
+{
+"id": "mo-268591",
+"path": "statements/mo-268591.lean",
+"size": 6861
+},
+{
+"id": "mo-431226",
+"path": "statements/mo-431226.lean",
+"size": 6893
+},
+{
+"id": "mo-453352",
+"path": "statements/mo-453352.lean",
+"size": 6915
+},
+{
+"id": "mo-51123",
+"path": "statements/mo-51123.lean",
+"size": 6915
+},
+{
+"id": "mo-356070",
+"path": "statements/mo-356070.lean",
+"size": 6917
+},
+{
+"id": "mo-322569",
+"path": "statements/mo-322569.lean",
+"size": 6926
+},
+{
+"id": "mo-210945",
+"path": "statements/mo-210945.lean",
+"size": 6931
+},
+{
+"id": "mo-211961",
+"path": "statements/mo-211961.lean",
+"size": 6934
+},
+{
+"id": "mo-394882",
+"path": "statements/mo-394882.lean",
+"size": 6935
+},
+{
+"id": "mo-311820",
+"path": "statements/mo-311820.lean",
+"size": 6937
+},
+{
+"id": "mo-369835",
+"path": "statements/mo-369835.lean",
+"size": 6965
+},
+{
+"id": "mo-481967",
+"path": "statements/mo-481967.lean",
+"size": 7054
+},
+{
+"id": "mo-56281",
+"path": "statements/mo-56281.lean",
+"size": 7057
+},
+{
+"id": "mo-21923",
+"path": "statements/mo-21923.lean",
+"size": 7079
+},
+{
+"id": "mo-315024",
+"path": "statements/mo-315024.lean",
+"size": 7088
+},
+{
+"id": "mo-219659",
+"path": "statements/mo-219659.lean",
+"size": 7089
+},
+{
+"id": "mo-363844",
+"path": "statements/mo-363844.lean",
+"size": 7100
+},
+{
+"id": "mo-282262",
+"path": "statements/mo-282262.lean",
+"size": 7126
+},
+{
+"id": "mo-282926",
+"path": "statements/mo-282926.lean",
+"size": 7134
+},
+{
+"id": "mo-364961",
+"path": "statements/mo-364961.lean",
+"size": 7142
+},
+{
+"id": "mo-497995",
+"path": "statements/mo-497995.lean",
+"size": 7143
+},
+{
+"id": "mo-168193",
+"path": "statements/mo-168193.lean",
+"size": 7148
+},
+{
+"id": "mo-333389",
+"path": "statements/mo-333389.lean",
+"size": 7149
+},
+{
+"id": "mo-503448",
+"path": "statements/mo-503448.lean",
+"size": 7150
+},
+{
+"id": "mo-420022",
+"path": "statements/mo-420022.lean",
+"size": 7154
+},
+{
+"id": "mo-290977",
+"path": "statements/mo-290977.lean",
+"size": 7160
+},
+{
+"id": "mo-383070",
+"path": "statements/mo-383070.lean",
+"size": 7162
+},
+{
+"id": "mo-292055",
+"path": "statements/mo-292055.lean",
+"size": 7167
+},
+{
+"id": "mo-263037",
+"path": "statements/mo-263037.lean",
+"size": 7169
+},
+{
+"id": "mo-511241",
+"path": "statements/mo-511241.lean",
+"size": 7198
+},
+{
+"id": "mo-379060",
+"path": "statements/mo-379060.lean",
+"size": 7205
+},
+{
+"id": "mo-314646",
+"path": "statements/mo-314646.lean",
+"size": 7257
+},
+{
+"id": "mo-444232",
+"path": "statements/mo-444232.lean",
+"size": 7260
+},
+{
+"id": "mo-485050",
+"path": "statements/mo-485050.lean",
+"size": 7306
+},
+{
+"id": "mo-499063",
+"path": "statements/mo-499063.lean",
+"size": 7307
+},
+{
+"id": "mo-337122",
+"path": "statements/mo-337122.lean",
+"size": 7309
+},
+{
+"id": "mo-50729",
+"path": "statements/mo-50729.lean",
+"size": 7322
+},
+{
+"id": "mo-232814",
+"path": "statements/mo-232814.lean",
+"size": 7346
+},
+{
+"id": "mo-434888",
+"path": "statements/mo-434888.lean",
+"size": 7399
+},
+{
+"id": "mo-288559",
+"path": "statements/mo-288559.lean",
+"size": 7449
+},
+{
+"id": "mo-332174",
+"path": "statements/mo-332174.lean",
+"size": 7454
+},
+{
+"id": "mo-434068",
+"path": "statements/mo-434068.lean",
+"size": 7457
+},
+{
+"id": "mo-370923",
+"path": "statements/mo-370923.lean",
+"size": 7494
+},
+{
+"id": "mo-339690",
+"path": "statements/mo-339690.lean",
+"size": 7496
+},
+{
+"id": "mo-124802",
+"path": "statements/mo-124802.lean",
+"size": 7536
+},
+{
+"id": "mo-343710",
+"path": "statements/mo-343710.lean",
+"size": 7541
+},
+{
+"id": "mo-473774",
+"path": "statements/mo-473774.lean",
+"size": 7548
+},
+{
+"id": "mo-153787",
+"path": "statements/mo-153787.lean",
+"size": 7550
+},
+{
+"id": "mo-438611",
+"path": "statements/mo-438611.lean",
+"size": 7556
+},
+{
+"id": "mo-30588",
+"path": "statements/mo-30588.lean",
+"size": 7571
+},
+{
+"id": "mo-17959",
+"path": "statements/mo-17959.lean",
+"size": 7576
+},
+{
+"id": "mo-435600",
+"path": "statements/mo-435600.lean",
+"size": 7577
+},
+{
+"id": "mo-323921",
+"path": "statements/mo-323921.lean",
+"size": 7598
+},
+{
+"id": "mo-375979",
+"path": "statements/mo-375979.lean",
+"size": 7614
+},
+{
+"id": "mo-83329",
+"path": "statements/mo-83329.lean",
+"size": 7643
+},
+{
+"id": "mo-389948",
+"path": "statements/mo-389948.lean",
+"size": 7654
+},
+{
+"id": "mo-485778",
+"path": "statements/mo-485778.lean",
+"size": 7664
+},
+{
+"id": "mo-396440",
+"path": "statements/mo-396440.lean",
+"size": 7689
+},
+{
+"id": "mo-476742",
+"path": "statements/mo-476742.lean",
+"size": 7704
+},
+{
+"id": "mo-265523",
+"path": "statements/mo-265523.lean",
+"size": 7737
+},
+{
+"id": "mo-163397",
+"path": "statements/mo-163397.lean",
+"size": 7750
+},
+{
+"id": "mo-415372",
+"path": "statements/mo-415372.lean",
+"size": 7761
+},
+{
+"id": "mo-506951",
+"path": "statements/mo-506951.lean",
+"size": 7761
+},
+{
+"id": "mo-410587",
+"path": "statements/mo-410587.lean",
+"size": 7763
+},
+{
+"id": "mo-370412",
+"path": "statements/mo-370412.lean",
+"size": 7774
+},
+{
+"id": "mo-254310",
+"path": "statements/mo-254310.lean",
+"size": 7779
+},
+{
+"id": "mo-474803",
+"path": "statements/mo-474803.lean",
+"size": 7816
+},
+{
+"id": "mo-447346",
+"path": "statements/mo-447346.lean",
+"size": 7817
+},
+{
+"id": "mo-406294",
+"path": "statements/mo-406294.lean",
+"size": 7822
+},
+{
+"id": "mo-382009",
+"path": "statements/mo-382009.lean",
+"size": 7827
+},
+{
+"id": "mo-270703",
+"path": "statements/mo-270703.lean",
+"size": 7838
+},
+{
+"id": "mo-381950",
+"path": "statements/mo-381950.lean",
+"size": 7884
+},
+{
+"id": "mo-470112",
+"path": "statements/mo-470112.lean",
+"size": 7889
+},
+{
+"id": "mo-395011",
+"path": "statements/mo-395011.lean",
+"size": 7919
+},
+{
+"id": "mo-489655",
+"path": "statements/mo-489655.lean",
+"size": 7930
+},
+{
+"id": "mo-405263",
+"path": "statements/mo-405263.lean",
+"size": 7943
+},
+{
+"id": "mo-263852",
+"path": "statements/mo-263852.lean",
+"size": 7949
+},
+{
+"id": "mo-498652",
+"path": "statements/mo-498652.lean",
+"size": 7971
+},
+{
+"id": "mo-455015",
+"path": "statements/mo-455015.lean",
+"size": 8024
+},
+{
+"id": "mo-84643",
+"path": "statements/mo-84643.lean",
+"size": 8044
+},
+{
+"id": "mo-380244",
+"path": "statements/mo-380244.lean",
+"size": 8092
+},
+{
+"id": "mo-273793",
+"path": "statements/mo-273793.lean",
+"size": 8114
+},
+{
+"id": "mo-368758",
+"path": "statements/mo-368758.lean",
+"size": 8183
+},
+{
+"id": "mo-405574",
+"path": "statements/mo-405574.lean",
+"size": 8200
+},
+{
+"id": "mo-422385",
+"path": "statements/mo-422385.lean",
+"size": 8213
+},
+{
+"id": "mo-228130",
+"path": "statements/mo-228130.lean",
+"size": 8220
+},
+{
+"id": "mo-325764",
+"path": "statements/mo-325764.lean",
+"size": 8226
+},
+{
+"id": "mo-433156",
+"path": "statements/mo-433156.lean",
+"size": 8237
+},
+{
+"id": "mo-250616",
+"path": "statements/mo-250616.lean",
+"size": 8252
+},
+{
+"id": "mo-273960",
+"path": "statements/mo-273960.lean",
+"size": 8252
+},
+{
+"id": "mo-232846",
+"path": "statements/mo-232846.lean",
+"size": 8258
+},
+{
+"id": "mo-320751",
+"path": "statements/mo-320751.lean",
+"size": 8261
+},
+{
+"id": "mo-63484",
+"path": "statements/mo-63484.lean",
+"size": 8262
+},
+{
+"id": "mo-335904",
+"path": "statements/mo-335904.lean",
+"size": 8267
+},
+{
+"id": "mo-281761",
+"path": "statements/mo-281761.lean",
+"size": 8268
+},
+{
+"id": "mo-46901",
+"path": "statements/mo-46901.lean",
+"size": 8276
+},
+{
+"id": "mo-304437",
+"path": "statements/mo-304437.lean",
+"size": 8277
+},
+{
+"id": "mo-260930",
+"path": "statements/mo-260930.lean",
+"size": 8289
+},
+{
+"id": "mo-210486",
+"path": "statements/mo-210486.lean",
+"size": 8304
+},
+{
+"id": "mo-94090",
+"path": "statements/mo-94090.lean",
+"size": 8328
+},
+{
+"id": "mo-280794",
+"path": "statements/mo-280794.lean",
+"size": 8331
+},
+{
+"id": "mo-510687",
+"path": "statements/mo-510687.lean",
+"size": 8338
+},
+{
+"id": "mo-513730",
+"path": "statements/mo-513730.lean",
+"size": 8347
+},
+{
+"id": "mo-348770",
+"path": "statements/mo-348770.lean",
+"size": 8348
+},
+{
+"id": "mo-223315",
+"path": "statements/mo-223315.lean",
+"size": 8369
+},
+{
+"id": "mo-257607",
+"path": "statements/mo-257607.lean",
+"size": 8387
+},
+{
+"id": "mo-270151",
+"path": "statements/mo-270151.lean",
+"size": 8390
+},
+{
+"id": "mo-291175",
+"path": "statements/mo-291175.lean",
+"size": 8393
+},
+{
+"id": "mo-495169",
+"path": "statements/mo-495169.lean",
+"size": 8398
+},
+{
+"id": "mo-134965",
+"path": "statements/mo-134965.lean",
+"size": 8426
+},
+{
+"id": "mo-50236",
+"path": "statements/mo-50236.lean",
+"size": 8458
+},
+{
+"id": "mo-506075",
+"path": "statements/mo-506075.lean",
+"size": 8463
+},
+{
+"id": "mo-352598",
+"path": "statements/mo-352598.lean",
+"size": 8485
+},
+{
+"id": "mo-288209",
+"path": "statements/mo-288209.lean",
+"size": 8532
+},
+{
+"id": "mo-380841",
+"path": "statements/mo-380841.lean",
+"size": 8542
+},
+{
+"id": "mo-459654",
+"path": "statements/mo-459654.lean",
+"size": 8544
+},
+{
+"id": "mo-302628",
+"path": "statements/mo-302628.lean",
+"size": 8575
+},
+{
+"id": "mo-491809",
+"path": "statements/mo-491809.lean",
+"size": 8590
+},
+{
+"id": "mo-310574",
+"path": "statements/mo-310574.lean",
+"size": 8603
+},
+{
+"id": "mo-288054",
+"path": "statements/mo-288054.lean",
+"size": 8607
+},
+{
+"id": "mo-278086",
+"path": "statements/mo-278086.lean",
+"size": 8636
+},
+{
+"id": "mo-277157",
+"path": "statements/mo-277157.lean",
+"size": 8641
+},
+{
+"id": "mo-389746",
+"path": "statements/mo-389746.lean",
+"size": 8719
+},
+{
+"id": "mo-323241",
+"path": "statements/mo-323241.lean",
+"size": 8745
+},
+{
+"id": "mo-463204",
+"path": "statements/mo-463204.lean",
+"size": 8842
+},
+{
+"id": "mo-503893",
+"path": "statements/mo-503893.lean",
+"size": 8849
+},
+{
+"id": "mo-398172",
+"path": "statements/mo-398172.lean",
+"size": 8854
+},
+{
+"id": "mo-273523",
+"path": "statements/mo-273523.lean",
+"size": 8856
+},
+{
+"id": "mo-265240",
+"path": "statements/mo-265240.lean",
+"size": 8940
+},
+{
+"id": "mo-408188",
+"path": "statements/mo-408188.lean",
+"size": 8947
+},
+{
+"id": "mo-259352",
+"path": "statements/mo-259352.lean",
+"size": 8957
+},
+{
+"id": "mo-293007",
+"path": "statements/mo-293007.lean",
+"size": 8965
+},
+{
+"id": "mo-49051",
+"path": "statements/mo-49051.lean",
+"size": 8967
+},
+{
+"id": "mo-95499",
+"path": "statements/mo-95499.lean",
+"size": 8969
+},
+{
+"id": "mo-146490",
+"path": "statements/mo-146490.lean",
+"size": 9001
+},
+{
+"id": "mo-208408",
+"path": "statements/mo-208408.lean",
+"size": 9013
+},
+{
+"id": "mo-163258",
+"path": "statements/mo-163258.lean",
+"size": 9068
+},
+{
+"id": "mo-311019",
+"path": "statements/mo-311019.lean",
+"size": 9082
+},
+{
+"id": "mo-148611",
+"path": "statements/mo-148611.lean",
+"size": 9105
+},
+{
+"id": "mo-481228",
+"path": "statements/mo-481228.lean",
+"size": 9112
+},
+{
+"id": "mo-150123",
+"path": "statements/mo-150123.lean",
+"size": 9117
+},
+{
+"id": "mo-458630",
+"path": "statements/mo-458630.lean",
+"size": 9122
+},
+{
+"id": "mo-331117",
+"path": "statements/mo-331117.lean",
+"size": 9138
+},
+{
+"id": "mo-413658",
+"path": "statements/mo-413658.lean",
+"size": 9142
+},
+{
+"id": "mo-281899",
+"path": "statements/mo-281899.lean",
+"size": 9148
+},
+{
+"id": "mo-434779",
+"path": "statements/mo-434779.lean",
+"size": 9151
+},
+{
+"id": "mo-374139",
+"path": "statements/mo-374139.lean",
+"size": 9157
+},
+{
+"id": "mo-434864",
+"path": "statements/mo-434864.lean",
+"size": 9159
+},
+{
+"id": "mo-476516",
+"path": "statements/mo-476516.lean",
+"size": 9197
+},
+{
+"id": "mo-226267",
+"path": "statements/mo-226267.lean",
+"size": 9248
+},
+{
+"id": "mo-269088",
+"path": "statements/mo-269088.lean",
+"size": 9262
+},
+{
+"id": "mo-431160",
+"path": "statements/mo-431160.lean",
+"size": 9289
+},
+{
+"id": "mo-358231",
+"path": "statements/mo-358231.lean",
+"size": 9306
+},
+{
+"id": "mo-397408",
+"path": "statements/mo-397408.lean",
+"size": 9324
+},
+{
+"id": "mo-331068",
+"path": "statements/mo-331068.lean",
+"size": 9350
+},
+{
+"id": "mo-302678",
+"path": "statements/mo-302678.lean",
+"size": 9369
+},
+{
+"id": "mo-292827",
+"path": "statements/mo-292827.lean",
+"size": 9391
+},
+{
+"id": "mo-315615",
+"path": "statements/mo-315615.lean",
+"size": 9484
+},
+{
+"id": "mo-111370",
+"path": "statements/mo-111370.lean",
+"size": 9485
+},
+{
+"id": "mo-230080",
+"path": "statements/mo-230080.lean",
+"size": 9493
+},
+{
+"id": "mo-241628",
+"path": "statements/mo-241628.lean",
+"size": 9505
+},
+{
+"id": "mo-60700",
+"path": "statements/mo-60700.lean",
+"size": 9521
+},
+{
+"id": "mo-77876",
+"path": "statements/mo-77876.lean",
+"size": 9544
+},
+{
+"id": "mo-506901",
+"path": "statements/mo-506901.lean",
+"size": 9548
+},
+{
+"id": "mo-459834",
+"path": "statements/mo-459834.lean",
+"size": 9579
+},
+{
+"id": "mo-476196",
+"path": "statements/mo-476196.lean",
+"size": 9622
+},
+{
+"id": "mo-432662",
+"path": "statements/mo-432662.lean",
+"size": 9631
+},
+{
+"id": "mo-505913",
+"path": "statements/mo-505913.lean",
+"size": 9637
+},
+{
+"id": "mo-66355",
+"path": "statements/mo-66355.lean",
+"size": 9640
+},
+{
+"id": "mo-325381",
+"path": "statements/mo-325381.lean",
+"size": 9684
+},
+{
+"id": "mo-366463",
+"path": "statements/mo-366463.lean",
+"size": 9732
+},
+{
+"id": "mo-407342",
+"path": "statements/mo-407342.lean",
+"size": 9752
+},
+{
+"id": "mo-259449",
+"path": "statements/mo-259449.lean",
+"size": 9766
+},
+{
+"id": "mo-389132",
+"path": "statements/mo-389132.lean",
+"size": 9782
+},
+{
+"id": "mo-492612",
+"path": "statements/mo-492612.lean",
+"size": 9790
+},
+{
+"id": "mo-319308",
+"path": "statements/mo-319308.lean",
+"size": 9803
+},
+{
+"id": "mo-33741",
+"path": "statements/mo-33741.lean",
+"size": 9804
+},
+{
+"id": "mo-378031",
+"path": "statements/mo-378031.lean",
+"size": 9816
+},
+{
+"id": "mo-338858",
+"path": "statements/mo-338858.lean",
+"size": 9847
+},
+{
+"id": "mo-217681",
+"path": "statements/mo-217681.lean",
+"size": 9885
+},
+{
+"id": "mo-239330",
+"path": "statements/mo-239330.lean",
+"size": 9892
+},
+{
+"id": "mo-350085",
+"path": "statements/mo-350085.lean",
+"size": 9914
+},
+{
+"id": "mo-261621",
+"path": "statements/mo-261621.lean",
+"size": 9941
+},
+{
+"id": "mo-414391",
+"path": "statements/mo-414391.lean",
+"size": 9941
+},
+{
+"id": "mo-337016",
+"path": "statements/mo-337016.lean",
+"size": 9948
+},
+{
+"id": "mo-374889",
+"path": "statements/mo-374889.lean",
+"size": 9967
+},
+{
+"id": "mo-230262",
+"path": "statements/mo-230262.lean",
+"size": 9968
+},
+{
+"id": "mo-466206",
+"path": "statements/mo-466206.lean",
+"size": 9968
+},
+{
+"id": "mo-293544",
+"path": "statements/mo-293544.lean",
+"size": 9975
+},
+{
+"id": "mo-371653",
+"path": "statements/mo-371653.lean",
+"size": 9986
+},
+{
+"id": "mo-430385",
+"path": "statements/mo-430385.lean",
+"size": 9998
+},
+{
+"id": "mo-281090",
+"path": "statements/mo-281090.lean",
+"size": 10040
+},
+{
+"id": "mo-221628",
+"path": "statements/mo-221628.lean",
+"size": 10051
+},
+{
+"id": "mo-354677",
+"path": "statements/mo-354677.lean",
+"size": 10075
+},
+{
+"id": "mo-232169",
+"path": "statements/mo-232169.lean",
+"size": 10104
+},
+{
+"id": "mo-438198",
+"path": "statements/mo-438198.lean",
+"size": 10109
+},
+{
+"id": "mo-248586",
+"path": "statements/mo-248586.lean",
+"size": 10184
+},
+{
+"id": "mo-417529",
+"path": "statements/mo-417529.lean",
+"size": 10193
+},
+{
+"id": "mo-261656",
+"path": "statements/mo-261656.lean",
+"size": 10287
+},
+{
+"id": "mo-275693",
+"path": "statements/mo-275693.lean",
+"size": 10292
+},
+{
+"id": "mo-428734",
+"path": "statements/mo-428734.lean",
+"size": 10340
+},
+{
+"id": "mo-480751",
+"path": "statements/mo-480751.lean",
+"size": 10368
+},
+{
+"id": "mo-251180",
+"path": "statements/mo-251180.lean",
+"size": 10381
+},
+{
+"id": "mo-496014",
+"path": "statements/mo-496014.lean",
+"size": 10402
+},
+{
+"id": "mo-389842",
+"path": "statements/mo-389842.lean",
+"size": 10417
+},
+{
+"id": "mo-490916",
+"path": "statements/mo-490916.lean",
+"size": 10443
+},
+{
+"id": "mo-348531",
+"path": "statements/mo-348531.lean",
+"size": 10450
+},
+{
+"id": "mo-344446",
+"path": "statements/mo-344446.lean",
+"size": 10489
+},
+{
+"id": "mo-20990",
+"path": "statements/mo-20990.lean",
+"size": 10507
+},
+{
+"id": "mo-422304",
+"path": "statements/mo-422304.lean",
+"size": 10539
+},
+{
+"id": "mo-504608",
+"path": "statements/mo-504608.lean",
+"size": 10550
+},
+{
+"id": "mo-321926",
+"path": "statements/mo-321926.lean",
+"size": 10600
+},
+{
+"id": "mo-464660",
+"path": "statements/mo-464660.lean",
+"size": 10631
+},
+{
+"id": "mo-437215",
+"path": "statements/mo-437215.lean",
+"size": 10634
+},
+{
+"id": "mo-445034",
+"path": "statements/mo-445034.lean",
+"size": 10712
+},
+{
+"id": "mo-81129",
+"path": "statements/mo-81129.lean",
+"size": 10715
+},
+{
+"id": "mo-191883",
+"path": "statements/mo-191883.lean",
+"size": 10731
+},
+{
+"id": "mo-486469",
+"path": "statements/mo-486469.lean",
+"size": 10735
+},
+{
+"id": "mo-351067",
+"path": "statements/mo-351067.lean",
+"size": 10772
+},
+{
+"id": "mo-435816",
+"path": "statements/mo-435816.lean",
+"size": 10794
+},
+{
+"id": "mo-380895",
+"path": "statements/mo-380895.lean",
+"size": 10804
+},
+{
+"id": "mo-426473",
+"path": "statements/mo-426473.lean",
+"size": 10816
+},
+{
+"id": "mo-437231",
+"path": "statements/mo-437231.lean",
+"size": 10841
+},
+{
+"id": "mo-416727",
+"path": "statements/mo-416727.lean",
+"size": 10848
+},
+{
+"id": "mo-394205",
+"path": "statements/mo-394205.lean",
+"size": 10868
+},
+{
+"id": "mo-57838",
+"path": "statements/mo-57838.lean",
+"size": 10868
+},
+{
+"id": "mo-332562",
+"path": "statements/mo-332562.lean",
+"size": 10869
+},
+{
+"id": "mo-460698",
+"path": "statements/mo-460698.lean",
+"size": 10871
+},
+{
+"id": "mo-479717",
+"path": "statements/mo-479717.lean",
+"size": 10879
+},
+{
+"id": "mo-71573",
+"path": "statements/mo-71573.lean",
+"size": 10884
+},
+{
+"id": "mo-94900",
+"path": "statements/mo-94900.lean",
+"size": 10930
+},
+{
+"id": "mo-85772",
+"path": "statements/mo-85772.lean",
+"size": 10949
+},
+{
+"id": "mo-328341",
+"path": "statements/mo-328341.lean",
+"size": 10962
+},
+{
+"id": "mo-320325",
+"path": "statements/mo-320325.lean",
+"size": 11035
+},
+{
+"id": "mo-449833",
+"path": "statements/mo-449833.lean",
+"size": 11051
+},
+{
+"id": "mo-320599",
+"path": "statements/mo-320599.lean",
+"size": 11109
+},
+{
+"id": "mo-343587",
+"path": "statements/mo-343587.lean",
+"size": 11185
+},
+{
+"id": "mo-354280",
+"path": "statements/mo-354280.lean",
+"size": 11221
+},
+{
+"id": "mo-227033",
+"path": "statements/mo-227033.lean",
+"size": 11238
+},
+{
+"id": "mo-467251",
+"path": "statements/mo-467251.lean",
+"size": 11240
+},
+{
+"id": "mo-359169",
+"path": "statements/mo-359169.lean",
+"size": 11246
+},
+{
+"id": "mo-227900",
+"path": "statements/mo-227900.lean",
+"size": 11284
+},
+{
+"id": "mo-242929",
+"path": "statements/mo-242929.lean",
+"size": 11330
+},
+{
+"id": "mo-341990",
+"path": "statements/mo-341990.lean",
+"size": 11338
+},
+{
+"id": "mo-257829",
+"path": "statements/mo-257829.lean",
+"size": 11377
+},
+{
+"id": "mo-392180",
+"path": "statements/mo-392180.lean",
+"size": 11426
+},
+{
+"id": "mo-424809",
+"path": "statements/mo-424809.lean",
+"size": 11491
+},
+{
+"id": "mo-113812",
+"path": "statements/mo-113812.lean",
+"size": 11493
+},
+{
+"id": "mo-207100",
+"path": "statements/mo-207100.lean",
+"size": 11498
+},
+{
+"id": "mo-95942",
+"path": "statements/mo-95942.lean",
+"size": 11543
+},
+{
+"id": "mo-431086",
+"path": "statements/mo-431086.lean",
+"size": 11545
+},
+{
+"id": "mo-242795",
+"path": "statements/mo-242795.lean",
+"size": 11546
+},
+{
+"id": "mo-406067",
+"path": "statements/mo-406067.lean",
+"size": 11546
+},
+{
+"id": "mo-5945",
+"path": "statements/mo-5945.lean",
+"size": 11566
+},
+{
+"id": "mo-166295",
+"path": "statements/mo-166295.lean",
+"size": 11571
+},
+{
+"id": "mo-390450",
+"path": "statements/mo-390450.lean",
+"size": 11589
+},
+{
+"id": "mo-134101",
+"path": "statements/mo-134101.lean",
+"size": 11592
+},
+{
+"id": "mo-340152",
+"path": "statements/mo-340152.lean",
+"size": 11592
+},
+{
+"id": "mo-395357",
+"path": "statements/mo-395357.lean",
+"size": 11596
+},
+{
+"id": "mo-466770",
+"path": "statements/mo-466770.lean",
+"size": 11605
+},
+{
+"id": "mo-473393",
+"path": "statements/mo-473393.lean",
+"size": 11614
+},
+{
+"id": "mo-420416",
+"path": "statements/mo-420416.lean",
+"size": 11631
+},
+{
+"id": "mo-496347",
+"path": "statements/mo-496347.lean",
+"size": 11640
+},
+{
+"id": "mo-370828",
+"path": "statements/mo-370828.lean",
+"size": 11655
+},
+{
+"id": "mo-514092",
+"path": "statements/mo-514092.lean",
+"size": 11678
+},
+{
+"id": "mo-432225",
+"path": "statements/mo-432225.lean",
+"size": 11710
+},
+{
+"id": "mo-73495",
+"path": "statements/mo-73495.lean",
+"size": 11864
+},
+{
+"id": "mo-375399",
+"path": "statements/mo-375399.lean",
+"size": 11873
+},
+{
+"id": "mo-75948",
+"path": "statements/mo-75948.lean",
+"size": 11897
+},
+{
+"id": "mo-263746",
+"path": "statements/mo-263746.lean",
+"size": 11992
+},
+{
+"id": "mo-335812",
+"path": "statements/mo-335812.lean",
+"size": 12009
+},
+{
+"id": "mo-377305",
+"path": "statements/mo-377305.lean",
+"size": 12044
+},
+{
+"id": "mo-85790",
+"path": "statements/mo-85790.lean",
+"size": 12052
+},
+{
+"id": "mo-293584",
+"path": "statements/mo-293584.lean",
+"size": 12056
+},
+{
+"id": "mo-87378",
+"path": "statements/mo-87378.lean",
+"size": 12092
+},
+{
+"id": "mo-282862",
+"path": "statements/mo-282862.lean",
+"size": 12102
+},
+{
+"id": "mo-152034",
+"path": "statements/mo-152034.lean",
+"size": 12104
+},
+{
+"id": "mo-283880",
+"path": "statements/mo-283880.lean",
+"size": 12108
+},
+{
+"id": "mo-512891",
+"path": "statements/mo-512891.lean",
+"size": 12108
+},
+{
+"id": "mo-103761",
+"path": "statements/mo-103761.lean",
+"size": 12134
+},
+{
+"id": "mo-349856",
+"path": "statements/mo-349856.lean",
+"size": 12136
+},
+{
+"id": "mo-320236",
+"path": "statements/mo-320236.lean",
+"size": 12158
+},
+{
+"id": "mo-280281",
+"path": "statements/mo-280281.lean",
+"size": 12199
+},
+{
+"id": "mo-286269",
+"path": "statements/mo-286269.lean",
+"size": 12228
+},
+{
+"id": "mo-322443",
+"path": "statements/mo-322443.lean",
+"size": 12315
+},
+{
+"id": "mo-337688",
+"path": "statements/mo-337688.lean",
+"size": 12349
+},
+{
+"id": "mo-427884",
+"path": "statements/mo-427884.lean",
+"size": 12374
+},
+{
+"id": "mo-507467",
+"path": "statements/mo-507467.lean",
+"size": 12378
+},
+{
+"id": "mo-265130",
+"path": "statements/mo-265130.lean",
+"size": 12415
+},
+{
+"id": "mo-354762",
+"path": "statements/mo-354762.lean",
+"size": 12431
+},
+{
+"id": "mo-491710",
+"path": "statements/mo-491710.lean",
+"size": 12431
+},
+{
+"id": "mo-232025",
+"path": "statements/mo-232025.lean",
+"size": 12490
+},
+{
+"id": "mo-25407",
+"path": "statements/mo-25407.lean",
+"size": 12512
+},
+{
+"id": "mo-162183",
+"path": "statements/mo-162183.lean",
+"size": 12530
+},
+{
+"id": "mo-463421",
+"path": "statements/mo-463421.lean",
+"size": 12603
+},
+{
+"id": "mo-360822",
+"path": "statements/mo-360822.lean",
+"size": 12712
+},
+{
+"id": "mo-347828",
+"path": "statements/mo-347828.lean",
+"size": 12723
+},
+{
+"id": "mo-320529",
+"path": "statements/mo-320529.lean",
+"size": 12800
+},
+{
+"id": "mo-300904",
+"path": "statements/mo-300904.lean",
+"size": 12802
+},
+{
+"id": "mo-81495",
+"path": "statements/mo-81495.lean",
+"size": 12814
+},
+{
+"id": "mo-435987",
+"path": "statements/mo-435987.lean",
+"size": 12830
+},
+{
+"id": "mo-94318",
+"path": "statements/mo-94318.lean",
+"size": 12853
+},
+{
+"id": "mo-14805",
+"path": "statements/mo-14805.lean",
+"size": 12897
+},
+{
+"id": "mo-45362",
+"path": "statements/mo-45362.lean",
+"size": 12925
+},
+{
+"id": "mo-168584",
+"path": "statements/mo-168584.lean",
+"size": 12947
+},
+{
+"id": "mo-345233",
+"path": "statements/mo-345233.lean",
+"size": 12966
+},
+{
+"id": "mo-338000",
+"path": "statements/mo-338000.lean",
+"size": 12973
+},
+{
+"id": "mo-492406",
+"path": "statements/mo-492406.lean",
+"size": 12980
+},
+{
+"id": "mo-477609",
+"path": "statements/mo-477609.lean",
+"size": 13009
+},
+{
+"id": "mo-57958",
+"path": "statements/mo-57958.lean",
+"size": 13011
+},
+{
+"id": "mo-312272",
+"path": "statements/mo-312272.lean",
+"size": 13012
+},
+{
+"id": "mo-319445",
+"path": "statements/mo-319445.lean",
+"size": 13020
+},
+{
+"id": "mo-331876",
+"path": "statements/mo-331876.lean",
+"size": 13025
+},
+{
+"id": "mo-386859",
+"path": "statements/mo-386859.lean",
+"size": 13049
+},
+{
+"id": "mo-273392",
+"path": "statements/mo-273392.lean",
+"size": 13064
+},
+{
+"id": "mo-446884",
+"path": "statements/mo-446884.lean",
+"size": 13078
+},
+{
+"id": "mo-470686",
+"path": "statements/mo-470686.lean",
+"size": 13105
+},
+{
+"id": "mo-444166",
+"path": "statements/mo-444166.lean",
+"size": 13158
+},
+{
+"id": "mo-485264",
+"path": "statements/mo-485264.lean",
+"size": 13202
+},
+{
+"id": "mo-257270",
+"path": "statements/mo-257270.lean",
+"size": 13240
+},
+{
+"id": "mo-284298",
+"path": "statements/mo-284298.lean",
+"size": 13301
+},
+{
+"id": "mo-179065",
+"path": "statements/mo-179065.lean",
+"size": 13400
+},
+{
+"id": "mo-81949",
+"path": "statements/mo-81949.lean",
+"size": 13418
+},
+{
+"id": "mo-152982",
+"path": "statements/mo-152982.lean",
+"size": 13433
+},
+{
+"id": "mo-14860",
+"path": "statements/mo-14860.lean",
+"size": 13485
+},
+{
+"id": "mo-407021",
+"path": "statements/mo-407021.lean",
+"size": 13485
+},
+{
+"id": "mo-426111",
+"path": "statements/mo-426111.lean",
+"size": 13486
+},
+{
+"id": "mo-296014",
+"path": "statements/mo-296014.lean",
+"size": 13499
+},
+{
+"id": "mo-52626",
+"path": "statements/mo-52626.lean",
+"size": 13560
+},
+{
+"id": "mo-319442",
+"path": "statements/mo-319442.lean",
+"size": 13609
+},
+{
+"id": "mo-486415",
+"path": "statements/mo-486415.lean",
+"size": 13628
+},
+{
+"id": "mo-323123",
+"path": "statements/mo-323123.lean",
+"size": 13655
+},
+{
+"id": "mo-288344",
+"path": "statements/mo-288344.lean",
+"size": 13657
+},
+{
+"id": "mo-394943",
+"path": "statements/mo-394943.lean",
+"size": 13703
+},
+{
+"id": "mo-70151",
+"path": "statements/mo-70151.lean",
+"size": 13754
+},
+{
+"id": "mo-75007",
+"path": "statements/mo-75007.lean",
+"size": 13765
+},
+{
+"id": "mo-328197",
+"path": "statements/mo-328197.lean",
+"size": 13829
+},
+{
+"id": "mo-281548",
+"path": "statements/mo-281548.lean",
+"size": 13869
+},
+{
+"id": "mo-264201",
+"path": "statements/mo-264201.lean",
+"size": 13901
+},
+{
+"id": "mo-468162",
+"path": "statements/mo-468162.lean",
+"size": 13921
+},
+{
+"id": "mo-186198",
+"path": "statements/mo-186198.lean",
+"size": 13986
+},
+{
+"id": "mo-409826",
+"path": "statements/mo-409826.lean",
+"size": 14047
+},
+{
+"id": "mo-484045",
+"path": "statements/mo-484045.lean",
+"size": 14053
+},
+{
+"id": "mo-161868",
+"path": "statements/mo-161868.lean",
+"size": 14067
+},
+{
+"id": "mo-40036",
+"path": "statements/mo-40036.lean",
+"size": 14084
+},
+{
+"id": "mo-270196",
+"path": "statements/mo-270196.lean",
+"size": 14085
+},
+{
+"id": "mo-468894",
+"path": "statements/mo-468894.lean",
+"size": 14101
+},
+{
+"id": "mo-163629",
+"path": "statements/mo-163629.lean",
+"size": 14144
+},
+{
+"id": "mo-34193",
+"path": "statements/mo-34193.lean",
+"size": 14176
+},
+{
+"id": "mo-302977",
+"path": "statements/mo-302977.lean",
+"size": 14318
+},
+{
+"id": "mo-326340",
+"path": "statements/mo-326340.lean",
+"size": 14395
+},
+{
+"id": "mo-31748",
+"path": "statements/mo-31748.lean",
+"size": 14403
+},
+{
+"id": "mo-344061",
+"path": "statements/mo-344061.lean",
+"size": 14411
+},
+{
+"id": "mo-97058",
+"path": "statements/mo-97058.lean",
+"size": 14421
+},
+{
+"id": "mo-437628",
+"path": "statements/mo-437628.lean",
+"size": 14439
+},
+{
+"id": "mo-265087",
+"path": "statements/mo-265087.lean",
+"size": 14483
+},
+{
+"id": "mo-297096",
+"path": "statements/mo-297096.lean",
+"size": 14485
+},
+{
+"id": "mo-322510",
+"path": "statements/mo-322510.lean",
+"size": 14495
+},
+{
+"id": "mo-356829",
+"path": "statements/mo-356829.lean",
+"size": 14536
+},
+{
+"id": "mo-289190",
+"path": "statements/mo-289190.lean",
+"size": 14542
+},
+{
+"id": "mo-180795",
+"path": "statements/mo-180795.lean",
+"size": 14546
+},
+{
+"id": "mo-389099",
+"path": "statements/mo-389099.lean",
+"size": 14547
+},
+{
+"id": "mo-417873",
+"path": "statements/mo-417873.lean",
+"size": 14647
+},
+{
+"id": "mo-48196",
+"path": "statements/mo-48196.lean",
+"size": 14655
+},
+{
+"id": "mo-288338",
+"path": "statements/mo-288338.lean",
+"size": 14665
+},
+{
+"id": "mo-117371",
+"path": "statements/mo-117371.lean",
+"size": 14755
+},
+{
+"id": "mo-311789",
+"path": "statements/mo-311789.lean",
+"size": 14769
+},
+{
+"id": "mo-421886",
+"path": "statements/mo-421886.lean",
+"size": 14773
+},
+{
+"id": "mo-187706",
+"path": "statements/mo-187706.lean",
+"size": 14777
+},
+{
+"id": "mo-207092",
+"path": "statements/mo-207092.lean",
+"size": 14851
+},
+{
+"id": "mo-360904",
+"path": "statements/mo-360904.lean",
+"size": 14862
+},
+{
+"id": "mo-461078",
+"path": "statements/mo-461078.lean",
+"size": 14884
+},
+{
+"id": "mo-252276",
+"path": "statements/mo-252276.lean",
+"size": 14899
+},
+{
+"id": "mo-460812",
+"path": "statements/mo-460812.lean",
+"size": 14933
+},
+{
+"id": "mo-473689",
+"path": "statements/mo-473689.lean",
+"size": 14936
+},
+{
+"id": "mo-407345",
+"path": "statements/mo-407345.lean",
+"size": 14942
+},
+{
+"id": "mo-484065",
+"path": "statements/mo-484065.lean",
+"size": 14959
+},
+{
+"id": "mo-106717",
+"path": "statements/mo-106717.lean",
+"size": 14969
+},
+{
+"id": "mo-438172",
+"path": "statements/mo-438172.lean",
+"size": 15025
+},
+{
+"id": "mo-331657",
+"path": "statements/mo-331657.lean",
+"size": 15057
+},
+{
+"id": "mo-354087",
+"path": "statements/mo-354087.lean",
+"size": 15065
+},
+{
+"id": "mo-501698",
+"path": "statements/mo-501698.lean",
+"size": 15161
+},
+{
+"id": "mo-154556",
+"path": "statements/mo-154556.lean",
+"size": 15178
+},
+{
+"id": "mo-479841",
+"path": "statements/mo-479841.lean",
+"size": 15225
+},
+{
+"id": "mo-423490",
+"path": "statements/mo-423490.lean",
+"size": 15302
+},
+{
+"id": "mo-450443",
+"path": "statements/mo-450443.lean",
+"size": 15346
+},
+{
+"id": "mo-500775",
+"path": "statements/mo-500775.lean",
+"size": 15451
+},
+{
+"id": "mo-264582",
+"path": "statements/mo-264582.lean",
+"size": 15581
+},
+{
+"id": "mo-95274",
+"path": "statements/mo-95274.lean",
+"size": 15632
+},
+{
+"id": "mo-115874",
+"path": "statements/mo-115874.lean",
+"size": 15712
+},
+{
+"id": "mo-464184",
+"path": "statements/mo-464184.lean",
+"size": 15735
+},
+{
+"id": "mo-247609",
+"path": "statements/mo-247609.lean",
+"size": 15743
+},
+{
+"id": "mo-506042",
+"path": "statements/mo-506042.lean",
+"size": 15756
+},
+{
+"id": "mo-61977",
+"path": "statements/mo-61977.lean",
+"size": 15763
+},
+{
+"id": "mo-402528",
+"path": "statements/mo-402528.lean",
+"size": 15883
+},
+{
+"id": "mo-263737",
+"path": "statements/mo-263737.lean",
+"size": 15900
+},
+{
+"id": "mo-18780",
+"path": "statements/mo-18780.lean",
+"size": 15954
+},
+{
+"id": "mo-512862",
+"path": "statements/mo-512862.lean",
+"size": 15966
+},
+{
+"id": "mo-137832",
+"path": "statements/mo-137832.lean",
+"size": 15970
+},
+{
+"id": "mo-294820",
+"path": "statements/mo-294820.lean",
+"size": 15982
+},
+{
+"id": "mo-495667",
+"path": "statements/mo-495667.lean",
+"size": 15999
+},
+{
+"id": "mo-357397",
+"path": "statements/mo-357397.lean",
+"size": 16016
+},
+{
+"id": "mo-474030",
+"path": "statements/mo-474030.lean",
+"size": 16050
+},
+{
+"id": "mo-182581",
+"path": "statements/mo-182581.lean",
+"size": 16052
+},
+{
+"id": "mo-489994",
+"path": "statements/mo-489994.lean",
+"size": 16078
+},
+{
+"id": "mo-336670",
+"path": "statements/mo-336670.lean",
+"size": 16128
+},
+{
+"id": "mo-43259",
+"path": "statements/mo-43259.lean",
+"size": 16146
+},
+{
+"id": "mo-83041",
+"path": "statements/mo-83041.lean",
+"size": 16164
+},
+{
+"id": "mo-499650",
+"path": "statements/mo-499650.lean",
+"size": 16176
+},
+{
+"id": "mo-302027",
+"path": "statements/mo-302027.lean",
+"size": 16242
+},
+{
+"id": "mo-487625",
+"path": "statements/mo-487625.lean",
+"size": 16284
+},
+{
+"id": "mo-312890",
+"path": "statements/mo-312890.lean",
+"size": 16309
+},
+{
+"id": "mo-373040",
+"path": "statements/mo-373040.lean",
+"size": 16347
+},
+{
+"id": "mo-324983",
+"path": "statements/mo-324983.lean",
+"size": 16364
+},
+{
+"id": "mo-496024",
+"path": "statements/mo-496024.lean",
+"size": 16369
+},
+{
+"id": "mo-396213",
+"path": "statements/mo-396213.lean",
+"size": 16387
+},
+{
+"id": "mo-431109",
+"path": "statements/mo-431109.lean",
+"size": 16396
+},
+{
+"id": "mo-239671",
+"path": "statements/mo-239671.lean",
+"size": 16400
+},
+{
+"id": "mo-395976",
+"path": "statements/mo-395976.lean",
+"size": 16453
+},
+{
+"id": "mo-309604",
+"path": "statements/mo-309604.lean",
+"size": 16513
+},
+{
+"id": "mo-404480",
+"path": "statements/mo-404480.lean",
+"size": 16519
+},
+{
+"id": "mo-457062",
+"path": "statements/mo-457062.lean",
+"size": 16526
+},
+{
+"id": "mo-65405",
+"path": "statements/mo-65405.lean",
+"size": 16568
+},
+{
+"id": "mo-421860",
+"path": "statements/mo-421860.lean",
+"size": 16576
+},
+{
+"id": "mo-380487",
+"path": "statements/mo-380487.lean",
+"size": 16638
+},
+{
+"id": "mo-262820",
+"path": "statements/mo-262820.lean",
+"size": 16661
+},
+{
+"id": "mo-275739",
+"path": "statements/mo-275739.lean",
+"size": 16774
+},
+{
+"id": "mo-463310",
+"path": "statements/mo-463310.lean",
+"size": 16800
+},
+{
+"id": "mo-342924",
+"path": "statements/mo-342924.lean",
+"size": 16803
+},
+{
+"id": "mo-470684",
+"path": "statements/mo-470684.lean",
+"size": 16811
+},
+{
+"id": "mo-224066",
+"path": "statements/mo-224066.lean",
+"size": 16814
+},
+{
+"id": "mo-180439",
+"path": "statements/mo-180439.lean",
+"size": 16842
+},
+{
+"id": "mo-233732",
+"path": "statements/mo-233732.lean",
+"size": 16909
+},
+{
+"id": "mo-379277",
+"path": "statements/mo-379277.lean",
+"size": 16927
+},
+{
+"id": "mo-392285",
+"path": "statements/mo-392285.lean",
+"size": 16929
+},
+{
+"id": "mo-346013",
+"path": "statements/mo-346013.lean",
+"size": 16972
+},
+{
+"id": "mo-324688",
+"path": "statements/mo-324688.lean",
+"size": 16995
+},
+{
+"id": "mo-351169",
+"path": "statements/mo-351169.lean",
+"size": 17013
+},
+{
+"id": "mo-458604",
+"path": "statements/mo-458604.lean",
+"size": 17017
+},
+{
+"id": "mo-404588",
+"path": "statements/mo-404588.lean",
+"size": 17066
+},
+{
+"id": "mo-27232",
+"path": "statements/mo-27232.lean",
+"size": 17176
+},
+{
+"id": "mo-171757",
+"path": "statements/mo-171757.lean",
+"size": 17310
+},
+{
+"id": "mo-196685",
+"path": "statements/mo-196685.lean",
+"size": 17339
+},
+{
+"id": "mo-332060",
+"path": "statements/mo-332060.lean",
+"size": 17381
+},
+{
+"id": "mo-176907",
+"path": "statements/mo-176907.lean",
+"size": 17413
+},
+{
+"id": "mo-211876",
+"path": "statements/mo-211876.lean",
+"size": 17466
+},
+{
+"id": "mo-503900",
+"path": "statements/mo-503900.lean",
+"size": 17582
+},
+{
+"id": "mo-325371",
+"path": "statements/mo-325371.lean",
+"size": 17691
+},
+{
+"id": "mo-409439",
+"path": "statements/mo-409439.lean",
+"size": 17717
+},
+{
+"id": "mo-430721",
+"path": "statements/mo-430721.lean",
+"size": 17778
+},
+{
+"id": "mo-319756",
+"path": "statements/mo-319756.lean",
+"size": 17805
+},
+{
+"id": "mo-385744",
+"path": "statements/mo-385744.lean",
+"size": 17816
+},
+{
+"id": "mo-122351",
+"path": "statements/mo-122351.lean",
+"size": 17890
+},
+{
+"id": "mo-233774",
+"path": "statements/mo-233774.lean",
+"size": 17914
+},
+{
+"id": "mo-282163",
+"path": "statements/mo-282163.lean",
+"size": 17988
+},
+{
+"id": "mo-172710",
+"path": "statements/mo-172710.lean",
+"size": 18020
+},
+{
+"id": "mo-285181",
+"path": "statements/mo-285181.lean",
+"size": 18051
+},
+{
+"id": "mo-471563",
+"path": "statements/mo-471563.lean",
+"size": 18069
+},
+{
+"id": "mo-275514",
+"path": "statements/mo-275514.lean",
+"size": 18102
+},
+{
+"id": "mo-207758",
+"path": "statements/mo-207758.lean",
+"size": 18132
+},
+{
+"id": "mo-327561",
+"path": "statements/mo-327561.lean",
+"size": 18149
+},
+{
+"id": "mo-273203",
+"path": "statements/mo-273203.lean",
+"size": 18164
+},
+{
+"id": "mo-508999",
+"path": "statements/mo-508999.lean",
+"size": 18164
+},
+{
+"id": "mo-459341",
+"path": "statements/mo-459341.lean",
+"size": 18185
+},
+{
+"id": "mo-294202",
+"path": "statements/mo-294202.lean",
+"size": 18206
+},
+{
+"id": "mo-420131",
+"path": "statements/mo-420131.lean",
+"size": 18233
+},
+{
+"id": "mo-354702",
+"path": "statements/mo-354702.lean",
+"size": 18394
+},
+{
+"id": "mo-510193",
+"path": "statements/mo-510193.lean",
+"size": 18546
+},
+{
+"id": "mo-459374",
+"path": "statements/mo-459374.lean",
+"size": 18577
+},
+{
+"id": "mo-435823",
+"path": "statements/mo-435823.lean",
+"size": 18659
+},
+{
+"id": "mo-456482",
+"path": "statements/mo-456482.lean",
+"size": 18669
+},
+{
+"id": "mo-233006",
+"path": "statements/mo-233006.lean",
+"size": 18753
+},
+{
+"id": "mo-12340",
+"path": "statements/mo-12340.lean",
+"size": 18817
+},
+{
+"id": "mo-420525",
+"path": "statements/mo-420525.lean",
+"size": 18822
+},
+{
+"id": "mo-421416",
+"path": "statements/mo-421416.lean",
+"size": 18855
+},
+{
+"id": "mo-178998",
+"path": "statements/mo-178998.lean",
+"size": 18911
+},
+{
+"id": "mo-302322",
+"path": "statements/mo-302322.lean",
+"size": 18926
+},
+{
+"id": "mo-432572",
+"path": "statements/mo-432572.lean",
+"size": 18956
+},
+{
+"id": "mo-112433",
+"path": "statements/mo-112433.lean",
+"size": 19129
+},
+{
+"id": "mo-414876",
+"path": "statements/mo-414876.lean",
+"size": 19177
+},
+{
+"id": "mo-215665",
+"path": "statements/mo-215665.lean",
+"size": 19263
+},
+{
+"id": "mo-500242",
+"path": "statements/mo-500242.lean",
+"size": 19294
+},
+{
+"id": "mo-129573",
+"path": "statements/mo-129573.lean",
+"size": 19304
+},
+{
+"id": "mo-501667",
+"path": "statements/mo-501667.lean",
+"size": 19328
+},
+{
+"id": "mo-74097",
+"path": "statements/mo-74097.lean",
+"size": 19339
+},
+{
+"id": "mo-263304",
+"path": "statements/mo-263304.lean",
+"size": 19373
+},
+{
+"id": "mo-385289",
+"path": "statements/mo-385289.lean",
+"size": 19376
+},
+{
+"id": "mo-507499",
+"path": "statements/mo-507499.lean",
+"size": 19385
+},
+{
+"id": "mo-199779",
+"path": "statements/mo-199779.lean",
+"size": 19403
+},
+{
+"id": "mo-441868",
+"path": "statements/mo-441868.lean",
+"size": 19428
+},
+{
+"id": "mo-292671",
+"path": "statements/mo-292671.lean",
+"size": 19433
+},
+{
+"id": "mo-352043",
+"path": "statements/mo-352043.lean",
+"size": 19441
+},
+{
+"id": "mo-207176",
+"path": "statements/mo-207176.lean",
+"size": 19526
+},
+{
+"id": "mo-293921",
+"path": "statements/mo-293921.lean",
+"size": 19646
+},
+{
+"id": "mo-272765",
+"path": "statements/mo-272765.lean",
+"size": 19702
+},
+{
+"id": "mo-298650",
+"path": "statements/mo-298650.lean",
+"size": 19766
+},
+{
+"id": "mo-285489",
+"path": "statements/mo-285489.lean",
+"size": 19871
+},
+{
+"id": "mo-211221",
+"path": "statements/mo-211221.lean",
+"size": 19873
+},
+{
+"id": "mo-506096",
+"path": "statements/mo-506096.lean",
+"size": 19873
+},
+{
+"id": "mo-38993",
+"path": "statements/mo-38993.lean",
+"size": 19888
+},
+{
+"id": "mo-446416",
+"path": "statements/mo-446416.lean",
+"size": 19909
+},
+{
+"id": "mo-512149",
+"path": "statements/mo-512149.lean",
+"size": 19927
+},
+{
+"id": "mo-487505",
+"path": "statements/mo-487505.lean",
+"size": 19967
+},
+{
+"id": "mo-58722",
+"path": "statements/mo-58722.lean",
+"size": 20038
+},
+{
+"id": "mo-294730",
+"path": "statements/mo-294730.lean",
+"size": 20041
+},
+{
+"id": "mo-500541",
+"path": "statements/mo-500541.lean",
+"size": 20099
+},
+{
+"id": "mo-513751",
+"path": "statements/mo-513751.lean",
+"size": 20114
+},
+{
+"id": "mo-268164",
+"path": "statements/mo-268164.lean",
+"size": 20208
+},
+{
+"id": "mo-80758",
+"path": "statements/mo-80758.lean",
+"size": 20334
+},
+{
+"id": "mo-388610",
+"path": "statements/mo-388610.lean",
+"size": 20484
+},
+{
+"id": "mo-298471",
+"path": "statements/mo-298471.lean",
+"size": 20607
+},
+{
+"id": "mo-356801",
+"path": "statements/mo-356801.lean",
+"size": 20617
+},
+{
+"id": "mo-406598",
+"path": "statements/mo-406598.lean",
+"size": 20804
+},
+{
+"id": "mo-273297",
+"path": "statements/mo-273297.lean",
+"size": 20821
+},
+{
+"id": "mo-251484",
+"path": "statements/mo-251484.lean",
+"size": 20864
+},
+{
+"id": "mo-415467",
+"path": "statements/mo-415467.lean",
+"size": 20921
+},
+{
+"id": "mo-373097",
+"path": "statements/mo-373097.lean",
+"size": 20960
+},
+{
+"id": "mo-501115",
+"path": "statements/mo-501115.lean",
+"size": 20994
+},
+{
+"id": "mo-370309",
+"path": "statements/mo-370309.lean",
+"size": 21058
+},
+{
+"id": "mo-164197",
+"path": "statements/mo-164197.lean",
+"size": 21103
+},
+{
+"id": "mo-514550",
+"path": "statements/mo-514550.lean",
+"size": 21201
+},
+{
+"id": "mo-60524",
+"path": "statements/mo-60524.lean",
+"size": 21204
+},
+{
+"id": "mo-294772",
+"path": "statements/mo-294772.lean",
+"size": 21452
+},
+{
+"id": "mo-511026",
+"path": "statements/mo-511026.lean",
+"size": 21462
+},
+{
+"id": "mo-448473",
+"path": "statements/mo-448473.lean",
+"size": 21552
+},
+{
+"id": "mo-314295",
+"path": "statements/mo-314295.lean",
+"size": 21682
+},
+{
+"id": "mo-364739",
+"path": "statements/mo-364739.lean",
+"size": 21743
+},
+{
+"id": "mo-260687",
+"path": "statements/mo-260687.lean",
+"size": 21744
+},
+{
+"id": "mo-272663",
+"path": "statements/mo-272663.lean",
+"size": 21885
+},
+{
+"id": "mo-282620",
+"path": "statements/mo-282620.lean",
+"size": 22106
+},
+{
+"id": "mo-393354",
+"path": "statements/mo-393354.lean",
+"size": 22198
+},
+{
+"id": "mo-270440",
+"path": "statements/mo-270440.lean",
+"size": 22293
+},
+{
+"id": "mo-483338",
+"path": "statements/mo-483338.lean",
+"size": 22385
+},
+{
+"id": "mo-307192",
+"path": "statements/mo-307192.lean",
+"size": 22421
+},
+{
+"id": "mo-512002",
+"path": "statements/mo-512002.lean",
+"size": 22446
+},
+{
+"id": "mo-80614",
+"path": "statements/mo-80614.lean",
+"size": 22614
+},
+{
+"id": "mo-236352",
+"path": "statements/mo-236352.lean",
+"size": 22827
+},
+{
+"id": "mo-436458",
+"path": "statements/mo-436458.lean",
+"size": 22864
+},
+{
+"id": "mo-172301",
+"path": "statements/mo-172301.lean",
+"size": 22929
+},
+{
+"id": "mo-109309",
+"path": "statements/mo-109309.lean",
+"size": 23009
+},
+{
+"id": "mo-30350",
+"path": "statements/mo-30350.lean",
+"size": 23062
+},
+{
+"id": "mo-135150",
+"path": "statements/mo-135150.lean",
+"size": 23068
+},
+{
+"id": "mo-168056",
+"path": "statements/mo-168056.lean",
+"size": 23127
+},
+{
+"id": "mo-285479",
+"path": "statements/mo-285479.lean",
+"size": 23190
+},
+{
+"id": "mo-346027",
+"path": "statements/mo-346027.lean",
+"size": 23214
+},
+{
+"id": "mo-496986",
+"path": "statements/mo-496986.lean",
+"size": 23232
+},
+{
+"id": "mo-294406",
+"path": "statements/mo-294406.lean",
+"size": 23321
+},
+{
+"id": "mo-431759",
+"path": "statements/mo-431759.lean",
+"size": 23366
+},
+{
+"id": "mo-261550",
+"path": "statements/mo-261550.lean",
+"size": 23372
+},
+{
+"id": "mo-257225",
+"path": "statements/mo-257225.lean",
+"size": 23474
+},
+{
+"id": "mo-362996",
+"path": "statements/mo-362996.lean",
+"size": 23496
+},
+{
+"id": "mo-231456",
+"path": "statements/mo-231456.lean",
+"size": 23537
+},
+{
+"id": "mo-299838",
+"path": "statements/mo-299838.lean",
+"size": 23562
+},
+{
+"id": "mo-259423",
+"path": "statements/mo-259423.lean",
+"size": 23618
+},
+{
+"id": "mo-438484",
+"path": "statements/mo-438484.lean",
+"size": 23704
+},
+{
+"id": "mo-313069",
+"path": "statements/mo-313069.lean",
+"size": 23719
+},
+{
+"id": "mo-385189",
+"path": "statements/mo-385189.lean",
+"size": 23787
+},
+{
+"id": "mo-315460",
+"path": "statements/mo-315460.lean",
+"size": 23796
+},
+{
+"id": "mo-442238",
+"path": "statements/mo-442238.lean",
+"size": 23800
+},
+{
+"id": "mo-173220",
+"path": "statements/mo-173220.lean",
+"size": 23846
+},
+{
+"id": "mo-394284",
+"path": "statements/mo-394284.lean",
+"size": 23871
+},
+{
+"id": "mo-225295",
+"path": "statements/mo-225295.lean",
+"size": 24017
+},
+{
+"id": "mo-324155",
+"path": "statements/mo-324155.lean",
+"size": 24079
+},
+{
+"id": "mo-309560",
+"path": "statements/mo-309560.lean",
+"size": 24115
+},
+{
+"id": "mo-299149",
+"path": "statements/mo-299149.lean",
+"size": 24148
+},
+{
+"id": "mo-313189",
+"path": "statements/mo-313189.lean",
+"size": 24207
+},
+{
+"id": "mo-471083",
+"path": "statements/mo-471083.lean",
+"size": 24289
+},
+{
+"id": "mo-426513",
+"path": "statements/mo-426513.lean",
+"size": 24335
+},
+{
+"id": "mo-361408",
+"path": "statements/mo-361408.lean",
+"size": 24482
+},
+{
+"id": "mo-79272",
+"path": "statements/mo-79272.lean",
+"size": 24574
+},
+{
+"id": "mo-194767",
+"path": "statements/mo-194767.lean",
+"size": 24577
+},
+{
+"id": "mo-326547",
+"path": "statements/mo-326547.lean",
+"size": 24726
+},
+{
+"id": "mo-321179",
+"path": "statements/mo-321179.lean",
+"size": 24920
+},
+{
+"id": "mo-397595",
+"path": "statements/mo-397595.lean",
+"size": 24929
+},
+{
+"id": "mo-106441",
+"path": "statements/mo-106441.lean",
+"size": 24993
+},
+{
+"id": "mo-449692",
+"path": "statements/mo-449692.lean",
+"size": 25054
+},
+{
+"id": "mo-268685",
+"path": "statements/mo-268685.lean",
+"size": 25085
+},
+{
+"id": "mo-357176",
+"path": "statements/mo-357176.lean",
+"size": 25280
+},
+{
+"id": "mo-156796",
+"path": "statements/mo-156796.lean",
+"size": 25328
+},
+{
+"id": "mo-106299",
+"path": "statements/mo-106299.lean",
+"size": 25371
+},
+{
+"id": "mo-6799",
+"path": "statements/mo-6799.lean",
+"size": 25416
+},
+{
+"id": "mo-460837",
+"path": "statements/mo-460837.lean",
+"size": 25514
+},
+{
+"id": "mo-262090",
+"path": "statements/mo-262090.lean",
+"size": 25602
+},
+{
+"id": "mo-311555",
+"path": "statements/mo-311555.lean",
+"size": 25737
+},
+{
+"id": "mo-436158",
+"path": "statements/mo-436158.lean",
+"size": 25801
+},
+{
+"id": "mo-489090",
+"path": "statements/mo-489090.lean",
+"size": 25964
+},
+{
+"id": "mo-338468",
+"path": "statements/mo-338468.lean",
+"size": 26005
+},
+{
+"id": "mo-435746",
+"path": "statements/mo-435746.lean",
+"size": 26008
+},
+{
+"id": "mo-146936",
+"path": "statements/mo-146936.lean",
+"size": 26027
+},
+{
+"id": "mo-352551",
+"path": "statements/mo-352551.lean",
+"size": 26322
+},
+{
+"id": "mo-377568",
+"path": "statements/mo-377568.lean",
+"size": 26335
+},
+{
+"id": "mo-199480",
+"path": "statements/mo-199480.lean",
+"size": 26457
+},
+{
+"id": "mo-258306",
+"path": "statements/mo-258306.lean",
+"size": 26632
+},
+{
+"id": "mo-445671",
+"path": "statements/mo-445671.lean",
+"size": 26706
+},
+{
+"id": "mo-83351",
+"path": "statements/mo-83351.lean",
+"size": 26792
+},
+{
+"id": "mo-501070",
+"path": "statements/mo-501070.lean",
+"size": 26904
+},
+{
+"id": "mo-179912",
+"path": "statements/mo-179912.lean",
+"size": 27014
+},
+{
+"id": "mo-245559",
+"path": "statements/mo-245559.lean",
+"size": 27056
+},
+{
+"id": "mo-467923",
+"path": "statements/mo-467923.lean",
+"size": 27084
+},
+{
+"id": "mo-356715",
+"path": "statements/mo-356715.lean",
+"size": 27154
+},
+{
+"id": "mo-288502",
+"path": "statements/mo-288502.lean",
+"size": 27368
+},
+{
+"id": "mo-323801",
+"path": "statements/mo-323801.lean",
+"size": 27378
+},
+{
+"id": "mo-369984",
+"path": "statements/mo-369984.lean",
+"size": 27386
+},
+{
+"id": "mo-488125",
+"path": "statements/mo-488125.lean",
+"size": 27454
+},
+{
+"id": "mo-186148",
+"path": "statements/mo-186148.lean",
+"size": 27533
+},
+{
+"id": "mo-320766",
+"path": "statements/mo-320766.lean",
+"size": 27545
+},
+{
+"id": "mo-467866",
+"path": "statements/mo-467866.lean",
+"size": 27726
+},
+{
+"id": "mo-445166",
+"path": "statements/mo-445166.lean",
+"size": 28059
+},
+{
+"id": "mo-195719",
+"path": "statements/mo-195719.lean",
+"size": 28079
+},
+{
+"id": "mo-235593",
+"path": "statements/mo-235593.lean",
+"size": 28158
+},
+{
+"id": "mo-426528",
+"path": "statements/mo-426528.lean",
+"size": 28557
+},
+{
+"id": "mo-201607",
+"path": "statements/mo-201607.lean",
+"size": 28599
+},
+{
+"id": "mo-244470",
+"path": "statements/mo-244470.lean",
+"size": 28741
+},
+{
+"id": "mo-320418",
+"path": "statements/mo-320418.lean",
+"size": 28775
+},
+{
+"id": "mo-79821",
+"path": "statements/mo-79821.lean",
+"size": 28857
+},
+{
+"id": "mo-347375",
+"path": "statements/mo-347375.lean",
+"size": 29098
+},
+{
+"id": "mo-152341",
+"path": "statements/mo-152341.lean",
+"size": 29217
+},
+{
+"id": "mo-322970",
+"path": "statements/mo-322970.lean",
+"size": 29299
+},
+{
+"id": "mo-326029",
+"path": "statements/mo-326029.lean",
+"size": 29318
+},
+{
+"id": "mo-419199",
+"path": "statements/mo-419199.lean",
+"size": 29718
+},
+{
+"id": "mo-334371",
+"path": "statements/mo-334371.lean",
+"size": 29728
+},
+{
+"id": "mo-417652",
+"path": "statements/mo-417652.lean",
+"size": 29913
+},
+{
+"id": "mo-194071",
+"path": "statements/mo-194071.lean",
+"size": 30394
+},
+{
+"id": "mo-444915",
+"path": "statements/mo-444915.lean",
+"size": 30529
+},
+{
+"id": "mo-137055",
+"path": "statements/mo-137055.lean",
+"size": 30755
+},
+{
+"id": "mo-203888",
+"path": "statements/mo-203888.lean",
+"size": 30815
+},
+{
+"id": "mo-370699",
+"path": "statements/mo-370699.lean",
+"size": 30829
+},
+{
+"id": "mo-328397",
+"path": "statements/mo-328397.lean",
+"size": 30878
+},
+{
+"id": "mo-256639",
+"path": "statements/mo-256639.lean",
+"size": 31048
+},
+{
+"id": "mo-223281",
+"path": "statements/mo-223281.lean",
+"size": 31082
+},
+{
+"id": "mo-501304",
+"path": "statements/mo-501304.lean",
+"size": 31621
+},
+{
+"id": "mo-237875",
+"path": "statements/mo-237875.lean",
+"size": 31763
+},
+{
+"id": "mo-360628",
+"path": "statements/mo-360628.lean",
+"size": 31981
+},
+{
+"id": "mo-401551",
+"path": "statements/mo-401551.lean",
+"size": 31989
+},
+{
+"id": "mo-470124",
+"path": "statements/mo-470124.lean",
+"size": 32077
+},
+{
+"id": "mo-417721",
+"path": "statements/mo-417721.lean",
+"size": 32208
+},
+{
+"id": "mo-364204",
+"path": "statements/mo-364204.lean",
+"size": 32240
+},
+{
+"id": "mo-362489",
+"path": "statements/mo-362489.lean",
+"size": 32273
+},
+{
+"id": "mo-472619",
+"path": "statements/mo-472619.lean",
+"size": 32393
+},
+{
+"id": "mo-424623",
+"path": "statements/mo-424623.lean",
+"size": 32457
+},
+{
+"id": "mo-298299",
+"path": "statements/mo-298299.lean",
+"size": 32766
+},
+{
+"id": "mo-512589",
+"path": "statements/mo-512589.lean",
+"size": 32966
+},
+{
+"id": "mo-71402",
+"path": "statements/mo-71402.lean",
+"size": 33015
+},
+{
+"id": "mo-340147",
+"path": "statements/mo-340147.lean",
+"size": 33022
+},
+{
+"id": "mo-335750",
+"path": "statements/mo-335750.lean",
+"size": 33026
+},
+{
+"id": "mo-387233",
+"path": "statements/mo-387233.lean",
+"size": 33357
+},
+{
+"id": "mo-71997",
+"path": "statements/mo-71997.lean",
+"size": 33998
+},
+{
+"id": "mo-299070",
+"path": "statements/mo-299070.lean",
+"size": 34023
+},
+{
+"id": "mo-429447",
+"path": "statements/mo-429447.lean",
+"size": 34480
+},
+{
+"id": "mo-344383",
+"path": "statements/mo-344383.lean",
+"size": 34889
+},
+{
+"id": "mo-498745",
+"path": "statements/mo-498745.lean",
+"size": 35015
+},
+{
+"id": "mo-272197",
+"path": "statements/mo-272197.lean",
+"size": 35823
+},
+{
+"id": "mo-402616",
+"path": "statements/mo-402616.lean",
+"size": 35824
+},
+{
+"id": "mo-401180",
+"path": "statements/mo-401180.lean",
+"size": 36415
+},
+{
+"id": "mo-464585",
+"path": "statements/mo-464585.lean",
+"size": 36464
+},
+{
+"id": "mo-405281",
+"path": "statements/mo-405281.lean",
+"size": 36626
+},
+{
+"id": "mo-441030",
+"path": "statements/mo-441030.lean",
+"size": 37115
+},
+{
+"id": "mo-365588",
+"path": "statements/mo-365588.lean",
+"size": 37752
+},
+{
+"id": "mo-378109",
+"path": "statements/mo-378109.lean",
+"size": 38224
+},
+{
+"id": "mo-310175",
+"path": "statements/mo-310175.lean",
+"size": 38580
+},
+{
+"id": "mo-450693",
+"path": "statements/mo-450693.lean",
+"size": 38676
+},
+{
+"id": "mo-83554",
+"path": "statements/mo-83554.lean",
+"size": 38719
+},
+{
+"id": "mo-268684",
+"path": "statements/mo-268684.lean",
+"size": 39161
+},
+{
+"id": "mo-315525",
+"path": "statements/mo-315525.lean",
+"size": 40134
+},
+{
+"id": "mo-467924",
+"path": "statements/mo-467924.lean",
+"size": 40321
+},
+{
+"id": "mo-366783",
+"path": "statements/mo-366783.lean",
+"size": 40375
+},
+{
+"id": "mo-295318",
+"path": "statements/mo-295318.lean",
+"size": 40769
+},
+{
+"id": "mo-282393",
+"path": "statements/mo-282393.lean",
+"size": 40776
+},
+{
+"id": "mo-365501",
+"path": "statements/mo-365501.lean",
+"size": 41520
+},
+{
+"id": "mo-454496",
+"path": "statements/mo-454496.lean",
+"size": 41660
+},
+{
+"id": "mo-51649",
+"path": "statements/mo-51649.lean",
+"size": 41667
+},
+{
+"id": "mo-460282",
+"path": "statements/mo-460282.lean",
+"size": 41854
+},
+{
+"id": "mo-320362",
+"path": "statements/mo-320362.lean",
+"size": 41857
+},
+{
+"id": "mo-440037",
+"path": "statements/mo-440037.lean",
+"size": 43199
+},
+{
+"id": "mo-503616",
+"path": "statements/mo-503616.lean",
+"size": 43455
+},
+{
+"id": "mo-411860",
+"path": "statements/mo-411860.lean",
+"size": 44811
+},
+{
+"id": "mo-92307",
+"path": "statements/mo-92307.lean",
+"size": 45658
+},
+{
+"id": "mo-62158",
+"path": "statements/mo-62158.lean",
+"size": 45792
+},
+{
+"id": "mo-504671",
+"path": "statements/mo-504671.lean",
+"size": 45794
+},
+{
+"id": "mo-48407",
+"path": "statements/mo-48407.lean",
+"size": 47031
+},
+{
+"id": "mo-491663",
+"path": "statements/mo-491663.lean",
+"size": 47246
+},
+{
+"id": "mo-327189",
+"path": "statements/mo-327189.lean",
+"size": 47489
+},
+{
+"id": "mo-378822",
+"path": "statements/mo-378822.lean",
+"size": 47909
+},
+{
+"id": "mo-322007",
+"path": "statements/mo-322007.lean",
+"size": 47913
+},
+{
+"id": "mo-299032",
+"path": "statements/mo-299032.lean",
+"size": 49357
+},
+{
+"id": "mo-443715",
+"path": "statements/mo-443715.lean",
+"size": 51355
+},
+{
+"id": "mo-219403",
+"path": "statements/mo-219403.lean",
+"size": 51815
+},
+{
+"id": "mo-145515",
+"path": "statements/mo-145515.lean",
+"size": 52598
+},
+{
+"id": "mo-153344",
+"path": "statements/mo-153344.lean",
+"size": 53156
+},
+{
+"id": "mo-361572",
+"path": "statements/mo-361572.lean",
+"size": 54907
+},
+{
+"id": "mo-503378",
+"path": "statements/mo-503378.lean",
+"size": 55725
+},
+{
+"id": "mo-27794",
+"path": "statements/mo-27794.lean",
+"size": 56145
+},
+{
+"id": "mo-250441",
+"path": "statements/mo-250441.lean",
+"size": 56260
+},
+{
+"id": "mo-416149",
+"path": "statements/mo-416149.lean",
+"size": 56559
+},
+{
+"id": "mo-226737",
+"path": "statements/mo-226737.lean",
+"size": 57339
+},
+{
+"id": "mo-416066",
+"path": "statements/mo-416066.lean",
+"size": 57542
+},
+{
+"id": "mo-110360",
+"path": "statements/mo-110360.lean",
+"size": 58005
+},
+{
+"id": "mo-330158",
+"path": "statements/mo-330158.lean",
+"size": 59079
+},
+{
+"id": "mo-309530",
+"path": "statements/mo-309530.lean",
+"size": 59934
+},
+{
+"id": "mo-219270",
+"path": "statements/mo-219270.lean",
+"size": 62204
+},
+{
+"id": "mo-403448",
+"path": "statements/mo-403448.lean",
+"size": 62284
+},
+{
+"id": "mo-377136",
+"path": "statements/mo-377136.lean",
+"size": 62297
+},
+{
+"id": "mo-243620",
+"path": "statements/mo-243620.lean",
+"size": 62771
+},
+{
+"id": "mo-340004",
+"path": "statements/mo-340004.lean",
+"size": 62966
+},
+{
+"id": "mo-186978",
+"path": "statements/mo-186978.lean",
+"size": 63391
+},
+{
+"id": "mo-328196",
+"path": "statements/mo-328196.lean",
+"size": 63926
+},
+{
+"id": "mo-345818",
+"path": "statements/mo-345818.lean",
+"size": 64706
+},
+{
+"id": "mo-110101",
+"path": "statements/mo-110101.lean",
+"size": 65290
+},
+{
+"id": "mo-410652",
+"path": "statements/mo-410652.lean",
+"size": 66203
+},
+{
+"id": "mo-302384",
+"path": "statements/mo-302384.lean",
+"size": 66216
+},
+{
+"id": "mo-296519",
+"path": "statements/mo-296519.lean",
+"size": 68198
+},
+{
+"id": "mo-429229",
+"path": "statements/mo-429229.lean",
+"size": 70993
+},
+{
+"id": "mo-378346",
+"path": "statements/mo-378346.lean",
+"size": 71335
+},
+{
+"id": "mo-323679",
+"path": "statements/mo-323679.lean",
+"size": 71560
+},
+{
+"id": "mo-503848",
+"path": "statements/mo-503848.lean",
+"size": 73041
+},
+{
+"id": "mo-455781",
+"path": "statements/mo-455781.lean",
+"size": 73607
+},
+{
+"id": "mo-432305",
+"path": "statements/mo-432305.lean",
+"size": 75893
+},
+{
+"id": "mo-132710",
+"path": "statements/mo-132710.lean",
+"size": 76797
+},
+{
+"id": "mo-481190",
+"path": "statements/mo-481190.lean",
+"size": 78845
+},
+{
+"id": "mo-304621",
+"path": "statements/mo-304621.lean",
+"size": 79442
+},
+{
+"id": "mo-419793",
+"path": "statements/mo-419793.lean",
+"size": 82151
+},
+{
+"id": "mo-245484",
+"path": "statements/mo-245484.lean",
+"size": 84788
+},
+{
+"id": "mo-231763",
+"path": "statements/mo-231763.lean",
+"size": 86789
+},
+{
+"id": "mo-290023",
+"path": "statements/mo-290023.lean",
+"size": 87776
+},
+{
+"id": "mo-117070",
+"path": "statements/mo-117070.lean",
+"size": 92380
+},
+{
+"id": "mo-402048",
+"path": "statements/mo-402048.lean",
+"size": 92463
+},
+{
+"id": "mo-475720",
+"path": "statements/mo-475720.lean",
+"size": 115388
+}
+]
+}

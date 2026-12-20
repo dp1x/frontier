@@ -33,3 +33,12 @@ Upstream head at start: `c05a7eef` on `lefttosolve2/open-math-agents` main.
 | mo-495439 | NO - proof PRs #321728/#321725 | genuine for n=2: skew + `(T w u)v=(T w v)u` forces T=0 (alternating trilinear form on ℝ² vanishes), while the constant-curvature R is nonzero and satisfies the hypotheses | formalizable (medium) |
 
 Wave 0 verdict: 0 live-clean leads; 0 PRs opened; no PIDs spawned.
+
+## Wave 1 (in progress)
+
+- Overnight driver math-firehose/overnight.py + RUNBOOK.md written and unit-validated: health gate, PID ledger (add/reap with start-time+PID-reuse refusal), 5-gate auto-PR logic (good candidate passes; H-loophole and missing-CI rejected), wave lock.
+- Pool funnel: 1871 unsolved fresh statements; live-checked ~70, locked 16 clean targets; ~14% clean rate (~86% contested/solved).
+- Tractable from locked set: mo-92966 (lattice transversals), mo-331545 (quadratic scheme step); prover subagents dispatched. All other locked targets triaged research-level and parked.
+- CI round 1 on firehose/ci-runner: run 50694440031 (sha 102342ef) - mo-92966 failed (rewrite pattern, unknown Finset.card_insert_of_not_mem); round 2 dispatched.
+- Reductions triaged: new tiny reductions pair trivial H1 with open-problem H2 (steps pay only when the tree closes) -> excluded from the unattended lane.
+- R: usage ~120 MiB + CI worktree; 0 broad kills; pids.json all clean so far.

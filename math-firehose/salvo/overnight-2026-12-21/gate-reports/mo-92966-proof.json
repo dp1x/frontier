@@ -1,0 +1,16 @@
+{
+ "target": "mo-92966",
+ "kind": "proof",
+ "target_decl": "OMA.S_mo_92966.main",
+ "checked_at": "2026-12-20T23:24:02.572554+00:00",
+ "gate2_lint": [],
+ "gate3_semantics": [
+  "H-loophole: type_of% references hypothesis OMA.R_mo_92966_R1.H1"
+ ],
+ "gate4_ci": [
+  "CI shard status is None, not pass",
+  "CI log has no 'OMA guard: ok'"
+ ],
+ "gate1_live": [],
+ "all_gates_pass": false
+}

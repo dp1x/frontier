@@ -1,0 +1,59 @@
+{
+  "round": 1,
+  "branch": "firehose/ci-runner",
+  "head_sha": "102342ef1c9e970dc8cf3efe0802d9ea917ab335",
+  "run_id": 50694440031,
+  "run_url": "https://github.com/dp1x/frontier/actions/runs/50694440031",
+  "conclusion": "failure",
+  "passed": [],
+  "failed": [
+    "mo-92966",
+    "mo-92966-1"
+  ],
+  "shards": {
+    "mo-92966": {
+      "result": {
+        "candidate_id": "mo-92966",
+        "exit_code": 1,
+        "status": "fail",
+        "verify_outcome": "failure"
+      },
+      "diagnostics": [
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 245,
+          "col": 12,
+          "severity": "error",
+          "error_type": "other",
+          "message": "Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+          "goal_state": "?m.811 ∈ Finset.filter ?m.808 ?m.810\nin the target expression\n  d ∈ S_mo_92966.steps n ∧ ¬∃ a ∈ B, q a = q (x + d)\n\ncase succ\nn : ℕ\nQ : Type\ninst✝¹ : Fintype Q\ninst✝ : DecidableEq Q\nq : S_mo_92966.Point n → Q\nS : Finset (S_mo_92966.Point n)\nsteps_neg : ∀ d ∈ S_mo_92966.steps n, -d ∈ S_mo_92966.steps n\nconnected_insert :\n  ∀ {B : Finset (S_mo_92966.Point n)} {x y d : S_mo_92966.Point n},\n    S_mo_92966.connected B → x ∈ B → d ∈ S_mo_92966.steps n → y = x + d → y ∉ B → S_mo_92966.connected (insert y B)\nk : ℕ\nih : ∀ A ∈ S_mo_92966.grow q k, 0 ∈ A ∧ S_mo_92966.connected A ∧ Set.InjOn q ↑A ∧ A.card = k + 1\nB : Finset (S_mo_92966.Point n)\nhB : B ∈ S_mo_92966.grow q k\nx : S_mo_92966.Point n\nhxB : x ∈ B\nd : S_mo_92966.Point n\nhd : d ∈ S_mo_92966.steps n ∧ ¬∃ a ∈ B, q a = q (x + d)\n⊢ 0 ∈ insert (x + d) B ∧\n    S_mo_92966.connected (insert (x + d) B) ∧ Set.InjOn q ↑(insert (x + d) B) ∧ (insert (x + d) B).card = k + 1 + 1",
+          "candidate_id": "mo-92966"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 320,
+          "col": 16,
+          "severity": "error",
+          "error_type": "lean.unknownIdentifier",
+          "message": "Unknown constant `Finset.card_insert_of_not_mem`",
+          "goal_state": "",
+          "candidate_id": "mo-92966"
+        },
+        {
+          "file": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean",
+          "line": 374,
+          "col": 23,
+          "severity": "error",
+          "error_type": "other",
+          "message": "Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+          "goal_state": "s + a\nin the target expression\n  Finset.image (fun x => x - t) (Finset.image (fun x => x + a) S) = Finset.image (fun x => x - s) S\n\nn : ℕ\nS T : Finset (S_mo_92966.Point n)\nhS : S.Nonempty\nhT : T.Nonempty\na : S_mo_92966.Point n\nhTeq : T = Finset.image (fun x => x + a) S\nB : Finset (S_mo_92966.Point n)\nhB : B ∈ S_mo_92966.key (Finset.image (fun x => x + a) S)\nt : S_mo_92966.Point n\nht : t ∈ Finset.image (fun x => x + a) S\nhBt : Finset.image (fun x => x - t) (Finset.image (fun x => x + a) S) = B\ns : S_mo_92966.Point n\nhs : s ∈ S\nhst : s + a = t\n⊢ Finset.image (fun x => x - t) (Finset.image (fun x => x + a) S) = Finset.image (fun x => x - s) S\nOMA guard: ok\nOMA_AUDIT_b7a8891f56fe96e6\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n⚠ [696/997] Replayed OMAStatements.S_mo_92966\nwarning: OMAStatements/S_mo_92966.lean:41:8: declaration uses `sorry`\nverify_seconds=13",
+          "candidate_id": "mo-92966"
+        }
+      ],
+      "log_tail": "n, S_mo_412559.lean, S_mo_426338.lean, S_mo_451125.lean, S_mo_483607.lean, S_mo_495439.lean, S_mo_499165.lean, S_mo_56158.lean, S_mo_92966.lean, S_mse_4781908.lean, S_mse_4782732.lean, S_oeis_a245595.lean, S_oeis_a327035.lean, S_oeis_a389614.lean, S_oeis_a396354.lean, S_oeis_a401365.lean, S_wp_mckay_conjecture.lean, S_wp_ryser_s_conjecture.lean\nstaged OMAReductions: R_CarmichaelTotient_carchimaelTotient_bound_R1.lean, R_DiophantineTuple_noIntegralDiophantineFiveTuple_R1_H2_R1.lean, R_Erdos19_erdos_19_R1.lean, R_Erdos64_erdos_64_R1_H1_R1.lean, R_Erdos64_erdos_64_R1.lean, R_Green14_W_3_16_R3.lean, R_Green14_W_3_17_R2.lean, R_Green14_W_3_18_R1.lean, R_Green14_W_3_18_R2_H2_R1_H1_R1.lean, R_Green14_W_3_18_R2_H2_R1.lean, R_Green14_W_3_18_R2.lean, R_Green14_W_3_19_R3.lean, R_Green14_W_3_20_R2.lean, R_LovaszConjecture_lovasz_conjecture_variants_dense_R1.lean, R_PartitionParity_subbarao_odd_R2.lean, R_PerfectNumbers_odd_perfect_number_lower_bound_R2.lean, R_RamseyNumbers_ramsey_number_three_eight_R2.lean, R_SnakeInBox_snake_small_dimensions_R2.lean, R_mo_301039_R1.lean, R_opg_d_urers_conjecture_R1_H2_R1.lean, R_wp_journal_of_algebra_R1.lean, R_wp_mckay_conjecture_R1.lean, R_wp_ryser_s_conjecture_R2_H2_R1.lean, R_wp_ryser_s_conjecture_R2.lean\n--- /home/runner/work/frontier/frontier/math-firehose/candidates/batch/mo-92966.lean (metadata: sidecar) ---\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:245:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  ?m.811 ∈ Finset.filter ?m.808 ?m.810\nin the target expression\n  d ∈ S_mo_92966.steps n ∧ ¬∃ a ∈ B, q a = q (x + d)\n\ncase succ\nn : ℕ\nQ : Type\ninst✝¹ : Fintype Q\ninst✝ : DecidableEq Q\nq : S_mo_92966.Point n → Q\nS : Finset (S_mo_92966.Point n)\nsteps_neg : ∀ d ∈ S_mo_92966.steps n, -d ∈ S_mo_92966.steps n\nconnected_insert :\n  ∀ {B : Finset (S_mo_92966.Point n)} {x y d : S_mo_92966.Point n},\n    S_mo_92966.connected B → x ∈ B → d ∈ S_mo_92966.steps n → y = x + d → y ∉ B → S_mo_92966.connected (insert y B)\nk : ℕ\nih : ∀ A ∈ S_mo_92966.grow q k, 0 ∈ A ∧ S_mo_92966.connected A ∧ Set.InjOn q ↑A ∧ A.card = k + 1\nB : Finset (S_mo_92966.Point n)\nhB : B ∈ S_mo_92966.grow q k\nx : S_mo_92966.Point n\nhxB : x ∈ B\nd : S_mo_92966.Point n\nhd : d ∈ S_mo_92966.steps n ∧ ¬∃ a ∈ B, q a = q (x + d)\n⊢ 0 ∈ insert (x + d) B ∧\n    S_mo_92966.connected (insert (x + d) B) ∧ Set.InjOn q ↑(insert (x + d) B) ∧ (insert (x + d) B).card = k + 1 + 1\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:320:16: error(lean.unknownIdentifier): Unknown constant `Finset.card_insert_of_not_mem`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:374:23: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  s + a\nin the target expression\n  Finset.image (fun x => x - t) (Finset.image (fun x => x + a) S) = Finset.image (fun x => x - s) S\n\nn : ℕ\nS T : Finset (S_mo_92966.Point n)\nhS : S.Nonempty\nhT : T.Nonempty\na : S_mo_92966.Point n\nhTeq : T = Finset.image (fun x => x + a) S\nB : Finset (S_mo_92966.Point n)\nhB : B ∈ S_mo_92966.key (Finset.image (fun x => x + a) S)\nt : S_mo_92966.Point n\nht : t ∈ Finset.image (fun x => x + a) S\nhBt : Finset.image (fun x => x - t) (Finset.image (fun x => x + a) S) = B\ns : S_mo_92966.Point n\nhs : s ∈ S\nhst : s + a = t\n⊢ Finset.image (fun x => x - t) (Finset.image (fun x => x + a) S) = Finset.image (fun x => x - s) S\nOMA guard: ok\nOMA_AUDIT_b7a8891f56fe96e6\n'OMA.solution' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n⚠ [696/997] Replayed OMAStatements.S_mo_92966\nwarning: OMAStatements/S_mo_92966.lean:41:8: declaration uses `sorry`\nverify_seconds=13\n"
+    },
+    "mo-92966-1": {
+      "log_tail": "/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:245:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  ?m.811 ∈ Finset.filter ?m.808 ?m.810\nin the target expression\n  d ∈ S_mo_92966.steps n ∧ ¬∃ a ∈ B, q a = q (x + d)\n\ncase succ\nn : ℕ\nQ : Type\ninst✝¹ : Fintype Q\ninst✝ : DecidableEq Q\nq : S_mo_92966.Point n → Q\nS : Finset (S_mo_92966.Point n)\nsteps_neg : ∀ d ∈ S_mo_92966.steps n, -d ∈ S_mo_92966.steps n\nconnected_insert :\n  ∀ {B : Finset (S_mo_92966.Point n)} {x y d : S_mo_92966.Point n},\n    S_mo_92966.connected B → x ∈ B → d ∈ S_mo_92966.steps n → y = x + d → y ∉ B → S_mo_92966.connected (insert y B)\nk : ℕ\nih : ∀ A ∈ S_mo_92966.grow q k, 0 ∈ A ∧ S_mo_92966.connected A ∧ Set.InjOn q ↑A ∧ A.card = k + 1\nB : Finset (S_mo_92966.Point n)\nhB : B ∈ S_mo_92966.grow q k\nx : S_mo_92966.Point n\nhxB : x ∈ B\nd : S_mo_92966.Point n\nhd : d ∈ S_mo_92966.steps n ∧ ¬∃ a ∈ B, q a = q (x + d)\n⊢ 0 ∈ insert (x + d) B ∧\n    S_mo_92966.connected (insert (x + d) B) ∧ Set.InjOn q ↑(insert (x + d) B) ∧ (insert (x + d) B).card = k + 1 + 1\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:320:16: error(lean.unknownIdentifier): Unknown constant `Finset.card_insert_of_not_mem`\n/home/runner/work/frontier/frontier/math-firehose/lean/.firehose-candidates/submission-1.lean:374:23: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  s + a\nin the target expression\n  Finset.image (fun x => x - t) (Finset.image (fun x => x + a) S) = Finset.image (fun x => x - s) S\n\nn : ℕ\nS T : Finset (S_mo_92966.Point n)\nhS : S.Nonempty\nhT : T.Nonempty\na : S_mo_92966.Point n\nhTeq : T = Finset.image (fun x => x + a) S\nB : Finset (S_mo_92966.Point n)\nhB : B ∈ S_mo_92966.key (Finset.image (fun x => x + a) S)\nt : S_mo_92966.Point n\nht : t ∈ Finset.image (fun x => x + a) S\nhBt : Finset.image (fun x => x - t) (Finset.image (fun x => x + a) S) = B\ns : S_mo_92966.Point n\nhs : s ∈ S\nhst : s + a = t\n⊢ Finset.image (fun x => x - t) (Finset.image (fun x => x + a) S) = Finset.image (fun x => x - s) S\nOMA guard: ok\nOMA_AUDIT_b7a8891f56fe96e6\n'OMA.solution' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\nnote: using toolchain 'leanprover/lean4:v4.33.1' from override set on '/home/runner/work/frontier/frontier/math-firehose/lean'\nnote: to remove: elan override unset --path '/home/runner/work/frontier/frontier/math-firehose/lean' | to suppress: ELAN_NO_OVERRIDE_NOTICE=1\n⚠ [696/997] Replayed OMAStatements.S_mo_92966\nwarning: OMAStatements/S_mo_92966.lean:41:8: declaration uses `sorry`\n"
+    }
+  }
+}

@@ -1,0 +1,674 @@
+{
+ "mo-138423": {
+  "id": "mo-138423",
+  "checked_at": "2026-12-20T22:58:38Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-138423#329197"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-138423",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 45,
+   "has_solution": false
+  }
+ },
+ "mo-153870": {
+  "id": "mo-153870",
+  "checked_at": "2026-12-20T22:58:41Z",
+  "verdict": "clean",
+  "clean": true,
+  "reasons": [],
+  "parent": null,
+  "problem": {
+   "id": "mo-153870",
+   "kind": "unformalized",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 0,
+   "has_solution": false
+  }
+ },
+ "mo-155125": {
+  "id": "mo-155125",
+  "checked_at": "2026-12-20T22:58:45Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-155125#329276",
+   "open_proof_pr:mo-155125#281063",
+   "open_proof_pr:mo-155125#329280"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-155125",
+   "kind": "unformalized",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 0,
+   "has_solution": false
+  }
+ },
+ "mo-202581": {
+  "id": "mo-202581",
+  "checked_at": "2026-12-20T22:58:47Z",
+  "verdict": "clean",
+  "clean": true,
+  "reasons": [],
+  "parent": null,
+  "problem": {
+   "id": "mo-202581",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 47,
+   "has_solution": false
+  }
+ },
+ "mo-216081": {
+  "id": "mo-216081",
+  "checked_at": "2026-12-20T22:58:50Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-216081#329012",
+   "open_proof_pr:mo-216081#264119"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-216081",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 45,
+   "has_solution": false
+  }
+ },
+ "mo-236352": {
+  "id": "mo-236352",
+  "checked_at": "2026-12-20T22:59:02Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-236352#329206",
+   "open_proof_pr:mo-236352#329204",
+   "open_proof_pr:mo-236352#329205",
+   "open_proof_pr:mo-236352#329210",
+   "open_proof_pr:mo-236352#329207"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-236352",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 47,
+   "has_solution": false
+  }
+ },
+ "mo-282156": {
+  "id": "mo-282156",
+  "checked_at": "2026-12-20T22:59:11Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-282156#329330"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-282156",
+   "kind": "unformalized",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 0,
+   "has_solution": false
+  }
+ },
+ "mo-291716": {
+  "id": "mo-291716",
+  "checked_at": "2026-12-20T22:59:16Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-291716#329274"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-291716",
+   "kind": "unformalized",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 0,
+   "has_solution": false
+  }
+ },
+ "mo-293768": {
+  "id": "mo-293768",
+  "checked_at": "2026-12-20T22:59:19Z",
+  "verdict": "clean",
+  "clean": true,
+  "reasons": [],
+  "parent": null,
+  "problem": {
+   "id": "mo-293768",
+   "kind": "unformalized",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 0,
+   "has_solution": false
+  }
+ },
+ "mo-300116": {
+  "id": "mo-300116",
+  "checked_at": "2026-12-20T22:59:21Z",
+  "verdict": "clean",
+  "clean": true,
+  "reasons": [],
+  "parent": null,
+  "problem": {
+   "id": "mo-300116",
+   "kind": "unformalized",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 0,
+   "has_solution": false
+  }
+ },
+ "mo-303960": {
+  "id": "mo-303960",
+  "checked_at": "2026-12-20T22:59:26Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-303960#329255",
+   "open_proof_pr:mo-303960#281148",
+   "open_proof_pr:mo-303960#329256"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-303960",
+   "kind": "unformalized",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 0,
+   "has_solution": false
+  }
+ },
+ "mo-306196": {
+  "id": "mo-306196",
+  "checked_at": "2026-12-20T22:59:31Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-306196#329319",
+   "open_proof_pr:mo-306196#329335"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-306196",
+   "kind": "unformalized",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 0,
+   "has_solution": false
+  }
+ },
+ "mo-338000": {
+  "id": "mo-338000",
+  "checked_at": "2026-12-20T22:59:36Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-338000#329181",
+   "open_proof_pr:mo-338000#329180",
+   "open_proof_pr:mo-338000#329192"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-338000",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 48,
+   "has_solution": false
+  }
+ },
+ "mo-343502": {
+  "id": "mo-343502",
+  "checked_at": "2026-12-20T22:59:44Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-343502#329332",
+   "open_proof_pr:mo-343502#329325",
+   "open_proof_pr:mo-343502#329324",
+   "open_proof_pr:mo-343502#329323",
+   "open_proof_pr:mo-343502#329322",
+   "open_proof_pr:mo-343502#329321",
+   "open_proof_pr:mo-343502#329320"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-343502",
+   "kind": "unformalized",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 0,
+   "has_solution": false
+  }
+ },
+ "mo-370923": {
+  "id": "mo-370923",
+  "checked_at": "2026-12-20T22:59:51Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-370923#230420"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-370923",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 47,
+   "has_solution": false
+  }
+ },
+ "mo-379060": {
+  "id": "mo-379060",
+  "checked_at": "2026-12-20T22:59:57Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-379060#266771"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-379060",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 45,
+   "has_solution": false
+  }
+ },
+ "mo-409654": {
+  "id": "mo-409654",
+  "checked_at": "2026-12-20T23:00:01Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-409654#329000",
+   "open_proof_pr:mo-409654#328999"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-409654",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 47,
+   "has_solution": false
+  }
+ },
+ "mo-414501": {
+  "id": "mo-414501",
+  "checked_at": "2026-12-20T23:00:05Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-414501#328967",
+   "open_proof_pr:mo-414501#328971"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-414501",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 45,
+   "has_solution": false
+  }
+ },
+ "mo-420655": {
+  "id": "mo-420655",
+  "checked_at": "2026-12-20T23:00:12Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-420655#329105",
+   "open_proof_pr:mo-420655#329111"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-420655",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 47,
+   "has_solution": false
+  }
+ },
+ "mo-432182": {
+  "id": "mo-432182",
+  "checked_at": "2026-12-20T23:00:18Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-432182#329267",
+   "open_proof_pr:mo-432182#270085"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-432182",
+   "kind": "unformalized",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 0,
+   "has_solution": false
+  }
+ },
+ "mo-434888": {
+  "id": "mo-434888",
+  "checked_at": "2026-12-20T23:00:23Z",
+  "verdict": "clean",
+  "clean": true,
+  "reasons": [],
+  "parent": null,
+  "problem": {
+   "id": "mo-434888",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 47,
+   "has_solution": false
+  }
+ },
+ "mo-440115": {
+  "id": "mo-440115",
+  "checked_at": "2026-12-20T23:00:25Z",
+  "verdict": "clean",
+  "clean": true,
+  "reasons": [],
+  "parent": null,
+  "problem": {
+   "id": "mo-440115",
+   "kind": "unformalized",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 0,
+   "has_solution": false
+  }
+ },
+ "mo-445563": {
+  "id": "mo-445563",
+  "checked_at": "2026-12-20T23:00:28Z",
+  "verdict": "clean",
+  "clean": true,
+  "reasons": [],
+  "parent": null,
+  "problem": {
+   "id": "mo-445563",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 45,
+   "has_solution": false
+  }
+ },
+ "mo-45362": {
+  "id": "mo-45362",
+  "checked_at": "2026-12-20T23:00:36Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-45362#329387",
+   "open_proof_pr:mo-45362#329386",
+   "open_proof_pr:mo-45362#329398",
+   "open_proof_pr:mo-45362#329418"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-45362",
+   "kind": "unformalized",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 0,
+   "has_solution": false
+  }
+ },
+ "mo-470574": {
+  "id": "mo-470574",
+  "checked_at": "2026-12-20T23:00:41Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-470574#267993"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-470574",
+   "kind": "unformalized",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 0,
+   "has_solution": false
+  }
+ },
+ "mo-480024": {
+  "id": "mo-480024",
+  "checked_at": "2026-12-20T23:00:45Z",
+  "verdict": "contested",
+  "clean": false,
+  "reasons": [
+   "open_proof_pr:mo-480024#276187"
+  ],
+  "parent": null,
+  "problem": {
+   "id": "mo-480024",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 45,
+   "has_solution": false
+  }
+ },
+ "mo-495435": {
+  "id": "mo-495435",
+  "checked_at": "2026-12-20T23:00:47Z",
+  "verdict": "clean",
+  "clean": true,
+  "reasons": [],
+  "parent": null,
+  "problem": {
+   "id": "mo-495435",
+   "kind": "open",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 47,
+   "has_solution": false
+  }
+ },
+ "mo-92966": {
+  "id": "mo-92966",
+  "checked_at": "2026-12-20T23:00:50Z",
+  "verdict": "clean",
+  "clean": true,
+  "reasons": [],
+  "parent": null,
+  "problem": {
+   "id": "mo-92966",
+   "kind": "unformalized",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 0,
+   "has_solution": false
+  }
+ },
+ "mo-93456": {
+  "id": "mo-93456",
+  "checked_at": "2026-12-20T23:00:52Z",
+  "verdict": "clean",
+  "clean": true,
+  "reasons": [],
+  "parent": null,
+  "problem": {
+   "id": "mo-93456",
+   "kind": "unformalized",
+   "solved": null,
+   "blocked": null,
+   "refuted": null,
+   "reduction": null,
+   "parent": null,
+   "k": null,
+   "reduction_pr": null,
+   "points": 0,
+   "has_solution": false
+  }
+ }
+}
