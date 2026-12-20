@@ -51,32 +51,6 @@ jobs:
       max-parallel: 20
       matrix:
         include:
-          # Erdos #64 SAT CEGAR: one shard per n (7 runners).
-          - {target: erdos64, shard: 0, shards: 7, n: 0}
-          - {target: erdos64, shard: 1, shards: 7, n: 0}
-          - {target: erdos64, shard: 2, shards: 7, n: 0}
-          - {target: erdos64, shard: 3, shards: 7, n: 0}
-          - {target: erdos64, shard: 4, shards: 7, n: 0}
-          - {target: erdos64, shard: 5, shards: 7, n: 0}
-          - {target: erdos64, shard: 6, shards: 7, n: 0}
-          # Erdos #64 n <= 23 is DRAT-cleared: never re-run it (n_min starts
-          # at 24). The compiled geng -c -f -d3 n=24 sweep is gone too: nauty
-          # yields 0 graphs there in 900 s, so those 8 shards were pure waste.
-          # Exhaustive ground truth over nauty geng graphs (11 runners).
-          - {target: erdos64-geng, shard: 0, shards: 11, n: 10}
-          - {target: erdos64-geng, shard: 1, shards: 11, n: 10}
-          - {target: erdos64-geng, shard: 2, shards: 11, n: 10}
-          - {target: erdos64-geng, shard: 3, shards: 11, n: 10}
-          - {target: erdos64-geng, shard: 4, shards: 11, n: 10}
-          - {target: erdos64-geng, shard: 5, shards: 11, n: 10}
-          - {target: erdos64-geng, shard: 6, shards: 11, n: 10}
-          - {target: erdos64-geng, shard: 7, shards: 11, n: 10}
-          - {target: erdos64-geng, shard: 8, shards: 11, n: 10}
-          - {target: erdos64-geng, shard: 9, shards: 11, n: 10}
-          - {target: erdos64-geng, shard: 10, shards: 11, n: 10}
-          # EFL harness validation (2 runners).
-          - {target: efl, shard: 0, shards: 2, n: 0}
-          - {target: efl, shard: 1, shards: 2, n: 0}
           # Erdos #556 Ramsey probes (PySAT CaDiCaL195, lazy CEGAR): one
           # runner per (cycle length, n). K32 is SAT (the odd lower bound
           # 4n-3 forces a colouring); K33 UNSAT would prove R(C_9;3) <= 33.
