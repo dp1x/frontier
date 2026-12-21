@@ -57,3 +57,22 @@ Wave 0 verdict: 0 live-clean leads; 0 PRs opened; no PIDs spawned.
 - Wave 1 tally: 5 prover dispatches, 3 CI rounds, 2 CI-green independent proofs (mo-331545 r3, mo-259540 r4) - both already solved upstream, archived to candidates/superseded_upstream/, 0 PRs opened. mo-92966/mo-202443 also pre-solved upstream.
 - Automation 'firehose overnight wave' (aut_295cc11a20013aynHPk9RJzntX) armed: every 40 min, expires 12:20 local; first run 04:11 correctly skipped on the wave lock.
 - pids.json: 2 test processes (1 reaped, 1 refused-on-PID-reuse), 0 broad kills. R: usage ~125 MiB + CI worktree.
+
+## Wave 3 (8-target lock, all deep - 0 candidates)
+
+- Wave lock 3 acquired; health ok (RAM 5.87 GB free, R: 124.6 MiB used); wave-2 scratch absent; pids reap --wave 2 = 0.
+- `lock --n 8 --wave 3`: 84 checked, 8 live-clean locked:
+  independent-transversals-count-at-twice-maximum-degree, mo-500179,
+  sharp-counting-progression-free-subsets, mo-427362, mo-507588, mo-449367,
+  mo-216075, square-free-words-from-three-letter-lists.
+- Triage (all 8 statements read; 6 vendored, 2 read from cached API payloads):
+  every target is research-level - open conjectures (Buys-Kang-Ozeki independent
+  transversals, Cameron-Erdos counting, Rosenfeld list conjecture) or deep
+  analysis/geometry (s-harmonic analyticity, 4-manifold fundamental groups,
+  Hurwitz isometry bound, complete Kahler metrics) plus the Warner ULC gluing
+  theorem (closed-cofibration/HEP machinery). 0 proof/disproof candidates;
+  no CI round (ci_runner refuses an empty batch by design); no PRs.
+- Cheap sanity check of the square-free lists conjecture (single-threaded Python,
+  n=4,5, alpha<=5): minimum listCount equals ternaryCount at identical lists -
+  no counterexample found.
+- pids reap --wave 3: nothing spawned this wave; 0 broad kills.
