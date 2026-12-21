@@ -253,3 +253,9 @@ well under the 512 MiB cap. Health at close: RAM free 5.9 GB, R: free 3.78 GB.
 - Fresh feed refresh (1h window): 34 new statements, 42 new reductions; 30 of 34 statements absent from the proofs index; live-checked all 30: 1 clean (mo-280940, descriptive set theory, research level), 29 contested -> 3% clean rate on brand-new statements (swarm claims within ~1h).
 - Pool sweep: next 24 shortest unsolved statements live-checked: 2 clean (mo-499165, factorial-separation-from-perfect-powers - both research level), 22 contested -> 8% clean rate.
 - Disk cleanup: deleted the failed blobless upstream clone (2.57 GB, checkout filled R:) and stale CI artifact temp dirs; R:\firehose now ~71 MB, R: free ~3.9 GB.
+
+## Phase 16 close
+
+- Durable report: math-firehose/salvo/overnight-2026-12-21/PHASE16-REPORT.md.
+- PRs this session: #331726 (upstream CI pass), #331729 (upstream CI pass), #331869 (upstream CI pending). None merged yet.
+- Health at close: RAM free 2.17 GB, R: free 3.81 GB, R:\firehose 71.3 MiB, PID ledger 0 running, 0 broad kills.
