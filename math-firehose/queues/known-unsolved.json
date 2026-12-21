@@ -1,0 +1,371 @@
+[
+{
+"id": "Erdos723.erdos_723.variants.leq_11",
+"level": 1,
+"difficulty": 21,
+"title": "Erd\u0151s Problem 723: The prime power conjecture. \u2014 leq 11",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Combinatorics"
+]
+},
+{
+"id": "Erdos23.erdos_23.variants.n5",
+"level": 1,
+"difficulty": 22,
+"title": "Erd\u0151s Problem 23 \u2014 n5",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Combinatorics"
+]
+},
+{
+"id": "Erdos743.erdos_743.variants.almost_linear_degree",
+"level": 1,
+"difficulty": 22,
+"title": "Erd\u0151s Problem 743 \u2014 almost linear degree",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Combinatorics"
+]
+},
+{
+"id": "Erdos743.erdos_743.variants.bounded_degree",
+"level": 1,
+"difficulty": 22,
+"title": "Erd\u0151s Problem 743 \u2014 bounded degree",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Combinatorics"
+]
+},
+{
+"id": "KaplanskyUInvariant.u_invariant_values.variants.nine",
+"level": 1,
+"difficulty": 30,
+"title": "Izhboldin's theorem",
+"source": "Papers",
+"fields": [
+"Field Theory",
+"Number Theory"
+]
+},
+{
+"id": "Arxiv.math.0608009.dixmier_conjecture.variants.poisson_implication",
+"level": 1,
+"difficulty": 31,
+"title": "The Dixmier Conjecture \u2014 poisson implication",
+"source": "arXiv papers",
+"fields": [
+"Algebraic Geometry",
+"Associative Rings",
+"Nonassociative Rings"
+]
+},
+{
+"id": "CramerConjecture.cramer_conjecture.variants.baker_harman_pintz",
+"level": 1,
+"difficulty": 31,
+"title": "Baker\u2013Harman\u2013Pintz Bound",
+"source": "Wikipedia",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "EllipticCurveRank.RatEllipticCurve.goldfeld_conjecture.variants.two_le",
+"level": 1,
+"difficulty": 31,
+"title": "Goldfeld's conjecture \u2014 two le",
+"source": "Wikipedia",
+"fields": [
+"Algebraic Geometry",
+"Number Theory"
+]
+},
+{
+"id": "Erdos1057.erdos_1057.variants.agp_lower_bound",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 1057 \u2014 agp lower bound",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos1057.erdos_1057.variants.harman_lower_bound",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 1057 \u2014 harman lower bound",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos1057.erdos_1057.variants.lichtman_lower_bound",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 1057 \u2014 lichtman lower bound",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos1081.erdos_1081.variants.blomer_granville",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 1081 \u2014 blomer granville",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos1162.erdos_1162.variants.roney_dougal_tracey",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 1162 \u2014 roney dougal tracey",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Combinatorics",
+"Group Theory"
+]
+},
+{
+"id": "Erdos1162.erdos_1162.variants.roney_dougal_tracey_bounds",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 1162 \u2014 roney dougal tracey bounds",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Combinatorics",
+"Group Theory"
+]
+},
+{
+"id": "Erdos210.erdos_210.variants.green_tao",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 210 \u2014 green tao",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Combinatorics",
+"Geometry"
+]
+},
+{
+"id": "Erdos210.erdos_210.variants.green_tao_odd",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 210 \u2014 green tao odd",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Combinatorics",
+"Geometry"
+]
+},
+{
+"id": "Erdos325.erdos_325.variants.wooley",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 325 \u2014 wooley",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos5.erdos_5.variants.banks_freiberg_maynard",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 5 \u2014 banks freiberg maynard",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos5.erdos_5.variants.banks_freiberg_maynard_measure",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 5 \u2014 banks freiberg maynard measure",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos5.erdos_5.variants.hildebrand_maier_measure",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 5 \u2014 hildebrand maier measure",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos5.erdos_5.variants.merikoski",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 5 \u2014 merikoski",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos5.erdos_5.variants.merikoski_bounded_gaps",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 5 \u2014 merikoski bounded gaps",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos5.erdos_5.variants.merikoski_measure",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 5 \u2014 merikoski measure",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos5.erdos_5.variants.pintz",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 5 \u2014 pintz",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos504.erdos_504.variants.sendov",
+"level": 1,
+"difficulty": 31,
+"title": "Sendov (1995).",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Convex & Discrete Geometry"
+]
+},
+{
+"id": "Erdos507.erdos_507.variants.upper_cpz24",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 507 \u2014 upper cpz24",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Geometry"
+]
+},
+{
+"id": "Erdos587.erdos_587.variants.nguyen_vu",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 587 \u2014 nguyen vu",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos597.erdos_597.variants.baumgartner",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 597 \u2014 baumgartner",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Combinatorics",
+"Logic & Foundations"
+]
+},
+{
+"id": "Erdos60.erdos_60.variants.two_copies",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 60 \u2014 two copies",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Combinatorics"
+]
+},
+{
+"id": "Erdos697.erdos_697.variants.delta_lt",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 697 \u2014 delta lt",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos813.erdos_813.variants.erdos_hajnal",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 813 \u2014 erdos hajnal",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Combinatorics"
+]
+},
+{
+"id": "Erdos821.erdos_821.variants.lichtman",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 821 \u2014 lichtman",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos827.erdos_827.variants.n_five_le",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 827 \u2014 n five le",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Convex & Discrete Geometry"
+]
+},
+{
+"id": "Erdos961.erdos_961.variants.erdos_upper_bound",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 961 \u2014 erdos upper bound",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos961.erdos_961.variants.jutila_ramachandra_shorey_upper_bound",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 961 \u2014 jutila ramachandra shorey upper bound",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+},
+{
+"id": "Erdos977.erdos_977.variants.stewart",
+"level": 1,
+"difficulty": 31,
+"title": "Erd\u0151s Problem 977 \u2014 stewart",
+"source": "Erd\u0151s Problems",
+"fields": [
+"Number Theory"
+]
+}
+]

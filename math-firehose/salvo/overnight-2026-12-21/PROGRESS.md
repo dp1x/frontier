@@ -49,3 +49,11 @@ Wave 0 verdict: 0 live-clean leads; 0 PRs opened; no PIDs spawned.
 - mo-331545 CI round 3: GREEN (OMA guard ok, axioms exactly propext/Classical.choice/Quot.sound) - independent proof of an already-solved target, archived to candidates/superseded_upstream (no PR).
 - mo-92966: round 1-2 red (rewrite pattern + unknown lemma, then targeted fixes), then found already solved upstream; round-2 work archived.
 - 24 live-clean targets locked this wave; triage subagent classifying them.
+
+## Wave 2 (post-dedup funnel)
+
+- Lock with proofs-index filter: 30 checked, 6 live-clean and genuinely unsolved (mo-463904 statement fetch pending; mo-416864, mo-425709, mo-440895, mo-454107, mo-50672) - all triaged DEEP (Szpiro density, orbifold convex realization, bi-Lipschitz smooth patch, Cohn-Elkies auxiliary, quasi-fixed-point rationality); no prover dispatched.
+- Known-results lane probed: target format is import FormalConjectures.ErdosProblems.<n> + theorem OMA.solution : type_of% @<FC decl>. Of 600 easiest known results only 36 are unsolved+unclaimed+no-merged-proof; sampled ones need Bruck-Ryser/computer search (Erdos723 leq_11) or Balogh-Clemen-Lidicky + McKay catalogue (Erdos23 n5). Deep formalizations.
+- Wave 1 tally: 5 prover dispatches, 3 CI rounds, 2 CI-green independent proofs (mo-331545 r3, mo-259540 r4) - both already solved upstream, archived to candidates/superseded_upstream/, 0 PRs opened. mo-92966/mo-202443 also pre-solved upstream.
+- Automation 'firehose overnight wave' (aut_295cc11a20013aynHPk9RJzntX) armed: every 40 min, expires 12:20 local; first run 04:11 correctly skipped on the wave lock.
+- pids.json: 2 test processes (1 reaped, 1 refused-on-PID-reuse), 0 broad kills. R: usage ~125 MiB + CI worktree.

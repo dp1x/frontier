@@ -1,0 +1,13 @@
+{
+ "target": "mo-259540",
+ "kind": "proof",
+ "target_decl": "OMA.S_mo_259540.main",
+ "checked_at": "2026-12-21T00:11:18.116373+00:00",
+ "gate2_lint": [],
+ "gate3_semantics": [],
+ "gate4_ci": [],
+ "gate1_live": [
+  "submission file for mo-259540 already exists on upstream main"
+ ],
+ "all_gates_pass": false
+}

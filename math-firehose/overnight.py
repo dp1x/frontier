@@ -245,11 +245,11 @@ PROOFS_INDEX = SCRATCH / "api-cache" / "proofs-index.json"
 PROOFS_INDEX_TTL_S = 7200
 
 
-def proofs_index(force: bool = False) -> set:
+def proofs_index(force: bool = False, max_age_s: float = PROOFS_INDEX_TTL_S) -> set:
     """Names under upstream proofs/ (cached; one trees API call when stale)."""
     cached = read_json(PROOFS_INDEX, {})
     if (not force and cached
-            and time.time() - float(cached.get("fetched_at") or 0) < PROOFS_INDEX_TTL_S):
+            and time.time() - float(cached.get("fetched_at") or 0) < max_age_s):
         return set(cached.get("proofs") or [])
     head = gh_json("api", f"repos/{UPSTREAM}/commits/main")["sha"]
     root = gh_json("api", f"repos/{UPSTREAM}/git/trees/{head}")
@@ -279,7 +279,7 @@ def already_on_main(target: str, kind: str) -> bool:
             return False
         raise RuntimeError(f"dedup lookup failed for {path}: {proc.stderr[:300]}")
     try:
-        return f"{target}.lean" in proofs_index()
+        return f"{target}.lean" in proofs_index(max_age_s=1200)
     except Exception:
         pass
     for attempt in range(4):

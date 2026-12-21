@@ -79,8 +79,11 @@ python math-firehose\ci_runner.py --batch-dir math-firehose\candidates\batch `
 python math-firehose\overnight.py gate --candidate math-firehose\candidates\batch\<id>.lean `
   --ci-outcome math-firehose\salvo\overnight-2026-12-21\ci-round-W.json --open-pr
 #    losers: record in ledgers/overnight-tried.jsonl (outcome + first error)
+#    NOTE: the shard id `<id>-1` in the CI outcome is the verifier's log file,
+#    not a second candidate - only `<id>.result.json` decides pass/fail.
 
-# 6. checkpoint and release
+# 6. checkpoint and release (move candidates out of the batch dir first:
+#    green -> candidates\verified\, red -> candidates\attempts\wave-W\)
 python math-firehose\overnight.py checkpoint --wave W --message "firehose: overnight wave W" `
   --row "| W | ... |" --paths math-firehose\salvo\overnight-2026-12-21
 python math-firehose\overnight.py wave-unlock
