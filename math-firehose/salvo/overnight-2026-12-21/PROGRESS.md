@@ -102,3 +102,5 @@ Wave 0 verdict: 0 live-clean leads; 0 PRs opened; no PIDs spawned.
 | 6 | 63 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
 
 | 7 | 42 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
+
+| 8 | 70 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |

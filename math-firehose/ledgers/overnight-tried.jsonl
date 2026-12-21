@@ -656,3 +656,73 @@
 {"id": "mo-382555", "wave": 7, "outcome": "triaged_research_level", "note": "function-field branch-point bound (Belyi-level); needs Riemann-Hurwitz/normalization theory over RatFunc"}
 {"id": "mo-228996", "wave": 7, "outcome": "triaged_research_level", "note": "dynamical Mordell-Lang for automorphisms of compact Kahler manifolds; complex manifold/Kahler formalism not in Mathlib"}
 {"id": "mo-515046", "wave": 7, "outcome": "triaged_research_level", "note": "existence of open contractible manifold with trivial Cech pi1 at infinity; end topology/compactification machinery"}
+{"id": "misere-octal-0552-0553-algebraic-periodicity", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:misere-octal-0552-0553-algebraic-periodicity#326944", "open_proof_pr:misere-octal-0552-0553-algebraic-periodicity#324767"]}
+{"id": "mo-146057", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-146057#240745"]}
+{"id": "mo-445234", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-290277", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-290277#323442", "open_proof_pr:mo-290277#323438", "open_proof_pr:mo-290277#323436", "open_proof_pr:mo-290277#323435", "open_proof_pr:mo-290277#323437"]}
+{"id": "mo-466754", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-137834", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-137834#325007", "open_proof_pr:mo-137834#325004", "open_proof_pr:mo-137834#270424"]}
+{"id": "mo-128740", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-128740#317368", "open_proof_pr:mo-128740#317136", "open_proof_pr:mo-128740#317135", "open_proof_pr:mo-128740#283681"]}
+{"id": "mo-347110", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-347110#325854", "open_proof_pr:mo-347110#325845", "open_proof_pr:mo-347110#325824"]}
+{"id": "mo-500549", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-494957", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-130575", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-130575#321139"]}
+{"id": "mo-295380", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-295380#325878"]}
+{"id": "mo-426353", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-335867", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-373409", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-373409#328573", "open_proof_pr:mo-373409#320610", "open_proof_pr:mo-373409#320021"]}
+{"id": "mo-419943", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-404715", "wave": 8, "outcome": "locked"}
+{"id": "mo-218156", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-218156#321303", "open_proof_pr:mo-218156#321276", "open_proof_pr:mo-218156#321295", "open_proof_pr:mo-218156#321274", "open_proof_pr:mo-218156#264749", "open_proof_pr:mo-218156#321433"]}
+{"id": "mo-184333", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-184333#317278", "open_proof_pr:mo-184333#316952", "open_proof_pr:mo-184333#316941"]}
+{"id": "mo-412710", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-310327", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-334783", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-334783#317960", "open_proof_pr:mo-334783#317885", "open_proof_pr:mo-334783#317918", "open_proof_pr:mo-334783#265801"]}
+{"id": "mo-240194", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-509695", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-509695#326733", "open_proof_pr:mo-509695#326732", "open_proof_pr:mo-509695#326731", "open_proof_pr:mo-509695#326730", "open_proof_pr:mo-509695#326729", "open_proof_pr:mo-509695#326739", "open_proof_pr:mo-509695#326737"]}
+{"id": "mo-364548", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-364548#326818", "open_proof_pr:mo-364548#317829", "open_proof_pr:mo-364548#317835", "open_proof_pr:mo-364548#317831", "open_proof_pr:mo-364548#317823", "open_proof_pr:mo-364548#295504"]}
+{"id": "mo-306777", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-306777#329591", "open_proof_pr:mo-306777#316310", "open_proof_pr:mo-306777#316309", "open_proof_pr:mo-306777#316824"]}
+{"id": "mo-162640", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-456431", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-468469", "wave": 8, "outcome": "locked"}
+{"id": "mo-478776", "wave": 8, "outcome": "locked"}
+{"id": "mo-382443", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-382443#326656", "open_proof_pr:mo-382443#326316", "open_proof_pr:mo-382443#326300", "open_proof_pr:mo-382443#326303", "open_proof_pr:mo-382443#326295", "open_proof_pr:mo-382443#326323", "open_proof_pr:mo-382443#326313"]}
+{"id": "mo-62389", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-324598", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-324598#325697", "open_proof_pr:mo-324598#325690"]}
+{"id": "mo-473433", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-473433#326660", "open_proof_pr:mo-473433#326590", "open_proof_pr:mo-473433#326588", "open_proof_pr:mo-473433#326587", "open_proof_pr:mo-473433#326586", "open_proof_pr:mo-473433#326597", "open_proof_pr:mo-473433#326591"]}
+{"id": "mo-445349", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-445349#326693", "open_proof_pr:mo-445349#326689", "open_proof_pr:mo-445349#326686", "open_proof_pr:mo-445349#326687", "open_proof_pr:mo-445349#326695", "open_proof_pr:mo-445349#326691"]}
+{"id": "mo-172927", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-406879", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-317248", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-317248#325979", "open_proof_pr:mo-317248#325971", "open_proof_pr:mo-317248#325965", "open_proof_pr:mo-317248#325954", "open_proof_pr:mo-317248#325975"]}
+{"id": "mo-277823", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-277823#317308", "open_proof_pr:mo-277823#317301"]}
+{"id": "mo-248771", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-248771#320525", "open_proof_pr:mo-248771#320575", "open_proof_pr:mo-248771#320557", "open_proof_pr:mo-248771#320507"]}
+{"id": "mo-467392", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-479441", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-479441#265628"]}
+{"id": "mo-135747", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-135747#321502", "open_proof_pr:mo-135747#321138"]}
+{"id": "mo-395672", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-214827", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-214827#327983", "open_proof_pr:mo-214827#327979", "open_proof_pr:mo-214827#327978", "open_proof_pr:mo-214827#327977", "open_proof_pr:mo-214827#327980", "open_proof_pr:mo-214827#327976"]}
+{"id": "mo-337435", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-337435#326259"]}
+{"id": "mo-327215", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-327215#326185", "open_proof_pr:mo-327215#250553"]}
+{"id": "mo-293301", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-293301#319526"]}
+{"id": "mo-311911", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-319120", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-319120#223818"]}
+{"id": "mo-293472", "wave": 8, "outcome": "locked"}
+{"id": "mo-500856", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-451125", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-451125#317467", "open_proof_pr:mo-451125#317512", "open_proof_pr:mo-451125#317474", "open_proof_pr:mo-451125#317470", "open_proof_pr:mo-451125#317466", "open_proof_pr:mo-451125#317463", "open_proof_pr:mo-451125#317594"]}
+{"id": "mo-284091", "wave": 8, "outcome": "locked"}
+{"id": "mo-495969", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-495969#273101"]}
+{"id": "mo-355093", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-355093#326654", "open_proof_pr:mo-355093#326280", "open_proof_pr:mo-355093#326276", "open_proof_pr:mo-355093#326274", "open_proof_pr:mo-355093#326271", "open_proof_pr:mo-355093#326270", "open_proof_pr:mo-355093#242394"]}
+{"id": "mo-391026", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-391026#328562", "open_proof_pr:mo-391026#320026", "open_proof_pr:mo-391026#320118"]}
+{"id": "mo-323910", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-289374", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-361723", "wave": 8, "outcome": "locked"}
+{"id": "mo-512667", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-103646", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-168463", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-278101", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-278101#317303", "open_proof_pr:mo-278101#317302", "open_proof_pr:mo-278101#317298"]}
+{"id": "mo-487672", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-487672#326630", "open_proof_pr:mo-487672#324973", "open_proof_pr:mo-487672#278539"]}
+{"id": "mo-264208", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-386774", "wave": 8, "outcome": "already_on_main"}
+{"id": "mo-368355", "wave": 8, "outcome": "locked"}
+{"id": "mo-496649", "wave": 8, "outcome": "contested", "reasons": ["open_proof_pr:mo-496649#323697"]}
+{"id": "mo-409692", "wave": 8, "outcome": "locked"}
