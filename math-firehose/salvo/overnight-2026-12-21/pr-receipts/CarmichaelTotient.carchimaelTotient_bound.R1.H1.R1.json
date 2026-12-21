@@ -1,0 +1,14 @@
+{
+ "target": "CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1",
+ "kind": "reduction",
+ "branch": "firehose/carmichaeltotient.carchimaeltotient_bound.r1.h1.r1",
+ "commit": "767b765acadf58d4f1016659e128730f3401a378",
+ "blob_sha": "dbdb33c3b511d38772681efb18f119b6021138a6",
+ "file_sha256": "b8fb75579f0febfda7b68c38b11bcabc60911e4c4c6b0a608a5d7a562c3111b9",
+ "ci_run_url": "https://github.com/dp1x/frontier/actions/runs/50800670178",
+ "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/331726",
+ "opened_at": "2026-12-21T12:41:14.671471+00:00",
+ "fork_main": "8cddbc599563918343c8bff2c7d5e29063cebe90",
+ "upstream_main": "bd8d8d18e940ab20a2f3636489587ccab601fa68",
+ "fork_synced": false
+}

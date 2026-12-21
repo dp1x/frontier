@@ -230,3 +230,15 @@ finding tonight; the bottleneck is upstream difficulty, not CI.
 refused on PID reuse, never force-killed; no broad kills). `R:\firehose\wave-*`
 and `R:\firehose\src` purged; 226.5 MiB remains (api-cache 109 MiB, wt 18 MiB),
 well under the 512 MiB cap. Health at close: RAM free 5.9 GB, R: free 3.78 GB.
+
+## Phase 16 Wave 1 (direct in-session, 2026-12-21 ~16:05-16:42 local)
+
+- Automation aut_295cc11a is done/expired (no active timer); no stale wave lock (R:\firehose\WAVE.lock absent). Execution owned by this session.
+- Live status: #327658 PartitionParity.subbarao.odd.R2.H1.R1 OPEN; #327660 PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1 OPEN (updated_at 12-20 13:08Z, no reviews). Neither merged.
+- Fresh 0-2h feed: 13 new statements; 9 already have merged proofs; 4 absent from proofs index, all live-contested or statement-only encodings. Stale-pool elementary statements: 18/18 already have 3-5 open proof PRs (the 85% contention holds).
+- New feed tooling: math-firehose/feed_refresh.py (path+blob-sha diff of statements/ and reductions/ via trees API with 429 backoff, state under R:\firehose\api-cache\feed\).
+- Salvage: two CI-verified reductions never submitted - Green14.W_3_20.R2.H2.R1 and CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1 - parent files byte-identical to upstream main, both live-clean (0 conflicting PRs), lint 0.
+- CI round 1 on firehose/ci-runner (run https://github.com/dp1x/frontier/actions/runs/50800670178): both PASS (OMA guard ok).
+- 5-gate: green for both (reduction-aware gate: step nodes 404 on /api/problems by design; offline proofs/ + reductions/ indexes are ground truth). Added reductions/ packaging to open_pr and reduction checks to gate_semantics.
+- AUTO-PRs OPENED: #331726 (CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1), #331729 (Green14.W_3_20.R2.H2.R1) - each a single reductions/<id>.lean file on a fork branch from dp1x main, sha256-verified byte-identical.
+- PIDs: only harness background shells (CI runner sh_29892e4..., clone sh_2989969...); no broad kills. R: usage ~127 MiB.

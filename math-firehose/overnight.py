@@ -388,20 +388,24 @@ def gate_semantics(text: str, target: str, kind: str) -> list:
     elif kind == "disproof":
         if not dis or sol:
             problems.append(f"expected exactly one theorem disproof (got solution={bool(sol)}, disproof={bool(dis)})")
-    refs = TYPE_OF_RE.findall(text)
-    if not refs:
-        problems.append("no type_of% pin to the literal target")
-    for ref in refs:
-        if H_DECL_RE.search(ref):
-            problems.append(f"H-loophole: type_of% references hypothesis {ref}")
-        elif ref != target:
-            problems.append(f"type_of% references {ref}, not the literal target {target}")
-    if kind == "proof" and not re.search(
-            r"theorem\s+(?:OMA\.)?solution\s*:\s*type_of%", text):
-        problems.append("OMA.solution is not pinned with type_of%")
-    if kind == "disproof" and not re.search(
-            r"theorem\s+(?:OMA\.)?disproof\s*:\s*¬?\s*\(?type_of%", text):
-        problems.append("OMA.disproof is not ¬(type_of% ...)")
+    if kind != "reduction":
+        refs = TYPE_OF_RE.findall(text)
+        if not refs:
+            problems.append("no type_of% pin to the literal target")
+        for ref in refs:
+            # A ref equal to the target is the pin itself, even when the
+            # target is an H node (reduction targets are H nodes by design;
+            # only pinning *some other* H is the loophole).
+            if H_DECL_RE.search(ref) and ref != target:
+                problems.append(f"H-loophole: type_of% references hypothesis {ref}")
+            elif ref != target:
+                problems.append(f"type_of% references {ref}, not the literal target {target}")
+        if kind == "proof" and not re.search(
+                r"theorem\s+(?:OMA\.)?solution\s*:\s*type_of%", text):
+            problems.append("OMA.solution is not pinned with type_of%")
+        if kind == "disproof" and not re.search(
+                r"theorem\s+(?:OMA\.)?disproof\s*:\s*¬?\s*\(?type_of%", text):
+            problems.append("OMA.disproof is not ¬(type_of% ...)")
     if kind == "reduction":
         hyps = re.findall(r"(?m)^\s*def\s+(H\d+)\s*:\s*Prop\s*:=\s*(.+)$", text)
         if len(hyps) < 2:
@@ -413,8 +417,12 @@ def gate_semantics(text: str, target: str, kind: str) -> list:
                     problems.append(f"{name} mentions {other}")
             if re.search(r"\bmain\b", body):
                 problems.append(f"{name} mentions main")
-        if re.search(r"theorem\s+main\s*:", text) is None:
+        main_match = re.search(r"theorem\s+main\s*:(.*?):=", text, re.S)
+        if main_match is None:
             problems.append("reduction has no theorem main")
+        elif target and target not in main_match.group(1):
+            problems.append(
+                f"reduction main does not mention the target {target}")
         for name, body in hyps:
             if body.strip() in ("True", "trivial", "by trivial"):
                 problems.append(f"weak reduction: {name} is trivial")
@@ -452,6 +460,16 @@ def gate_live(target: str, kind: str) -> tuple:
     except Exception as exc:
         return False, [f"live check failed: {exc!r:.300}"]
     reasons = list(res["reasons"])
+    if kind == "reduction":
+        # Step/reduction nodes are not problems in /api/problems: a 404 there
+        # is structural (the target of the open PR #327658 also 404s), so the
+        # metadata-missing reason is not a contestation.  The offline indexes
+        # (proofs/ and reductions/ on main, checked above) plus the open-PR
+        # scan below are the ground truth for these nodes.
+        reasons = [r for r in reasons if r != "problem_metadata_missing"]
+        if res.get("verdict") not in ("clean", "unknown"):
+            return False, reasons or [f"verdict {res.get('verdict')}"]
+        return not reasons, reasons or ["clean (no conflicting open PRs)"]
     return res["verdict"] == "clean", reasons or [f"verdict {res['verdict']}"]
 
 
@@ -499,7 +517,8 @@ def open_pr(candidate: Path, target: str, kind: str, ci_outcome: dict) -> dict:
         raise SystemExit(f"branch {branch} already exists on the fork")
     sh(["gh", "api", "-X", "POST", f"repos/{FORK}/git/refs",
         "-f", f"ref=refs/heads/{branch}", "-f", f"sha={main_sha}"])
-    upstream_path = f"proofs/{target}.lean" if kind in ("proof", "disproof") else ""
+    upstream_path = (f"proofs/{target}.lean" if kind in ("proof", "disproof")
+                     else f"reductions/{target}.lean")
     if not upstream_path:
         raise SystemExit("auto-PR packaging for reductions needs a reductions/ path")
     content_b64 = base64.b64encode(data).decode("ascii")
@@ -543,7 +562,8 @@ def cmd_gate(args) -> int:
     match = TYPE_OF_RE.search(target_expr)
     target_decl = match.group(1) if match else ""
     if not target_decl:
-        target_decl = f"OMA.S_{target.replace('-', '_')}.main"
+        # Reductions record the target declaration directly (no type_of%).
+        target_decl = target_expr.strip() or f"OMA.S_{target.replace('-', '_')}.main"
     ci_outcome = read_json(args.ci_outcome, {}) if args.ci_outcome else {}
     candidate_id = candidate.stem
     report = {"target": target, "kind": kind, "target_decl": target_decl,

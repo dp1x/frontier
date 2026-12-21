@@ -1,0 +1,14 @@
+{
+ "target": "Green14.W_3_20.R2.H2.R1",
+ "kind": "reduction",
+ "branch": "firehose/green14.w_3_20.r2.h2.r1",
+ "commit": "bd1af74654290f569f5b4ba38cc871beb4749b89",
+ "blob_sha": "81f72998b711ba9cae9564eb67cdb734f3372da1",
+ "file_sha256": "0022967a3e780264869849ec94cfc467df08134ec3229199359f95020470cd7d",
+ "ci_run_url": "https://github.com/dp1x/frontier/actions/runs/50800670178",
+ "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/331729",
+ "opened_at": "2026-12-21T12:41:51.594370+00:00",
+ "fork_main": "8cddbc599563918343c8bff2c7d5e29063cebe90",
+ "upstream_main": "2ca4d09bd446e80d07f5aea468e4484ffcb37136",
+ "fork_synced": false
+}

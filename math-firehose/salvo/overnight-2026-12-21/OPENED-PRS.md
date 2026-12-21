@@ -10,3 +10,5 @@ final live-dedup proof (0 conflicting open PRs), SHA-256 of the submitted file.
 | - | (none yet) | - | - | - | - | - | - |
 
 Pre-existing live PRs (not opened tonight): #327658, #327660.
+| 331726 | CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1 | reduction | firehose/carmichaeltotient.carchimaeltotient_bound.r1.h1.r1 | 767b765aca | https://github.com/dp1x/frontier/actions/runs/50800670178 | b8fb75579f0febfd | OPEN |
+| 331729 | Green14.W_3_20.R2.H2.R1 | reduction | firehose/green14.w_3_20.r2.h2.r1 | bd1af74654 | https://github.com/dp1x/frontier/actions/runs/50800670178 | 0022967a3e780264 | OPEN |
