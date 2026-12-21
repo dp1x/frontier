@@ -156,3 +156,29 @@ Wave 0 verdict: 0 live-clean leads; 0 PRs opened; no PIDs spawned.
   batch); no PRs; no PIDs spawned.
 
 | 10 | 61 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
+
+## Wave 11 (8-target lock, all deep - 0 candidates)
+
+- Wave lock 11 acquired; health ok (RAM 5.9 GB free, R: 126.6 MiB used);
+  pids reap --wave 10 = 0 tracked PIDs; R:\firehose\wave-10 scratch deleted.
+- `lock --n 8 --wave 11`: 90 checked, 8 live-clean locked: mo-212452,
+  mo-353195, mo-119332, mo-106971, mo-322532, mo-143331, mo-433914, mo-335980.
+- Triage (all 8 statements read; 7 vendored, mo-322532 read from the cached
+  API payload): every target is research-level. mo-212452 is Gromov
+  compactness for manifolds with boundary under Ricci and second fundamental
+  form bounds (geometric analysis); mo-353195 is the polytopality conjecture
+  for order complexes of open Bruhat intervals (open conjecture); mo-119332 is
+  the isometric extension of a strictly convex simple disk to a Zoll sphere
+  (Riemannian geometry/PDE); mo-106971 computes the homotopy type of
+  TOP(4)/PL(4) through a simplicial realization (algebraic topology, proves it
+  is not K(Z/2,3)); mo-322532 is an open question on completeness of compact
+  semi-Riemannian constant-curvature manifolds; mo-143331 asserts exactly
+  68,897,913,659 forbidden minors for wye-delta-wye reducibility (exhaustive
+  classification of a paper); mo-433914 is uniqueness up to isometry and
+  scaling of the maximum-symmetry metric on irreducible compact symmetric
+  spaces (deep Lie theory/Riemannian geometry); mo-335980 constructs a
+  compact non-Kahler manifold with unique complex and symplectic structures
+  (hard existence construction). 0 proof/disproof candidates; no CI round
+  (ci_runner refuses an empty batch); no PRs; no PIDs spawned.
+
+| 11 | 90 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
