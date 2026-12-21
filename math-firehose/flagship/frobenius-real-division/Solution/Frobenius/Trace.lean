@@ -9,7 +9,7 @@ theorem trace_algebraMap (t : ℝ) :
     traceForm (algebraMap ℝ D t) = (Module.finrank ℝ D : ℝ) * t := by sorry
 
 /-- F03 -/
-theorem trace_surjective : Function.Surjective traceForm := by sorry
+theorem trace_surjective : Function.Surjective (traceForm (D := D)) := by sorry
 
 /-- F08 -/
 theorem quadratic_charpoly_pow (a : D) {p q : ℝ} (hpq : p ^ 2 < 4 * q)
@@ -26,10 +26,10 @@ theorem isPure_iff_trace_eq_zero (a : D) : IsPure a ↔ traceForm a = 0 := by so
 
 /-- F11 -/
 theorem finrank_ker_trace :
-    Module.finrank ℝ (LinearMap.ker traceForm) = Module.finrank ℝ D - 1 := by sorry
+    Module.finrank ℝ (LinearMap.ker (traceForm (D := D))) = Module.finrank ℝ D - 1 := by sorry
 
 /-- F12 -/
 theorem isCompl_real_ker :
-    IsCompl (LinearMap.range (Algebra.linearMap ℝ D)) (LinearMap.ker traceForm) := by sorry
+    IsCompl (LinearMap.range (Algebra.linearMap ℝ D)) (LinearMap.ker (traceForm (D := D))) := by sorry
 
 end Frobenius

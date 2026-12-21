@@ -17,12 +17,12 @@ theorem B_positive {a : D} (ha : IsPure a) (hne : a ≠ 0) : 0 < B a a := by sor
 
 /-- F16 -/
 theorem exists_minimal_generating :
-    ∃ W : Submodule ℝ D, W ≤ LinearMap.ker traceForm ∧
+    ∃ W : Submodule ℝ D, W ≤ LinearMap.ker (traceForm (D := D)) ∧
       Algebra.adjoin ℝ (W : Set D) = ⊤ ∧
       ∀ W' : Submodule ℝ D, W' < W → Algebra.adjoin ℝ (W' : Set D) ≠ ⊤ := by sorry
 
 /-- F17 -/
-theorem exists_orthonormal_basis (W : Submodule ℝ D) (hW : W ≤ LinearMap.ker traceForm) :
+theorem exists_orthonormal_basis (W : Submodule ℝ D) (hW : W ≤ LinearMap.ker (traceForm (D := D))) :
     ∃ (k : ℕ) (e : Fin k → D),
       (∀ i, e i ∈ W) ∧
       LinearIndependent ℝ e ∧
