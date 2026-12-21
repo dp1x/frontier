@@ -606,3 +606,53 @@
 {"id": "mo-154174", "wave": 6, "outcome": "already_on_main"}
 {"id": "mo-279733", "wave": 6, "outcome": "locked"}
 {"id": "mo-406069", "wave": 6, "outcome": "locked"}
+{"id": "mo-414170", "wave": 7, "outcome": "already_on_main"}
+{"id": "mo-496276", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-496276#320369", "open_proof_pr:mo-496276#320366", "open_proof_pr:mo-496276#320361", "open_proof_pr:mo-496276#320349", "open_proof_pr:mo-496276#304743"]}
+{"id": "mo-344742", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-344742#317821", "open_proof_pr:mo-344742#317826"]}
+{"id": "mo-117369", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-117369#321312", "open_proof_pr:mo-117369#321269", "open_proof_pr:mo-117369#321278", "open_proof_pr:mo-117369#321291"]}
+{"id": "mo-291910", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-291910#321973", "open_proof_pr:mo-291910#321974", "open_proof_pr:mo-291910#321970", "open_proof_pr:mo-291910#321967"]}
+{"id": "mo-416991", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-416991#325670", "open_proof_pr:mo-416991#325661", "open_proof_pr:mo-416991#325647", "open_proof_pr:mo-416991#325731"]}
+{"id": "mo-503717", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-503717#326716", "open_proof_pr:mo-503717#221023"]}
+{"id": "mo-195088", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-195088#325144", "open_proof_pr:mo-195088#325157"]}
+{"id": "minc-marcus-block-permanent-inequality", "wave": 7, "outcome": "locked"}
+{"id": "mo-294769", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-294769#325857", "open_proof_pr:mo-294769#325843", "open_proof_pr:mo-294769#325842", "open_proof_pr:mo-294769#326025"]}
+{"id": "mo-323003", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-323003#326167", "open_proof_pr:mo-323003#240745"]}
+{"id": "mo-290654", "wave": 7, "outcome": "already_on_main"}
+{"id": "mo-363002", "wave": 7, "outcome": "locked"}
+{"id": "mo-120278", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-120278#321361", "open_proof_pr:mo-120278#268741"]}
+{"id": "mo-196477", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-196477#321300", "open_proof_pr:mo-196477#321294", "open_proof_pr:mo-196477#321313"]}
+{"id": "mo-392872", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-392872#324149"]}
+{"id": "mo-81906", "wave": 7, "outcome": "locked"}
+{"id": "mo-481999", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-481999#324868", "open_proof_pr:mo-481999#223818"]}
+{"id": "mo-222561", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-222561#320041", "open_proof_pr:mo-222561#320012", "open_proof_pr:mo-222561#320063", "open_proof_pr:mo-222561#320023", "open_proof_pr:mo-222561#320013", "open_proof_pr:mo-222561#320011", "open_proof_pr:mo-222561#320118"]}
+{"id": "mo-60219", "wave": 7, "outcome": "locked"}
+{"id": "mo-438419", "wave": 7, "outcome": "already_on_main"}
+{"id": "mo-290690", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-290690#326011", "open_proof_pr:mo-290690#326015", "open_proof_pr:mo-290690#326010", "open_proof_pr:mo-290690#326036", "open_proof_pr:mo-290690#326020"]}
+{"id": "mo-173530", "wave": 7, "outcome": "already_on_main"}
+{"id": "mo-406669", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-406669#324347", "open_proof_pr:mo-406669#324346", "open_proof_pr:mo-406669#324350", "open_proof_pr:mo-406669#324349", "open_proof_pr:mo-406669#324395", "open_proof_pr:mo-406669#324379"]}
+{"id": "mo-339981", "wave": 7, "outcome": "already_on_main"}
+{"id": "mo-249845", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-249845#317363", "open_proof_pr:mo-249845#317264", "open_proof_pr:mo-249845#317274", "open_proof_pr:mo-249845#317270", "open_proof_pr:mo-249845#317267"]}
+{"id": "mo-414884", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-414884#324203", "open_proof_pr:mo-414884#324206", "open_proof_pr:mo-414884#324225", "open_proof_pr:mo-414884#324204"]}
+{"id": "mo-203935", "wave": 7, "outcome": "locked"}
+{"id": "mo-508711", "wave": 7, "outcome": "already_on_main"}
+{"id": "mo-382555", "wave": 7, "outcome": "locked"}
+{"id": "mo-385603", "wave": 7, "outcome": "already_on_main"}
+{"id": "mo-209604", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-209604#325153", "open_proof_pr:mo-209604#325149", "open_proof_pr:mo-209604#325147", "open_proof_pr:mo-209604#325143", "open_proof_pr:mo-209604#325157"]}
+{"id": "mo-334882", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-334882#323588", "open_proof_pr:mo-334882#323585", "open_proof_pr:mo-334882#240825"]}
+{"id": "mo-483548", "wave": 7, "outcome": "already_on_main"}
+{"id": "mo-228996", "wave": 7, "outcome": "locked"}
+{"id": "mo-336044", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-336044#325977", "open_proof_pr:mo-336044#325967", "open_proof_pr:mo-336044#325957", "open_proof_pr:mo-336044#325975"]}
+{"id": "mo-450711", "wave": 7, "outcome": "already_on_main"}
+{"id": "mo-85984", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-85984#328359"]}
+{"id": "mo-155580", "wave": 7, "outcome": "already_on_main"}
+{"id": "mo-102400", "wave": 7, "outcome": "contested", "reasons": ["open_proof_pr:mo-102400#324950", "open_proof_pr:mo-102400#324948", "open_proof_pr:mo-102400#324947", "open_proof_pr:mo-102400#324946", "open_proof_pr:mo-102400#304355"]}
+{"id": "mo-422515", "wave": 7, "outcome": "already_on_main"}
+{"id": "mo-515046", "wave": 7, "outcome": "locked"}
+{"id": "minc-marcus-block-permanent-inequality", "wave": 7, "outcome": "triaged_research_level", "note": "open conjecture (Minc list #9): per(A) >= per(block-permanent matrix) for Hermitian PSD block matrices + equality case; needs permanent/PSD theory not in Mathlib"}
+{"id": "mo-363002", "wave": 7, "outcome": "triaged_research_level", "note": "open weak rubber-band monotile question; needs Hausdorff-metric configuration space, convex hull perimeter (Cauchy formula), compactness/connectedness arguments"}
+{"id": "mo-81906", "wave": 7, "outcome": "triaged_research_level", "note": "decidability of polynomial zeros in f.g. subgroups of C^x via ideal presentation; needs computability + algebraic independence machinery"}
+{"id": "mo-60219", "wave": 7, "outcome": "triaged_research_level", "note": "Evertse S-unit lower bound with explicit dependence on n (quantitative Subspace theorem)"}
+{"id": "mo-203935", "wave": 7, "outcome": "triaged_research_level", "note": "Polyakov complex integral asymptotics; oscillatory integrals and complex measure asymptotics"}
+{"id": "mo-382555", "wave": 7, "outcome": "triaged_research_level", "note": "function-field branch-point bound (Belyi-level); needs Riemann-Hurwitz/normalization theory over RatFunc"}
+{"id": "mo-228996", "wave": 7, "outcome": "triaged_research_level", "note": "dynamical Mordell-Lang for automorphisms of compact Kahler manifolds; complex manifold/Kahler formalism not in Mathlib"}
+{"id": "mo-515046", "wave": 7, "outcome": "triaged_research_level", "note": "existence of open contractible manifold with trivial Cech pi1 at infinity; end topology/compactification machinery"}
