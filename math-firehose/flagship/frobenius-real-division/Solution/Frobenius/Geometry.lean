@@ -5,8 +5,9 @@ namespace Frobenius
 variable {D : Type*} [DivisionRing D] [Algebra ℝ D] [FiniteDimensional ℝ D]
 
 /-- The inner product on the pure-imaginary subspace, `B a b = -(ab + ba)/2`. -/
-noncomputable def B (a b : D) : ℝ :=
-  if h : ∃ r : ℝ, -(a * b + b * a) / 2 = algebraMap ℝ D r then Classical.choose h else 0
+noncomputable def B (a b : D) : ℝ := by
+  classical
+  exact if h : ∃ r : ℝ, -(a * b + b * a) / 2 = algebraMap ℝ D r then Classical.choose h else 0
 
 /-- F13 -/
 theorem B_real {a b : D} (ha : IsPure a) (hb : IsPure b) :
