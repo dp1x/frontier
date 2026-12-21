@@ -76,3 +76,5 @@ Wave 0 verdict: 0 live-clean leads; 0 PRs opened; no PIDs spawned.
   n=4,5, alpha<=5): minimum listCount equals ternaryCount at identical lists -
   no counterexample found.
 - pids reap --wave 3: nothing spawned this wave; 0 broad kills.
+
+| 4 | 112 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
