@@ -19,9 +19,9 @@ theorem sq_eq_one_eq_pm_one {u : D} (h : u * u = 1) : u = 1 ∨ u = -1 := by
     exact sub_eq_zero.mp h1
   · right
     calc
-      u = u + 1 - 1 := by ring
+      u = u + 1 - 1 := by noncomm_ring
       _ = 0 - 1 := by rw [h1]
-      _ = -1 := by ring
+      _ = -1 := by noncomm_ring
 
 /-- F22 -/
 theorem finrank_generating_le_two (W : Submodule ℝ D) (hW : W ≤ LinearMap.ker (traceForm (D := D)))
