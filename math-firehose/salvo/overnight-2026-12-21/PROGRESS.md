@@ -78,3 +78,23 @@ Wave 0 verdict: 0 live-clean leads; 0 PRs opened; no PIDs spawned.
 - pids reap --wave 3: nothing spawned this wave; 0 broad kills.
 
 | 4 | 112 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
+
+## Wave 5 (8-target lock, all deep - 0 candidates)
+
+- Wave lock 5 acquired; health ok (RAM 5.81 GB free, R: 125.5 MiB used);
+  pids reap --wave 4 = 0 tracked PIDs; R:\firehose\wave-4 scratch deleted.
+- `lock --n 8 --wave 5`: 63 checked, 8 live-clean locked: mo-438252,
+  mse-380643, mo-500633, mo-447793, mo-410120, mo-382189, mo-275204,
+  mo-488967.
+- Triage (all 8 statements read; mo-410120 not vendored - read from the cached
+  API payload): every target is research-level. mo-438252 builds a compact
+  simply connected CY threefold with b2=0, b3=2; mse-380643 IS P != NP;
+  mo-500633 needs Jordan-Brouwer + collar/isotopy theory; mo-447793 is
+  Harrison's omega_1^CK*(1+eta) theorem; mo-410120 is an OPEN Banach-space
+  question (Dedekind finiteness of B(X), B(X)**); mo-382189 needs Hausdorff
+  dimension machinery for the diagonal flow; mo-275204 is Pardon's
+  critical-point bound; mo-488967 needs WEP/QWEP for full group C*-algebras.
+  0 proof/disproof candidates; no CI round (ci_runner refuses an empty batch);
+  no PRs; no PIDs spawned.
+
+| 5 | 63 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
