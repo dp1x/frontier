@@ -128,3 +128,31 @@ Wave 0 verdict: 0 live-clean leads; 0 PRs opened; no PIDs spawned.
   an empty batch); no PRs; no PIDs spawned.
 
 | 9 | 66 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
+
+## Wave 10 (8-target lock, all deep - 0 candidates)
+
+- Wave lock 10 acquired; health ok (RAM 5.92 GB free, R: 126.4 MiB used);
+  pids reap --wave 9 = 0 tracked PIDs; R:\firehose\wave-9 scratch deleted.
+- `lock --n 8 --wave 10`: 61 checked, 8 live-clean locked: mo-488270,
+  mo-497847, mo-354170, mo-404691, mo-133389, mo-233020, mo-58500, mo-363419.
+- Triage (all 8 statements read, all vendored): every target is research-level.
+  mo-488270 is reciprocal-conformal-factor scalar curvature on spherical
+  developing maps (Riemannian geometry/PDE); mo-497847 asks for a nontrivial
+  homomorphism between identity-component diffeomorphism groups of spheres of
+  different dimensions (a suspension-style construction exists mathematically,
+  but formalizing it against the smooth-isotopy definitions is huge);
+  mo-354170 is the sharp Weyl law for approximation numbers of multiplication
+  by sqrt(V) (Sobolev/spectral theory); mo-404691 is a uniform prime-factor
+  bound for link surgery in S^3 (3-manifold topology; `Surgery 0 M` is
+  trivially true as formalized, but turning that gap into a Lean disproof needs
+  a nontrivial prime 3-manifold, i.e. heavy topology); mo-133389 is
+  Gromov-Hausdorff vs Lipschitz convergence with a Ricci lower bound (metric
+  geometry); mo-233020 is Diophantine approximation by periodic points in
+  Julia sets (measure of maximal entropy machinery); mo-58500 is the
+  Engel-de Gaay Fortman-Schreieder negative resolution for abelian varieties
+  vs Jacobians of curves (deep algebraic geometry); mo-363419 is
+  just-infiniteness of branch groups of intermediate growth (open-ended group
+  theory). 0 proof/disproof candidates; no CI round (ci_runner refuses an empty
+  batch); no PRs; no PIDs spawned.
+
+| 10 | 61 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
