@@ -182,3 +182,5 @@ Wave 0 verdict: 0 live-clean leads; 0 PRs opened; no PIDs spawned.
   (ci_runner refuses an empty batch); no PRs; no PIDs spawned.
 
 | 11 | 90 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
+
+| 12 | 110 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
