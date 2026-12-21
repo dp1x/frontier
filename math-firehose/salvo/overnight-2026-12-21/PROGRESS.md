@@ -184,3 +184,23 @@ Wave 0 verdict: 0 live-clean leads; 0 PRs opened; no PIDs spawned.
 | 11 | 90 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
 
 | 12 | 110 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
+
+## Wave 13 (8-target lock, all deep - 0 candidates)
+
+- Wave lock 13 acquired; health ok (RAM 5.92 GB free, R: 127.0 MiB used);
+  pids reap --wave 12 = 0 tracked PIDs; no R:\firehose\wave-12 scratch.
+- `lock --n 8 --wave 13`: 215 checked, 8 live-clean locked: mo-243624,
+  mo-408721, mo-478910, mo-376529, mo-397111, mo-314701, mo-17959, mo-325764.
+- Triage (all 8 statements read, all vendored): every target is research-level.
+  mo-243624 is the open Pál-Vértesi limit conjecture for the I3322 Tsirelson
+  bound; mo-408721 needs minimal-surface existence theory for the S^3/RP^3
+  conclusion; mo-478910 needs isotopy extension and disk-embedding theory over
+  singular homology; mo-376529 is compactness of embedded minimal tori in
+  S^2 x S^1; mo-397111 is Fujiki class C deformation stability
+  (Tian-Todorov); mo-314701 is a curvature/diameter/volume existence problem;
+  mo-17959 needs a full linear-time RAM algorithm with a correctness proof;
+  mo-325764 bundles dim-2 topological CST, the binary icosahedral
+  double-suspension counterexample and a subquotient criterion. 0 proof/disproof
+  candidates; no CI round (empty batch); no PRs; no PIDs spawned.
+
+| 13 | 215 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
