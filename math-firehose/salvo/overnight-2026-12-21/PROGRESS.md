@@ -204,3 +204,29 @@ Wave 0 verdict: 0 live-clean leads; 0 PRs opened; no PIDs spawned.
   candidates; no CI round (empty batch); no PRs; no PIDs spawned.
 
 | 13 | 215 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
+
+## === PHASE 15 OVERNIGHT CLOSED-LOOP REPORT (10H) ===
+
+Window: 2026-12-21T02:46:48+04:00 -> 2026-12-21T12:12+04:00 (9h26m elapsed;
+final wrap-up triggered by the 9h15m stop threshold). Branch `feat/math-firehose`.
+`AUTOPR-HALT`: absent. No wave lock held at close.
+
+**Upstream PR status (live at close):**
+- #327658 `PartitionParity.subbarao.odd.R2.H1.R1` - OPEN
+- #327660 `PerfectNumbers.odd_perfect_number.lower_bound.R2.H2.R1` - OPEN
+- Firehose PRs opened tonight: **0** (cap 25 unused); `OPENED-PRS.md` lists none.
+
+**What the night produced:** waves 0-13 (14 waves). All CI activity was in
+waves 1-2 (4 rounds); from wave 3 on every locked target was research-level
+(open conjectures, deep geometry/analysis/topology/operator algebras) and no
+candidate was written. Two CI-green independent proofs (mo-331545 round 3,
+mo-259540 round 4) were archived to `candidates/superseded_upstream/` because
+the targets were already solved upstream - deliberately no PR. Key dedup
+finding: the upstream `/api/solved` flag lags merges, so the proofs file index
+of upstream main is now the gate's ground truth (fails closed). No verified new
+finding tonight; the bottleneck is upstream difficulty, not CI.
+
+**Cleanup at close:** PID ledger has 0 live entries (test PIDs closed; one
+refused on PID reuse, never force-killed; no broad kills). `R:\firehose\wave-*`
+and `R:\firehose\src` purged; 226.5 MiB remains (api-cache 109 MiB, wt 18 MiB),
+well under the 512 MiB cap. Health at close: RAM free 5.9 GB, R: free 3.78 GB.
