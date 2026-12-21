@@ -1,7 +1,7 @@
 import OMAReductions.R_LovaszConjecture_lovasz_conjecture_variants_dense_R1
 
-/-- Reduction LovaszConjecture.lovasz_conjecture.variants.dense.R1.H1.R1 of step
-LovaszConjecture.lovasz_conjecture.variants.dense.R1.H1 -/
+-- Reduction LovaszConjecture.lovasz_conjecture.variants.dense.R1.H1.R1 of step
+-- LovaszConjecture.lovasz_conjecture.variants.dense.R1.H1
 
 /-!
 # Splitting the Christofides-Hladký-Máthé theorem at Dirac's threshold

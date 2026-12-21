@@ -1,6 +1,6 @@
 import OMAReductions.R_wp_ryser_s_conjecture_R2
 
-/-- Reduction wp-ryser-s-conjecture.R2.H2.R1 of step wp-ryser-s-conjecture.R2.H2 -/
+-- Reduction wp-ryser-s-conjecture.R2.H2.R1 of step wp-ryser-s-conjecture.R2.H2
 
 /-!
 # Ryser's conjecture: the rank-2 case (König) split off
