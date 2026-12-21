@@ -5,7 +5,7 @@ namespace Frobenius
 variable {D : Type*} [DivisionRing D] [Algebra ℝ D] [FiniteDimensional ℝ D]
 
 /-- F01 -/
-theorem finrank_pos : 0 < finrank ℝ D := by sorry
+theorem finrank_pos : 0 < Module.finrank ℝ D := by sorry
 
 /-- F04 -/
 theorem charpoly_real_factorization (a : D) :
@@ -24,6 +24,6 @@ theorem domain_factor {p q : Polynomial ℝ} (a : D)
 /-- F07 -/
 theorem real_or_quadratic (a : D) :
     (∃ t : ℝ, a = algebraMap ℝ D t) ∨
-    ∃ p q : ℝ, p ^ 2 < 4 * q ∧ a * a = p * a - algebraMap ℝ D q := by sorry
+    ∃ p q : ℝ, p ^ 2 < 4 * q ∧ a * a = p • a - algebraMap ℝ D q := by sorry
 
 end Frobenius

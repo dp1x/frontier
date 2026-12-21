@@ -16,21 +16,21 @@ theorem sq_eq_one_eq_pm_one {u : D} (h : u * u = 1) : u = 1 ∨ u = -1 := by sor
 theorem finrank_generating_le_two (W : Submodule ℝ D) (hW : W ≤ LinearMap.ker traceForm)
     (hgen : Algebra.adjoin ℝ (W : Set D) = ⊤)
     (hmin : ∀ W' : Submodule ℝ D, W' < W → Algebra.adjoin ℝ (W' : Set D) ≠ ⊤) :
-    finrank ℝ W ≤ 2 := by sorry
+    Module.finrank ℝ W ≤ 2 := by sorry
 
 /-- F23 -/
 theorem case_finrank_zero (W : Submodule ℝ D) (hW : W ≤ LinearMap.ker traceForm)
-    (hgen : Algebra.adjoin ℝ (W : Set D) = ⊤) (h0 : finrank ℝ W = 0) :
+    (hgen : Algebra.adjoin ℝ (W : Set D) = ⊤) (h0 : Module.finrank ℝ W = 0) :
     Nonempty (D ≃+* ℝ) := by sorry
 
 /-- F24 -/
 theorem case_finrank_one (W : Submodule ℝ D) (hW : W ≤ LinearMap.ker traceForm)
-    (hgen : Algebra.adjoin ℝ (W : Set D) = ⊤) (h1 : finrank ℝ W = 1) :
+    (hgen : Algebra.adjoin ℝ (W : Set D) = ⊤) (h1 : Module.finrank ℝ W = 1) :
     Nonempty (D ≃+* ℂ) := by sorry
 
 /-- F25 -/
 theorem case_finrank_two (W : Submodule ℝ D) (hW : W ≤ LinearMap.ker traceForm)
-    (hgen : Algebra.adjoin ℝ (W : Set D) = ⊤) (h2 : finrank ℝ W = 2) :
+    (hgen : Algebra.adjoin ℝ (W : Set D) = ⊤) (h2 : Module.finrank ℝ W = 2) :
     Nonempty (D ≃+* Quaternion ℝ) := by sorry
 
 end Frobenius
