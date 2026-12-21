@@ -1,0 +1,24 @@
+{
+  "round": 2,
+  "branch": "firehose/ci-runner",
+  "head_sha": "09d7cbb58690c905d3ce1f4467120d71d1962bc8",
+  "run_id": 50803727336,
+  "run_url": "https://github.com/dp1x/frontier/actions/runs/50803727336",
+  "conclusion": "cancelled",
+  "passed": [],
+  "failed": [
+    "Green14.W_3_19.R3.H2.R1"
+  ],
+  "shards": {
+    "Green14.W_3_19.R3.H2.R1": {
+      "result": {
+        "candidate_id": "Green14.W_3_19.R3.H2.R1",
+        "exit_code": 1,
+        "status": "fail",
+        "verify_outcome": "cancelled"
+      },
+      "diagnostics": [],
+      "log_tail": "summary: 0 violation(s) in 1 file(s) checked\n"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+ "target": "LovaszConjecture.lovasz_conjecture.variants.dense.R1.H1.R1",
+ "kind": "reduction",
+ "branch": "firehose/lovaszconjecture.lovasz_conjecture.variants.dense.r1.h1.r1",
+ "commit": "8253f22351b8a8d917c30a1d47b018ca531ec7b2",
+ "blob_sha": "c2effc14280b5e419e3c12c1423dc1f08fedc99e",
+ "file_sha256": "e7cba93f7389c1bfb22ef41705964c2f2a7710b095cf6d19df498c5b0d13706a",
+ "ci_run_url": "https://github.com/dp1x/frontier/actions/runs/50806255521",
+ "pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/331869",
+ "opened_at": "2026-12-21T13:05:45.320641+00:00",
+ "fork_main": "8cddbc599563918343c8bff2c7d5e29063cebe90",
+ "upstream_main": "9e35170a4b1f1941b909fc22b2e5c2c8706f324e",
+ "fork_synced": false
+}

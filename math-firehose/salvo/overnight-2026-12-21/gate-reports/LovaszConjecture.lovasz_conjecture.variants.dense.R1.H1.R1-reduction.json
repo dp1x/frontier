@@ -1,0 +1,11 @@
+{
+ "target": "LovaszConjecture.lovasz_conjecture.variants.dense.R1.H1.R1",
+ "kind": "reduction",
+ "target_decl": "OMA.R_LovaszConjecture_lovasz_conjecture_variants_dense_R1.H1",
+ "checked_at": "2026-12-21T13:05:28.001395+00:00",
+ "gate2_lint": [],
+ "gate3_semantics": [],
+ "gate4_ci": [],
+ "gate1_live": [],
+ "all_gates_pass": true
+}

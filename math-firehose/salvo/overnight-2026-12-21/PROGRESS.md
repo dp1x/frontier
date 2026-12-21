@@ -242,3 +242,14 @@ well under the 512 MiB cap. Health at close: RAM free 5.9 GB, R: free 3.78 GB.
 - 5-gate: green for both (reduction-aware gate: step nodes 404 on /api/problems by design; offline proofs/ + reductions/ indexes are ground truth). Added reductions/ packaging to open_pr and reduction checks to gate_semantics.
 - AUTO-PRs OPENED: #331726 (CarmichaelTotient.carchimaelTotient_bound.R1.H1.R1), #331729 (Green14.W_3_20.R2.H2.R1) - each a single reductions/<id>.lean file on a fork branch from dp1x main, sha256-verified byte-identical.
 - PIDs: only harness background shells (CI runner sh_29892e4..., clone sh_2989969...); no broad kills. R: usage ~127 MiB.
+
+## Phase 16 Wave 2 (direct in-session)
+
+- CI round 2 (Green14.W_3_19.R3.H2.R1): batch-verify ran 47+ min re-elaborating the 502 KB parent Green14.W_3_19.R3.lean; cancelled, moved to candidates/slow-batch for a dedicated round.
+- CI round 3: LovaszConjecture.lovasz_conjecture.variants.dense.R1.H1.R1 and wp-ryser-s-conjecture.R2.H2.R1 both FAIL on a Lean parse error (doc comment /-- -/ before namespace; parser expects a declaration). Fixed to -- line comments.
+- CI round 4 (run https://github.com/dp1x/frontier/actions/runs/50806255521): both PASS (OMA guard ok, axioms propext/Classical.choice/Quot.sound).
+- AUTO-PR #331869 opened: LovaszConjecture.lovasz_conjecture.variants.dense.R1.H1.R1 (splits CHM at Dirac threshold 1/2).
+- wp-ryser-s-conjecture.R2.H2.R1 BLOCKED at gate 1: upstream merged reductions/wp-ryser-s-conjecture.R2.H2.R1.lean during our CI round (r=2/Konig split); archived to candidates/superseded_upstream. This is the gate working, not a failure.
+- Fresh feed refresh (1h window): 34 new statements, 42 new reductions; 30 of 34 statements absent from the proofs index; live-checked all 30: 1 clean (mo-280940, descriptive set theory, research level), 29 contested -> 3% clean rate on brand-new statements (swarm claims within ~1h).
+- Pool sweep: next 24 shortest unsolved statements live-checked: 2 clean (mo-499165, factorial-separation-from-perfect-powers - both research level), 22 contested -> 8% clean rate.
+- Disk cleanup: deleted the failed blobless upstream clone (2.57 GB, checkout filled R:) and stale CI artifact temp dirs; R:\firehose now ~71 MB, R: free ~3.9 GB.
