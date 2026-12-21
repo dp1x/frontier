@@ -104,3 +104,27 @@ Wave 0 verdict: 0 live-clean leads; 0 PRs opened; no PIDs spawned.
 | 7 | 42 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
 
 | 8 | 70 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
+
+## Wave 9 (8-target lock, all deep - 0 candidates)
+
+- Wave lock 9 acquired; health ok (RAM 5.88 GB free, R: 126.2 MiB used);
+  pids reap --wave 8 = 0 tracked PIDs; R:\firehose\wave-8 scratch deleted.
+- `lock --n 8 --wave 9`: 66 checked, 8 live-clean locked: mo-511764, mo-369910,
+  mo-471120, mo-223636, mo-483808, mo-296246, mo-382812, mo-439448.
+- Triage (all 8 statements read; 5 vendored, 3 read from cached API payloads):
+  every target is research-level. mo-511764 is weighted Riesz measure growth
+  for complete conformal metrics with nonnegative Ricci (deep PDE/analysis);
+  mo-369910 asks whether all lens spaces are bounded-component integer surgery
+  from S^3 (3-manifold topology); mo-471120 asks for isospectrally equivalent
+  exotic spheres (open, spectral geometry); mo-223636 is exact-degree Dehn
+  function realizability (open, geometric group theory); mo-483808 needs a
+  harmonic representative of the identity homotopic to id from a closed
+  hyperbolic manifold (Eells-Sampson, heavy Riemannian geometry); mo-296246 is
+  the Haagerup-Kraus AP for Thompson's group V (open, operator algebras);
+  mo-382812 is a volume bound for hyperbolic n-manifolds covered by m round
+  balls (open geometry); mo-439448 is bounded genus for compact orientable
+  leaves of a codimension-one foliation (3-manifold topology + singular
+  homology ranks). 0 proof/disproof candidates; no CI round (ci_runner refuses
+  an empty batch); no PRs; no PIDs spawned.
+
+| 9 | 66 checked, 8 locked (all research-level) | 0 | 0 | 0 | - |
