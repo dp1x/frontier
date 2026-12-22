@@ -19,7 +19,7 @@ theorem det_one_add_eq_sum_submatrix (M : Matrix (Fin n) (Fin n) R) :
   set F : Finset (Fin n) → R :=
     fun s => Matrix.det (M.submatrix (fun i : s => (i : Fin n)) (fun i : s => (i : Fin n)))
     with hF
-  set p : R[X] := Matrix.det (1 + (Polynomial.X : R[X]) • M.map Polynomial.C) with hp
+  set p : Polynomial R := Matrix.det (1 + (Polynomial.X : Polynomial R) • M.map Polynomial.C) with hp
   have hcoeff : ∀ k, p.coeff k = ∑ s ∈ Finset.univ.powersetCard k, F s := by
     intro k
     rw [hp]

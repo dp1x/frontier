@@ -47,13 +47,15 @@ lemma content_apply {m : Fin n → ℕ} (W : (i : Fin n) → Fin (m i) → Fin n
     induction t using Finset.induction_on with
     | empty => simp
     | insert b t hb ih =>
-      rw [Finset.sum_insert hb, Finset.add_apply, ih, Finset.filter_insert]
-      by_cases h : W i b = j
-      · rw [if_pos h, Finsupp.single_eq_same]
-        rw [Finset.card_insert_of_notMem]
-        simp [h]
-      · rw [if_neg h]
-        simp [Finsupp.single_eq_of_ne (by simpa [eq_comm] using h)]
+      have hadd : (Finsupp.single (W i b) (1 : ℕ) + ∑ d ∈ t, Finsupp.single (W i d) 1) j
+          = (Finsupp.single (W i b) (1 : ℕ)) j
+            + (∑ d ∈ t, Finsupp.single (W i d) 1) j := by simp
+      rw [Finset.sum_insert hb, hadd, ih, Finset.filter_insert]
+      split_ifs with h
+      · rw [Finset.card_insert_of_notMem]
+        · simp
+        · simp [hb]
+      · simp
   have outer : ∀ (s : Finset (Fin n)),
       (∑ i ∈ s, ∑ d : Fin (m i), Finsupp.single (W i d) (1 : ℕ)) j
         = ∑ i ∈ s, (Finset.univ.filter (fun d : Fin (m i) => W i d = j)).card := by
@@ -61,8 +63,11 @@ lemma content_apply {m : Fin n → ℕ} (W : (i : Fin n) → Fin (m i) → Fin n
     induction s using Finset.induction_on with
     | empty => simp
     | insert a s ha ih =>
-      rw [Finset.sum_insert ha, Finset.sum_insert ha, Finset.add_apply, ih,
-        Finset.sum_insert ha, inner]
+      have hadd : ((∑ d : Fin (m a), Finsupp.single (W a d) (1 : ℕ))
+            + ∑ i ∈ s, ∑ d : Fin (m i), Finsupp.single (W i d) 1) j
+          = (∑ d : Fin (m a), Finsupp.single (W a d) (1 : ℕ)) j
+            + (∑ i ∈ s, ∑ d : Fin (m i), Finsupp.single (W i d) 1) j := by simp
+      rw [Finset.sum_insert ha, Finset.sum_insert ha, hadd, ih, Finset.sum_insert ha, inner]
   simp only [content]
   simpa using outer Finset.univ
 
@@ -88,7 +93,11 @@ lemma prod_X_eq {m : Fin n →₀ ℕ} (W : (i : Fin n) → Fin (m i) → Fin n)
       (fun d => (MvPowerSeries.X (W i d) : MvPowerSeries (Fin n) R))]
     apply Finset.prod_congr rfl
     intro j _
-    rw [Finset.prod_eq_pow_card _ _ _ (fun d hd => by rw [(Finset.mem_filter.mp hd).2])]
+    calc (∏ d ∈ Finset.univ.filter (fun d : Fin (m i) => W i d = j), MvPowerSeries.X (W i d))
+        = ∏ _d ∈ Finset.univ.filter (fun d : Fin (m i) => W i d = j), MvPowerSeries.X j :=
+          Finset.prod_congr rfl fun d hd => by rw [(Finset.mem_filter.mp hd).2]
+      _ = MvPowerSeries.X j ^ ((Finset.univ.filter (fun d : Fin (m i) => W i d = j)).card) :=
+          Finset.prod_eq_pow_card (fun _ _ => rfl)
   simp_rw [h]
   rw [Finset.prod_comm]
   apply Finset.prod_congr rfl
@@ -99,12 +108,12 @@ lemma prod_X_eq {m : Fin n →₀ ℕ} (W : (i : Fin n) → Fin (m i) → Fin n)
 lemma prod_X_pow_eq_monomial (c : Fin n →₀ ℕ) :
     (∏ j, (MvPowerSeries.X j : MvPowerSeries (Fin n) R) ^ (c j))
       = MvPowerSeries.monomial c 1 := by
+  simp only [MvPowerSeries.X_pow_eq]
+  rw [MvPowerSeries.prod_monomial]
   have hsum : (∑ j, Finsupp.single j (c j)) = c := by
     ext j
     simp
-  rw [← hsum]
-  simp only [MvPowerSeries.X_pow_eq, mul_one]
-  rw [MvPowerSeries.prod_monomial]
+  rw [hsum, Finset.prod_const_one]
 
 lemma coeff_prod_X {m : Fin n →₀ ℕ} (W : (i : Fin n) → Fin (m i) → Fin n) :
     MvPowerSeries.coeff m
@@ -132,9 +141,9 @@ lemma coeff_prod_pow (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) :
       = MvPowerSeries.C (∏ i, ∏ d : Fin (m i), A i (W i d)) *
         ∏ i, ∏ d : Fin (m i), (MvPowerSeries.X (W i d) : MvPowerSeries (Fin n) R) := by
     simp only [Finset.prod_mul_distrib]
-    rw [map_prod]
+    simp only [← map_prod]
   rw [h1, MvPowerSeries.coeff_C_mul, coeff_prod_X]
-  split <;> simp
+  split <;> simp [eq_comm]
 
 end
 
