@@ -424,10 +424,17 @@ lemma content_pref (hS : S ⊆ m.support) (V : WordFamily (fun i => m i))
   have h' := hci i
   rw [one_apply] at h'
   by_cases hi : i ∈ S
-  · rw [kSub_of_mem hi, if_pos hi] at h' ⊢
+  · rw [if_pos hi] at h'
+    rw [kSub_of_mem hi]
     omega
-  · rw [kSub_of_not_mem hi, if_neg hi, add_zero] at h' ⊢
-    exact h'
+  · rw [if_neg hi, add_zero] at h'
+    rw [kSub_of_not_mem hi]
+    exact h'.symm
+
+/-- The sign of the permutation induced by `τ` on `S`, as an element of `R`, with value
+`0` when `S` is not `τ`-invariant. -/
+def sgnR (τ : Fin n → Fin n) (S : Finset (Fin n)) : R :=
+  if h : S.image τ = S then (Equiv.Perm.sign (permOf τ S h) : R) else 0
 
 /-- The reindexing identity for a fixed `S`: the signed word sum equals the signed sum
 over full families whose last-letter map is invariant on `S`. -/
@@ -436,61 +443,48 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
         (if content W = kSub m S then
           (Equiv.Perm.sign σ : R) * (∏ i : S, A i (σ i)) * weight A W
         else 0))
-      = ∑ V : {V : WordFamily (fun i => m i) // content V = m ∧ S.image (tau m V) = S},
-          weight A V.1 * (Equiv.Perm.sign (permOf (tau m V.1) S V.2.2) : R) := by
+      = ∑ V ∈ (Finset.univ.filter (fun V : WordFamily (fun i => m i) =>
+            content V = m ∧ S.image (tau m V) = S)),
+          weight A V * sgnR (tau m V) S := by
   classical
-  have hL : (∑ σ : Equiv.Perm S, ∑ W : WordFamily (kSub m S),
-        (if content W = kSub m S then
-          (Equiv.Perm.sign σ : R) * (∏ i : S, A i (σ i)) * weight A W
-        else 0))
-      = ∑ x : {x : Equiv.Perm S × WordFamily (kSub m S) // content x.2 = kSub m S},
-          (Equiv.Perm.sign x.1.1 : R) * (∏ i : S, A i (x.1.1 i)) * weight A x.1.2 := by
-    rw [Finset.sum_product]
-    rw [← Finset.sum_filter]
-    rw [← sum_ite_eq_sum_subtype
-      (fun x : {x : Equiv.Perm S × WordFamily (kSub m S) // content x.2 = kSub m S} =>
-        (Equiv.Perm.sign x.1.1 : R) * (∏ i : S, A i (x.1.1 i)) * weight A x.1.2)]
-    apply Finset.sum_congr rfl
-    intro x _
-    rw [dif_pos x.2]
-  set phi : {x : Equiv.Perm S × WordFamily (kSub m S) // content x.2 = kSub m S} →
-      {V : WordFamily (fun i => m i) // content V = m ∧ S.image (tau m V) = S} :=
-    fun x => ⟨append m S hS (fun i => x.1.1 i) x.1.2,
-      content_append_perm hS x.1.1 x.1.2 x.2, image_tau_append hS x.1.1 x.1.2⟩ with hphi
-  set psi : {V : WordFamily (fun i => m i) // content V = m ∧ S.image (tau m V) = S} →
-      {x : Equiv.Perm S × WordFamily (kSub m S) // content x.2 = kSub m S} :=
-    fun V => ⟨(permOf (tau m V.1) S V.2.2, pref m S hS V.1),
-      content_pref hS V.1 V.2.1 V.2.2⟩ with hpsi
-  have hleft : ∀ x, psi (phi x) = x := by
-    intro x
-    apply Subtype.ext
+  rw [← Finset.sum_product, ← Finset.sum_filter, Finset.univ_product_univ]
+  refine Finset.sum_bij' (fun a _ => append m S hS (fun i => a.1 i) a.2)
+    (fun V hV => (permOf (tau m V) S (Finset.mem_filter.mp hV).2.2, pref m S hS V))
+    ?_ ?_ ?_ ?_ ?_
+  · -- membership of the image
+    intro a ha
+    rw [Finset.mem_filter] at ha ⊢
+    exact ⟨Finset.mem_univ _, content_append_perm hS a.1 a.2 ha.2, image_tau_append hS a.1 a.2⟩
+  · -- membership of the inverse image
+    intro V hV
+    rw [Finset.mem_filter] at hV ⊢
+    exact ⟨Finset.mem_univ _, content_pref hS V hV.2.1 hV.2.2⟩
+  · -- left inverse
+    intro a ha
+    rw [Finset.mem_filter] at ha
     apply Prod.ext
-    · apply Equiv.Perm.ext
-      intro i
+    · ext i
       apply Subtype.ext
-      rw [show (psi (phi x)).1.1 i = tau m (append m S hS (fun i => x.1.1 i) x.1.2) i by
-        simp only [hpsi, hphi, permOf_apply]]
-      rw [tau_append hS _ _ i.2]
-    · simp only [hpsi, hphi]
-      exact pref_append hS _ _
-  have hright : ∀ y, phi (psi y) = y := by
-    intro y
-    apply Subtype.ext
-    simp only [hphi, hpsi]
-    exact append_pref_perm hS y.1 y.2.2
-  let e : {x : Equiv.Perm S × WordFamily (kSub m S) // content x.2 = kSub m S} ≃
-      {V : WordFamily (fun i => m i) // content V = m ∧ S.image (tau m V) = S} :=
-    { toFun := phi, invFun := psi, left_inv := hleft, right_inv := hright }
-  rw [hL]
-  refine Fintype.sum_equiv e _ _ (fun x => ?_)
-  show (Equiv.Perm.sign x.1.1 : R) * (∏ i : S, A i (x.1.1 i)) * weight A x.1.2
-      = weight A (e x).1 * (Equiv.Perm.sign (permOf (tau m (e x).1) S (e x).2.2) : R)
-  have hp : permOf (tau m (e x).1) S (e x).2.2 = x.1.1 := by
-    have h' := congrArg (fun y => y.1.1) (hleft x)
-    simpa [e, psi] using h'
-  rw [hp, weight_append hS]
-  ring
-
+      rw [permOf_apply]
+      exact tau_append hS _ _ i.2
+    · exact pref_append hS _ _
+  · -- right inverse
+    intro V hV
+    rw [Finset.mem_filter] at hV
+    exact append_pref_perm hS V hV.2.2
+  · -- the summands agree
+    intro a ha
+    rw [Finset.mem_filter] at ha
+    have hp : permOf (tau m (append m S hS (fun i => a.1 i) a.2)) S
+        (image_tau_append hS a.1 a.2) = a.1 := by
+      ext i
+      apply Subtype.ext
+      rw [permOf_apply]
+      exact tau_append hS _ _ i.2
+    show (Equiv.Perm.sign a.1 : R) * (∏ i : S, A i (a.1 i)) * weight A a.2
+      = weight A (append m S hS (fun i => a.1 i) a.2) * sgnR (tau m (append m S hS (fun i => a.1 i) a.2)) S
+    rw [sgnR, dif_pos (image_tau_append hS a.1 a.2), hp, weight_append hS]
+    ring
 end ContentWeight
 
 end
