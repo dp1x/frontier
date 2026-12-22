@@ -19,41 +19,48 @@ theorem det_one_add_eq_sum_submatrix (M : Matrix (Fin n) (Fin n) R) :
   set F : Finset (Fin n) → R :=
     fun s => Matrix.det (M.submatrix (fun i : s => (i : Fin n)) (fun i : s => (i : Fin n)))
     with hF
-  set p : Polynomial R := Matrix.det (1 + (Polynomial.X : Polynomial R) • M.map Polynomial.C) with hp
+  set p : Polynomial R :=
+    Matrix.det (1 + (Polynomial.X : Polynomial R) • M.map Polynomial.C) with hp
   have hcoeff : ∀ k, p.coeff k = ∑ s ∈ Finset.univ.powersetCard k, F s := by
     intro k
     rw [hp]
     exact Matrix.coeff_det_one_add_X_smul_eq_sum_minors M k
   have hleft : Polynomial.eval (1 : R) p = Matrix.det (1 + M) := by
-    rw [hp, Polynomial.coe_evalRingHom (1 : R)]
+    rw [hp, ← Polynomial.coe_evalRingHom (1 : R)]
     rw [RingHom.map_det]
     congr 1
     ext i j
     simp [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply]
   have hright : Polynomial.eval (1 : R) p = ∑ s : Finset (Fin n), F s := by
     rw [Polynomial.eval_eq_sum]
-    simp only [one_pow, mul_one, Polynomial.sum]
+    simp only [one_pow, mul_one]
+    change (∑ k ∈ p.support, p.coeff k) = ∑ s, F s
+    have hsupp : p.support ⊆ Finset.range (n + 1) := by
+      intro k hk
+      rw [Finset.mem_range, Nat.lt_succ_iff]
+      by_contra h
+      rw [not_le] at h
+      have hz : (∑ s ∈ Finset.univ.powersetCard k, F s) = 0 := by
+        have hempty : Finset.univ.powersetCard k = ∅ := by
+          rw [← Finset.not_nonempty_iff_eq_empty]
+          intro hne
+          obtain ⟨s, hs⟩ := hne
+          rw [Finset.mem_powersetCard] at hs
+          have hle : s.card ≤ n := by
+            simpa using Finset.card_le_card (s₁ := s) (s₂ := Finset.univ) hs.1
+          omega
+        rw [hempty]
+        exact Finset.sum_empty
+      rw [Polynomial.mem_support_iff, ← hcoeff k, hz] at hk
+      exact hk rfl
     calc (∑ k ∈ p.support, p.coeff k)
         = ∑ k ∈ p.support, ∑ s ∈ Finset.univ.powersetCard k, F s :=
           Finset.sum_congr rfl fun k _ => hcoeff k
-      _ = ∑ k, ∑ s ∈ Finset.univ.powersetCard k, F s := by
-          rw [Finset.sum_subset (Finset.subset_univ _)]
+      _ = ∑ k ∈ Finset.range (n + 1), ∑ s ∈ Finset.univ.powersetCard k, F s := by
+          rw [Finset.sum_subset hsupp]
           intro k _ hk
           rw [Polynomial.notMem_support] at hk
           rw [← hcoeff k, hk]
-      _ = ∑ k ∈ Finset.range (n + 1), ∑ s ∈ Finset.univ.powersetCard k, F s := by
-          rw [Finset.sum_subset (Finset.subset_univ _)]
-          intro k _ hk
-          rw [Finset.mem_range, not_lt] at hk
-          have hempty : Finset.univ.powersetCard k = ∅ := by
-            rw [Finset.eq_empty_iff_forall_not_mem]
-            intro s hs
-            rw [Finset.mem_powersetCard] at hs
-            have hle : s.card ≤ n := by
-              simpa using Finset.card_le_card (s₁ := s) (s₂ := Finset.univ) hs.1
-            omega
-          rw [hempty]
-          simp
       _ = ∑ s ∈ Finset.univ.powerset, F s := by
           rw [← Finset.sum_powerset]
           simp only [Finset.card_univ, Fintype.card_fin]
@@ -118,7 +125,15 @@ theorem det_one_sub_diagonal_mul (A : Matrix (Fin n) (Fin n) R) :
       · intro hi
         exact absurd (Finset.mem_univ i) hi
     rw [hl, hr]
-  rw [hsub, Matrix.det_mul, Matrix.det_diagonal, ← RingHom.map_det]
+  have hdet : Matrix.det ((A.submatrix (fun i : S => (i : Fin n))
+        (fun i : S => (i : Fin n))).map MvPowerSeries.C)
+      = MvPowerSeries.C (Matrix.det (A.submatrix (fun i : S => (i : Fin n))
+        (fun i : S => (i : Fin n)))) := by
+    rw [show (A.submatrix (fun i : S => (i : Fin n)) (fun i : S => (i : Fin n))).map MvPowerSeries.C
+        = MvPowerSeries.C.mapMatrix (A.submatrix (fun i : S => (i : Fin n))
+          (fun i : S => (i : Fin n))) from rfl]
+    rw [← RingHom.map_det]
+  rw [hsub, Matrix.det_mul, Matrix.det_diagonal, hdet]
   rw [← Finset.prod_attach S (fun i => (MvPowerSeries.X i : MvPowerSeries (Fin n) R))]
   ring
 

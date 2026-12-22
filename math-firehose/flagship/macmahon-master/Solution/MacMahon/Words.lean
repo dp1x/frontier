@@ -47,9 +47,11 @@ lemma content_apply {m : Fin n → ℕ} (W : (i : Fin n) → Fin (m i) → Fin n
     induction t using Finset.induction_on with
     | empty => simp
     | insert b t hb ih =>
-      have hadd : (Finsupp.single (W i b) (1 : ℕ) + ∑ d ∈ t, Finsupp.single (W i d) 1) j
-          = (Finsupp.single (W i b) (1 : ℕ)) j
-            + (∑ d ∈ t, Finsupp.single (W i d) 1) j := by simp
+      have hadd : ((Finsupp.single (W i b) (1 : ℕ) : Fin n →₀ ℕ)
+          + (∑ d ∈ t, (Finsupp.single (W i d) 1 : Fin n →₀ ℕ))) j
+          = (Finsupp.single (W i b) (1 : ℕ) : Fin n →₀ ℕ) j
+            + (∑ d ∈ t, (Finsupp.single (W i d) 1 : Fin n →₀ ℕ)) j := by
+        rw [Finsupp.add_apply]
       rw [Finset.sum_insert hb, hadd, ih, Finset.filter_insert]
       split_ifs with h
       · rw [Finset.card_insert_of_notMem]
@@ -63,10 +65,11 @@ lemma content_apply {m : Fin n → ℕ} (W : (i : Fin n) → Fin (m i) → Fin n
     induction s using Finset.induction_on with
     | empty => simp
     | insert a s ha ih =>
-      have hadd : ((∑ d : Fin (m a), Finsupp.single (W a d) (1 : ℕ))
-            + ∑ i ∈ s, ∑ d : Fin (m i), Finsupp.single (W i d) 1) j
-          = (∑ d : Fin (m a), Finsupp.single (W a d) (1 : ℕ)) j
-            + (∑ i ∈ s, ∑ d : Fin (m i), Finsupp.single (W i d) 1) j := by simp
+      have hadd : (((∑ d : Fin (m a), Finsupp.single (W a d) (1 : ℕ) : Fin n →₀ ℕ))
+            + (∑ i ∈ s, ∑ d : Fin (m i), (Finsupp.single (W i d) 1 : Fin n →₀ ℕ))) j
+          = (∑ d : Fin (m a), (Finsupp.single (W a d) (1 : ℕ) : Fin n →₀ ℕ)) j
+            + (∑ i ∈ s, ∑ d : Fin (m i), (Finsupp.single (W i d) 1 : Fin n →₀ ℕ)) j := by
+        rw [Finsupp.add_apply]
       rw [Finset.sum_insert ha, Finset.sum_insert ha, hadd, ih, Finset.sum_insert ha, inner]
   simp only [content]
   simpa using outer Finset.univ
@@ -143,7 +146,9 @@ lemma coeff_prod_pow (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) :
     simp only [Finset.prod_mul_distrib]
     simp only [← map_prod]
   rw [h1, MvPowerSeries.coeff_C_mul, coeff_prod_X]
-  split <;> simp [eq_comm]
+  by_cases h : content W = m
+  · simp [h]
+  · rw [if_neg h, if_neg (fun h' => h h'.symm), mul_zero]
 
 end
 
