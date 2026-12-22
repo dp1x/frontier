@@ -42,6 +42,7 @@ Hand checks before locking the statement: `m = 0` (both `1`), `n = 1`
 |---|---|
 | `Challenge.lean` | compiles in CI; audited statement |
 | `Solution.lean` / `Solution/MacMahon/Main.lean` | **`sorry` stub** (smoke stage) |
+| `Solution/MacMahon/DetAux.lean` | **M01 proved**: `constantCoeff (det (1 - diag X * A.map C)) = 1` and `constantCoeff (invOfUnit ... 1) = 1` (run 51055830095, green) |
 | Smoke CI run | <https://github.com/dp1x/frontier/actions/runs/51053837053> (success) |
 | Comparator on stub | correctly **rejects**: `error: Illegal axiom detected: 'sorryAx'` |
 | Full proof | **not done**; see `PROOF_PLAN.md` for the DAG and blocker |

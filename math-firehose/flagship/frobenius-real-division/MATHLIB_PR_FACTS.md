@@ -33,7 +33,7 @@ theorem frobenius_real_division_algebra
 - Main proof entry: `Frobenius.frobenius_classification` in
   `Solution/Frobenius/Classification.lean`; `Solution/Frobenius/Main.lean`
   restates it at the root name.
-- 548 Lean lines across `Solution/` (6 files); 0 `sorry`, 0 banned tokens
+- 539 Lean lines across `Solution/` (6 files); 0 `sorry`, 0 banned tokens
   (`math-firehose/lint.py`: `0 violation(s) in 6 file(s) checked`).
 
 ## Pin
