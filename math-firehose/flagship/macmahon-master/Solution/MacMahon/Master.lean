@@ -402,19 +402,19 @@ lemma content_append_perm (hS : S ⊆ m.support) (σ : Equiv.Perm S) (W : WordFa
 and the word family. -/
 lemma append_pref_perm (hS : S ⊆ m.support) (V : WordFamily (fun i => m i))
     (hP : S.image (tau m V) = S) :
-    append m S hS (fun i : S => permOf (tau m V) S hP i) (pref m S hS V) = V := by
-  have hfun : (fun i : S => (permOf (tau m V) S hP i : Fin n)) = (fun i : S => tau m V i) := by
+    append m S hS (fun i : S => permOf (tau m V) S i) (pref m S hS V) = V := by
+  have hfun : (fun i : S => (permOf (tau m V) S i : Fin n)) = (fun i : S => tau m V i) := by
     funext i
-    exact permOf_apply _ _ _ i
+    exact permOf_apply _ _ hP i
   rw [hfun]
   exact append_pref hS V
 
 lemma content_pref (hS : S ⊆ m.support) (V : WordFamily (fun i => m i))
     (hV : content V = m) (hP : S.image (tau m V) = S) :
     content (pref m S hS V) = kSub m S := by
-  have happ : append m S hS (fun i : S => permOf (tau m V) S hP i) (pref m S hS V) = V :=
+  have happ : append m S hS (fun i : S => permOf (tau m V) S i) (pref m S hS V) = V :=
     append_pref_perm hS V hP
-  have hc := content_append hS (fun i : S => permOf (tau m V) S hP i) (pref m S hS V)
+  have hc := content_append hS (fun i : S => permOf (tau m V) S i) (pref m S hS V)
   rw [happ, hV, letters_perm] at hc
   have hci : ∀ i, m i = content (pref m S hS V) i + one S i := by
     intro i
@@ -434,7 +434,7 @@ lemma content_pref (hS : S ⊆ m.support) (V : WordFamily (fun i => m i))
 /-- The sign of the permutation induced by `τ` on `S`, as an element of `R`, with value
 `0` when `S` is not `τ`-invariant. -/
 def sgnR (τ : Fin n → Fin n) (S : Finset (Fin n)) : R :=
-  if h : S.image τ = S then (Equiv.Perm.sign (permOf τ S h) : R) else 0
+  if h : S.image τ = S then (Equiv.Perm.sign (permOf τ S) : R) else 0
 
 /-- The reindexing identity for a fixed `S`: the signed word sum equals the signed sum
 over full families whose last-letter map is invariant on `S`. -/
@@ -496,7 +496,7 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
   rw [hsub]
   refine Finset.sum_bij'
     (fun a _ => append m S hS (fun i => a.1 i) a.2)
-    (fun V hV => (permOf (tau m V) S (Finset.mem_filter.mp hV).2.2, pref m S hS V))
+    (fun V hV => (permOf (tau m V) S, pref m S hS V))
     (fun a ha => ?_) (fun V hV => ?_) (fun a ha => ?_) (fun V hV => ?_) (fun a ha => ?_)
   · -- membership of the image
     rw [Finset.mem_filter] at ha ⊢
@@ -510,7 +510,7 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
     · apply Equiv.ext
       intro i
       apply Subtype.ext
-      rw [permOf_apply]
+      rw [permOf_apply _ _ (image_tau_append hS a.1 a.2)]
       exact tau_append hS _ _ i.2
     · exact pref_append hS _ _
   · -- right inverse
@@ -523,7 +523,7 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
       apply Equiv.ext
       intro i
       apply Subtype.ext
-      rw [permOf_apply]
+      rw [permOf_apply _ _ (image_tau_append hS a.1 a.2)]
       exact tau_append hS _ _ i.2
     show (Equiv.Perm.sign a.1 : R) * (∏ i : S, A i (a.1 i)) * weight A a.2
       = weight A (append m S hS (fun i => a.1 i) a.2)
@@ -565,7 +565,7 @@ lemma neg_one_pow_card_symmDiff' (S C : Finset (Fin n)) :
   rw [neg_one_pow_eq_pow_mod_two, hmod]
 
 lemma sgnR_of_inv {τ : Fin n → Fin n} {S : Finset (Fin n)} (h : S.image τ = S) :
-    sgnR τ S = (Equiv.Perm.sign (permOf τ S h) : R) := by
+    sgnR τ S = (Equiv.Perm.sign (permOf τ S) : R) := by
   rw [sgnR, dif_pos h]
 
 lemma sgnR_of_not_inv {τ : Fin n → Fin n} {S : Finset (Fin n)} (h : ¬ S.image τ = S) :
@@ -634,11 +634,11 @@ lemma cycle_subset_or_disjoint {τ : Fin n → Fin n} {b : Fin n}
 lemma injOn_of_image_eq {τ : Fin n → Fin n} {S : Finset (Fin n)} (hS : S.image τ = S) :
     Set.InjOn τ S := by
   intro x hx y hy hxy
-  have h' : permOf τ S hS ⟨x, hx⟩ = permOf τ S hS ⟨y, hy⟩ := by
+  have h' : permOf τ S ⟨x, hx⟩ = permOf τ S ⟨y, hy⟩ := by
     apply Subtype.ext
-    rw [permOf_apply, permOf_apply]
+    rw [permOf_apply τ S hS, permOf_apply τ S hS]
     exact hxy
-  exact Subtype.ext_iff.mp ((permOf τ S hS).injective h')
+  exact Subtype.ext_iff.mp ((permOf τ S).injective h')
 
 lemma image_symmDiff_eq {τ : Fin n → Fin n} {S C : Finset (Fin n)} (hS : S.image τ = S)
     (hC : C.image τ = C) (h : C ⊆ S ∨ Disjoint C S) :
@@ -650,32 +650,24 @@ lemma image_symmDiff_eq {τ : Fin n → Fin n} {S C : Finset (Fin n)} (hS : S.im
 
 lemma sign_toggle {τ : Fin n → Fin n} {S C : Finset (Fin n)} (hS : S.image τ = S)
     (hC : C.image τ = C) (h : C ⊆ S ∨ Disjoint C S) :
-    Equiv.Perm.sign (F τ (symmDiff S C) (image_symmDiff_eq hS hC h))
-      = Equiv.Perm.sign (F τ S hS) * Equiv.Perm.sign (F τ C hC) := by
+    Equiv.Perm.sign (F τ (symmDiff S C))
+      = Equiv.Perm.sign (F τ S) * Equiv.Perm.sign (F τ C) := by
   rcases h with hsub | hdisj
-  · have hdisj' : Disjoint (symmDiff S C) C := by
-      rw [symmDiff_eq_sdiff_of_subset hsub]
-      exact Finset.sdiff_disjoint
-    have hdt : Disjoint (S \ C) C := Finset.sdiff_disjoint
-    have h1 : F τ S hS = F τ (S \ C) (by rw [← symmDiff_eq_sdiff_of_subset hsub]; exact image_symmDiff_eq hS hC (Or.inl hsub))
-        * F τ C hC := by
-      have h2 := F_union_mul (τ := τ) (S := S \ C) (C := C)
-        (by rw [← symmDiff_eq_sdiff_of_subset hsub]; exact image_symmDiff_eq hS hC (Or.inl hsub)) hC
-        (fun x hx hc => (Finset.mem_sdiff.mp hx).2 hc)
-      simp only [Finset.sdiff_union_of_subset hsub] at h2
-      exact h2
-    have h3 : Equiv.Perm.sign (F τ (symmDiff S C) _) * Equiv.Perm.sign (F τ C hC)
-        = Equiv.Perm.sign (F τ S hS) := by
+  · have h1 : F τ S = F τ (symmDiff S C) * F τ C := by
+      have h2 := F_union_mul (τ := τ) (S := symmDiff S C) (C := C)
+        (image_symmDiff_eq hS hC (Or.inl hsub)) hC (fun x hx hc => by
+          rw [symmDiff_eq_sdiff_of_subset hsub] at hx
+          exact (Finset.mem_sdiff.mp hx).2 hc)
+      rwa [symmDiff_eq_sdiff_of_subset hsub, Finset.sdiff_union_of_subset hsub] at h2
+    have h3 : Equiv.Perm.sign (F τ (symmDiff S C)) * Equiv.Perm.sign (F τ C)
+        = Equiv.Perm.sign (F τ S) := by
       rw [← Equiv.Perm.sign_mul, ← h1]
     exact units_eq_mul_of_mul_eq h3
-  · have h1 : F τ (symmDiff S C) (image_symmDiff_eq hS hC (Or.inr hdisj))
-        = F τ S hS * F τ C hC := by
+  · have h1 : F τ (symmDiff S C) = F τ S * F τ C := by
       have h2 := F_union_mul (τ := τ) (S := S) (C := C) hS hC
-        (fun x hx hc => Finset.disjoint_left.mp hdisj hc hx)
-      simp only [symmDiff_eq_union_of_disjoint hdisj]
-      exact h2
+        (fun x hx hc => Finset.disjoint_left.mp hdisj hx hc)
+      rwa [symmDiff_eq_union_of_disjoint hdisj] at h2
     rw [h1, Equiv.Perm.sign_mul]
-
 lemma cycle_mem_support {V : WordFamily (fun i => m i)} (hV : content V = m) :
     ∀ i ∈ m.support, tau m V i ∈ m.support := by
   intro i hi
@@ -712,9 +704,9 @@ lemma toggle_sum_zero (V : WordFamily (fun i => m i)) (hV : content V = m) (hm :
     have hr' : r < period (tau m V) b hper := by rwa [orbitList_length] at hr
     rw [orbitList_getElem _ _ _ r hr']
     exact iter_mem_of_mapsTo hmem hb r
-  have hsign : (-1 : ℤˣ) ^ C.card * Equiv.Perm.sign (F (tau m V) C hC) = -1 :=
+  have hsign : (-1 : ℤˣ) ^ C.card * Equiv.Perm.sign (F (tau m V) C) = -1 :=
     sign_orbit _ _ _
-  have hsignR : ((-1 : R) ^ C.card) * (Equiv.Perm.sign (F (tau m V) C hC) : R) = -1 := by
+  have hsignR : ((-1 : R) ^ C.card) * (Equiv.Perm.sign (F (tau m V) C) : R) = -1 := by
     have h' := congrArg (fun u : ℤˣ => (u : R)) hsign
     rw [units_cast_mul, units_cast_pow, units_cast_neg_one] at h'
     exact h'
@@ -725,24 +717,24 @@ lemma toggle_sum_zero (V : WordFamily (fun i => m i)) (hV : content V = m) (hm :
     by_cases hP : S.image (tau m V) = S
     · have hdich : C ⊆ S ∨ Disjoint C S := cycle_subset_or_disjoint hper hP
       have hP' : (symmDiff S C).image (tau m V) = symmDiff S C := image_symmDiff_eq hP hC hdich
-      have hsign' : (Equiv.Perm.sign (F (tau m V) (symmDiff S C) hP') : R)
-          = (Equiv.Perm.sign (F (tau m V) S hP) : R)
-            * (Equiv.Perm.sign (F (tau m V) C hC) : R) := by
+      have hsign' : (Equiv.Perm.sign (F (tau m V) (symmDiff S C)) : R)
+          = (Equiv.Perm.sign (F (tau m V) S) : R)
+            * (Equiv.Perm.sign (F (tau m V) C) : R) := by
         rw [← units_cast_mul, ← sign_toggle hP hC hdich]
       have htog : (-1 : R) ^ (symmDiff S C).card
-            * (Equiv.Perm.sign (F (tau m V) (symmDiff S C) hP') : R)
-          = - ((-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S hP) : R)) := by
+            * (Equiv.Perm.sign (F (tau m V) (symmDiff S C)) : R)
+          = - ((-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S) : R)) := by
         rw [neg_one_pow_card_symmDiff', hsign']
         calc (-1 : R) ^ S.card * (-1) ^ C.card *
-              ((Equiv.Perm.sign (F (tau m V) S hP) : R)
-                * (Equiv.Perm.sign (F (tau m V) C hC) : R))
-            = (-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S hP) : R)
-              * ((-1) ^ C.card * (Equiv.Perm.sign (F (tau m V) C hC) : R)) := by ring
-          _ = (-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S hP) : R) * (-1) := by
+              ((Equiv.Perm.sign (F (tau m V) S) : R)
+                * (Equiv.Perm.sign (F (tau m V) C) : R))
+            = (-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S) : R)
+              * ((-1) ^ C.card * (Equiv.Perm.sign (F (tau m V) C) : R)) := by ring
+          _ = (-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S) : R) * (-1) := by
               rw [hsignR]
-          _ = -((-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S hP) : R)) := by ring
-      rw [sgnR_of_inv hP, sgnR_of_inv hP', ← sign_F (tau m V) S hP,
-        ← sign_F (tau m V) (symmDiff S C) hP', htog]
+          _ = -((-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S) : R)) := by ring
+      rw [sgnR_of_inv hP, sgnR_of_inv hP', ← sign_F (tau m V) S,
+        ← sign_F (tau m V) (symmDiff S C), htog]
       ring
     · have hP' : ¬ (symmDiff S C).image (tau m V) = symmDiff S C := by
         intro h

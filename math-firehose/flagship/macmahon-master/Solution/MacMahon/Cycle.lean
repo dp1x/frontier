@@ -151,49 +151,54 @@ lemma mem_orbitList (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) (
   rw [orbitList]
   exact List.mem_map.mpr ⟨r, List.mem_range.mpr hr, rfl⟩
 
-/-- The permutation of `S` induced by `τ`, when `τ` maps `S` onto itself. -/
-def permOf (τ : T → T) (S : Finset T) (hS : S.image τ = S) : Equiv.Perm S :=
-  Equiv.ofBijective (fun x : S => (⟨τ x, by
-      have : τ x ∈ S.image τ := Finset.mem_image_of_mem τ x.2
-      rwa [hS] at this⟩ : S)) (by
-    have hsurj : Function.Surjective (fun x : S => (⟨τ x, by
+/-- The permutation of `S` induced by `τ`, when `τ` maps `S` onto itself
+(and the identity otherwise). -/
+noncomputable def permOf (τ : T → T) (S : Finset T) : Equiv.Perm S :=
+  if h : S.image τ = S then
+    Equiv.ofBijective (fun x : S => (⟨τ x, by
         have : τ x ∈ S.image τ := Finset.mem_image_of_mem τ x.2
-        rwa [hS] at this⟩ : S)) := by
-      intro y
-      have hy : (y : T) ∈ S.image τ := by rw [hS]; exact y.2
-      obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hy
-      exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
-    exact ⟨Finite.injective_iff_surjective.mpr hsurj, hsurj⟩)
+        rwa [h] at this⟩ : S)) (by
+      have hsurj : Function.Surjective (fun x : S => (⟨τ x, by
+          have : τ x ∈ S.image τ := Finset.mem_image_of_mem τ x.2
+          rwa [h] at this⟩ : S)) := by
+        intro y
+        have hy : (y : T) ∈ S.image τ := by rw [h]; exact y.2
+        obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hy
+        exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
+      exact ⟨Finite.injective_iff_surjective.mpr hsurj, hsurj⟩)
+  else 1
 
 lemma permOf_apply (τ : T → T) (S : Finset T) (hS : S.image τ = S) (x : S) :
-    (permOf τ S hS x : T) = τ x := rfl
+    (permOf τ S x : T) = τ x := by
+  rw [permOf, dif_pos hS]
+  rfl
 
 /-- The permutation of `S` induced by `τ`, extended by the identity to `T`. -/
-def F (τ : T → T) (S : Finset T) (hS : S.image τ = S) : Equiv.Perm T :=
-  Equiv.Perm.ofSubtype (permOf τ S hS)
+def F (τ : T → T) (S : Finset T) : Equiv.Perm T :=
+  Equiv.Perm.ofSubtype (permOf τ S)
 
-lemma sign_F (τ : T → T) (S : Finset T) (hS : S.image τ = S) :
-    Equiv.Perm.sign (F τ S hS) = Equiv.Perm.sign (permOf τ S hS) :=
+lemma sign_F (τ : T → T) (S : Finset T) :
+    Equiv.Perm.sign (F τ S) = Equiv.Perm.sign (permOf τ S) :=
   Equiv.Perm.sign_ofSubtype _
 
 lemma F_apply_of_mem (τ : T → T) (S : Finset T) (hS : S.image τ = S) {x : T} (hx : x ∈ S) :
-    F τ S hS x = τ x := by
-  rw [F, Equiv.Perm.ofSubtype_apply_of_mem (p := fun y => y ∈ S) (permOf τ S hS) hx]
-  rfl
+    F τ S x = τ x := by
+  rw [F, Equiv.Perm.ofSubtype_apply_of_mem (p := fun y => y ∈ S) (permOf τ S) hx,
+    permOf_apply τ S hS]
 
-lemma F_apply_of_not_mem (τ : T → T) (S : Finset T) (hS : S.image τ = S) {x : T}
-    (hx : x ∉ S) : F τ S hS x = x :=
+lemma F_apply_of_not_mem (τ : T → T) (S : Finset T) {x : T} (hx : x ∉ S) : F τ S x = x :=
   Equiv.Perm.ofSubtype_apply_of_not_mem (p := fun y => y ∈ S) _ hx
 
 lemma F_union_mul (τ : T → T) {S C : Finset T} (hS : S.image τ = S) (hC : C.image τ = C)
     (hd : ∀ x, x ∈ S → x ∈ C → False) :
-    F τ (S ∪ C) (by rw [Finset.image_union, hS, hC]) = F τ S hS * F τ C hC := by
+    F τ (S ∪ C) = F τ S * F τ C := by
+  have hU : (S ∪ C).image τ = S ∪ C := by rw [Finset.image_union, hS, hC]
   ext x
   rw [Equiv.Perm.mul_apply]
   by_cases hxS : x ∈ S
   · have hxC : x ∉ C := fun hc => hd x hxS hc
-    rw [F_apply_of_not_mem τ C hC hxC, F_apply_of_mem τ S hS hxS,
-      F_apply_of_mem τ (S ∪ C) _ (Finset.mem_union_left _ hxS)]
+    rw [F_apply_of_not_mem hxC, F_apply_of_mem hS hxS,
+      F_apply_of_mem hU (Finset.mem_union_left _ hxS)]
   · by_cases hxC : x ∈ C
     · have hx' : τ x ∉ S := by
         intro hmem
@@ -201,78 +206,28 @@ lemma F_union_mul (τ : T → T) {S C : Finset T} (hS : S.image τ = S) (hC : C.
           have : τ x ∈ C.image τ := Finset.mem_image_of_mem τ hxC
           rwa [hC] at this
         exact hd _ hmem hmemC
-      rw [F_apply_of_mem τ C hC hxC, F_apply_of_not_mem τ S hS hx',
-        F_apply_of_mem τ (S ∪ C) _ (Finset.mem_union_right _ hxC)]
-    · rw [F_apply_of_not_mem τ C hC hxC, F_apply_of_not_mem τ S hS hxS,
-        F_apply_of_not_mem τ (S ∪ C) _ (by simp [hxS, hxC])]
-
-lemma sign_formPerm (l : List T) (hl : l.Nodup) :
-    Equiv.Perm.sign l.formPerm = (-1 : ℤˣ) ^ (l.length - 1) := by
-  induction l with
-  | nil => simp
-  | cons x xs ih =>
-    cases xs with
-    | nil => simp
-    | cons y ys =>
-      have hxy : x ≠ y := by
-        intro h
-        subst h
-        exact (List.nodup_cons.mp hl).1 (by simp)
-      rw [List.formPerm_cons_cons, Equiv.Perm.sign_mul, ih hl.of_cons,
-        Equiv.Perm.sign_swap hxy, ← pow_succ']
-      congr 1
-
-lemma image_toFinset_orbit (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) :
-    (orbitList τ b h).toFinset.image τ = (orbitList τ b h).toFinset := by
-  apply Finset.Subset.antisymm
-  · intro y hy
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-    rw [List.mem_toFinset] at hx ⊢
-    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hx
-    have hi' : i < period τ b h := by rwa [orbitList_length] at hi
-    rw [orbitList_getElem τ b h i hi']
-    rw [show τ (τ^[i] b) = τ^[(i + 1) % period τ b h] b by
-      rw [← Function.iterate_succ_apply' (f := τ) i b, Nat.succ_eq_add_one, iterate_mod]]
-    exact mem_orbitList τ b h _ (Nat.mod_lt _ (period_pos τ b h))
-  · intro y hy
-    rw [List.mem_toFinset] at hy
-    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hy
-    have hi' : i < period τ b h := by rwa [orbitList_length] at hi
-    rw [Finset.mem_image]
-    by_cases h0 : i = 0
-    · subst h0
-      refine ⟨τ^[period τ b h - 1] b, ?_, ?_⟩
-      · rw [List.mem_toFinset]
-        exact mem_orbitList τ b h _ (by omega)
-      · rw [← Function.iterate_succ_apply' (f := τ) (period τ b h - 1) b,
-          Nat.succ_eq_add_one, Nat.sub_one_add_one (ne_of_gt (period_pos τ b h)), iterate_period,
-          orbitList_getElem τ b h 0 (period_pos τ b h)]
-        rfl
-    · refine ⟨τ^[i - 1] b, ?_, ?_⟩
-      · rw [List.mem_toFinset]
-        exact mem_orbitList τ b h _ (by omega)
-      · rw [orbitList_getElem τ b h i hi', ← Function.iterate_succ_apply' (f := τ) (i - 1) b,
-          Nat.succ_eq_add_one, Nat.sub_one_add_one (by omega)]
+      rw [F_apply_of_mem hC hxC, F_apply_of_not_mem hx',
+        F_apply_of_mem hU (Finset.mem_union_right _ hxC)]
+    · rw [F_apply_of_not_mem hxC, F_apply_of_not_mem hxS,
+        F_apply_of_not_mem (by simp [hxS, hxC])]
 
 lemma ofSubtype_permOf_orbit (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) :
-    F τ (orbitList τ b h).toFinset (image_toFinset_orbit τ b h) = (orbitList τ b h).formPerm := by
+    F τ (orbitList τ b h).toFinset = (orbitList τ b h).formPerm := by
   ext x
   by_cases hx : x ∈ (orbitList τ b h).toFinset
-  · rw [F_apply_of_mem τ _ _ hx]
+  · rw [F_apply_of_mem _ _ (image_toFinset_orbit τ b h) hx]
     rw [List.mem_toFinset] at hx
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hx
     have hi' : i < period τ b h := by rwa [orbitList_length] at hi
     rw [List.formPerm_apply_getElem _ (orbitList_nodup τ b h) i hi]
-    simp only [orbitList_length]
     rw [orbitList_getElem τ b h i hi', orbitList_getElem τ b h _ (Nat.mod_lt _ (period_pos τ b h))]
     rw [show τ (τ^[i] b) = τ^[(i + 1) % period τ b h] b by
       rw [← Function.iterate_succ_apply' (f := τ) i b, Nat.succ_eq_add_one, iterate_mod]]
-  · rw [F_apply_of_not_mem τ _ _ hx]
+  · rw [F_apply_of_not_mem hx]
     exact (List.formPerm_apply_of_notMem (by simpa using hx)).symm
-
 lemma sign_orbit (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) :
     (-1 : ℤˣ) ^ (orbitList τ b h).toFinset.card *
-        Equiv.Perm.sign (F τ (orbitList τ b h).toFinset (image_toFinset_orbit τ b h)) = -1 := by
+        Equiv.Perm.sign (F τ (orbitList τ b h).toFinset) = -1 := by
   rw [ofSubtype_permOf_orbit τ b h, sign_formPerm _ (orbitList_nodup τ b h)]
   have hcard : (orbitList τ b h).toFinset.card = period τ b h := by
     rw [List.toFinset_card_of_nodup (orbitList_nodup τ b h), orbitList_length]
