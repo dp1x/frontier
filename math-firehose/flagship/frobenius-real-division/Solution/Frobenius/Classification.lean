@@ -57,7 +57,8 @@ theorem exists_algEquiv_quaternion {j : D} (hj : j * j = -1) (hne : Dneg j ≠ �
   have he₁j : e₁ * j = -(j * e₁) := by
     have h := he₁
     rw [mem_Dneg] at h
-    exact h
+    calc e₁ * j = -(-(e₁ * j)) := by rw [neg_neg]
+      _ = -(j * e₁) := by rw [← h]
   let qb : QuaternionAlgebra.Basis D (-1 : ℝ) 0 (-1 : ℝ) :=
     { i := e₁
       j := j

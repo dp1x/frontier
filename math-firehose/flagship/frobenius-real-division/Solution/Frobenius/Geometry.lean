@@ -34,7 +34,6 @@ theorem Dpos_eq_span {j : D} (hj : j * j = -1) :
         sub_half_sq hr2 hquad'
       have hcomm : (x - s • 1) * j = j * (x - s • 1) := by
         rw [sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm, one_mul, mul_one, hx]
-        module
       have hzero : (x - s • 1 - r • j) * (x - s • 1 + r • j) = 0 := by
         simp only [sub_mul, mul_add, smul_mul_assoc, mul_smul_comm, one_mul, mul_one,
           smul_mul_smul, hj, hcomm, hyy]
@@ -50,7 +49,7 @@ theorem Dpos_eq_span {j : D} (hj : j * j = -1) :
           (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
           (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
       · have hx' : x = s • 1 + (-r) • j := by
-          have h1 : x - s • 1 = -(r • j) := eq_neg_of_add_eq_zero_right h
+          have h1 : x - s • 1 = -(r • j) := eq_neg_of_add_eq_zero_left h
           calc x = x - s • 1 + s • 1 := (sub_add_cancel _ _).symm
             _ = -(r • j) + s • 1 := by rw [h1]
             _ = s • 1 + (-r) • j := by rw [neg_smul, add_comm]
@@ -61,9 +60,11 @@ theorem Dpos_eq_span {j : D} (hj : j * j = -1) :
   · rw [Submodule.span_le]
     intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with rfl | rfl
-    · rw [mem_Dpos]; simp
-    · rw [mem_Dpos]; simp
+    rcases hx with h | h
+    · rw [h]
+      exact mem_Dpos.mpr (by simp)
+    · rw [h]
+      exact mem_Dpos.mpr (by simp)
 
 /-- The product of two purely imaginary elements is in the `+1`-eigenspace. -/
 theorem Dneg_mul_mem_Dpos {j x y : D} (hx : x ∈ Dneg j) (hy : y ∈ Dneg j) :
@@ -124,12 +125,14 @@ theorem exists_sq_eq_neg_one_of_mem_Dneg {j : D} (hj : j * j = -1) (h : Dneg j �
   refine ⟨(Real.sqrt q)⁻¹ • e₀, Submodule.smul_mem _ _ he₀, ?_⟩
   rw [smul_mul_smul, hq, smul_neg, smul_smul]
   have hcoef : (Real.sqrt q)⁻¹ * (Real.sqrt q)⁻¹ * q = 1 := by
-    have hsne : Real.sqrt q ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hqpos)
-    have hq2 : q = Real.sqrt q * Real.sqrt q := by
-      rw [← pow_two, Real.sq_sqrt (le_of_lt hqpos)]
-    rw [hq2]
-    calc (Real.sqrt q)⁻¹ * (Real.sqrt q)⁻¹ * (Real.sqrt q * Real.sqrt q)
-        = (Real.sqrt q)⁻¹ * Real.sqrt q * ((Real.sqrt q)⁻¹ * Real.sqrt q) := by ring
+    set s : ℝ := Real.sqrt q with hs
+    have hsne : s ≠ 0 := by
+      rw [hs]
+      exact ne_of_gt (Real.sqrt_pos.mpr hqpos)
+    have hq2 : s * s = q := by
+      rw [hs, ← pow_two, Real.sq_sqrt (le_of_lt hqpos)]
+    rw [← hq2]
+    calc s⁻¹ * s⁻¹ * (s * s) = (s⁻¹ * s) * (s⁻¹ * s) := by ring
       _ = 1 := by rw [inv_mul_cancel₀ hsne]; ring
   rw [hcoef, one_smul]
 
@@ -145,8 +148,10 @@ theorem exists_eq_smul_add_smul_of_mem_Dneg {j e₁ w : D} (hj : j * j = -1)
   rw [Dpos_eq_span hj, Submodule.mem_span_pair] at hprod
   obtain ⟨a, b, hab⟩ := hprod
   have he₁j : e₁ * j = -(j * e₁) := by
-    rw [mem_Dneg] at he₁
-    exact he₁
+    have h := he₁
+    rw [mem_Dneg] at h
+    calc e₁ * j = -(-(e₁ * j)) := by rw [neg_neg]
+      _ = -(j * e₁) := by rw [← h]
   have hinv : e₁⁻¹ = -e₁ :=
     inv_eq_of_mul_eq_one_right (by rw [mul_neg, he₁sq, neg_neg])
   refine ⟨-a, b, ?_⟩
