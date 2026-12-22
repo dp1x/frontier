@@ -50,10 +50,10 @@ theorem det_one_add_eq_sum_submatrix (M : Matrix (Fin n) (Fin n) R) :
           obtain ⟨s, hs⟩ := hne
           rw [Finset.mem_powersetCard] at hs
           have hle : s.card ≤ n := by
-            simpa using Finset.card_le_card (s₁ := s) (s₂ := Finset.univ) hs.1
+            simpa using Finset.card_le_card hs.1
           omega
         rw [hempty]
-        exact Finset.sum_empty
+        simp
       have hc : p.coeff k ≠ 0 := by
         rw [← Polynomial.mem_support_iff]
         exact hk
@@ -69,7 +69,7 @@ theorem det_one_add_eq_sum_submatrix (M : Matrix (Fin n) (Fin n) R) :
           by_contra hc
           exact hk (Polynomial.mem_support_iff.mpr hc)
       _ = ∑ s ∈ Finset.univ.powerset, F s := by
-          rw [← Finset.sum_powerset]
+          rw [Finset.sum_powerset]
           simp only [Finset.card_univ, Fintype.card_fin]
       _ = ∑ s : Finset (Fin n), F s := by rw [Finset.powerset_univ]
   rw [← hleft, hright]
