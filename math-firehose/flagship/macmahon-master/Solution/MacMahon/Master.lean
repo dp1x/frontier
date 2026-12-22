@@ -213,7 +213,7 @@ lemma prod_append_fin (hS : S ⊆ m.support) (σ : (i : S) → Fin n)
       intro a _
       rw [append_apply_of_mem hS σ W h,
         fin_cast_cast_self (Nat.sub_one_add_one hne) (Nat.sub_one_add_one hne).symm a]
-    rw [hq, Fin.prod_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last]
+    rw [hq, Fin.prod_univ_castSucc, Fin.snoc_castSucc (α := fun _ => Fin n), Fin.snoc_last (α := fun _ => Fin n)]
     have hprod : (∏ e : Fin (m i - 1), A i (W i (Fin.cast (kSub_of_mem h).symm e)))
         = ∏ d : Fin (kSub m S i), A i (W i d) := by
       rw [← Equiv.prod_comp (finCongr (kSub_of_mem h).symm)
@@ -243,7 +243,8 @@ lemma weight_append (hS : S ⊆ m.support) (σ : (i : S) → Fin n)
   congr 1
   rw [← Finset.prod_subset (Finset.subset_univ S) (fun i _ hi => by rw [dif_neg hi])]
   have h2 : (∏ i ∈ S, (if h : i ∈ S then A i (σ ⟨i, h⟩) else 1)) = ∏ i : S, A i (σ i) := by
-    rw [← Finset.prod_attach S (fun i => A i (σ i))]
+    rw [← Finset.prod_coe_sort S
+      (fun i : Fin n => if h : i ∈ S then A i (σ ⟨i, h⟩) else 1)]
     apply Finset.prod_congr rfl
     intro i _
     rw [dif_pos i.2]
@@ -270,7 +271,7 @@ lemma sum_append_fin (hS : S ⊆ m.support) (σ : (i : S) → Fin n)
       intro a _
       rw [append_apply_of_mem hS σ W h,
         fin_cast_cast_self (Nat.sub_one_add_one hne) (Nat.sub_one_add_one hne).symm a]
-    rw [hq, Fin.sum_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last]
+    rw [hq, Fin.sum_univ_castSucc, Fin.snoc_castSucc (α := fun _ => Fin n), Fin.snoc_last (α := fun _ => Fin n)]
     have hsum : (∑ e : Fin (m i - 1),
           Finsupp.single (W i (Fin.cast (kSub_of_mem h).symm e)) 1)
         = ∑ d : Fin (kSub m S i), Finsupp.single (W i d) 1 := by
@@ -294,10 +295,13 @@ lemma sum_append_fin (hS : S ⊆ m.support) (σ : (i : S) → Fin n)
 lemma sum_ite_eq_sum_subtype {M : Type*} [AddCommMonoid M] {S : Finset (Fin n)}
     (f : (i : S) → M) :
     (∑ i : S, f i) = ∑ i, (if h : i ∈ S then f ⟨i, h⟩ else 0) := by
-  rw [Finset.sum_coe_sort]
-  have h1 : ∑ i ∈ S, f i = ∑ i ∈ S, (if h : i ∈ S then f ⟨i, h⟩ else 0) :=
-    Finset.sum_congr rfl (fun i hi => by rw [dif_pos hi])
-  rw [h1, Finset.sum_subset (Finset.subset_univ S) (fun i _ hi => by rw [dif_neg hi])]
+  have hL : (∑ i : S, f i) = ∑ i ∈ S.attach, f i := rfl
+  rw [hL, ← Finset.sum_attach (fun i : Fin n => if h : i ∈ S then f ⟨i, h⟩ else 0)]
+  rw [← Finset.sum_subset (Finset.subset_univ S) (fun i _ hi => by rw [dif_neg hi])]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [dif_pos i.2]
+  congr 1
 
 lemma content_append (hS : S ⊆ m.support) (σ : (i : S) → Fin n)
     (W : WordFamily (kSub m S)) :
@@ -320,11 +324,15 @@ lemma letters_perm {S : Finset (Fin n)} (σ : Equiv.Perm S) :
   rw [one_apply]
   have hsum : (∑ i : S, Finsupp.single ((σ i : S) : Fin n) 1) j
       = ∑ i : S, (if ((σ i : S) : Fin n) = j then 1 else 0) := by
-    simp [Finsupp.coe_finsetSum, Finset.sum_apply]
+    rw [Finsupp.coe_finsetSum, Finset.sum_apply]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Finsupp.single_apply]
   rw [hsum, ← Finset.card_filter]
   by_cases hj : j ∈ S
   · rw [if_pos hj]
-    have hfib : (Finset.univ.filter (fun i : S => ((σ i : S) : Fin n) = j)) = {⟨j, hj⟩} := by
+    have hfib : (Finset.univ.filter (fun i : S => ((σ i : S) : Fin n) = j))
+        = {σ.symm ⟨j, hj⟩} := by
       ext i
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
       constructor
