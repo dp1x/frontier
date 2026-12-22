@@ -85,7 +85,7 @@ theorem isCompl_Dpos_Dneg {j : D} (hj : j * j = -1) : IsCompl (Dpos j) (Dneg j) 
     intro x hx hy
     rw [mem_Dpos] at hx
     rw [mem_Dneg] at hy
-    have h2 : x * j = -(x * j) := by rw [← hx, hy]
+    have h2 : x * j = -(x * j) := hx.symm.trans hy
     have h4 : x * j + x * j = 0 := by
       nth_rewrite 1 [h2]
       exact neg_add_cancel _
