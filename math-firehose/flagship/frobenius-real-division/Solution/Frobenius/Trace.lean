@@ -15,12 +15,12 @@ def Dneg (j : D) : Submodule ℝ D where
   zero_mem' := by simp
   add_mem' := by
     intro x y hx hy
-    simp only [Set.mem_setOf_eq] at hx hy ⊢
+    simp only [Set.mem_ofPred_eq] at hx hy ⊢
     rw [mul_add, add_mul, hx, hy, neg_add]
   smul_mem' := by
     intro r x hx
-    simp only [Set.mem_setOf_eq] at hx ⊢
-    rw [Algebra.smul_def, Algebra.smul_def,
+    simp only [Set.mem_ofPred_eq] at hx ⊢
+    rw [Algebra.smul_def,
       ← mul_assoc j (algebraMap ℝ D r) x, ← Algebra.commutes r j,
       mul_assoc (algebraMap ℝ D r) j x, hx, mul_neg, mul_assoc]
 
@@ -30,12 +30,12 @@ def Dpos (j : D) : Submodule ℝ D where
   zero_mem' := by simp
   add_mem' := by
     intro x y hx hy
-    simp only [Set.mem_setOf_eq] at hx hy ⊢
+    simp only [Set.mem_ofPred_eq] at hx hy ⊢
     rw [mul_add, add_mul, hx, hy]
   smul_mem' := by
     intro r x hx
-    simp only [Set.mem_setOf_eq] at hx ⊢
-    rw [Algebra.smul_def, Algebra.smul_def,
+    simp only [Set.mem_ofPred_eq] at hx ⊢
+    rw [Algebra.smul_def,
       ← mul_assoc j (algebraMap ℝ D r) x, ← Algebra.commutes r j,
       mul_assoc (algebraMap ℝ D r) j x, hx, mul_assoc]
 
@@ -44,49 +44,40 @@ def Dpos (j : D) : Submodule ℝ D where
 @[simp] lemma mem_Dpos {j x : D} : x ∈ Dpos j ↔ j * x = x * j := Iff.rfl
 
 /-- Conjugation by `j`. -/
-noncomputable def conjBy (j : D) : D →ₗ[ℝ] D where
-  toFun x := j * x * j⁻¹
-  map_add' x y := by simp only [mul_add, add_mul]
-  map_smul' r x := by
-    rw [Algebra.smul_def, Algebra.smul_def,
-      ← mul_assoc j (algebraMap ℝ D r) x, ← Algebra.commutes r j,
-      mul_assoc (algebraMap ℝ D r) j x, mul_assoc (algebraMap ℝ D r) (j * x) j⁻¹,
-      mul_assoc j x j⁻¹]
+noncomputable def conjBy (j : D) : D →ₗ[ℝ] D :=
+  (LinearMap.mulLeft ℝ j).comp (LinearMap.mulRight ℝ j⁻¹)
 
-lemma conjBy_apply (j x : D) : conjBy j x = j * x * j⁻¹ := rfl
+lemma conjBy_apply (j x : D) : conjBy j x = j * x * j⁻¹ := by
+  simp [conjBy, LinearMap.mulLeft_apply, LinearMap.mulRight_apply, mul_assoc]
 
-lemma inv_eq_neg {j : D} (hj : j * j = -1) : j⁻¹ = -j := by
-  rw [inv_eq_of_mul_eq_one_right]
-  rw [hj, neg_neg]
+lemma inv_eq_neg {j : D} (hj : j * j = -1) : j⁻¹ = -j :=
+  inv_eq_of_mul_eq_one_right (by rw [mul_neg, hj, neg_neg])
 
 lemma conjBy_eq_neg {j : D} (hj : j * j = -1) (x : D) : conjBy j x = -(j * x * j) := by
-  rw [conjBy_apply, inv_eq_neg hj, mul_neg, neg_neg]
+  rw [conjBy_apply, inv_eq_neg hj, mul_neg]
 
 lemma conjBy_involutive {j : D} (hj : j * j = -1) (x : D) : conjBy j (conjBy j x) = x := by
-  rw [conjBy_eq_neg hj, conjBy_eq_neg hj]
-  rw [mul_neg, mul_neg, neg_neg]
+  rw [conjBy_eq_neg hj, conjBy_eq_neg hj, mul_neg, neg_mul, neg_neg]
   calc j * (j * x * j) * j = (j * j) * x * (j * j) := by noncomm_ring
     _ = x := by rw [hj]; noncomm_ring
 
 lemma mem_Dpos_iff_conjBy {j x : D} (hj : j * j = -1) : x ∈ Dpos j ↔ conjBy j x = x := by
-  rw [mem_Dpos, conjBy_apply, inv_eq_neg hj]
+  rw [mem_Dpos, conjBy_eq_neg hj]
   constructor
   · intro h
-    rw [h, mul_neg, mul_assoc, hj, neg_mul, one_mul, neg_neg]
+    rw [h, mul_assoc, hj, mul_neg, mul_one, neg_neg]
   · intro h
-    have := congrArg (fun z => z * j) h
-    simpa [mul_assoc, hj] using this
+    have hh := congrArg (fun z => z * j) h
+    simpa [neg_mul, mul_assoc, hj] using hh
 
 lemma mem_Dneg_iff_conjBy {j x : D} (hj : j * j = -1) : x ∈ Dneg j ↔ conjBy j x = -x := by
-  rw [mem_Dneg, conjBy_apply, inv_eq_neg hj]
+  rw [mem_Dneg, conjBy_eq_neg hj]
   constructor
   · intro h
-    rw [h, mul_neg, mul_assoc, hj, neg_mul, one_mul, neg_neg]
+    rw [h, neg_mul, neg_neg, mul_assoc, hj, mul_neg, mul_one]
   · intro h
-    have := congrArg (fun z => z * j) h
-    simpa [mul_assoc, hj, neg_mul] using this
-
-lemma two_ne_zero' : (2 : D) ≠ 0 := two_ne_zero
+    have hh := congrArg (fun z => z * j) h
+    simpa [neg_mul, mul_assoc, hj] using hh
 
 theorem isCompl_Dpos_Dneg {j : D} (hj : j * j = -1) : IsCompl (Dpos j) (Dneg j) := by
   constructor
@@ -95,9 +86,9 @@ theorem isCompl_Dpos_Dneg {j : D} (hj : j * j = -1) : IsCompl (Dpos j) (Dneg j) 
     rw [mem_Dpos] at hx
     rw [mem_Dneg] at hy
     have h2 : x * j = -(x * j) := by rw [← hx, hy]
-    have h4 : (2 : D) * (x * j) = 0 := by
-      rw [two_mul, h2, neg_add_cancel]
-    have h5 : x * j = 0 := (mul_eq_zero.mp h4).resolve_left two_ne_zero'
+    have h4 : x * j + x * j = 0 := by rw [h2, neg_add_cancel]
+    have h4' : (2 : D) * (x * j) = 0 := by rwa [two_mul]
+    have h5 : x * j = 0 := (mul_eq_zero.mp h4').resolve_left two_ne_zero
     rcases mul_eq_zero.mp h5 with h | h
     · exact h
     · exfalso
@@ -111,11 +102,9 @@ theorem isCompl_Dpos_Dneg {j : D} (hj : j * j = -1) : IsCompl (Dpos j) (Dneg j) 
       module
     rw [hx]
     apply Submodule.add_mem_sup
-    · rw [mem_Dpos_iff_conjBy hj]
-      rw [map_add, conjBy_involutive hj]
+    · rw [mem_Dpos_iff_conjBy hj, map_add, conjBy_involutive hj]
       abel
-    · rw [mem_Dneg_iff_conjBy hj]
-      rw [map_sub, conjBy_involutive hj]
+    · rw [mem_Dneg_iff_conjBy hj, map_sub, conjBy_involutive hj]
       abel
 
 end Frobenius
