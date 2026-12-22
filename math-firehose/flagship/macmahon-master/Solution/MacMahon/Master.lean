@@ -474,8 +474,10 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
         if content V = m then weight A V * sgnR (tau m V) S else 0)
       = ∑ V ∈ Finset.univ.filter (fun V : WordFamily (fun i => m i) => content V = m),
           weight A V * sgnR (tau m V) S := by
-    rw [← Finset.sum_filter (s := Finset.univ)
-      (p := fun V : WordFamily (fun i => m i) => content V = m)]
+    have h := Finset.sum_filter (s := (Finset.univ : Finset (WordFamily (fun i => m i))))
+      (p := fun V : WordFamily (fun i => m i) => content V = m)
+      (f := fun V => weight A V * sgnR (tau m V) S)
+    simpa using h.symm
   rw [hR2]
   have hsub : (∑ V ∈ Finset.univ.filter (fun V : WordFamily (fun i => m i) => content V = m),
         weight A V * sgnR (tau m V) S)
@@ -506,7 +508,6 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
     rw [Finset.mem_filter] at ha
     apply Prod.ext
     · ext i
-      apply Subtype.ext
       rw [permOf_apply]
       exact tau_append hS _ _ i.2
     · exact pref_append hS _ _
@@ -518,7 +519,6 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
     have hp : permOf (tau m (append m S hS (fun i => a.1 i) a.2)) S
         (image_tau_append hS a.1 a.2) = a.1 := by
       ext i
-      apply Subtype.ext
       rw [permOf_apply]
       exact tau_append hS _ _ i.2
     show (Equiv.Perm.sign a.1 : R) * (∏ i : S, A i (a.1 i)) * weight A a.2
