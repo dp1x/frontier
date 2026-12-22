@@ -41,21 +41,24 @@ Hand checks before locking the statement: `m = 0` (both `1`), `n = 1`
 | Item | State |
 |---|---|
 | `Challenge.lean` | compiles in CI; audited statement |
-| `Solution.lean` / `Solution/MacMahon/Main.lean` | **`sorry` stub** (smoke stage) |
-| `Solution/MacMahon/DetAux.lean` | **M01 proved**: `constantCoeff (det (1 - diag X * A.map C)) = 1` and `constantCoeff (invOfUnit ... 1) = 1` (run 51055830095, green) |
-| Smoke CI run | <https://github.com/dp1x/frontier/actions/runs/51053837053> (success) |
-| Comparator on stub | correctly **rejects**: `error: Illegal axiom detected: 'sorryAx'` |
-| Full proof | **not done**; see `PROOF_PLAN.md` for the DAG and blocker |
+| `Solution.lean` / `Solution/MacMahon/Main.lean` | **`sorry` stub** for the final assembly |
+| `Solution/MacMahon/DetAux.lean` | **M01 proved**: `constantCoeff (det (1 - diag X * A.map C)) = 1` and `constantCoeff (invOfUnit ... 1) = 1` |
+| `Solution/MacMahon/Words.lean` | **W1–W3 proved**: multinomial expansion over dart families, content, `∏ X = ∏ X j ^ content j`, and the coefficient formula `coeff m (∏ᵢ (∑ⱼ C (A i j) X j)^{mᵢ}) = ∑_W [content W = m] ∏ A` |
+| `Solution/MacMahon/DetExpand.lean` | **D1–D2 proved**: principal-minor expansion `det (1 - B) = ∑_S (-1)^{|S|} det (B_S)` and its specialization `det (1 - diag X · A.map C)` |
+| Full proof | **not done**; Phase 22 switched to the elementary cycle-toggling involution, see `PROOF_PLAN.md` §4 |
+| WIP | `wip/Master.lean` holds the in-progress cycle/sign machinery (not part of the build) |
 
-## Proof route (planned)
+## Proof route
 
-Good–Lagrange Form 2 with `Φᵢ(u) = 1 + (A u)ᵢ` specializes to the theorem:
-the top-degree part of `∏ Φᵢ^{mᵢ}` is `∏ (A u)ᵢ^{mᵢ}`, and on
-`uᵢ = xᵢ Φᵢ(u)` the conjugated Jacobian is exactly `X A`, so
-`det(1 - J(u(x))) = det(1 - X A)`.  The missing Lean ingredient is the
-multivariate formal residue change-of-variables law; `MvPowerSeries.subst` and
-`MvPowerSeries.invOfUnit` exist in Mathlib v4.36.0 but the change-of-variables
-law does not.  See `PROOF_PLAN.md` §5–§6.
+Phase 22 replaced the Good–Lagrange/residue route by an elementary
+**functional-graph cycle-toggling involution** (no residues, no derivatives, no
+`Field`/`CharZero` assumptions), written out in full in `PROOF_PLAN.md` §4:
+expanding `det (1 - X A)` over principal minors and the right-hand side over
+dart families turns the claim into a signed sum over `(S, σ, W)`; appending the
+σ-letters to the words exhibits it as a sum over full word families `V` of
+`∏ A · ∑_{S union of τ_V-cycles} (-1)^{|S|} sign (τ_V|_S)`, and toggling `S` by a
+single cycle `C` of `τ_V` cancels every term.  See `PROOF_PLAN.md` §4 for the
+details and §4.5 for the Lean node status.
 
 ## Reproducing
 
