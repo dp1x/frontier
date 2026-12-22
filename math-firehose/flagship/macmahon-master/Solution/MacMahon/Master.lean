@@ -348,6 +348,136 @@ lemma letters_perm {S : Finset (Fin n)} (σ : Equiv.Perm S) :
       intro i _ hi
       exact hj (hi ▸ (σ i).2)
     rw [hfib, Finset.card_empty]
+/-! ## The reindexing bijection for a fixed `S` -/
+
+/-- The last letter of the word at `i ∈ S`, when appending `σ`. -/
+lemma append_last (hS : S ⊆ m.support) (σ : (i : S) → Fin n) (W : WordFamily (kSub m S))
+    {i : Fin n} (h : i ∈ S) :
+    append m S hS σ W i ⟨m i - 1, Nat.sub_lt (pos_of_mem_support (hS h)) Nat.one_pos⟩
+      = σ ⟨i, h⟩ := by
+  rw [append_apply_of_mem hS σ W h]
+  have hlast : Fin.cast (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h)))).symm
+      ⟨m i - 1, Nat.sub_lt (pos_of_mem_support (hS h)) Nat.one_pos⟩ = Fin.last (m i - 1) :=
+    Fin.ext rfl
+  rw [hlast, Fin.snoc_last (α := fun _ => Fin n)]
+
+lemma tau_append (hS : S ⊆ m.support) (σ : (i : S) → Fin n) (W : WordFamily (kSub m S))
+    {i : Fin n} (h : i ∈ S) : tau m (append m S hS σ W) i = σ ⟨i, h⟩ := by
+  rw [tau_apply_of_pos (pos_of_mem_support (hS h))]
+  exact append_last hS σ W h
+
+lemma image_tau_append (hS : S ⊆ m.support) (σ : Equiv.Perm S) (W : WordFamily (kSub m S)) :
+    S.image (tau m (append m S hS (fun i => σ i) W)) = S := by
+  apply Finset.Subset.antisymm
+  · intro y hy
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
+    rw [tau_append hS _ W hx]
+    exact (σ x).2
+  · intro y hy
+    rw [Finset.mem_image]
+    refine ⟨σ.symm ⟨y, hy⟩, (σ.symm ⟨y, hy⟩).2, ?_⟩
+    rw [tau_append hS _ W (σ.symm ⟨y, hy⟩).2]
+    exact congrArg Subtype.val (σ.apply_symm_apply ⟨y, hy⟩)
+
+lemma content_append_perm (hS : S ⊆ m.support) (σ : Equiv.Perm S) (W : WordFamily (kSub m S))
+    (hW : content W = kSub m S) :
+    content (append m S hS (fun i => σ i) W) = m := by
+  have hWi : ∀ i, content W i = kSub m S i := fun i => congrFun hW i
+  rw [content_append, letters_perm]
+  ext i
+  rw [Finsupp.add_apply, one_apply, hWi i]
+  by_cases hi : i ∈ S
+  · rw [if_pos hi, kSub_of_mem hi]; omega
+  · rw [if_neg hi, kSub_of_not_mem hi, add_zero]
+
+/-- Appending the permutation letters and then taking prefixes recovers the permutation
+and the word family. -/
+lemma append_pref_perm (hS : S ⊆ m.support) (V : WordFamily (fun i => m i))
+    (hP : S.image (tau m V) = S) :
+    append m S hS (fun i : S => permOf (tau m V) S hP i) (pref m S hS V) = V := by
+  have hfun : (fun i : S => permOf (tau m V) S hP i) = (fun i : S => tau m V i) := by
+    funext i
+    exact permOf_apply _ _ _ i
+  rw [hfun]
+  exact append_pref hS V
+
+lemma content_pref (hS : S ⊆ m.support) (V : WordFamily (fun i => m i))
+    (hV : content V = m) (hP : S.image (tau m V) = S) :
+    content (pref m S hS V) = kSub m S := by
+  have happ : append m S hS (fun i : S => permOf (tau m V) S hP i) (pref m S hS V) = V :=
+    append_pref_perm hS V hP
+  have hc := content_append hS (fun i : S => permOf (tau m V) S hP i) (pref m S hS V)
+  rw [happ, hV, letters_perm] at hc
+  ext i
+  have hci : m i = content (pref m S hS V) i + one S i := by
+    rw [hc, Finsupp.add_apply]
+  rw [one_apply] at hci
+  by_cases hi : i ∈ S
+  · rw [kSub_of_mem hi, if_pos hi] at hci ⊢
+    omega
+  · rw [kSub_of_not_mem hi, if_neg hi, add_zero] at hci ⊢
+    exact hci
+
+/-- The reindexing identity for a fixed `S`: the signed word sum equals the signed sum
+over full families whose last-letter map is invariant on `S`. -/
+theorem sum_perm_words (hS : S ⊆ m.support) :
+    (∑ σ : Equiv.Perm S, ∑ W : WordFamily (kSub m S),
+        (if content W = kSub m S then
+          (Equiv.Perm.sign σ : R) * (∏ i : S, A i (σ i)) * weight A W
+        else 0))
+      = ∑ V : {V : WordFamily (fun i => m i) // content V = m ∧ S.image (tau m V) = S},
+          weight A V.1 * (Equiv.Perm.sign (permOf (tau m V.1) S V.2.2) : R) := by
+  classical
+  have hL : (∑ σ : Equiv.Perm S, ∑ W : WordFamily (kSub m S),
+        (if content W = kSub m S then
+          (Equiv.Perm.sign σ : R) * (∏ i : S, A i (σ i)) * weight A W
+        else 0))
+      = ∑ x : {x : Equiv.Perm S × WordFamily (kSub m S) // content x.2 = kSub m S},
+          (Equiv.Perm.sign x.1.1 : R) * (∏ i : S, A i (x.1.1 i)) * weight A x.1.2 := by
+    rw [Finset.sum_product]
+    rw [← Finset.sum_filter]
+    rw [← sum_ite_eq_sum_subtype
+      (fun x : {x : Equiv.Perm S × WordFamily (kSub m S) // content x.2 = kSub m S} =>
+        (Equiv.Perm.sign x.1.1 : R) * (∏ i : S, A i (x.1.1 i)) * weight A x.1.2)]
+    apply Finset.sum_congr rfl
+    intro x _
+    rw [dif_pos x.2]
+  set phi : {x : Equiv.Perm S × WordFamily (kSub m S) // content x.2 = kSub m S} →
+      {V : WordFamily (fun i => m i) // content V = m ∧ S.image (tau m V) = S} :=
+    fun x => ⟨append m S hS (fun i => x.1.1 i) x.1.2,
+      content_append_perm hS x.1.1 x.1.2 x.2, image_tau_append hS x.1.1 x.1.2⟩ with hphi
+  set psi : {V : WordFamily (fun i => m i) // content V = m ∧ S.image (tau m V) = S} →
+      {x : Equiv.Perm S × WordFamily (kSub m S) // content x.2 = kSub m S} :=
+    fun V => ⟨(permOf (tau m V.1) S V.2.2, pref m S hS V.1),
+      content_pref hS V.1 V.2.1 V.2.2⟩ with hpsi
+  have hleft : ∀ x, psi (phi x) = x := by
+    intro x
+    apply Subtype.ext
+    apply Prod.ext
+    · apply Equiv.Perm.ext
+      intro i
+      apply Subtype.ext
+      rw [show (psi (phi x)).1.1 i = tau m (append m S hS (fun i => x.1.1 i) x.1.2) i by
+        simp only [hpsi, hphi, permOf_apply]]
+      rw [tau_append hS _ _ i.2]
+    · simp only [hpsi, hphi, Prod.snd]
+      exact pref_append hS _ _
+  have hright : ∀ y, phi (psi y) = y := by
+    intro y
+    apply Subtype.ext
+    simp only [hphi, hpsi]
+    exact append_pref_perm hS y.1 y.2.2
+  let e : {x : Equiv.Perm S × WordFamily (kSub m S) // content x.2 = kSub m S} ≃
+      {V : WordFamily (fun i => m i) // content V = m ∧ S.image (tau m V) = S} :=
+    { toFun := phi, invFun := psi, left_inv := hleft, right_inv := hright }
+  rw [hL]
+  refine Fintype.sum_equiv e _ _ (fun x => ?_)
+  show (Equiv.Perm.sign x.1.1 : R) * (∏ i : S, A i (x.1.1 i)) * weight A x.1.2
+      = weight A (e x).1 * (Equiv.Perm.sign (permOf (tau m (e x).1) S (e x).2.2) : R)
+  simp only [e, phi]
+  rw [weight_append hS]
+  ring
+
 end ContentWeight
 
 end
