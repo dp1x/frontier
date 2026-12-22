@@ -139,8 +139,10 @@ lemma orbitList_nodup (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b)
   intro i j hij
   have hi : i.1 < period τ b h := by rw [← orbitList_length]; exact i.2
   have hj : j.1 < period τ b h := by rw [← orbitList_length]; exact j.2
-  rw [orbitList_getElem τ b h i.1 hi, orbitList_getElem τ b h j.1 hj] at hij
-  exact Fin.ext (iterate_injOn τ b h hi hj hij)
+  apply Fin.ext
+  apply iterate_injOn τ b h hi hj
+  rw [← orbitList_getElem τ b h i.1 hi, ← orbitList_getElem τ b h j.1 hj]
+  exact hij
 
 lemma mem_orbitList (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) (r : ℕ)
     (hr : r < period τ b h) : τ^[r] b ∈ orbitList τ b h := by
@@ -216,8 +218,6 @@ lemma sign_formPerm (l : List T) (hl : l.Nodup) :
         exact (List.nodup_cons.mp hl).1 (by simp)
       rw [List.formPerm_cons_cons, Equiv.Perm.sign_mul, ih hl.of_cons,
         Equiv.Perm.sign_swap hxy, ← pow_succ']
-      congr 1
-      simp
 
 lemma image_toFinset_orbit (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) :
     (orbitList τ b h).toFinset.image τ = (orbitList τ b h).toFinset := by
@@ -244,6 +244,7 @@ lemma image_toFinset_orbit (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b
       · rw [← Function.iterate_succ_apply' (f := τ) (period τ b h - 1) b,
           Nat.succ_eq_add_one, Nat.sub_one_add_one (ne_of_gt (period_pos τ b h)), iterate_period,
           orbitList_getElem τ b h 0 (period_pos τ b h)]
+        rfl
     · refine ⟨τ^[i - 1] b, ?_, ?_⟩
       · rw [List.mem_toFinset]
         exact mem_orbitList τ b h _ (by omega)
@@ -259,6 +260,7 @@ lemma ofSubtype_permOf_orbit (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p]
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hx
     have hi' : i < period τ b h := by rwa [orbitList_length] at hi
     rw [List.formPerm_apply_getElem _ (orbitList_nodup τ b h) i hi]
+    rw [orbitList_length]
     rw [orbitList_getElem τ b h i hi', orbitList_getElem τ b h _ (Nat.mod_lt _ (period_pos τ b h))]
     rw [show τ (τ^[i] b) = τ^[(i + 1) % period τ b h] b by
       rw [← Function.iterate_succ_apply' (f := τ) i b, Nat.succ_eq_add_one, iterate_mod]]
