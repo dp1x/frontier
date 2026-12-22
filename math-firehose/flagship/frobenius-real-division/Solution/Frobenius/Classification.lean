@@ -4,44 +4,103 @@ namespace Frobenius
 
 variable {D : Type*} [DivisionRing D] [Algebra ℝ D] [FiniteDimensional ℝ D]
 
-/-- F20 -/
-theorem triple_product_sq {k : ℕ} {e : Fin k → D} (h3 : 3 ≤ k)
-    (h : ∀ i j, B (e i) (e j) = if i = j then (1 : ℝ) else 0) :
-    (e ⟨0, by omega⟩ * e ⟨1, by omega⟩ * e ⟨2, by omega⟩) ^ 2 = 1 := by sorry
+/-- Case 1: if `D` has no square root of `-1`, then `D` is `ℝ`. -/
+theorem exists_algEquiv_real_of_no_neg_one (h : ¬ ∃ j : D, j * j = -1) :
+    Nonempty (D ≃ₐ[ℝ] ℝ) := by
+  have hreal : ∀ a : D, ∃ t : ℝ, a = algebraMap ℝ D t := by
+    intro a
+    rcases real_or_quadratic a with h1 | ⟨p, q, hpq, hquad⟩
+    · exact h1
+    · exfalso
+      apply h
+      refine exists_sq_eq_neg_one_of_quadratic hpq ?_
+      rw [hquad, Algebra.algebraMap_eq_smul_one]
+  refine ⟨(AlgEquiv.ofBijective (Algebra.ofId ℝ D) ⟨(algebraMap ℝ D).injective, ?_⟩).symm⟩
+  intro a
+  obtain ⟨t, ht⟩ := hreal a
+  exact ⟨t, ht.symm⟩
 
-/-- F21 -/
-theorem sq_eq_one_eq_pm_one {u : D} (h : u * u = 1) : u = 1 ∨ u = -1 := by
-  have h' : (u - 1) * (u + 1) = 0 := by
-    have h2 : (u - 1) * (u + 1) = u * u - 1 := by noncomm_ring
-    rw [h2, h, sub_self]
-  rcases mul_eq_zero.mp h' with h1 | h1
-  · left
-    exact sub_eq_zero.mp h1
-  · right
-    calc
-      u = u + 1 - 1 := by noncomm_ring
-      _ = 0 - 1 := by rw [h1]
-      _ = -1 := by noncomm_ring
+/-- Case 2a: if the `-1`-eigenspace is trivial, then `D` is `ℂ`. -/
+theorem exists_algEquiv_complex {j : D} (hj : j * j = -1) (hbot : Dneg j = ⊥) :
+    Nonempty (D ≃ₐ[ℝ] ℂ) := by
+  have htop : Dpos j = ⊤ := by
+    have h := codisjoint_iff.mp (isCompl_Dpos_Dneg hj).2
+    rw [hbot, sup_bot_eq] at h
+    exact h
+  have hadj : Algebra.adjoin ℝ ({j} : Set D) = ⊤ := by
+    rw [eq_top_iff]
+    intro x _
+    have hx : x ∈ Submodule.span ℝ ({1, j} : Set D) := by
+      rw [← Dpos_eq_span hj, htop]
+      trivial
+    rw [Submodule.mem_span_pair] at hx
+    obtain ⟨a, b, hab⟩ := hx
+    rw [← hab, ← Algebra.algebraMap_eq_smul_one a]
+    exact add_mem (algebraMap_mem _ a)
+      (Subalgebra.smul_mem _ (Algebra.subset_adjoin (by simp)) b)
+  have hrange' : (Complex.liftAux j hj).range = ⊤ := by
+    rw [Complex.range_liftAux j hj, hadj]
+  let φ : ℂ →ₐ[ℝ] D := Complex.liftAux j hj
+  have hrange : φ.range = ⊤ := hrange'
+  have hinj : Function.Injective φ := (φ : ℂ →+* D).injective
+  have hsurj : Function.Surjective φ := by
+    intro x
+    have hx : x ∈ φ.range := by rw [hrange]; simp
+    change ∃ y, φ y = x at hx
+    exact hx
+  exact ⟨(AlgEquiv.ofBijective φ ⟨hinj, hsurj⟩).symm⟩
 
-/-- F22 -/
-theorem finrank_generating_le_two (W : Submodule ℝ D) (hW : W ≤ LinearMap.ker (traceForm (D := D)))
-    (hgen : Algebra.adjoin ℝ (W : Set D) = ⊤)
-    (hmin : ∀ W' : Submodule ℝ D, W' < W → Algebra.adjoin ℝ (W' : Set D) ≠ ⊤) :
-    Module.finrank ℝ W ≤ 2 := by sorry
+/-- Case 2b: if the `-1`-eigenspace is nontrivial, then `D` is `ℍ`. -/
+theorem exists_algEquiv_quaternion {j : D} (hj : j * j = -1) (hne : Dneg j ≠ ⊥) :
+    Nonempty (D ≃ₐ[ℝ] Quaternion ℝ) := by
+  obtain ⟨e₁, he₁, he₁sq⟩ := exists_sq_eq_neg_one_of_mem_Dneg hj hne
+  have he₁j : e₁ * j = -(j * e₁) := by
+    have h := he₁
+    rw [mem_Dneg] at h
+    exact h
+  let qb : QuaternionAlgebra.Basis D (-1 : ℝ) 0 (-1 : ℝ) :=
+    { i := e₁
+      j := j
+      k := e₁ * j
+      i_mul_i := by rw [he₁sq]; simp
+      j_mul_j := by rw [hj]; simp
+      i_mul_j := rfl
+      j_mul_i := by rw [he₁j]; simp }
+  let φ : Quaternion ℝ →ₐ[ℝ] D := QuaternionAlgebra.Basis.liftHom qb
+  have hφ : ∀ a b c d : ℝ,
+      φ ⟨a, b, c, d⟩ = a • (1 : D) + b • e₁ + c • j + d • (e₁ * j) := by
+    intro a b c d
+    have h1 : φ ⟨a, b, c, d⟩ = QuaternionAlgebra.Basis.lift qb ⟨a, b, c, d⟩ := rfl
+    rw [h1]
+    simp [QuaternionAlgebra.Basis.lift, qb, Algebra.algebraMap_eq_smul_one]
+  have hinj : Function.Injective φ := (φ : Quaternion ℝ →+* D).injective
+  have hsurj : Function.Surjective φ := by
+    intro x
+    have hx : x ∈ Dpos j ⊔ Dneg j := by
+      have htop : Dpos j ⊔ Dneg j = ⊤ := codisjoint_iff.mp (isCompl_Dpos_Dneg hj).2
+      rw [htop]
+      trivial
+    rw [Submodule.mem_sup] at hx
+    obtain ⟨xp, hxp, xn, hxn, hxsum⟩ := hx
+    rw [Dpos_eq_span hj, Submodule.mem_span_pair] at hxp
+    obtain ⟨a, b, hab⟩ := hxp
+    obtain ⟨c, d, hcd⟩ := exists_eq_smul_add_smul_of_mem_Dneg hj he₁ he₁sq hxn
+    refine ⟨⟨a, b, c, -d⟩, ?_⟩
+    rw [hφ a b c (-d), ← hxsum, ← hab, ← hcd, he₁j]
+    module
+  exact ⟨(AlgEquiv.ofBijective φ ⟨hinj, hsurj⟩).symm⟩
 
-/-- F23 -/
-theorem case_finrank_zero (W : Submodule ℝ D) (hW : W ≤ LinearMap.ker (traceForm (D := D)))
-    (hgen : Algebra.adjoin ℝ (W : Set D) = ⊤) (h0 : Module.finrank ℝ W = 0) :
-    Nonempty (D ≃+* ℝ) := by sorry
-
-/-- F24 -/
-theorem case_finrank_one (W : Submodule ℝ D) (hW : W ≤ LinearMap.ker (traceForm (D := D)))
-    (hgen : Algebra.adjoin ℝ (W : Set D) = ⊤) (h1 : Module.finrank ℝ W = 1) :
-    Nonempty (D ≃+* ℂ) := by sorry
-
-/-- F25 -/
-theorem case_finrank_two (W : Submodule ℝ D) (hW : W ≤ LinearMap.ker (traceForm (D := D)))
-    (hgen : Algebra.adjoin ℝ (W : Set D) = ⊤) (h2 : Module.finrank ℝ W = 2) :
-    Nonempty (D ≃+* Quaternion ℝ) := by sorry
+/-- Frobenius (1878): every finite-dimensional associative division algebra over `ℝ`
+is isomorphic to `ℝ`, `ℂ`, or `ℍ = Quaternion ℝ`. -/
+theorem frobenius_classification :
+    Nonempty (D ≃ₐ[ℝ] ℝ) ∨ Nonempty (D ≃ₐ[ℝ] ℂ) ∨
+      Nonempty (D ≃ₐ[ℝ] Quaternion ℝ) := by
+  classical
+  by_cases h : ∃ j : D, j * j = -1
+  · obtain ⟨j, hj⟩ := h
+    by_cases hbot : Dneg j = ⊥
+    · exact Or.inr (Or.inl (exists_algEquiv_complex hj hbot))
+    · exact Or.inr (Or.inr (exists_algEquiv_quaternion hj hbot))
+  · exact Or.inl (exists_algEquiv_real_of_no_neg_one h)
 
 end Frobenius

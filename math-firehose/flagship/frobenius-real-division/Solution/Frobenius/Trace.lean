@@ -6,9 +6,6 @@ open Module
 
 variable {D : Type*} [DivisionRing D] [Algebra ℝ D] [FiniteDimensional ℝ D]
 
-/-- The `ℝ`-span of `1` and `j`. -/
-def K (j : D) : Submodule ℝ D := (Algebra.linearMap ℝ D).range ⊔ Submodule.span ℝ {j}
-
 /-- Elements anticommuting with `j`. -/
 def Dneg (j : D) : Submodule ℝ D where
   carrier := {x | j * x = -(x * j)}

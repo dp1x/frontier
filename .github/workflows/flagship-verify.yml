@@ -5,9 +5,9 @@ name: flagship-verify
 # on ubuntu-latest, including the `lake comparator --paranoid` acceptance gate
 # (bubblewrap sandbox; bundled checkers leanchecker-paranoid, con-leche, con-ron).
 #
-# `expect: reject-sorry` is the wave-0 smoke test: the Solution is deliberately
-# still `sorry`-stubbed, so the job is green only if comparator REJECTS it.
-# Switch to `accept` once the DAG is proved.
+# `expect: accept` is the certification gate: the Solution is complete, so the
+# job is green only if `lake comparator --paranoid` ACCEPTS it with axioms
+# contained in {propext, Classical.choice, Quot.sound}.
 
 on:
   workflow_dispatch:
@@ -16,7 +16,7 @@ on:
         description: "Comparator expectation"
         type: choice
         options: [reject-sorry, accept]
-        default: reject-sorry
+        default: accept
   push:
     branches: [feat/math-firehose]
     paths:
@@ -34,7 +34,7 @@ jobs:
       run:
         working-directory: math-firehose/flagship/frobenius-real-division
     env:
-      EXPECT: ${{ github.event.inputs.expect || 'reject-sorry' }}
+      EXPECT: ${{ github.event.inputs.expect || 'accept' }}
 
     steps:
       - uses: actions/checkout@v4

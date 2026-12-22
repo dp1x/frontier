@@ -1,17 +1,15 @@
 import Mathlib
 
-namespace Frobenius
+/-!
+# Frobenius classification of real division algebras
 
-variable {D : Type*} [DivisionRing D] [Algebra ℝ D] [FiniteDimensional ℝ D]
+Shared setup.  The proof is split into
 
-/-- Left multiplication by `a`, as an `ℝ`-linear endomorphism of `D`. -/
-noncomputable def leftMul (a : D) : D →ₗ[ℝ] D := Algebra.lmul ℝ D a
-
-/-- The trace of left multiplication. -/
-noncomputable def traceForm : D →ₗ[ℝ] ℝ :=
-  (LinearMap.trace ℝ D).comp (Algebra.lmul ℝ D).toLinearMap
-
-/-- `a` is pure imaginary: `a²` is a nonpositive real scalar. -/
-def IsPure (a : D) : Prop := ∃ r : ℝ, r ≤ 0 ∧ a * a = algebraMap ℝ D r
-
-end Frobenius
+* `Solution.Frobenius.Quadratic`: every element of a finite-dimensional real
+  division algebra satisfies a quadratic relation over `ℝ`;
+* `Solution.Frobenius.Trace`: the `±1`-eigenspace decomposition for an element
+  `j` with `j * j = -1`;
+* `Solution.Frobenius.Geometry`: squares of purely imaginary elements are
+  negative scalars and the `-1`-eigenspace has real dimension at most two;
+* `Solution.Frobenius.Classification`: the three cases `ℝ`, `ℂ`, `ℍ`.
+-/
