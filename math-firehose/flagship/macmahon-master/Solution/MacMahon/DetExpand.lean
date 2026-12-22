@@ -48,7 +48,7 @@ theorem det_one_add_eq_sum_submatrix (M : Matrix (Fin n) (Fin n) R) :
         intro s hs
         rw [Finset.mem_powersetCard] at hs
         have hle : s.card ≤ n := by
-          have := Finset.card_le_card (s₂ := (Finset.univ : Finset (Fin n))) hs.1
+          have := Finset.card_le_card hs.1
           simpa using this
         omega
       have hc : p.coeff k ≠ 0 := by
