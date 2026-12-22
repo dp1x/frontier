@@ -86,9 +86,15 @@ theorem isCompl_Dpos_Dneg {j : D} (hj : j * j = -1) : IsCompl (Dpos j) (Dneg j) 
     rw [mem_Dpos] at hx
     rw [mem_Dneg] at hy
     have h2 : x * j = -(x * j) := by rw [← hx, hy]
-    have h4 : x * j + x * j = 0 := by rw [h2, neg_add_cancel]
+    have h4 : x * j + x * j = 0 := by
+      nth_rewrite 1 [h2]
+      exact neg_add_cancel _
+    have h2ne : (2 : D) ≠ 0 := by
+      have h : (2 : D) = algebraMap ℝ D 2 := (map_ofNat (algebraMap ℝ D) 2).symm
+      rw [h, show (0 : D) = algebraMap ℝ D 0 from (map_zero _).symm]
+      exact fun hh => (by norm_num : (2 : ℝ) ≠ 0) ((algebraMap ℝ D).injective hh)
     have h4' : (2 : D) * (x * j) = 0 := by rwa [two_mul]
-    have h5 : x * j = 0 := (mul_eq_zero.mp h4').resolve_left two_ne_zero
+    have h5 : x * j = 0 := (mul_eq_zero.mp h4').resolve_left h2ne
     rcases mul_eq_zero.mp h5 with h | h
     · exact h
     · exfalso
@@ -102,9 +108,9 @@ theorem isCompl_Dpos_Dneg {j : D} (hj : j * j = -1) : IsCompl (Dpos j) (Dneg j) 
       module
     rw [hx]
     apply Submodule.add_mem_sup
-    · rw [mem_Dpos_iff_conjBy hj, map_add, conjBy_involutive hj]
-      abel
-    · rw [mem_Dneg_iff_conjBy hj, map_sub, conjBy_involutive hj]
-      abel
+    · rw [mem_Dpos_iff_conjBy hj, map_smul, map_add, conjBy_involutive hj]
+      rw [add_comm]
+    · rw [mem_Dneg_iff_conjBy hj, map_smul, map_sub, conjBy_involutive hj]
+      module
 
 end Frobenius
