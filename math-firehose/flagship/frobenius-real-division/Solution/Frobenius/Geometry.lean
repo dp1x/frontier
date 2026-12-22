@@ -2,11 +2,10 @@ import Solution.Frobenius.Trace
 
 namespace Frobenius
 
-variable {D : Type*} [DivisionRing D] [Algebra ℝ D] [FiniteDimensional ℝ D]
+variable {D : Type*} [DivisionRing D] [Algebra ℝ D]
 
 /-- A quadratic element `a` with `a * a = p • a - q • 1` satisfies
 `(a - (p / 2) • 1) ^ 2 = -r ^ 2 • 1` for any `r` with `r ^ 2 = q - p ^ 2 / 4`. -/
-omit [FiniteDimensional ℝ D] in
 theorem sub_half_sq {a : D} {p q r : ℝ} (hr : r ^ 2 = q - p ^ 2 / 4)
     (h : a * a = p • a - q • (1 : D)) :
     (a - (p / 2) • 1) * (a - (p / 2) • 1) = -(r ^ 2) • (1 : D) := by
@@ -16,6 +15,34 @@ theorem sub_half_sq {a : D} {p q r : ℝ} (hr : r ^ 2 = q - p ^ 2 / 4)
   simp only [sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm, one_mul, mul_one,
     h, hp, hq]
   module
+
+/-- The product of two purely imaginary elements is in the `+1`-eigenspace. -/
+theorem Dneg_mul_mem_Dpos {j x y : D} (hx : x ∈ Dneg j) (hy : y ∈ Dneg j) :
+    x * y ∈ Dpos j := by
+  rw [mem_Dneg] at hx hy
+  rw [mem_Dpos]
+  calc j * (x * y) = j * x * y := by rw [mul_assoc]
+    _ = -(x * j) * y := by rw [hx]
+    _ = -(x * (j * y)) := by noncomm_ring
+    _ = -(x * -(y * j)) := by rw [hy]
+    _ = x * y * j := by noncomm_ring
+
+/-- A quadratic relation with negative discriminant produces a square root of `-1`. -/
+theorem exists_sq_eq_neg_one_of_quadratic {a : D} {p q : ℝ} (hpq : p ^ 2 < 4 * q)
+    (h : a * a = p • a - q • (1 : D)) : ∃ j : D, j * j = -1 := by
+  set r : ℝ := Real.sqrt (q - p ^ 2 / 4) with hr
+  have hr2 : r ^ 2 = q - p ^ 2 / 4 := Real.sq_sqrt (by nlinarith)
+  have hrpos : 0 < r := Real.sqrt_pos.mpr (by nlinarith)
+  have hrne : r ≠ 0 := ne_of_gt hrpos
+  refine ⟨r⁻¹ • (a - (p / 2) • 1), ?_⟩
+  rw [smul_mul_smul, sub_half_sq hr2 h, smul_smul]
+  have hcoef : r⁻¹ * r⁻¹ * -(r ^ 2) = -1 := by
+    calc r⁻¹ * r⁻¹ * -(r ^ 2) = -((r⁻¹ * r) * (r⁻¹ * r)) := by ring
+      _ = -1 := by rw [inv_mul_cancel₀ hrne]; ring
+  rw [hcoef]
+  simp
+
+variable [FiniteDimensional ℝ D]
 
 /-- If `j * j = -1`, the `+1`-eigenspace of conjugation by `j` is `ℝ + ℝ j`. -/
 theorem Dpos_eq_span {j : D} (hj : j * j = -1) :
@@ -66,17 +93,6 @@ theorem Dpos_eq_span {j : D} (hj : j * j = -1) :
       exact mem_Dpos.mpr (by simp)
     · rw [h]
       exact mem_Dpos.mpr (by simp)
-
-/-- The product of two purely imaginary elements is in the `+1`-eigenspace. -/
-theorem Dneg_mul_mem_Dpos {j x y : D} (hx : x ∈ Dneg j) (hy : y ∈ Dneg j) :
-    x * y ∈ Dpos j := by
-  rw [mem_Dneg] at hx hy
-  rw [mem_Dpos]
-  calc j * (x * y) = j * x * y := by rw [mul_assoc]
-    _ = -(x * j) * y := by rw [hx]
-    _ = -(x * (j * y)) := by noncomm_ring
-    _ = -(x * -(y * j)) := by rw [hy]
-    _ = x * y * j := by noncomm_ring
 
 /-- A nonzero purely imaginary element has a negative square: `x * x = -q • 1`, `q > 0`. -/
 theorem exists_sq_eq_neg_smul_one {j x : D} (hj : j * j = -1)
@@ -163,20 +179,5 @@ theorem exists_eq_smul_add_smul_of_mem_Dneg {j e₁ w : D} (hj : j * j = -1)
     _ = (-a) • e₁ + b • (j * e₁) := by
           rw [mul_add, mul_smul_comm, mul_smul_comm, mul_one, neg_mul, he₁j, neg_neg]
           module
-
-/-- A quadratic relation with negative discriminant produces a square root of `-1`. -/
-theorem exists_sq_eq_neg_one_of_quadratic {a : D} {p q : ℝ} (hpq : p ^ 2 < 4 * q)
-    (h : a * a = p • a - q • (1 : D)) : ∃ j : D, j * j = -1 := by
-  set r : ℝ := Real.sqrt (q - p ^ 2 / 4) with hr
-  have hr2 : r ^ 2 = q - p ^ 2 / 4 := Real.sq_sqrt (by nlinarith)
-  have hrpos : 0 < r := Real.sqrt_pos.mpr (by nlinarith)
-  have hrne : r ≠ 0 := ne_of_gt hrpos
-  refine ⟨r⁻¹ • (a - (p / 2) • 1), ?_⟩
-  rw [smul_mul_smul, sub_half_sq hr2 h, smul_smul]
-  have hcoef : r⁻¹ * r⁻¹ * -(r ^ 2) = -1 := by
-    calc r⁻¹ * r⁻¹ * -(r ^ 2) = -((r⁻¹ * r) * (r⁻¹ * r)) := by ring
-      _ = -1 := by rw [inv_mul_cancel₀ hrne]; ring
-  rw [hcoef]
-  simp
 
 end Frobenius
