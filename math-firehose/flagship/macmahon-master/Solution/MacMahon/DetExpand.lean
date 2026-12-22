@@ -44,7 +44,7 @@ theorem det_one_add_eq_sum_submatrix (M : Matrix (Fin n) (Fin n) R) :
       by_contra h
       rw [not_le] at h
       have hz : (∑ s ∈ Finset.univ.powersetCard k, F s) = 0 := by
-        have hempty : Finset.univ.powersetCard k = ∅ := by
+        have hempty : (Finset.univ : Finset (Finset (Fin n))).powersetCard k = ∅ := by
           rw [← Finset.not_nonempty_iff_eq_empty]
           intro hne
           obtain ⟨s, hs⟩ := hne
@@ -57,7 +57,7 @@ theorem det_one_add_eq_sum_submatrix (M : Matrix (Fin n) (Fin n) R) :
       have hc : p.coeff k ≠ 0 := by
         rw [← Polynomial.mem_support_iff]
         exact hk
-      rw [← hcoeff k, hz] at hc
+      rw [hcoeff k, hz] at hc
       exact hc rfl
     calc (∑ k ∈ p.support, p.coeff k)
         = ∑ k ∈ p.support, ∑ s ∈ Finset.univ.powersetCard k, F s :=
@@ -65,8 +65,9 @@ theorem det_one_add_eq_sum_submatrix (M : Matrix (Fin n) (Fin n) R) :
       _ = ∑ k ∈ Finset.range (n + 1), ∑ s ∈ Finset.univ.powersetCard k, F s := by
           rw [Finset.sum_subset hsupp]
           intro k _ hk
-          rw [Polynomial.notMem_support] at hk
-          rw [← hcoeff k, hk]
+          rw [← hcoeff k]
+          by_contra hc
+          exact hk (Polynomial.mem_support_iff.mpr hc)
       _ = ∑ s ∈ Finset.univ.powerset, F s := by
           rw [← Finset.sum_powerset]
           simp only [Finset.card_univ, Fintype.card_fin]
