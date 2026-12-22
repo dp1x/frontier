@@ -555,7 +555,17 @@ lemma neg_one_pow_card_symmDiff' (S C : Finset (Fin n)) :
   have hmod : (symmDiff S C).card % 2 = (S.card + C.card) % 2 := by
     conv_rhs => rw [← h]
     rw [Nat.add_mul_mod_self_left]
-  rw [← pow_add, neg_one_pow_eq_pow_mod_two, neg_one_pow_eq_pow_mod_two, hmod]
+  rw [← pow_add]
+  conv_rhs => rw [neg_one_pow_eq_pow_mod_two]
+  rw [neg_one_pow_eq_pow_mod_two, hmod]
+
+lemma sgnR_of_inv {τ : Fin n → Fin n} {S : Finset (Fin n)} (h : S.image τ = S) :
+    sgnR τ S = (Equiv.Perm.sign (permOf τ S h) : R) := by
+  rw [sgnR, dif_pos h]
+
+lemma sgnR_of_not_inv {τ : Fin n → Fin n} {S : Finset (Fin n)} (h : ¬ S.image τ = S) :
+    sgnR τ S = 0 := by
+  rw [sgnR, dif_neg h]
 
 lemma iter_mem_of_mapsTo {τ : Fin n → Fin n} {S : Finset (Fin n)}
     (hS : ∀ x ∈ S, τ x ∈ S) {x : Fin n} (hx : x ∈ S) (r : ℕ) : τ^[r] x ∈ S := by
@@ -575,7 +585,8 @@ lemma orbit_subset_of_mem {τ : Fin n → Fin n} {b : Fin n}
   intro y hy
   rw [List.mem_toFinset] at hy
   obtain ⟨r, hr, rfl⟩ := List.mem_iff_getElem.mp hy
-  rw [orbitList_getElem τ b h r hr]
+  have hr' : r < period τ b h := by rwa [orbitList_length] at hr
+  rw [orbitList_getElem τ b h r hr']
   exact iter_mem_of_mem hS hb r
 
 lemma cycle_subset_or_disjoint {τ : Fin n → Fin n} {b : Fin n}
@@ -588,10 +599,11 @@ lemma cycle_subset_or_disjoint {τ : Fin n → Fin n} {b : Fin n}
     have hbS : b ∈ S := by
       rw [List.mem_toFinset] at hx
       obtain ⟨i, hi, hxi⟩ := List.mem_iff_getElem.mp hx.1
-      rw [orbitList_getElem τ b h i hi] at hxi
+      have hi' : i < period τ b h := by rwa [orbitList_length] at hi
+      rw [orbitList_getElem τ b h i hi'] at hxi
       have hmem := iter_mem_of_mem hS hx.2 (period τ b h - i)
       have hk : τ^[period τ b h - i] x = b := by
-        rw [← hxi, ← Function.iterate_add_apply, Nat.sub_add_cancel (le_of_lt hi), iterate_period]
+        rw [← hxi, ← Function.iterate_add_apply, Nat.sub_add_cancel (le_of_lt hi'), iterate_period]
       rwa [hk] at hmem
     exact orbit_subset_of_mem h hS hbS
   · right
@@ -609,7 +621,7 @@ lemma injOn_of_image_eq {τ : Fin n → Fin n} {S : Finset (Fin n)} (hS : S.imag
   exact Subtype.ext_iff.mp ((permOf τ S hS).injective h')
 
 lemma image_symmDiff_eq {τ : Fin n → Fin n} {S C : Finset (Fin n)} (hS : S.image τ = S)
-    (hC : C.image τ = C) (h : C ⊆ S ∨ Disjoint S C) :
+    (hC : C.image τ = C) (h : C ⊆ S ∨ Disjoint C S) :
     (symmDiff S C).image τ = symmDiff S C := by
   rcases h with hsub | hdisj
   · rw [symmDiff_eq_sdiff_of_subset hsub, Finset.image_sdiff_of_injOn (injOn_of_image_eq hS) hsub,
@@ -617,32 +629,29 @@ lemma image_symmDiff_eq {τ : Fin n → Fin n} {S C : Finset (Fin n)} (hS : S.im
   · rw [symmDiff_eq_union_of_disjoint hdisj, Finset.image_union, hS, hC]
 
 lemma sign_toggle {τ : Fin n → Fin n} {S C : Finset (Fin n)} (hS : S.image τ = S)
-    (hC : C.image τ = C) (h : C ⊆ S ∨ Disjoint S C) :
+    (hC : C.image τ = C) (h : C ⊆ S ∨ Disjoint C S) :
     Equiv.Perm.sign (F τ (symmDiff S C) (image_symmDiff_eq hS hC h))
       = Equiv.Perm.sign (F τ S hS) * Equiv.Perm.sign (F τ C hC) := by
   rcases h with hsub | hdisj
   · have hdisj' : Disjoint (symmDiff S C) C := by
-      rw [symmDiff_eq_sdiff_of_subset hsub, Finset.disjoint_iff_inter_eq_empty]
-      ext x
-      simp only [Finset.mem_sdiff, Finset.mem_inter, not_and]
-      intro hx
-      exact hx.2
+      rw [symmDiff_eq_sdiff_of_subset hsub]
+      exact Finset.sdiff_disjoint
     have h1 : F τ S hS = F τ (symmDiff S C) (image_symmDiff_eq hS hC (Or.inl hsub))
         * F τ C hC := by
       have h2 := F_union_mul (τ := τ) (S := symmDiff S C) (C := C)
         (image_symmDiff_eq hS hC (Or.inl hsub)) hC (fun x hx hc => by
           rw [symmDiff_eq_sdiff_of_subset hsub] at hx
           exact (Finset.mem_sdiff.mp hx).2 hc)
-      rw [symmDiff_eq_sdiff_of_subset hsub, Finset.sdiff_union_of_subset hsub] at h2
+      simp only [symmDiff_eq_sdiff_of_subset hsub, Finset.sdiff_union_of_subset hsub] at h2
       exact h2
     have h3 := congrArg Equiv.Perm.sign h1
     rw [Equiv.Perm.sign_mul] at h3
-    rw [h3, mul_assoc, Int.units_sq, mul_one]
+    rw [h3, mul_assoc, ← pow_two, Int.units_sq, mul_one]
   · have h1 : F τ (symmDiff S C) (image_symmDiff_eq hS hC (Or.inr hdisj))
         = F τ S hS * F τ C hC := by
       rw [symmDiff_eq_union_of_disjoint hdisj]
       exact F_union_mul _ _ (fun x hx hc => Finset.disjoint_left.mp hdisj hx hc)
-    rw [h1]
+    rw [h1, Equiv.Perm.sign_mul]
 
 lemma cycle_mem_support {V : WordFamily (fun i => m i)} (hV : content V = m) :
     ∀ i ∈ m.support, tau m V i ∈ m.support := by
@@ -652,7 +661,7 @@ lemma cycle_mem_support {V : WordFamily (fun i => m i)} (hV : content V = m) :
   rw [Finsupp.mem_support_iff]
   intro hzero
   have h1 : 1 ≤ content V (V i ⟨m i - 1, Nat.sub_lt hpos Nat.one_pos⟩) := by
-    rw [Words.content_apply]
+    rw [content_apply]
     refine le_trans ?_ (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))
     exact Finset.one_le_card.mpr ⟨⟨m i - 1, Nat.sub_lt hpos Nat.one_pos⟩, by simp⟩
   rw [hV] at h1
@@ -668,17 +677,18 @@ lemma toggle_sum_zero (V : WordFamily (fun i => m i)) (hV : content V = m) (hm :
     intro h
     exact hm (Finsupp.support_eq_empty.mp h)
   obtain ⟨b, hb⟩ := hne
-  obtain ⟨p, hp, hfix⟩ := exists_periodic (tau m V) ⟨b, hb⟩
-  set hper : ∃ p, 0 < p ∧ (tau m V)^[p] b = b := ⟨p, hp, hfix⟩ with hperdef
+  obtain ⟨p, hp, hfix⟩ := exists_periodic (tau m V) (Nonempty.intro b)
+  have hper : ∃ p, 0 < p ∧ (tau m V)^[p] b = b := ⟨p, hp, hfix⟩
   set C : Finset (Fin n) := (orbitList (tau m V) b hper).toFinset with hCdef
   have hC : C.image (tau m V) = C := image_toFinset_orbit _ _ _
   have hCne : C.Nonempty :=
-    ⟨b, by rw [hCdef]; exact List.mem_toFinset.mpr (mem_orbitList _ _ _ 0 (by omega))⟩
+    ⟨b, by rw [hCdef]; exact List.mem_toFinset.mpr (mem_orbitList _ _ _ 0 (period_pos _ _ _))⟩
   have hCsub : C ⊆ m.support := by
     intro x hx
     rw [hCdef, List.mem_toFinset] at hx
     obtain ⟨r, hr, rfl⟩ := List.mem_iff_getElem.mp hx
-    rw [orbitList_getElem _ _ _ r hr]
+    have hr' : r < period (tau m V) b hper := by rwa [orbitList_length] at hr
+    rw [orbitList_getElem _ _ _ r hr']
     exact iter_mem_of_mapsTo hmem hb r
   have hsign : (-1 : ℤˣ) ^ C.card * Equiv.Perm.sign (F (tau m V) C hC) = -1 :=
     sign_orbit _ _ _
@@ -691,27 +701,33 @@ lemma toggle_sum_zero (V : WordFamily (fun i => m i)) (hV : content V = m) (hm :
   · -- the summand changes sign
     rw [Finset.mem_filter] at hS
     by_cases hP : S.image (tau m V) = S
-    · have hdich := cycle_subset_or_disjoint hper hP
+    · have hdich : C ⊆ S ∨ Disjoint C S := cycle_subset_or_disjoint hper hP
       have hP' : (symmDiff S C).image (tau m V) = symmDiff S C := image_symmDiff_eq hP hC hdich
       have hsign' : (Equiv.Perm.sign (F (tau m V) (symmDiff S C) hP') : R)
           = (Equiv.Perm.sign (F (tau m V) S hP) : R)
             * (Equiv.Perm.sign (F (tau m V) C hC) : R) := by
         rw [← units_cast_mul, ← sign_toggle hP hC hdich]
-      rw [sgnR, dif_pos hP', sgnR, dif_pos hP, neg_one_pow_card_symmDiff', hsign']
-      calc (-1 : R) ^ S.card * (-1) ^ C.card *
-            ((Equiv.Perm.sign (F (tau m V) S hP) : R) * (Equiv.Perm.sign (F (tau m V) C hC) : R))
-          = (-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S hP) : R) *
-            ((-1) ^ C.card * (Equiv.Perm.sign (F (tau m V) C hC) : R)) := by ring
-        _ = (-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S hP) : R) * (-1) := by
-            rw [hsignR]
-        _ = -((-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S hP) : R)) := by ring
+      have htog : (-1 : R) ^ (symmDiff S C).card
+            * (Equiv.Perm.sign (F (tau m V) (symmDiff S C) hP') : R)
+          = - ((-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S hP) : R)) := by
+        rw [neg_one_pow_card_symmDiff', hsign']
+        calc (-1 : R) ^ S.card * (-1) ^ C.card *
+              ((Equiv.Perm.sign (F (tau m V) S hP) : R)
+                * (Equiv.Perm.sign (F (tau m V) C hC) : R))
+            = (-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S hP) : R)
+              * ((-1) ^ C.card * (Equiv.Perm.sign (F (tau m V) C hC) : R)) := by ring
+          _ = (-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S hP) : R) * (-1) := by
+              rw [hsignR]
+          _ = -((-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S hP) : R)) := by ring
+      rw [sgnR_of_inv hP, sgnR_of_inv hP', htog]
+      ring
     · have hP' : ¬ (symmDiff S C).image (tau m V) = symmDiff S C := by
         intro h
         apply hP
         have h2 : (symmDiff (symmDiff S C) C).image (tau m V) = symmDiff (symmDiff S C) C :=
           image_symmDiff_eq h hC (cycle_subset_or_disjoint hper h)
         rwa [symmDiff_symmDiff] at h2
-      rw [sgnR, dif_neg hP', sgnR, dif_neg hP, add_zero]
+      rw [sgnR_of_not_inv hP, sgnR_of_not_inv hP', add_zero]
   · -- no fixed points
     intro S hS hf hfix
     have hCempty : C = ∅ := by
