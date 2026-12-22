@@ -538,6 +538,11 @@ section Toggle
 
 variable {m : Fin n →₀ ℕ}
 
+lemma units_mul_self (a : ℤˣ) : a * a = 1 := by
+  rcases Int.units_eq_one_or a with rfl | rfl <;> norm_num
+
+lemma units_eq_mul_of_mul_eq {a b c : ℤˣ} (h : a * b = c) : a = c * b := by
+  rw [← h, mul_assoc, units_mul_self, mul_one]
 lemma units_cast_mul (u v : ℤˣ) : ((u * v : ℤˣ) : R) = (u : R) * (v : R) := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> rcases Int.units_eq_one_or v with rfl | rfl <;>
     norm_num
@@ -659,13 +664,14 @@ lemma sign_toggle {τ : Fin n → Fin n} {S C : Finset (Fin n)} (hS : S.image τ
         (fun x hx hc => (Finset.mem_sdiff.mp hx).2 hc)
       simp only [Finset.sdiff_union_of_subset hsub] at h2
       exact h2
-    have h3 := congrArg Equiv.Perm.sign h1
-    rw [Equiv.Perm.sign_mul] at h3
-    rw [h3, mul_assoc, ← pow_two, Int.units_sq, mul_one]
+    have h3 : Equiv.Perm.sign (F τ (symmDiff S C) _) * Equiv.Perm.sign (F τ C hC)
+        = Equiv.Perm.sign (F τ S hS) := by
+      rw [← Equiv.Perm.sign_mul, ← h1]
+    exact units_eq_mul_of_mul_eq h3
   · have h1 : F τ (symmDiff S C) (image_symmDiff_eq hS hC (Or.inr hdisj))
         = F τ S hS * F τ C hC := by
       have h2 := F_union_mul (τ := τ) (S := S) (C := C) hS hC
-        (fun x hx hc => Finset.disjoint_left.mp hdisj hx hc)
+        (fun x hx hc => Finset.disjoint_left.mp hdisj hc hx)
       simp only [symmDiff_eq_union_of_disjoint hdisj]
       exact h2
     rw [h1, Equiv.Perm.sign_mul]
@@ -693,7 +699,7 @@ lemma toggle_sum_zero (V : WordFamily (fun i => m i)) (hV : content V = m) (hm :
     rw [Finset.nonempty_iff_ne_empty]
     intro h
     exact hm (Finsupp.support_eq_empty.mp h)
-  obtain ⟨b, hb, p, hp, hfix⟩ := exists_periodic_mem (tau m V) hmem hne
+  obtain ⟨b, hb, p, hp, hfix⟩ := exists_periodic_mem (τ := tau m V) (S := m.support) hmem hne
   have hper : ∃ p, 0 < p ∧ (tau m V)^[p] b = b := ⟨p, hp, hfix⟩
   set C : Finset (Fin n) := (orbitList (tau m V) b hper).toFinset with hCdef
   have hC : C.image (tau m V) = C := image_toFinset_orbit _ _ _
