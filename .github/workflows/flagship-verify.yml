@@ -20,7 +20,7 @@ on:
   push:
     branches: [feat/math-firehose]
     paths:
-      - 'math-firehose/flagship/**'
+      - 'math-firehose/flagship/frobenius-real-division/**'
       - '.github/workflows/flagship-verify.yml'
 
 permissions:
