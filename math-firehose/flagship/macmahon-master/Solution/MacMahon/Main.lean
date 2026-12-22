@@ -2,6 +2,7 @@ import Mathlib
 
 import Solution.MacMahon.DetAux
 import Solution.MacMahon.Words
+import Solution.MacMahon.DetExpand
 
 open scoped BigOperators
 

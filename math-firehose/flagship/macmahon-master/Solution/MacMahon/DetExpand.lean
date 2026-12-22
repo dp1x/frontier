@@ -1,0 +1,127 @@
+import Mathlib
+
+open scoped BigOperators
+open Finset
+
+namespace MacMahon
+
+variable {R : Type*} [CommRing R] {n : ℕ}
+
+noncomputable section
+
+/-- `det (1 + M)` as the sum of the determinants of all principal submatrices.
+Derived from `Matrix.coeff_det_one_add_X_smul_eq_sum_minors` by evaluating at `X = 1`. -/
+theorem det_one_add_eq_sum_submatrix (M : Matrix (Fin n) (Fin n) R) :
+    Matrix.det (1 + M) =
+      ∑ s : Finset (Fin n),
+        Matrix.det (M.submatrix (fun i : s => (i : Fin n)) (fun i : s => (i : Fin n))) := by
+  classical
+  set F : Finset (Fin n) → R :=
+    fun s => Matrix.det (M.submatrix (fun i : s => (i : Fin n)) (fun i : s => (i : Fin n)))
+    with hF
+  set p : R[X] := Matrix.det (1 + (Polynomial.X : R[X]) • M.map Polynomial.C) with hp
+  have hcoeff : ∀ k, p.coeff k = ∑ s ∈ Finset.univ.powersetCard k, F s := by
+    intro k
+    rw [hp]
+    exact Matrix.coeff_det_one_add_X_smul_eq_sum_minors M k
+  have hleft : Polynomial.eval (1 : R) p = Matrix.det (1 + M) := by
+    rw [hp, Polynomial.coe_evalRingHom (1 : R)]
+    rw [RingHom.map_det]
+    congr 1
+    ext i j
+    simp [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply]
+  have hright : Polynomial.eval (1 : R) p = ∑ s : Finset (Fin n), F s := by
+    rw [Polynomial.eval_eq_sum]
+    simp only [one_pow, mul_one, Polynomial.sum]
+    calc (∑ k ∈ p.support, p.coeff k)
+        = ∑ k ∈ p.support, ∑ s ∈ Finset.univ.powersetCard k, F s :=
+          Finset.sum_congr rfl fun k _ => hcoeff k
+      _ = ∑ k, ∑ s ∈ Finset.univ.powersetCard k, F s := by
+          rw [Finset.sum_subset (Finset.subset_univ _)]
+          intro k _ hk
+          rw [Polynomial.notMem_support] at hk
+          rw [← hcoeff k, hk]
+      _ = ∑ k ∈ Finset.range (n + 1), ∑ s ∈ Finset.univ.powersetCard k, F s := by
+          rw [Finset.sum_subset (Finset.subset_univ _)]
+          intro k _ hk
+          rw [Finset.mem_range, not_lt] at hk
+          have hempty : Finset.univ.powersetCard k = ∅ := by
+            rw [Finset.eq_empty_iff_forall_not_mem]
+            intro s hs
+            rw [Finset.mem_powersetCard] at hs
+            have hle : s.card ≤ n := by
+              simpa using Finset.card_le_card (s₁ := s) (s₂ := Finset.univ) hs.1
+            omega
+          rw [hempty]
+          simp
+      _ = ∑ s ∈ Finset.univ.powerset, F s := by
+          rw [← Finset.sum_powerset]
+          simp only [Finset.card_univ, Fintype.card_fin]
+      _ = ∑ s : Finset (Fin n), F s := by rw [Finset.powerset_univ]
+  rw [← hleft, hright]
+
+/-- The principal minor expansion of `det (1 - B)`. -/
+theorem det_one_sub_eq_sum_submatrix (B : Matrix (Fin n) (Fin n) R) :
+    Matrix.det (1 - B) =
+      ∑ S : Finset (Fin n), (-1 : R) ^ S.card *
+        Matrix.det (B.submatrix (fun i : S => (i : Fin n)) (fun i : S => (i : Fin n))) := by
+  classical
+  have h := det_one_add_eq_sum_submatrix (-B)
+  rw [show (1 : Matrix (Fin n) (Fin n) R) + -B = 1 - B by rw [sub_eq_add_neg]] at h
+  rw [h]
+  apply Finset.sum_congr rfl
+  intro S _
+  have hneg : (-B).submatrix (fun i : S => (i : Fin n)) (fun i : S => (i : Fin n))
+      = -(B.submatrix (fun i : S => (i : Fin n)) (fun i : S => (i : Fin n))) := by
+    ext i j
+    simp
+  rw [hneg, Matrix.det_neg, Fintype.card_coe]
+
+/-- The principal minor expansion of `det (1 - diag X * A)`, with `X i` the
+`i`-th formal variable. -/
+theorem det_one_sub_diagonal_mul (A : Matrix (Fin n) (Fin n) R) :
+    Matrix.det (1 - Matrix.diagonal
+        (fun i => (MvPowerSeries.X i : MvPowerSeries (Fin n) R)) * A.map MvPowerSeries.C)
+      = ∑ S : Finset (Fin n), (-1 : MvPowerSeries (Fin n) R) ^ S.card *
+          MvPowerSeries.C (Matrix.det (A.submatrix (fun i : S => (i : Fin n))
+            (fun i : S => (i : Fin n)))) *
+          ∏ i ∈ S, (MvPowerSeries.X i : MvPowerSeries (Fin n) R) := by
+  classical
+  rw [det_one_sub_eq_sum_submatrix]
+  apply Finset.sum_congr rfl
+  intro S _
+  have hsub : (Matrix.diagonal
+        (fun i => (MvPowerSeries.X i : MvPowerSeries (Fin n) R)) * A.map MvPowerSeries.C).submatrix
+        (fun i : S => (i : Fin n)) (fun i : S => (i : Fin n))
+      = Matrix.diagonal (fun i : S => (MvPowerSeries.X i : MvPowerSeries (Fin n) R)) *
+        (A.submatrix (fun i : S => (i : Fin n)) (fun i : S => (i : Fin n))).map
+          MvPowerSeries.C := by
+    ext i j
+    simp only [Matrix.submatrix_apply, Matrix.mul_apply, Matrix.map_apply]
+    have hl : (∑ b : Fin n, Matrix.diagonal (fun i => (MvPowerSeries.X i : MvPowerSeries (Fin n) R))
+          (i : Fin n) b * MvPowerSeries.C (A b (j : Fin n))) =
+        MvPowerSeries.X (i : Fin n) * MvPowerSeries.C (A (i : Fin n) (j : Fin n)) := by
+      rw [Finset.sum_eq_single ((i : Fin n))]
+      · rw [Matrix.diagonal_apply_eq]
+      · intro b _ hb
+        rw [Matrix.diagonal_apply_ne _ (Ne.symm hb), zero_mul]
+      · intro hi
+        exact absurd (Finset.mem_univ ((i : Fin n))) hi
+    have hr : (∑ b : S, Matrix.diagonal (fun i : S =>
+          (MvPowerSeries.X (i : Fin n) : MvPowerSeries (Fin n) R)) i b *
+          MvPowerSeries.C (A (b : Fin n) (j : Fin n))) =
+        MvPowerSeries.X (i : Fin n) * MvPowerSeries.C (A (i : Fin n) (j : Fin n)) := by
+      rw [Finset.sum_eq_single i]
+      · rw [Matrix.diagonal_apply_eq]
+      · intro b _ hb
+        rw [Matrix.diagonal_apply_ne _ (Ne.symm hb), zero_mul]
+      · intro hi
+        exact absurd (Finset.mem_univ i) hi
+    rw [hl, hr]
+  rw [hsub, Matrix.det_mul, Matrix.det_diagonal, ← RingHom.map_det]
+  rw [← Finset.prod_attach S (fun i => (MvPowerSeries.X i : MvPowerSeries (Fin n) R))]
+  ring
+
+end
+
+end MacMahon

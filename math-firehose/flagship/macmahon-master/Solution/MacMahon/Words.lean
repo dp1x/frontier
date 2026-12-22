@@ -7,6 +7,8 @@ namespace MacMahon
 
 variable {R : Type*} [CommRing R] {n : ℕ}
 
+noncomputable section
+
 /-! ## Multinomial expansion
 
 The `k`-th power of a finite sum is the sum over all functions `Fin k → κ` of the
@@ -16,8 +18,9 @@ product of the chosen letters.  Used to expand
 lemma sum_pow_eq_sum {S : Type*} [CommSemiring S] {κ : Type*} [Fintype κ] [DecidableEq κ]
     (f : κ → S) (k : ℕ) :
     (∑ j, f j) ^ k = ∑ g : Fin k → κ, ∏ d, f (g d) := by
-  rw [← Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  rw [Finset.prod_univ_sum, Fintype.piFinset_univ]
+  have h : (∑ j, f j) ^ k = ∏ _d : Fin k, ∑ j, f j := by
+    rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  rw [h, Finset.prod_univ_sum, Fintype.piFinset_univ]
 
 lemma prod_pow_eq_sum {S ι κ : Type*} [CommSemiring S] [Fintype ι] [Fintype κ]
     [DecidableEq ι] [DecidableEq κ] (f : ι → κ → S) (m : ι → ℕ) :
@@ -36,20 +39,47 @@ def content {m : Fin n → ℕ} (W : (i : Fin n) → Fin (m i) → Fin n) : Fin 
 
 lemma content_apply {m : Fin n → ℕ} (W : (i : Fin n) → Fin (m i) → Fin n) (j : Fin n) :
     content W j = ∑ i, (Finset.univ.filter (fun d : Fin (m i) => W i d = j)).card := by
-  simp only [content, Finset.sum_apply, Finsupp.single_apply, Finset.card_filter]
+  classical
+  have inner : ∀ (i : Fin n) (t : Finset (Fin (m i))),
+      (∑ d ∈ t, Finsupp.single (W i d) (1 : ℕ)) j
+        = (t.filter (fun d => W i d = j)).card := by
+    intro i t
+    induction t using Finset.induction_on with
+    | empty => simp
+    | insert b t hb ih =>
+      rw [Finset.sum_insert hb, Finset.add_apply, ih, Finset.filter_insert]
+      by_cases h : W i b = j
+      · rw [if_pos h, Finsupp.single_eq_same]
+        rw [Finset.card_insert_of_notMem]
+        simp [h]
+      · rw [if_neg h]
+        simp [Finsupp.single_eq_of_ne (by simpa [eq_comm] using h)]
+  have outer : ∀ (s : Finset (Fin n)),
+      (∑ i ∈ s, ∑ d : Fin (m i), Finsupp.single (W i d) (1 : ℕ)) j
+        = ∑ i ∈ s, (Finset.univ.filter (fun d : Fin (m i) => W i d = j)).card := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty => simp
+    | insert a s ha ih =>
+      rw [Finset.sum_insert ha, Finset.sum_insert ha, Finset.add_apply, ih,
+        Finset.sum_insert ha, inner]
+  simp only [content]
+  simpa using outer Finset.univ
 
 lemma content_congr {m : Fin n → ℕ} {W W' : (i : Fin n) → Fin (m i) → Fin n}
     (h : ∀ i d, W i d = W' i d) : content W = content W' := by
-  simp only [content]
-  congr 1 with i
-  congr 1 with d
-  rw [h]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro d _
+  rw [h i d]
 
 /-- The product of variables over all darts is the product of `X j` raised to the
 content. -/
 lemma prod_X_eq {m : Fin n →₀ ℕ} (W : (i : Fin n) → Fin (m i) → Fin n) :
     (∏ i, ∏ d, (MvPowerSeries.X (W i d) : MvPowerSeries (Fin n) R))
       = ∏ j, MvPowerSeries.X j ^ (content W j) := by
+  classical
   have h : ∀ i, (∏ d : Fin (m i), (MvPowerSeries.X (W i d) : MvPowerSeries (Fin n) R))
       = ∏ j, MvPowerSeries.X j ^
           ((Finset.univ.filter (fun d : Fin (m i) => W i d = j)).card) := by
@@ -58,20 +88,12 @@ lemma prod_X_eq {m : Fin n →₀ ℕ} (W : (i : Fin n) → Fin (m i) → Fin n)
       (fun d => (MvPowerSeries.X (W i d) : MvPowerSeries (Fin n) R))]
     apply Finset.prod_congr rfl
     intro j _
-    calc (∏ d ∈ Finset.univ.filter (fun d : Fin (m i) => W i d = j), MvPowerSeries.X (W i d))
-        = ∏ _d ∈ Finset.univ.filter (fun d : Fin (m i) => W i d = j), MvPowerSeries.X j := by
-          apply Finset.prod_congr rfl
-          intro d hd
-          rw [(Finset.mem_filter.mp hd).2]
-      _ = MvPowerSeries.X j ^ ((Finset.univ.filter (fun d : Fin (m i) => W i d = j)).card) :=
-          Finset.prod_const
+    rw [Finset.prod_eq_pow_card _ _ _ (fun d hd => by rw [(Finset.mem_filter.mp hd).2])]
   simp_rw [h]
   rw [Finset.prod_comm]
   apply Finset.prod_congr rfl
   intro j _
-  rw [← Finset.prod_pow_eq_pow_sum]
-  congr 1
-  rw [content_apply]
+  rw [content_apply, Finset.prod_pow_eq_pow_sum]
 
 /-- `∏ j, X j ^ c j` is the monomial `X ^ c`. -/
 lemma prod_X_pow_eq_monomial (c : Fin n →₀ ℕ) :
@@ -79,9 +101,10 @@ lemma prod_X_pow_eq_monomial (c : Fin n →₀ ℕ) :
       = MvPowerSeries.monomial c 1 := by
   have hsum : (∑ j, Finsupp.single j (c j)) = c := by
     ext j
-    simp [Finsupp.single_apply, Finset.sum_ite_eq]
-  rw [← hsum, MvPowerSeries.prod_monomial]
+    simp
+  rw [← hsum]
   simp only [MvPowerSeries.X_pow_eq, mul_one]
+  rw [MvPowerSeries.prod_monomial]
 
 lemma coeff_prod_X {m : Fin n →₀ ℕ} (W : (i : Fin n) → Fin (m i) → Fin n) :
     MvPowerSeries.coeff m
@@ -112,5 +135,7 @@ lemma coeff_prod_pow (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) :
     rw [map_prod]
   rw [h1, MvPowerSeries.coeff_C_mul, coeff_prod_X]
   split <;> simp
+
+end
 
 end MacMahon
