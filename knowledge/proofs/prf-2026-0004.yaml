@@ -1,0 +1,86 @@
+id: prf-2026-0004
+type: proof
+status: verified
+created_at: "2026-12-22T12:15:00Z"
+updated_at: "2026-12-22T12:15:00Z"
+summary: >
+  Lean 4 / Mathlib v4.36.0 kernel-checked proof of the Frobenius classification of
+  finite-dimensional associative real division algebras (target Q1361031): every such
+  algebra is isomorphic as an ℝ-algebra to ℝ, ℂ, or ℍ = Quaternion ℝ. Zero sorries and
+  zero file-introduced axioms in the Solution; the comparator accepted it on all six
+  kernels (Lean paranoid, lean4lean, nanoda, con-leche, con-ron, Lean default) with
+  axioms ⊆ {propext, Classical.choice, Quot.sound}. This record is the CI receipt only;
+  it does not promote any finding.
+epistemic_status: verified_conclusion
+provenance:
+  created_by:
+    kind: model-agent
+    role: orchestrator
+    model: subq-savant-1.4-free
+    tool: OpenCode
+  sources:
+    - "https://github.com/dp1x/frontier/actions/runs/51051090349"
+    - "commit a36d5aa on feat/math-firehose (dp1x/frontier)"
+    - math-firehose/flagship/frobenius-real-division/Challenge.lean
+    - math-firehose/flagship/frobenius-real-division/Solution/Frobenius/Quadratic.lean
+    - math-firehose/flagship/frobenius-real-division/Solution/Frobenius/Trace.lean
+    - math-firehose/flagship/frobenius-real-division/Solution/Frobenius/Geometry.lean
+    - math-firehose/flagship/frobenius-real-division/Solution/Frobenius/Classification.lean
+    - math-firehose/flagship/frobenius-real-division/README.md
+    - math-firehose/flagship/frobenius-real-division/MATHLIB_PR_FACTS.md
+    - "leanprover/lean4:v4.36.0 (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9)"
+    - "Mathlib v4.36.0 (commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842)"
+  parent: null
+  generation: 0
+links:
+  targets: []
+title: "Q1361031 - Frobenius classification of real division algebras (Lean 4 kernel-verified)"
+theorem_statements:
+  T1_frobenius_real_division_algebra:
+    - "theorem frobenius_real_division_algebra (D : Type*) [DivisionRing D] [Algebra ℝ D] [FiniteDimensional ℝ D] : Nonempty (D ≃ₐ[ℝ] ℝ) ∨ Nonempty (D ≃ₐ[ℝ] ℂ) ∨ Nonempty (D ≃ₐ[ℝ] Quaternion ℝ)"
+  T2_frobenius_classification:
+    - "theorem Frobenius.frobenius_classification {D : Type*} [DivisionRing D] [Algebra ℝ D] [FiniteDimensional ℝ D] : Nonempty (D ≃ₐ[ℝ] ℝ) ∨ Nonempty (D ≃ₐ[ℝ] ℂ) ∨ Nonempty (D ≃ₐ[ℝ] Quaternion ℝ)"
+kernel_check:
+  toolchain: leanprover/lean4:v4.36.0
+  toolchain_commit: 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+  build_command: "gh workflow run flagship-verify.yml --ref feat/math-firehose -f expect=accept ; the job runs `lake update`, `lake exe cache get`, `lake build`, `lake comparator --config comparator.json --paranoid` on GitHub Actions ubuntu-latest (local lake build is prohibited in this workspace)"
+  build_log: "https://github.com/dp1x/frontier/actions/runs/51051090349"
+  build_status: "success - comparator exit 0, all six kernels accept"
+  build_output_tail: "Running Lean default kernel on solution\nLean default kernel accepts the solution\nYour solution is okay!"
+  sorries: 0
+  axioms_introduced: 0
+  total_axioms_used: [propext, Classical.choice, Quot.sound]
+  warnings: 5
+  warning_detail: >
+    4 module-system notices for the umbrella `import Mathlib` (Challenge.lean and
+    Solution/Frobenius/Basic.lean, each built twice) plus 1 intentional
+    `declaration uses sorry` in Challenge.lean (the target stub). The Solution files
+    have zero warnings after the Phase 21 polish.
+spec_citations:
+  - "Q1361031 in mathlib4 docs/1000.yaml: title only, no decl/decls/url (checked 2026-12-22)."
+  - "Frobenius 1878, J. reine angew. Math. 84: classification of finite-dimensional associative real division algebras."
+  - "Statement audited in Challenge.lean: ᾰ[ℝ]-algebra equivalences to ℝ, ℂ, Quaternion ℝ."
+scope_disclosure: >
+  The theorem is stated for `D` with an explicit `[Algebra ℝ D]` instance (every
+  finite-dimensional real division algebra in Lean carries one, but the instance is
+  part of the statement) and concludes existence of an `AlgEquiv` to one of the three
+  algebras. It does not classify division rings over other fields, and it says nothing
+  about non-associative or infinite-dimensional division algebras. CI acceptance at
+  run 51051090349 applies to commit a36d5aa exactly.
+reproducer: "gh workflow run flagship-verify.yml --ref feat/math-firehose -f expect=accept (GitHub Actions ubuntu-latest). Local `lake build` is prohibited in this workspace; the comparator verdict is in the run's comparator-log artifact."
+follow_up:
+  - "Human-written Mathlib PR text and Zulip thread; add the LLM-generated label and disclose the AI tools (facts collected in MATHLIB_PR_FACTS.md)."
+  - "Import minimization (`lake exe shake`) before any upstream proposal."
+  - "Independent human review of the proof before any promotion beyond the kernel-checked claim."
+disclosure: public
+limitations: >
+  - Kernel acceptance verifies the Lean proof of the Challenge statement; it is not an
+    independent human review of the mathematics, and no non-synthesizer review artifact
+    exists for this proof record.
+  - Verification was CI-only (GitHub Actions); no local Lean run was possible in this
+    workspace by policy.
+  - The statement requires an `[Algebra ℝ D]` instance; it does not quantify over all
+    real division rings without that instance.
+  - The 4 module-system warnings come from the umbrella `import Mathlib` in files that
+    cannot use the module system without changing Challenge.lean; they are structural,
+    not proof defects.
