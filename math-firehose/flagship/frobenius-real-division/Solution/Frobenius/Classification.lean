@@ -86,8 +86,8 @@ theorem exists_algEquiv_quaternion {j : D} (hj : j * j = -1) (hne : Dneg j ≠ �
     rw [Dpos_eq_span hj, Submodule.mem_span_pair] at hxp
     obtain ⟨a, b, hab⟩ := hxp
     obtain ⟨c, d, hcd⟩ := exists_eq_smul_add_smul_of_mem_Dneg hj he₁ he₁sq hxn
-    refine ⟨⟨a, b, c, -d⟩, ?_⟩
-    rw [hφ a b c (-d), ← hxsum, ← hab, hcd, he₁j]
+    refine ⟨⟨a, c, b, -d⟩, ?_⟩
+    rw [hφ a c b (-d), ← hxsum, ← hab, hcd, he₁j]
     module
   exact ⟨(AlgEquiv.ofBijective φ ⟨hinj, hsurj⟩).symm⟩
 
