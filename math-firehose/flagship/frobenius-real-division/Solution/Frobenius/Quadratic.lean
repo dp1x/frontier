@@ -17,8 +17,8 @@ theorem minpoly_natDegree_le_two (a : D) : (minpoly ℝ a).natDegree ≤ 2 := by
   have hInt : IsIntegral ℝ a := Algebra.IsIntegral.isIntegral a
   have hm : (minpoly ℝ a).Monic := minpoly.monic hInt
   have hIrr : Irreducible (minpoly ℝ a) := minpoly.irreducible hInt
-  haveI : Fact (Irreducible (minpoly ℝ a)) := ⟨hIrr⟩
-  haveI : Module.Finite ℝ (AdjoinRoot (minpoly ℝ a)) := hm.finite_adjoinRoot
+  have : Fact (Irreducible (minpoly ℝ a)) := ⟨hIrr⟩
+  have : Module.Finite ℝ (AdjoinRoot (minpoly ℝ a)) := hm.finite_adjoinRoot
   have hfin : Module.finrank ℝ (AdjoinRoot (minpoly ℝ a)) = (minpoly ℝ a).natDegree := by
     rw [PowerBasis.finrank (AdjoinRoot.powerBasis hm.ne_zero)]
     rfl

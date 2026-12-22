@@ -36,17 +36,21 @@ def Dpos (j : D) : Submodule ℝ D where
       ← mul_assoc j (algebraMap ℝ D r) x, ← Algebra.commutes r j,
       mul_assoc (algebraMap ℝ D r) j x, hx, mul_assoc]
 
+omit [FiniteDimensional ℝ D] in
 @[simp] lemma mem_Dneg {j x : D} : x ∈ Dneg j ↔ j * x = -(x * j) := Iff.rfl
 
+omit [FiniteDimensional ℝ D] in
 @[simp] lemma mem_Dpos {j x : D} : x ∈ Dpos j ↔ j * x = x * j := Iff.rfl
 
 /-- Conjugation by `j`. -/
 noncomputable def conjBy (j : D) : D →ₗ[ℝ] D :=
   (LinearMap.mulLeft ℝ j).comp (LinearMap.mulRight ℝ j⁻¹)
 
+omit [FiniteDimensional ℝ D] in
 lemma conjBy_apply (j x : D) : conjBy j x = j * x * j⁻¹ := by
   simp [conjBy, LinearMap.mulLeft_apply, LinearMap.mulRight_apply, mul_assoc]
 
+omit [Algebra ℝ D] [FiniteDimensional ℝ D] in
 lemma inv_eq_neg {j : D} (hj : j * j = -1) : j⁻¹ = -j :=
   inv_eq_of_mul_eq_one_right (by rw [mul_neg, hj, neg_neg])
 

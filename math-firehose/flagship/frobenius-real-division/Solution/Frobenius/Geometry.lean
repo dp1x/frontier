@@ -6,6 +6,7 @@ variable {D : Type*} [DivisionRing D] [Algebra ℝ D] [FiniteDimensional ℝ D]
 
 /-- A quadratic element `a` with `a * a = p • a - q • 1` satisfies
 `(a - (p / 2) • 1) ^ 2 = -r ^ 2 • 1` for any `r` with `r ^ 2 = q - p ^ 2 / 4`. -/
+omit [FiniteDimensional ℝ D] in
 theorem sub_half_sq {a : D} {p q r : ℝ} (hr : r ^ 2 = q - p ^ 2 / 4)
     (h : a * a = p • a - q • (1 : D)) :
     (a - (p / 2) • 1) * (a - (p / 2) • 1) = -(r ^ 2) • (1 : D) := by
@@ -13,7 +14,7 @@ theorem sub_half_sq {a : D} {p q r : ℝ} (hr : r ^ 2 = q - p ^ 2 / 4)
   have hp : p = s + s := by rw [hs]; ring
   have hq : q = s * s + r * r := by rw [hs]; nlinarith [hr]
   simp only [sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm, one_mul, mul_one,
-    smul_mul_smul, h, hp, hq]
+    h, hp, hq]
   module
 
 /-- If `j * j = -1`, the `+1`-eigenspace of conjugation by `j` is `ℝ + ℝ j`. -/
@@ -35,8 +36,8 @@ theorem Dpos_eq_span {j : D} (hj : j * j = -1) :
       have hcomm : (x - s • 1) * j = j * (x - s • 1) := by
         rw [sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm, one_mul, mul_one, hx]
       have hzero : (x - s • 1 - r • j) * (x - s • 1 + r • j) = 0 := by
-        simp only [sub_mul, mul_add, smul_mul_assoc, mul_smul_comm, one_mul, mul_one,
-          smul_mul_smul, hj, hcomm, hyy]
+        simp only [sub_mul, mul_add, smul_mul_assoc, mul_smul_comm,
+          hj, hcomm, hyy]
         module
       rcases mul_eq_zero.mp hzero with h | h
       · have hx' : x = s • 1 + r • j := by
@@ -115,7 +116,7 @@ theorem exists_sq_eq_neg_one_of_mem_Dneg {j : D} (hj : j * j = -1) (h : Dneg j �
     ∃ e : D, e ∈ Dneg j ∧ e * e = -1 := by
   have hex : ∃ e : D, e ∈ Dneg j ∧ e ≠ 0 := by
     by_contra h'
-    push_neg at h'
+    push Not at h'
     apply h
     rw [Submodule.eq_bot_iff]
     intro x hx
@@ -142,7 +143,9 @@ theorem exists_eq_smul_add_smul_of_mem_Dneg {j e₁ w : D} (hj : j * j = -1)
     ∃ c d : ℝ, w = c • e₁ + d • (j * e₁) := by
   have he₁ne : e₁ ≠ 0 := by
     intro h0
-    have h : (0 : D) = -1 := by simpa [h0] using he₁sq
+    have h : (0 : D) = -1 := by
+      rw [h0, zero_mul] at he₁sq
+      exact he₁sq
     exact neg_ne_zero.mpr one_ne_zero h.symm
   have hprod : e₁ * w ∈ Dpos j := Dneg_mul_mem_Dpos he₁ hw
   rw [Dpos_eq_span hj, Submodule.mem_span_pair] at hprod
