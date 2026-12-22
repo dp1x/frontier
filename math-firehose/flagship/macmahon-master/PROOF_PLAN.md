@@ -143,13 +143,17 @@ value is `1`.
 | W2 | `content` and `∏ X = ∏ X j ^ content j` | **proved** (`Words.lean`) |
 | W3 | `coeff m (∏ᵢ (∑ⱼ C (A i j) X j)^{mᵢ}) = ∑_W [content W = m] ∏ A` | **proved** (`Words.lean`) |
 | D1 | principal-minor expansion of `det (1 - B)` | **proved** (`DetExpand.lean`, from `Matrix.coeff_det_one_add_X_smul_eq_sum_minors`) |
-| D2 | specialization `det (1 - diag X · A.map C)` | in progress (`DetExpand.lean`) |
-| M1 | one/`content` bookkeeping over a general finite vertex type | in progress (`Master.lean`) |
-| M2 | a self-map of a nonempty finite type has a cycle; minimal period, orbit list | in progress (`Master.lean`) |
-| M3 | sign of the induced permutation of a union of cycles; toggle flips it | in progress (`Master.lean`) |
+| D2 | specialization `det (1 - diag X · A.map C)` | **proved** (`DetExpand.lean`) |
+| M1 | one/`content` bookkeeping over a general finite vertex type | **proved** (`Cycle.lean`) |
+| M2 | a self-map of a nonempty finite type has a cycle; minimal period, orbit list | **proved** (`Cycle.lean`) |
+| M3 | sign of the induced permutation of a cycle: `(-1)^|C| * sign = -1` | **proved** (`Cycle.lean`) |
 | M4 | the toggle is an involution on unions of cycles | TODO |
-| M5 | reindexing `(S, σ, W) ↔ (V, S)` | TODO |
+| M5 | reindexing `(S, σ, W) ↔ (V, S)` | **proved** (`Master.lean`, `sum_perm_words`) |
 | M6 | assembly `φ * macmahonSeries = 1` and `Challenge` statement | TODO |
+
+`Solution/MacMahon/Cycle.lean` and `Solution/MacMahon/Master.lean` are `sorry`-free and
+CI-green; `Solution/MacMahon/Main.lean` still ends in the stub `sorry` until the
+toggle (M4) and the assembly (M6) are finished.
 
 ## 5. Mathlib inventory at the pin (checked 2026-12-22 via Loogle)
 
