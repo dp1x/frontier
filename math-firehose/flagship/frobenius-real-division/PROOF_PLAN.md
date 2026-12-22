@@ -235,3 +235,28 @@ Lean 4.35+ core. The details verified from `leanprover/lean4` sources:
 Honest deviation from the user's brief: `--paranoid` is a comparator flag that
 selects kernels, not a nanoda flag in this command; nanoda is currently disabled
 upstream. The scaffold uses exactly `lake comparator --config comparator.json --paranoid`.
+
+---
+
+## Phase 19 execution note (2026-12-22)
+
+Statement strengthened to `≃ₐ[ℝ]` (the `≃+*` form was strictly weaker). The trace/charpoly
+DAG (F02-F14) is being replaced by a shorter elementary route, which is allowed by the
+mission brief ("shortest equivalent algebraic proof for that helper lemma"):
+
+1. For every `a : D`, `AdjoinRoot (minpoly ℝ a)` is a finite algebraic extension of `ℝ`;
+   since `ℂ` is algebraically closed of degree 2 over `ℝ`,
+   `IsAlgClosed.nonempty_algEquiv_or_of_finrank_eq_two` gives `ℝ[a] ≅ ℝ` or `ℝ[a] ≅ ℂ`.
+   Hence `minpoly ℝ a` has degree at most 2.
+2. If some `j` has `j² = -1`, then `K = ℝ[j] ≅ ℂ`, and the centralizer of `j` is exactly
+   `K` (an element commuting with `j` that is not real generates another `ℂ` commuting
+   with `j`; two commuting square roots of `-1` are `±` each other).
+3. Conjugation by `j` is an involution, so `D = K ⊕ V`, `V = {x | j x = -x j}`.
+   For `x ∈ V`, `x² ∈ K` and the quadratic relation forces `x² = -q`, `q > 0` for `x ≠ 0`.
+   Then `B(x,y) = (q x + q y - q (x + y))/2 = (xy + yx)/2` is a positive definite real
+   bilinear form on `V`.
+4. Three orthonormal `e₁,e₂,e₃ ∈ V` would give `u = e₁e₂e₃` with `u ∈ V`, `u² = 1`, hence
+   `u = ±1`, contradicting `V ∩ K = 0`. So `dim V ≤ 2`; since `V` is a `ℂ`-vector space,
+   `dim V ∈ {0, 2}`.
+5. `V = 0` gives `D ≅ ℂ`; `dim V = 2` gives `D = K ⊕ K e ≅ ℍ` via
+   `QuaternionAlgebra.Basis.liftHom`.

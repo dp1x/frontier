@@ -10,16 +10,17 @@ variable {D : Type*} [DivisionRing D] [Algebra ℝ D] [FiniteDimensional ℝ D]
 theorem finrank_pos : 0 < Module.finrank ℝ D := Module.finrank_pos
 
 /-- F04/F07 engine: every element of a finite-dimensional real division algebra has
-degree at most two over `ℝ`. Indeed `ℝ[a] ≅ AdjoinRoot (minpoly ℝ a)` is a finite
-algebraic extension of `ℝ`, hence (as `ℂ` is algebraically closed of degree 2) at most
+degree at most two over `ℝ`. Indeed `AdjoinRoot (minpoly ℝ a)` is a finite algebraic
+extension of `ℝ`, hence (as `ℂ` is algebraically closed of degree 2) at most
 two-dimensional. -/
 theorem minpoly_natDegree_le_two (a : D) : (minpoly ℝ a).natDegree ≤ 2 := by
   have hInt : IsIntegral ℝ a := Algebra.IsIntegral.isIntegral a
   have hm : (minpoly ℝ a).Monic := minpoly.monic hInt
   have hIrr : Irreducible (minpoly ℝ a) := minpoly.irreducible hInt
   haveI : Fact (Irreducible (minpoly ℝ a)) := ⟨hIrr⟩
+  haveI : Module.Finite ℝ (AdjoinRoot (minpoly ℝ a)) := hm.finite_adjoinRoot
   have hfin : Module.finrank ℝ (AdjoinRoot (minpoly ℝ a)) = (minpoly ℝ a).natDegree := by
-    rw [PowerBasis.finrank (AdjoinRoot.powerBasis (K := ℝ) hm.ne_zero)]
+    rw [PowerBasis.finrank (AdjoinRoot.powerBasis hm.ne_zero)]
     rfl
   have halg : Algebra.IsAlgebraic ℝ (AdjoinRoot (minpoly ℝ a)) :=
     Algebra.IsAlgebraic.of_finite ℝ _
@@ -42,92 +43,68 @@ theorem real_or_quadratic (a : D) :
   have hInt : IsIntegral ℝ a := Algebra.IsIntegral.isIntegral a
   have hm : (minpoly ℝ a).Monic := minpoly.monic hInt
   have hIrr : Irreducible (minpoly ℝ a) := minpoly.irreducible hInt
-  haveI : Fact (Irreducible (minpoly ℝ a)) := ⟨hIrr⟩
-  have hfin : Module.finrank ℝ (AdjoinRoot (minpoly ℝ a)) = (minpoly ℝ a).natDegree := by
-    rw [PowerBasis.finrank (AdjoinRoot.powerBasis (K := ℝ) hm.ne_zero)]
-    rfl
-  have halg : Algebra.IsAlgebraic ℝ (AdjoinRoot (minpoly ℝ a)) :=
-    Algebra.IsAlgebraic.of_finite ℝ _
+  have hdeg : (minpoly ℝ a).natDegree ≤ 2 := minpoly_natDegree_le_two a
   have hpos : 0 < (minpoly ℝ a).natDegree := minpoly.natDegree_pos hInt
-  rcases IsAlgClosed.nonempty_algEquiv_or_of_finrank_eq_two (F := ℝ) (F' := ℂ)
-      (E := AdjoinRoot (minpoly ℝ a)) Complex.finrank_real_complex with h | h
-  · -- `AdjoinRoot (minpoly ℝ a) ≅ ℝ`, so `a` is a real scalar
-    left
-    have h1 : Module.finrank ℝ (AdjoinRoot (minpoly ℝ a)) = 1 := by
-      have := h.some.toLinearEquiv.finrank_eq
-      rwa [Module.finrank_self] at this
-    have hdeg : (minpoly ℝ a).natDegree = 1 := by omega
+  obtain h1 | h2 : (minpoly ℝ a).natDegree = 1 ∨ (minpoly ℝ a).natDegree = 2 := by omega
+  · left
     have hm1 : minpoly ℝ a = X + C ((minpoly ℝ a).coeff 0) := by
-      have := Polynomial.eq_X_add_C_of_natDegree_le_one (p := minpoly ℝ a) (by omega)
-      rwa [hm.leadingCoeff] at this
+      have h := Polynomial.eq_X_add_C_of_natDegree_le_one (p := minpoly ℝ a) (by omega)
+      rwa [hm.leadingCoeff, C_1, one_mul] at h
     refine ⟨-((minpoly ℝ a).coeff 0), ?_⟩
     have haev : Polynomial.aeval a (minpoly ℝ a) = 0 := minpoly.aeval ℝ a
     rw [hm1] at haev
-    simpa using haev
-  · -- `AdjoinRoot (minpoly ℝ a) ≅ ℂ`
-    right
-    let z : ℂ := h.some (AdjoinRoot.root (minpoly ℝ a))
-    let x : ℝ := z.re
-    let y : ℝ := z.im
-    let J : AdjoinRoot (minpoly ℝ a) := h.some.symm Complex.I
-    have hJ : J * J = -1 := by
-      have hI : Complex.I * Complex.I = -1 := Complex.I_mul_I
-      have hh := congrArg h.some.symm hI
-      simpa [J, map_mul] using hh
-    let lift : AdjoinRoot (minpoly ℝ a) →ₐ[ℝ] D :=
-      AdjoinRoot.liftAlgHom (minpoly ℝ a) (Algebra.ofId ℝ D) a (by
-        rw [Polynomial.eval₂_algebraMap]
-        exact minpoly.aeval ℝ a)
-    have hroot : lift (AdjoinRoot.root (minpoly ℝ a)) = a :=
-      AdjoinRoot.liftAlgHom_root (minpoly ℝ a) (Algebra.ofId ℝ D) a _
-    let u : D := lift J
-    have hu : u * u = -1 := by
-      have hh := map_mul lift J J
-      rw [hJ] at hh
-      simpa [u] using hh.symm
-    have hxy : AdjoinRoot.root (minpoly ℝ a) = algebraMap ℝ _ x + algebraMap ℝ _ y * J := by
-      apply h.some.injective
-      simp only [map_add, map_mul, AlgEquiv.commutes, AlgEquiv.apply_symm_apply]
-      exact Complex.re_add_im z
-    have ha' : a = algebraMap ℝ D x + algebraMap ℝ D y * u := by
-      have hh := congrArg lift hxy
-      simp only [map_add, map_mul, AlgHom.commutes, hroot, u] at hh
-      exact hh.symm
-    have hy : y ≠ 0 := by
-      rintro rfl
-      have hareal : a = algebraMap ℝ D x := by simpa using ha'
-      have := minpoly.eq_X_sub_C_of_algebraMap (A := D) x
-      rw [haeq] at this
-      sorry
-    have hdisc : (2 * x) ^ 2 < 4 * (x ^ 2 + y ^ 2) := by
-      nlinarith [sq_pos_of_ne_zero hy]
-    refine ⟨2 * x, x ^ 2 + y ^ 2, hdisc, ?_⟩
-    rw [Algebra.smul_def]
-    have hsub : a - algebraMap ℝ D x = algebraMap ℝ D y * u := by
-      rw [ha']
-      abel
-    have hsquare : (a - algebraMap ℝ D x) * (a - algebraMap ℝ D x) =
-        -algebraMap ℝ D (y * y) := by
-      rw [hsub]
+    simp only [map_add, aeval_X, aeval_C] at haev
+    simpa using eq_neg_of_add_eq_zero_left haev
+  · right
+    set b : ℝ := (minpoly ℝ a).coeff 1 with hb
+    set c : ℝ := (minpoly ℝ a).coeff 0 with hc
+    have hm2 : minpoly ℝ a = X ^ 2 + C b * X + C c := by
+      ext n
+      match n with
+      | 0 => simp [c]
+      | 1 => simp [b]
+      | 2 => simp [h2, hm.leadingCoeff]
+      | (k + 3) =>
+          rw [coeff_eq_zero_of_natDegree_lt (by omega)]
+          simp
+    have haev : Polynomial.aeval a (minpoly ℝ a) = 0 := minpoly.aeval ℝ a
+    rw [hm2] at haev
+    simp only [map_add, map_mul, aeval_X, aeval_C, aeval_pow, pow_two] at haev
+    have hdisc : b ^ 2 - 4 * c < 0 := by
+      by_contra hle
+      push_neg at hle
+      have hsq : Real.sqrt (b ^ 2 - 4 * c) ^ 2 = b ^ 2 - 4 * c := Real.sq_sqrt hle
+      set r : ℝ := (-b + Real.sqrt (b ^ 2 - 4 * c)) / 2 with hr
+      have hr' : r ^ 2 + b * r + c = 0 := by
+        rw [hr]
+        field_simp
+        ring_nf
+        rw [hsq]
+        ring
+      have hroot : (minpoly ℝ a).IsRoot r := by
+        simp [Polynomial.IsRoot, hm2, hr']
+      have hdvd : (X - C r) ∣ minpoly ℝ a := Polynomial.dvd_iff_isRoot.mpr hroot
+      rcases hIrr.dvd_iff.mp hdvd with hunit | hassoc
+      · have hdeg1 : (X - C r : Polynomial ℝ).natDegree = 1 := Polynomial.natDegree_X_sub_C r
+        have h0 : (X - C r : Polynomial ℝ).natDegree = 0 := by
+          rcases hunit with ⟨v, hv⟩
+          rw [hv]
+          simp
+        omega
+      · have hnd := hassoc.natDegree_eq
+        rw [h2] at hnd
+        have hdeg1 : (X - C r : Polynomial ℝ).natDegree = 1 := Polynomial.natDegree_X_sub_C r
+        omega
+    refine ⟨-b, c, by nlinarith, ?_⟩
+    have h' : a * a = -(algebraMap ℝ D b * a) - algebraMap ℝ D c := by
+      have h2' : a * a + algebraMap ℝ D b * a = -algebraMap ℝ D c :=
+        eq_neg_of_add_eq_zero_left haev
       calc
-        (algebraMap ℝ D y * u) * (algebraMap ℝ D y * u)
-            = algebraMap ℝ D y * (u * algebraMap ℝ D y) * u := by noncomm_ring
-        _ = algebraMap ℝ D y * (algebraMap ℝ D y * u) * u := by
-              rw [← Algebra.commutes y u]
-        _ = (algebraMap ℝ D y * algebraMap ℝ D y) * (u * u) := by noncomm_ring
-        _ = algebraMap ℝ D (y * y) * (-1) := by rw [hu, ← map_mul]
-        _ = -algebraMap ℝ D (y * y) := by rw [mul_neg, mul_one]
+        a * a = -algebraMap ℝ D c - algebraMap ℝ D b * a := eq_sub_iff_add_eq.mpr h2'
+        _ = -(algebraMap ℝ D b * a) - algebraMap ℝ D c := by abel
     calc
-      a * a
-          = (a - algebraMap ℝ D x) * (a - algebraMap ℝ D x) + algebraMap ℝ D x * a +
-              a * algebraMap ℝ D x - algebraMap ℝ D x * algebraMap ℝ D x := by
-            noncomm_ring
-      _ = -algebraMap ℝ D (y * y) + algebraMap ℝ D x * a + algebraMap ℝ D x * a -
-              algebraMap ℝ D (x * x) := by
-            rw [hsquare, Algebra.commutes x a, ← map_mul]
-      _ = algebraMap ℝ D (2 * x) * a - algebraMap ℝ D (x ^ 2 + y ^ 2) := by
-            rw [← add_mul, ← map_add, ← map_add]
-            congr 1
-            ring
+      a * a = -(algebraMap ℝ D b * a) - algebraMap ℝ D c := h'
+      _ = (-b) • a - algebraMap ℝ D c := by
+            rw [Algebra.smul_def, map_neg, neg_mul]
 
 end Frobenius
