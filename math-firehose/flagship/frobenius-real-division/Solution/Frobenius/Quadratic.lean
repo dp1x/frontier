@@ -48,8 +48,11 @@ theorem real_or_quadratic (a : D) :
   obtain h1 | h2 : (minpoly ℝ a).natDegree = 1 ∨ (minpoly ℝ a).natDegree = 2 := by omega
   · left
     have hm1 : minpoly ℝ a = X + C ((minpoly ℝ a).coeff 0) := by
+      have hc1 : (minpoly ℝ a).coeff 1 = 1 := by
+        have h := hm.leadingCoeff
+        rwa [Polynomial.leadingCoeff, h1] at h
       have h := Polynomial.eq_X_add_C_of_natDegree_le_one (p := minpoly ℝ a) (by omega)
-      rwa [hm.leadingCoeff, C_1, one_mul] at h
+      rwa [hc1, C_1, one_mul] at h
     refine ⟨-((minpoly ℝ a).coeff 0), ?_⟩
     have haev : Polynomial.aeval a (minpoly ℝ a) = 0 := minpoly.aeval ℝ a
     rw [hm1] at haev
@@ -63,13 +66,17 @@ theorem real_or_quadratic (a : D) :
       match n with
       | 0 => simp [c]
       | 1 => simp [b]
-      | 2 => simp [h2, hm.leadingCoeff]
+      | 2 =>
+          have hc2 : (minpoly ℝ a).coeff 2 = 1 := by
+            simpa [Polynomial.leadingCoeff, h2] using hm.leadingCoeff
+          rw [hc2]
+          simp
       | (k + 3) =>
           rw [coeff_eq_zero_of_natDegree_lt (by omega)]
           simp
     have haev : Polynomial.aeval a (minpoly ℝ a) = 0 := minpoly.aeval ℝ a
     rw [hm2] at haev
-    simp only [map_add, map_mul, aeval_X, aeval_C, aeval_pow, pow_two] at haev
+    simp only [map_add, map_mul, map_pow, aeval_X, aeval_C, pow_two] at haev
     have hdisc : b ^ 2 - 4 * c < 0 := by
       by_contra hle
       push_neg at hle
@@ -78,23 +85,14 @@ theorem real_or_quadratic (a : D) :
       have hr' : r ^ 2 + b * r + c = 0 := by
         rw [hr]
         field_simp
-        ring_nf
-        rw [hsq]
-        ring
+        nlinarith [hsq]
       have hroot : (minpoly ℝ a).IsRoot r := by
         simp [Polynomial.IsRoot, hm2, hr']
       have hdvd : (X - C r) ∣ minpoly ℝ a := Polynomial.dvd_iff_isRoot.mpr hroot
-      rcases hIrr.dvd_iff.mp hdvd with hunit | hassoc
-      · have hdeg1 : (X - C r : Polynomial ℝ).natDegree = 1 := Polynomial.natDegree_X_sub_C r
-        have h0 : (X - C r : Polynomial ℝ).natDegree = 0 := by
-          rcases hunit with ⟨v, hv⟩
-          rw [hv]
-          simp
-        omega
-      · have hnd := hassoc.natDegree_eq
-        rw [h2] at hnd
-        have hdeg1 : (X - C r : Polynomial ℝ).natDegree = 1 := Polynomial.natDegree_X_sub_C r
-        omega
+      have hle' : (minpoly ℝ a).natDegree ≤ (X - C r : Polynomial ℝ).natDegree :=
+        Polynomial.natDegree_le_of_dvd hdvd (Polynomial.monic_X_sub_C r).ne_zero
+      rw [Polynomial.natDegree_X_sub_C, h2] at hle'
+      omega
     refine ⟨-b, c, by nlinarith, ?_⟩
     have h' : a * a = -(algebraMap ℝ D b * a) - algebraMap ℝ D c := by
       have h2' : a * a + algebraMap ℝ D b * a = -algebraMap ℝ D c :=
