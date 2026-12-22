@@ -55,8 +55,8 @@ theorem det_one_add_eq_sum_submatrix (M : Matrix (Fin n) (Fin n) R) :
         rw [hempty]
         exact Finset.sum_empty
       have hc : p.coeff k ≠ 0 := by
-        intro h0
-        exact (Function.notMem_support.mpr h0) hk
+        rw [← Polynomial.mem_support_iff]
+        exact hk
       rw [← hcoeff k, hz] at hc
       exact hc rfl
     calc (∑ k ∈ p.support, p.coeff k)
@@ -65,7 +65,7 @@ theorem det_one_add_eq_sum_submatrix (M : Matrix (Fin n) (Fin n) R) :
       _ = ∑ k ∈ Finset.range (n + 1), ∑ s ∈ Finset.univ.powersetCard k, F s := by
           rw [Finset.sum_subset hsupp]
           intro k _ hk
-          rw [Function.notMem_support] at hk
+          rw [Polynomial.notMem_support] at hk
           rw [← hcoeff k, hk]
       _ = ∑ s ∈ Finset.univ.powerset, F s := by
           rw [← Finset.sum_powerset]
@@ -132,17 +132,19 @@ theorem det_one_sub_diagonal_mul (A : Matrix (Fin n) (Fin n) R) :
         exact absurd (Finset.mem_univ i) hi
     rw [hl, hr]
   have hdet : Matrix.det ((A.submatrix (fun i : S => (i : Fin n))
-        (fun i : S => (i : Fin n))).map MvPowerSeries.C)
-      = MvPowerSeries.C (Matrix.det (A.submatrix (fun i : S => (i : Fin n))
-        (fun i : S => (i : Fin n)))) := by
-    rw [show (A.submatrix (fun i : S => (i : Fin n)) (fun i : S => (i : Fin n))).map MvPowerSeries.C
-        = MvPowerSeries.C.mapMatrix (A.submatrix (fun i : S => (i : Fin n))
-          (fun i : S => (i : Fin n))) from rfl]
+        (fun i : S => (i : Fin n))).map (MvPowerSeries.C : R →+* MvPowerSeries (Fin n) R))
+      = (MvPowerSeries.C : R →+* MvPowerSeries (Fin n) R)
+        (Matrix.det (A.submatrix (fun i : S => (i : Fin n)) (fun i : S => (i : Fin n)))) := by
+    rw [show (A.submatrix (fun i : S => (i : Fin n)) (fun i : S => (i : Fin n))).map
+          (MvPowerSeries.C : R →+* MvPowerSeries (Fin n) R)
+        = (MvPowerSeries.C : R →+* MvPowerSeries (Fin n) R).mapMatrix
+          (A.submatrix (fun i : S => (i : Fin n)) (fun i : S => (i : Fin n))) from rfl]
     rw [← RingHom.map_det]
   rw [hsub, Matrix.det_mul, Matrix.det_diagonal, hdet]
-  rw [show (∏ i ∈ S, (MvPowerSeries.X i : MvPowerSeries (Fin n) R))
-      = ∏ i : S, (MvPowerSeries.X (i : Fin n) : MvPowerSeries (Fin n) R) from by
-    rw [Finset.univ_eq_attach, Finset.prod_attach]]
+  have hprod : (∏ i ∈ S, (MvPowerSeries.X i : MvPowerSeries (Fin n) R))
+      = ∏ i : S, (MvPowerSeries.X (i : Fin n) : MvPowerSeries (Fin n) R) := by
+    rw [Finset.univ_eq_attach, Finset.prod_attach]
+  rw [hprod]
   ring
 
 end
