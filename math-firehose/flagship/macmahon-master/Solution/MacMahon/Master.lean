@@ -15,6 +15,12 @@ variable {R : Type*} [CommRing R] {n : ℕ}
 /-- A family of words: for every vertex `i`, a head in `Fin n` for each of the `k i` darts at `i`. -/
 def WordFamily (k : Fin n → ℕ) : Type := (i : Fin n) → Fin (k i) → Fin n
 
+instance (k : Fin n → ℕ) : Fintype (WordFamily k) :=
+  inferInstanceAs (Fintype ((i : Fin n) → Fin (k i) → Fin n))
+
+instance (k : Fin n → ℕ) : DecidableEq (WordFamily k) :=
+  inferInstanceAs (DecidableEq ((i : Fin n) → Fin (k i) → Fin n))
+
 /-- Removing the indicator of `S` from a multiplicity function. -/
 def kSub (m : Fin n →₀ ℕ) (S : Finset (Fin n)) : Fin n → ℕ :=
   fun i => if i ∈ S then m i - 1 else m i
@@ -372,7 +378,7 @@ lemma image_tau_append (hS : S ⊆ m.support) (σ : Equiv.Perm S) (W : WordFamil
   · intro y hy
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
     rw [tau_append hS _ W hx]
-    exact (σ x).2
+    exact (σ ⟨x, hx⟩).2
   · intro y hy
     rw [Finset.mem_image]
     refine ⟨σ.symm ⟨y, hy⟩, (σ.symm ⟨y, hy⟩).2, ?_⟩
@@ -387,7 +393,9 @@ lemma content_append_perm (hS : S ⊆ m.support) (σ : Equiv.Perm S) (W : WordFa
   ext i
   rw [Finsupp.add_apply, one_apply, hWi i]
   by_cases hi : i ∈ S
-  · rw [if_pos hi, kSub_of_mem hi]; omega
+  · rw [if_pos hi, kSub_of_mem hi]
+    have := pos_of_mem_support (hS hi)
+    omega
   · rw [if_neg hi, kSub_of_not_mem hi, add_zero]
 
 /-- Appending the permutation letters and then taking prefixes recovers the permutation
@@ -395,7 +403,7 @@ and the word family. -/
 lemma append_pref_perm (hS : S ⊆ m.support) (V : WordFamily (fun i => m i))
     (hP : S.image (tau m V) = S) :
     append m S hS (fun i : S => permOf (tau m V) S hP i) (pref m S hS V) = V := by
-  have hfun : (fun i : S => permOf (tau m V) S hP i) = (fun i : S => tau m V i) := by
+  have hfun : (fun i : S => (permOf (tau m V) S hP i : Fin n)) = (fun i : S => tau m V i) := by
     funext i
     exact permOf_apply _ _ _ i
   rw [hfun]
@@ -408,15 +416,18 @@ lemma content_pref (hS : S ⊆ m.support) (V : WordFamily (fun i => m i))
     append_pref_perm hS V hP
   have hc := content_append hS (fun i : S => permOf (tau m V) S hP i) (pref m S hS V)
   rw [happ, hV, letters_perm] at hc
+  have hci : ∀ i, m i = content (pref m S hS V) i + one S i := by
+    intro i
+    have h' := congrArg (fun f : Fin n →₀ ℕ => f i) hc
+    rwa [Finsupp.add_apply] at h'
   ext i
-  have hci : m i = content (pref m S hS V) i + one S i := by
-    rw [hc, Finsupp.add_apply]
-  rw [one_apply] at hci
+  have h' := hci i
+  rw [one_apply] at h'
   by_cases hi : i ∈ S
-  · rw [kSub_of_mem hi, if_pos hi] at hci ⊢
+  · rw [kSub_of_mem hi, if_pos hi] at h' ⊢
     omega
-  · rw [kSub_of_not_mem hi, if_neg hi, add_zero] at hci ⊢
-    exact hci
+  · rw [kSub_of_not_mem hi, if_neg hi, add_zero] at h' ⊢
+    exact h'
 
 /-- The reindexing identity for a fixed `S`: the signed word sum equals the signed sum
 over full families whose last-letter map is invariant on `S`. -/
@@ -460,7 +471,7 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
       rw [show (psi (phi x)).1.1 i = tau m (append m S hS (fun i => x.1.1 i) x.1.2) i by
         simp only [hpsi, hphi, permOf_apply]]
       rw [tau_append hS _ _ i.2]
-    · simp only [hpsi, hphi, Prod.snd]
+    · simp only [hpsi, hphi]
       exact pref_append hS _ _
   have hright : ∀ y, phi (psi y) = y := by
     intro y
@@ -474,8 +485,10 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
   refine Fintype.sum_equiv e _ _ (fun x => ?_)
   show (Equiv.Perm.sign x.1.1 : R) * (∏ i : S, A i (x.1.1 i)) * weight A x.1.2
       = weight A (e x).1 * (Equiv.Perm.sign (permOf (tau m (e x).1) S (e x).2.2) : R)
-  simp only [e, phi]
-  rw [weight_append hS]
+  have hp : permOf (tau m (e x).1) S (e x).2.2 = x.1.1 := by
+    have h' := congrArg (fun y => y.1.1) (hleft x)
+    simpa [e, psi] using h'
+  rw [hp, weight_append hS]
   ring
 
 end ContentWeight
