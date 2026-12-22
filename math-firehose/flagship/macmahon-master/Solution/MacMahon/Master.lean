@@ -402,19 +402,19 @@ lemma content_append_perm (hS : S ⊆ m.support) (σ : Equiv.Perm S) (W : WordFa
 and the word family. -/
 lemma append_pref_perm (hS : S ⊆ m.support) (V : WordFamily (fun i => m i))
     (hP : S.image (tau m V) = S) :
-    append m S hS (fun i : S => permOf (tau m V) S i) (pref m S hS V) = V := by
-  have hfun : (fun i : S => (permOf (tau m V) S i : Fin n)) = (fun i : S => tau m V i) := by
+    append m S hS (fun i : S => permOf (tau m V) S hP i) (pref m S hS V) = V := by
+  have hfun : (fun i : S => (permOf (tau m V) S hP i : Fin n)) = (fun i : S => tau m V i) := by
     funext i
-    exact permOf_apply _ _ hP i
+    exact permOf_apply _ _ _ i
   rw [hfun]
   exact append_pref hS V
 
 lemma content_pref (hS : S ⊆ m.support) (V : WordFamily (fun i => m i))
     (hV : content V = m) (hP : S.image (tau m V) = S) :
     content (pref m S hS V) = kSub m S := by
-  have happ : append m S hS (fun i : S => permOf (tau m V) S i) (pref m S hS V) = V :=
+  have happ : append m S hS (fun i : S => permOf (tau m V) S hP i) (pref m S hS V) = V :=
     append_pref_perm hS V hP
-  have hc := content_append hS (fun i : S => permOf (tau m V) S i) (pref m S hS V)
+  have hc := content_append hS (fun i : S => permOf (tau m V) S hP i) (pref m S hS V)
   rw [happ, hV, letters_perm] at hc
   have hci : ∀ i, m i = content (pref m S hS V) i + one S i := by
     intro i
@@ -434,7 +434,7 @@ lemma content_pref (hS : S ⊆ m.support) (V : WordFamily (fun i => m i))
 /-- The sign of the permutation induced by `τ` on `S`, as an element of `R`, with value
 `0` when `S` is not `τ`-invariant. -/
 def sgnR (τ : Fin n → Fin n) (S : Finset (Fin n)) : R :=
-  if h : S.image τ = S then (Equiv.Perm.sign (permOf τ S) : R) else 0
+  if h : S.image τ = S then (Equiv.Perm.sign (permOf τ S h) : R) else 0
 
 /-- The reindexing identity for a fixed `S`: the signed word sum equals the signed sum
 over full families whose last-letter map is invariant on `S`. -/
@@ -496,7 +496,7 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
   rw [hsub]
   refine Finset.sum_bij'
     (fun a _ => append m S hS (fun i => a.1 i) a.2)
-    (fun V hV => (permOf (tau m V) S, pref m S hS V))
+    (fun V hV => (permOf (tau m V) S (Finset.mem_filter.mp hV).2.2, pref m S hS V))
     (fun a ha => ?_) (fun V hV => ?_) (fun a ha => ?_) (fun V hV => ?_) (fun a ha => ?_)
   · -- membership of the image
     rw [Finset.mem_filter] at ha ⊢
@@ -510,7 +510,7 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
     · apply Equiv.ext
       intro i
       apply Subtype.ext
-      rw [permOf_apply _ _ (image_tau_append hS a.1 a.2)]
+      rw [permOf_apply]
       exact tau_append hS _ _ i.2
     · exact pref_append hS _ _
   · -- right inverse
@@ -523,7 +523,7 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
       apply Equiv.ext
       intro i
       apply Subtype.ext
-      rw [permOf_apply _ _ (image_tau_append hS a.1 a.2)]
+      rw [permOf_apply]
       exact tau_append hS _ _ i.2
     show (Equiv.Perm.sign a.1 : R) * (∏ i : S, A i (a.1 i)) * weight A a.2
       = weight A (append m S hS (fun i => a.1 i) a.2)
@@ -531,247 +531,6 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
     rw [sgnR, dif_pos (image_tau_append hS a.1 a.2), hp, weight_append hS]
     ring
 end ContentWeight
-
-/-! ## The toggle involution -/
-
-section Toggle
-
-variable {m : Fin n →₀ ℕ}
-
-lemma units_mul_self (a : ℤˣ) : a * a = 1 := by
-  rcases Int.units_eq_one_or a with rfl | rfl <;> norm_num
-
-lemma units_eq_mul_of_mul_eq {a b c : ℤˣ} (h : a * b = c) : a = c * b := by
-  rw [← h, mul_assoc, units_mul_self, mul_one]
-lemma units_cast_mul (u v : ℤˣ) : ((u * v : ℤˣ) : R) = (u : R) * (v : R) := by
-  rcases Int.units_eq_one_or u with rfl | rfl <;> rcases Int.units_eq_one_or v with rfl | rfl <;>
-    norm_num
-
-lemma units_cast_pow (u : ℤˣ) (k : ℕ) : ((u ^ k : ℤˣ) : R) = (u : R) ^ k := by
-  induction k with
-  | zero => norm_num
-  | succ k ih => rw [pow_succ, pow_succ, units_cast_mul, ih]
-
-lemma units_cast_neg_one : ((-1 : ℤˣ) : R) = -1 := by norm_num
-
-lemma neg_one_pow_card_symmDiff' (S C : Finset (Fin n)) :
-    (-1 : R) ^ (symmDiff S C).card = (-1) ^ S.card * (-1) ^ C.card := by
-  have h := card_symmDiff_add S C
-  have hmod : (symmDiff S C).card % 2 = (S.card + C.card) % 2 := by
-    conv_rhs => rw [← h]
-    rw [Nat.add_mul_mod_self_left]
-  rw [← pow_add]
-  conv_rhs => rw [neg_one_pow_eq_pow_mod_two]
-  rw [neg_one_pow_eq_pow_mod_two, hmod]
-
-lemma sgnR_of_inv {τ : Fin n → Fin n} {S : Finset (Fin n)} (h : S.image τ = S) :
-    sgnR τ S = (Equiv.Perm.sign (permOf τ S) : R) := by
-  rw [sgnR, dif_pos h]
-
-lemma sgnR_of_not_inv {τ : Fin n → Fin n} {S : Finset (Fin n)} (h : ¬ S.image τ = S) :
-    sgnR τ S = (0 : R) := by
-  rw [sgnR, dif_neg h]
-
-lemma iter_mem_of_mapsTo {τ : Fin n → Fin n} {S : Finset (Fin n)}
-    (hS : ∀ x ∈ S, τ x ∈ S) {x : Fin n} (hx : x ∈ S) (r : ℕ) : τ^[r] x ∈ S := by
-  induction r with
-  | zero => simpa using hx
-  | succ r ih =>
-    rw [Function.iterate_succ_apply']
-    exact hS _ ih
-
-lemma iter_mem_of_mem {τ : Fin n → Fin n} {S : Finset (Fin n)} (hS : S.image τ = S)
-    {x : Fin n} (hx : x ∈ S) (r : ℕ) : τ^[r] x ∈ S :=
-  iter_mem_of_mapsTo (fun y hy => by rw [← hS]; exact Finset.mem_image_of_mem τ hy) hx r
-
-lemma exists_periodic_mem {τ : Fin n → Fin n} {S : Finset (Fin n)}
-    (hτ : ∀ x ∈ S, τ x ∈ S) (hne : S.Nonempty) :
-    ∃ b ∈ S, ∃ p, 0 < p ∧ τ^[p] b = b := by
-  obtain ⟨a, ha⟩ := hne
-  obtain ⟨i, hi, j, hj, hij, heq⟩ :=
-    Finset.exists_ne_map_eq_of_card_lt_of_maps_to
-      (s := Finset.range (S.card + 1)) (t := S)
-      (f := fun k => τ^[k] a) (by simp) (fun k _ => iter_mem_of_mapsTo hτ ha k)
-  rcases lt_or_gt_of_ne hij with hlt | hlt
-  · refine ⟨τ^[i] a, iter_mem_of_mapsTo hτ ha i, j - i, by omega, ?_⟩
-    rw [show j = (j - i) + i by omega, Function.iterate_add_apply] at heq
-    exact heq.symm
-  · refine ⟨τ^[j] a, iter_mem_of_mapsTo hτ ha j, i - j, by omega, ?_⟩
-    rw [show i = (i - j) + j by omega, Function.iterate_add_apply] at heq
-    exact heq
-lemma orbit_subset_of_mem {τ : Fin n → Fin n} {b : Fin n}
-    (h : ∃ p, 0 < p ∧ τ^[p] b = b) {S : Finset (Fin n)}
-    (hS : S.image τ = S) (hb : b ∈ S) : (orbitList τ b h).toFinset ⊆ S := by
-  intro y hy
-  rw [List.mem_toFinset] at hy
-  obtain ⟨r, hr, rfl⟩ := List.mem_iff_getElem.mp hy
-  have hr' : r < period τ b h := by rwa [orbitList_length] at hr
-  rw [orbitList_getElem τ b h r hr']
-  exact iter_mem_of_mem hS hb r
-
-lemma cycle_subset_or_disjoint {τ : Fin n → Fin n} {b : Fin n}
-    (h : ∃ p, 0 < p ∧ τ^[p] b = b) {S : Finset (Fin n)} (hS : S.image τ = S) :
-    (orbitList τ b h).toFinset ⊆ S ∨ Disjoint (orbitList τ b h).toFinset S := by
-  by_cases hne : ((orbitList τ b h).toFinset ∩ S).Nonempty
-  · left
-    obtain ⟨x, hx⟩ := hne
-    rw [Finset.mem_inter] at hx
-    have hbS : b ∈ S := by
-      rw [List.mem_toFinset] at hx
-      obtain ⟨i, hi, hxi⟩ := List.mem_iff_getElem.mp hx.1
-      have hi' : i < period τ b h := by rwa [orbitList_length] at hi
-      rw [orbitList_getElem τ b h i hi'] at hxi
-      have hmem := iter_mem_of_mem hS hx.2 (period τ b h - i)
-      have hk : τ^[period τ b h - i] x = b := by
-        rw [← hxi, ← Function.iterate_add_apply, Nat.sub_add_cancel (le_of_lt hi'), iterate_period]
-      rwa [hk] at hmem
-    exact orbit_subset_of_mem h hS hbS
-  · right
-    rw [Finset.disjoint_left]
-    intro x hxC hxS
-    exact hne ⟨x, Finset.mem_inter.mpr ⟨hxC, hxS⟩⟩
-
-lemma injOn_of_image_eq {τ : Fin n → Fin n} {S : Finset (Fin n)} (hS : S.image τ = S) :
-    Set.InjOn τ S := by
-  intro x hx y hy hxy
-  have h' : permOf τ S ⟨x, hx⟩ = permOf τ S ⟨y, hy⟩ := by
-    apply Subtype.ext
-    rw [permOf_apply τ S hS, permOf_apply τ S hS]
-    exact hxy
-  exact Subtype.ext_iff.mp ((permOf τ S).injective h')
-
-lemma image_symmDiff_eq {τ : Fin n → Fin n} {S C : Finset (Fin n)} (hS : S.image τ = S)
-    (hC : C.image τ = C) (h : C ⊆ S ∨ Disjoint C S) :
-    (symmDiff S C).image τ = symmDiff S C := by
-  rcases h with hsub | hdisj
-  · rw [symmDiff_eq_sdiff_of_subset hsub, Finset.image_sdiff_of_injOn (injOn_of_image_eq hS) hsub,
-      hS, hC]
-  · rw [symmDiff_eq_union_of_disjoint hdisj.symm, Finset.image_union, hS, hC]
-
-lemma sign_toggle {τ : Fin n → Fin n} {S C : Finset (Fin n)} (hS : S.image τ = S)
-    (hC : C.image τ = C) (h : C ⊆ S ∨ Disjoint C S) :
-    Equiv.Perm.sign (F τ (symmDiff S C))
-      = Equiv.Perm.sign (F τ S) * Equiv.Perm.sign (F τ C) := by
-  rcases h with hsub | hdisj
-  · have h1 : F τ S = F τ (symmDiff S C) * F τ C := by
-      have h2 := F_union_mul (τ := τ) (S := symmDiff S C) (C := C)
-        (image_symmDiff_eq hS hC (Or.inl hsub)) hC (fun x hx hc => by
-          rw [symmDiff_eq_sdiff_of_subset hsub] at hx
-          exact (Finset.mem_sdiff.mp hx).2 hc)
-      rwa [symmDiff_eq_sdiff_of_subset hsub, Finset.sdiff_union_of_subset hsub] at h2
-    have h3 : Equiv.Perm.sign (F τ (symmDiff S C)) * Equiv.Perm.sign (F τ C)
-        = Equiv.Perm.sign (F τ S) := by
-      rw [← Equiv.Perm.sign_mul, ← h1]
-    exact units_eq_mul_of_mul_eq h3
-  · have h1 : F τ (symmDiff S C) = F τ S * F τ C := by
-      have h2 := F_union_mul (τ := τ) (S := S) (C := C) hS hC
-        (fun x hx hc => Finset.disjoint_left.mp hdisj hx hc)
-      rwa [symmDiff_eq_union_of_disjoint hdisj] at h2
-    rw [h1, Equiv.Perm.sign_mul]
-lemma cycle_mem_support {V : WordFamily (fun i => m i)} (hV : content V = m) :
-    ∀ i ∈ m.support, tau m V i ∈ m.support := by
-  intro i hi
-  have hpos : 0 < m i := pos_of_mem_support hi
-  rw [tau_apply_of_pos hpos]
-  rw [Finsupp.mem_support_iff]
-  intro hzero
-  have h1 : 1 ≤ content V (V i ⟨m i - 1, Nat.sub_lt hpos Nat.one_pos⟩) := by
-    rw [content_apply (m := fun i => m i) (W := V)]
-    refine le_trans ?_ (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))
-    exact Finset.one_le_card.mpr ⟨⟨m i - 1, Nat.sub_lt hpos Nat.one_pos⟩, by simp⟩
-  rw [hV] at h1
-  omega
-
-lemma toggle_sum_zero (V : WordFamily (fun i => m i)) (hV : content V = m) (hm : m ≠ 0) :
-    (∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) => S ⊆ m.support),
-        (-1 : R) ^ S.card * sgnR (tau m V) S) = 0 := by
-  classical
-  have hmem : ∀ i ∈ m.support, tau m V i ∈ m.support := cycle_mem_support hV
-  have hne : (m.support : Finset (Fin n)).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
-    intro h
-    exact hm (Finsupp.support_eq_empty.mp h)
-  obtain ⟨b, hb, p, hp, hfix⟩ := exists_periodic_mem (τ := tau m V) (S := m.support) hmem hne
-  have hper : ∃ p, 0 < p ∧ (tau m V)^[p] b = b := ⟨p, hp, hfix⟩
-  set C : Finset (Fin n) := (orbitList (tau m V) b hper).toFinset with hCdef
-  have hC : C.image (tau m V) = C := image_toFinset_orbit _ _ _
-  have hCne : C.Nonempty :=
-    ⟨b, by rw [hCdef]; exact List.mem_toFinset.mpr (mem_orbitList _ _ _ 0 (period_pos _ _ _))⟩
-  have hCsub : C ⊆ m.support := by
-    intro x hx
-    rw [hCdef, List.mem_toFinset] at hx
-    obtain ⟨r, hr, rfl⟩ := List.mem_iff_getElem.mp hx
-    have hr' : r < period (tau m V) b hper := by rwa [orbitList_length] at hr
-    rw [orbitList_getElem _ _ _ r hr']
-    exact iter_mem_of_mapsTo hmem hb r
-  have hsign : (-1 : ℤˣ) ^ C.card * Equiv.Perm.sign (F (tau m V) C) = -1 :=
-    sign_orbit _ _ _
-  have hsignR : ((-1 : R) ^ C.card) * (Equiv.Perm.sign (F (tau m V) C) : R) = -1 := by
-    have h' := congrArg (fun u : ℤˣ => (u : R)) hsign
-    rw [units_cast_mul, units_cast_pow, units_cast_neg_one] at h'
-    exact h'
-  refine Finset.sum_involution (fun S _ => symmDiff S C) (fun S hS => ?_) (fun S hS => ?_)
-    (fun S hS => ?_) (fun S hS => ?_)
-  · -- the summand changes sign
-    rw [Finset.mem_filter] at hS
-    by_cases hP : S.image (tau m V) = S
-    · have hdich : C ⊆ S ∨ Disjoint C S := cycle_subset_or_disjoint hper hP
-      have hP' : (symmDiff S C).image (tau m V) = symmDiff S C := image_symmDiff_eq hP hC hdich
-      have hsign' : (Equiv.Perm.sign (F (tau m V) (symmDiff S C)) : R)
-          = (Equiv.Perm.sign (F (tau m V) S) : R)
-            * (Equiv.Perm.sign (F (tau m V) C) : R) := by
-        rw [← units_cast_mul, ← sign_toggle hP hC hdich]
-      have htog : (-1 : R) ^ (symmDiff S C).card
-            * (Equiv.Perm.sign (F (tau m V) (symmDiff S C)) : R)
-          = - ((-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S) : R)) := by
-        rw [neg_one_pow_card_symmDiff', hsign']
-        calc (-1 : R) ^ S.card * (-1) ^ C.card *
-              ((Equiv.Perm.sign (F (tau m V) S) : R)
-                * (Equiv.Perm.sign (F (tau m V) C) : R))
-            = (-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S) : R)
-              * ((-1) ^ C.card * (Equiv.Perm.sign (F (tau m V) C) : R)) := by ring
-          _ = (-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S) : R) * (-1) := by
-              rw [hsignR]
-          _ = -((-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S) : R)) := by ring
-      rw [sgnR_of_inv hP, sgnR_of_inv hP', ← sign_F (tau m V) S,
-        ← sign_F (tau m V) (symmDiff S C), htog]
-      ring
-    · have hP' : ¬ (symmDiff S C).image (tau m V) = symmDiff S C := by
-        intro h
-        apply hP
-        have h2 : (symmDiff (symmDiff S C) C).image (tau m V) = symmDiff (symmDiff S C) C :=
-          image_symmDiff_eq h hC (cycle_subset_or_disjoint hper h)
-        rwa [symmDiff_symmDiff] at h2
-      rw [sgnR_of_not_inv hP, sgnR_of_not_inv hP']
-      ring
-  · -- no fixed points
-    intro S hS hf hfix
-    have hCempty : C = ∅ := by
-      apply Finset.eq_empty_iff_forall_notMem.mpr
-      intro x hx
-      by_cases hxS : x ∈ S
-      · have hxsd : x ∉ symmDiff S C := by
-          rw [mem_symmDiff]
-          tauto
-        rw [hfix] at hxsd
-        exact hxsd hxS
-      · have hxsd : x ∈ symmDiff S C := by
-          rw [mem_symmDiff]
-          exact Or.inr ⟨hx, hxS⟩
-        rw [hfix] at hxsd
-        exact hxS hxsd
-    exact hCne.ne_empty hCempty
-  · -- the toggled set stays in the family
-    rw [Finset.mem_filter] at hS ⊢
-    refine ⟨Finset.mem_univ _, ?_⟩
-    intro x hx
-    rw [mem_symmDiff] at hx
-    rcases hx with ⟨hx1, _⟩ | ⟨hx1, _⟩
-    · exact hS.2 hx1
-    · exact hCsub hx1
-  · -- involution
-    exact symmDiff_symmDiff _ _
-end Toggle
 
 end
 
