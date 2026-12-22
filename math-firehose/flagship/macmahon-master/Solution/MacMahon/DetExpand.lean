@@ -44,16 +44,13 @@ theorem det_one_add_eq_sum_submatrix (M : Matrix (Fin n) (Fin n) R) :
       by_contra h
       rw [not_le] at h
       have hz : (∑ s ∈ Finset.univ.powersetCard k, F s) = 0 := by
-        have hempty : (Finset.univ : Finset (Finset (Fin n))).powersetCard k = ∅ := by
-          rw [← Finset.not_nonempty_iff_eq_empty]
-          intro hne
-          obtain ⟨s, hs⟩ := hne
-          rw [Finset.mem_powersetCard] at hs
-          have hle : s.card ≤ n := by
-            simpa using Finset.card_le_card hs.1
-          omega
-        rw [hempty]
-        simp
+        apply Finset.sum_eq_zero
+        intro s hs
+        rw [Finset.mem_powersetCard] at hs
+        have hle : s.card ≤ n := by
+          have := Finset.card_le_card (s₂ := (Finset.univ : Finset (Fin n))) hs.1
+          simpa using this
+        omega
       have hc : p.coeff k ≠ 0 := by
         rw [← Polynomial.mem_support_iff]
         exact hk
