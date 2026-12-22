@@ -458,7 +458,25 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
       if content x.2 = kSub m S then
         (Equiv.Perm.sign x.1 : R) * (∏ i : S, A i (x.1 i)) * weight A x.2
       else 0)]
-  rw [hleft, ← Finset.sum_filter, ← Finset.sum_filter]
+    rw [Finset.univ_product_univ]
+  rw [hleft]
+  have hL2 : (∑ x : Equiv.Perm S × WordFamily (kSub m S),
+        if content x.2 = kSub m S then
+          (Equiv.Perm.sign x.1 : R) * (∏ i : S, A i (x.1 i)) * weight A x.2
+        else 0)
+      = ∑ x ∈ Finset.univ.filter
+          (fun x : Equiv.Perm S × WordFamily (kSub m S) => content x.2 = kSub m S),
+          (Equiv.Perm.sign x.1 : R) * (∏ i : S, A i (x.1 i)) * weight A x.2 := by
+    rw [← Finset.sum_filter (s := Finset.univ)
+      (p := fun x : Equiv.Perm S × WordFamily (kSub m S) => content x.2 = kSub m S)]
+  rw [hL2]
+  have hR2 : (∑ V : WordFamily (fun i => m i),
+        if content V = m then weight A V * sgnR (tau m V) S else 0)
+      = ∑ V ∈ Finset.univ.filter (fun V : WordFamily (fun i => m i) => content V = m),
+          weight A V * sgnR (tau m V) S := by
+    rw [← Finset.sum_filter (s := Finset.univ)
+      (p := fun V : WordFamily (fun i => m i) => content V = m)]
+  rw [hR2]
   have hsub : (∑ V ∈ Finset.univ.filter (fun V : WordFamily (fun i => m i) => content V = m),
         weight A V * sgnR (tau m V) S)
       = ∑ V ∈ Finset.univ.filter (fun V : WordFamily (fun i => m i) =>
