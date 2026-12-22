@@ -51,6 +51,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bubblewrap
 
+      - name: Cache Lake workspace
+        uses: actions/cache@v4
+        with:
+          path: math-firehose/flagship/frobenius-real-division/.lake
+          key: flagship-lake-${{ runner.os }}-${{ hashFiles('math-firehose/flagship/frobenius-real-division/lean-toolchain', 'math-firehose/flagship/frobenius-real-division/lakefile.toml') }}
+          restore-keys: |
+            flagship-lake-${{ runner.os }}-
+
       - name: Resolve dependencies
         run: lake update
 
@@ -58,7 +66,7 @@ jobs:
         run: lake exe cache get
 
       - name: Build
-        run: lake build
+        run: lake build 2>&1 | tee build.log
 
       - name: Comparator gate
         run: |
@@ -90,4 +98,12 @@ jobs:
         with:
           name: comparator-log
           path: math-firehose/flagship/frobenius-real-division/comparator.log
+          if-no-files-found: ignore
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: math-firehose/flagship/frobenius-real-division/build.log
           if-no-files-found: ignore
