@@ -197,8 +197,8 @@ lemma F_union_mul (τ : T → T) {S C : Finset T} (hS : S.image τ = S) (hC : C.
   rw [Equiv.Perm.mul_apply]
   by_cases hxS : x ∈ S
   · have hxC : x ∉ C := fun hc => hd x hxS hc
-    rw [F_apply_of_not_mem hxC, F_apply_of_mem hS hxS,
-      F_apply_of_mem hU (Finset.mem_union_left _ hxS)]
+    rw [F_apply_of_not_mem τ C hxC, F_apply_of_mem τ S hS hxS,
+      F_apply_of_mem τ (S ∪ C) hU (Finset.mem_union_left _ hxS)]
   · by_cases hxC : x ∈ C
     · have hx' : τ x ∉ S := by
         intro hmem
@@ -206,10 +206,58 @@ lemma F_union_mul (τ : T → T) {S C : Finset T} (hS : S.image τ = S) (hC : C.
           have : τ x ∈ C.image τ := Finset.mem_image_of_mem τ hxC
           rwa [hC] at this
         exact hd _ hmem hmemC
-      rw [F_apply_of_mem hC hxC, F_apply_of_not_mem hx',
-        F_apply_of_mem hU (Finset.mem_union_right _ hxC)]
-    · rw [F_apply_of_not_mem hxC, F_apply_of_not_mem hxS,
-        F_apply_of_not_mem (by simp [hxS, hxC])]
+      rw [F_apply_of_mem τ C hC hxC, F_apply_of_not_mem τ S hx',
+        F_apply_of_mem τ (S ∪ C) hU (Finset.mem_union_right _ hxC)]
+    · rw [F_apply_of_not_mem τ C hxC, F_apply_of_not_mem τ S hxS,
+        F_apply_of_not_mem τ (S ∪ C) (by simp [hxS, hxC])]
+
+lemma sign_formPerm (l : List T) (hl : l.Nodup) :
+    Equiv.Perm.sign l.formPerm = (-1 : Γäñ╦ú) ^ (l.length - 1) := by
+  induction l with
+  | nil => simp
+  | cons x xs ih =>
+    cases xs with
+    | nil => simp
+    | cons y ys =>
+      have hxy : x Γëá y := by
+        intro h
+        subst h
+        exact (List.nodup_cons.mp hl).1 (by simp)
+      rw [List.formPerm_cons_cons, Equiv.Perm.sign_mul, ih hl.of_cons,
+        Equiv.Perm.sign_swap hxy, ΓåÉ pow_succ']
+      congr 1
+
+lemma image_toFinset_orbit (╧ä : T ΓåÆ T) (b : T) (h : Γêâ p, 0 < p Γêº ╧ä^[p] b = b) :
+    (orbitList ╧ä b h).toFinset.image ╧ä = (orbitList ╧ä b h).toFinset := by
+  apply Finset.Subset.antisymm
+  ┬╖ intro y hy
+    obtain Γƒ¿x, hx, rflΓƒ⌐ := Finset.mem_image.mp hy
+    rw [List.mem_toFinset] at hx Γèó
+    obtain Γƒ¿i, hi, rflΓƒ⌐ := List.mem_iff_getElem.mp hx
+    have hi' : i < period ╧ä b h := by rwa [orbitList_length] at hi
+    rw [orbitList_getElem ╧ä b h i hi']
+    rw [show ╧ä (╧ä^[i] b) = ╧ä^[(i + 1) % period ╧ä b h] b by
+      rw [ΓåÉ Function.iterate_succ_apply' (f := ╧ä) i b, Nat.succ_eq_add_one, iterate_mod]]
+    exact mem_orbitList ╧ä b h _ (Nat.mod_lt _ (period_pos ╧ä b h))
+  ┬╖ intro y hy
+    rw [List.mem_toFinset] at hy
+    obtain Γƒ¿i, hi, rflΓƒ⌐ := List.mem_iff_getElem.mp hy
+    have hi' : i < period ╧ä b h := by rwa [orbitList_length] at hi
+    rw [Finset.mem_image]
+    by_cases h0 : i = 0
+    ┬╖ subst h0
+      refine Γƒ¿╧ä^[period ╧ä b h - 1] b, ?_, ?_Γƒ⌐
+      ┬╖ rw [List.mem_toFinset]
+        exact mem_orbitList ╧ä b h _ (by omega)
+      ┬╖ rw [ΓåÉ Function.iterate_succ_apply' (f := ╧ä) (period ╧ä b h - 1) b,
+          Nat.succ_eq_add_one, Nat.sub_one_add_one (ne_of_gt (period_pos ╧ä b h)), iterate_period,
+          orbitList_getElem ╧ä b h 0 (period_pos ╧ä b h)]
+        rfl
+    ┬╖ refine Γƒ¿╧ä^[i - 1] b, ?_, ?_Γƒ⌐
+      ┬╖ rw [List.mem_toFinset]
+        exact mem_orbitList ╧ä b h _ (by omega)
+      ┬╖ rw [orbitList_getElem ╧ä b h i hi', ΓåÉ Function.iterate_succ_apply' (f := ╧ä) (i - 1) b,
+          Nat.succ_eq_add_one, Nat.sub_one_add_one (by omega)]
 
 lemma ofSubtype_permOf_orbit (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) :
     F τ (orbitList τ b h).toFinset = (orbitList τ b h).formPerm := by
@@ -223,7 +271,7 @@ lemma ofSubtype_permOf_orbit (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p]
     rw [orbitList_getElem τ b h i hi', orbitList_getElem τ b h _ (Nat.mod_lt _ (period_pos τ b h))]
     rw [show τ (τ^[i] b) = τ^[(i + 1) % period τ b h] b by
       rw [← Function.iterate_succ_apply' (f := τ) i b, Nat.succ_eq_add_one, iterate_mod]]
-  · rw [F_apply_of_not_mem hx]
+  · rw [F_apply_of_not_mem τ _ hx]
     exact (List.formPerm_apply_of_notMem (by simpa using hx)).symm
 lemma sign_orbit (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) :
     (-1 : ℤˣ) ^ (orbitList τ b h).toFinset.card *
