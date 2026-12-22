@@ -76,10 +76,10 @@ theorem real_or_quadratic (a : D) :
           simp
     have haev : Polynomial.aeval a (minpoly ℝ a) = 0 := minpoly.aeval ℝ a
     rw [hm2] at haev
-    simp only [map_add, map_mul, map_pow, aeval_X, aeval_C, pow_two] at haev
+    simp only [map_add, map_mul, aeval_X, aeval_C, pow_two] at haev
     have hdisc : b ^ 2 - 4 * c < 0 := by
       by_contra hle
-      push_neg at hle
+      push Not at hle
       have hsq : Real.sqrt (b ^ 2 - 4 * c) ^ 2 = b ^ 2 - 4 * c := Real.sq_sqrt hle
       set r : ℝ := (-b + Real.sqrt (b ^ 2 - 4 * c)) / 2 with hr
       have hr' : r ^ 2 + b * r + c = 0 := by
@@ -89,10 +89,13 @@ theorem real_or_quadratic (a : D) :
       have hroot : (minpoly ℝ a).IsRoot r := by
         simp [Polynomial.IsRoot, hm2, hr']
       have hdvd : (X - C r) ∣ minpoly ℝ a := Polynomial.dvd_iff_isRoot.mpr hroot
-      have hle' : (minpoly ℝ a).natDegree ≤ (X - C r : Polynomial ℝ).natDegree :=
-        Polynomial.natDegree_le_of_dvd hdvd (Polynomial.monic_X_sub_C r).ne_zero
-      rw [Polynomial.natDegree_X_sub_C, h2] at hle'
-      omega
+      rcases hIrr.dvd_iff.mp hdvd with hunit | hassoc
+      · exact Polynomial.not_isUnit_X_sub_C r hunit
+      · rcases hassoc with ⟨u, hu⟩
+        have hnd := congrArg Polynomial.natDegree hu
+        rw [Polynomial.natDegree_mul hm.ne_zero (Units.isUnit u).ne_zero,
+          Polynomial.natDegree_X_sub_C, h2] at hnd
+        omega
     refine ⟨-b, c, by nlinarith, ?_⟩
     have h' : a * a = -(algebraMap ℝ D b * a) - algebraMap ℝ D c := by
       have h2' : a * a + algebraMap ℝ D b * a = -algebraMap ℝ D c :=
