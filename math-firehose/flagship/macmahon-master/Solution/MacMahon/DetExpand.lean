@@ -30,7 +30,10 @@ theorem det_one_add_eq_sum_submatrix (M : Matrix (Fin n) (Fin n) R) :
     rw [RingHom.map_det]
     congr 1
     ext i j
-    simp [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply]
+    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
+      Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_C,
+      Polynomial.eval_one]
+    split_ifs <;> simp
   have hright : Polynomial.eval (1 : R) p = ∑ s : Finset (Fin n), F s := by
     rw [Polynomial.eval_eq_sum]
     simp only [one_pow, mul_one]
@@ -51,15 +54,18 @@ theorem det_one_add_eq_sum_submatrix (M : Matrix (Fin n) (Fin n) R) :
           omega
         rw [hempty]
         exact Finset.sum_empty
-      rw [Polynomial.mem_support_iff, ← hcoeff k, hz] at hk
-      exact hk rfl
+      have hc : p.coeff k ≠ 0 := by
+        intro h0
+        exact (Function.notMem_support.mpr h0) hk
+      rw [← hcoeff k, hz] at hc
+      exact hc rfl
     calc (∑ k ∈ p.support, p.coeff k)
         = ∑ k ∈ p.support, ∑ s ∈ Finset.univ.powersetCard k, F s :=
           Finset.sum_congr rfl fun k _ => hcoeff k
       _ = ∑ k ∈ Finset.range (n + 1), ∑ s ∈ Finset.univ.powersetCard k, F s := by
           rw [Finset.sum_subset hsupp]
           intro k _ hk
-          rw [Polynomial.notMem_support] at hk
+          rw [Function.notMem_support] at hk
           rw [← hcoeff k, hk]
       _ = ∑ s ∈ Finset.univ.powerset, F s := by
           rw [← Finset.sum_powerset]
@@ -134,7 +140,9 @@ theorem det_one_sub_diagonal_mul (A : Matrix (Fin n) (Fin n) R) :
           (fun i : S => (i : Fin n))) from rfl]
     rw [← RingHom.map_det]
   rw [hsub, Matrix.det_mul, Matrix.det_diagonal, hdet]
-  rw [← Finset.prod_attach S (fun i => (MvPowerSeries.X i : MvPowerSeries (Fin n) R))]
+  rw [show (∏ i ∈ S, (MvPowerSeries.X i : MvPowerSeries (Fin n) R))
+      = ∏ i : S, (MvPowerSeries.X (i : Fin n) : MvPowerSeries (Fin n) R) from by
+    rw [Finset.univ_eq_attach, Finset.prod_attach]]
   ring
 
 end

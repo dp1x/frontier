@@ -54,10 +54,10 @@ lemma content_apply {m : Fin n → ℕ} (W : (i : Fin n) → Fin (m i) → Fin n
         rw [Finsupp.add_apply]
       rw [Finset.sum_insert hb, hadd, ih, Finset.filter_insert]
       split_ifs with h
-      · rw [Finset.card_insert_of_notMem]
-        · simp
+      · rw [Finsupp.single_apply, if_pos h, Finset.card_insert_of_notMem]
+        · omega
         · simp [hb]
-      · simp
+      · rw [Finsupp.single_apply, if_neg h, zero_add]
   have outer : ∀ (s : Finset (Fin n)),
       (∑ i ∈ s, ∑ d : Fin (m i), Finsupp.single (W i d) (1 : ℕ)) j
         = ∑ i ∈ s, (Finset.univ.filter (fun d : Fin (m i) => W i d = j)).card := by
@@ -70,7 +70,7 @@ lemma content_apply {m : Fin n → ℕ} (W : (i : Fin n) → Fin (m i) → Fin n
           = (∑ d : Fin (m a), (Finsupp.single (W a d) (1 : ℕ) : Fin n →₀ ℕ)) j
             + (∑ i ∈ s, ∑ d : Fin (m i), (Finsupp.single (W i d) 1 : Fin n →₀ ℕ)) j := by
         rw [Finsupp.add_apply]
-      rw [Finset.sum_insert ha, Finset.sum_insert ha, hadd, ih, Finset.sum_insert ha, inner]
+      rw [Finset.sum_insert ha, Finset.sum_insert ha, hadd, ih, inner a Finset.univ]
   simp only [content]
   simpa using outer Finset.univ
 
@@ -121,7 +121,7 @@ lemma prod_X_pow_eq_monomial (c : Fin n →₀ ℕ) :
 lemma coeff_prod_X {m : Fin n →₀ ℕ} (W : (i : Fin n) → Fin (m i) → Fin n) :
     MvPowerSeries.coeff m
         (∏ i, ∏ d, (MvPowerSeries.X (W i d) : MvPowerSeries (Fin n) R))
-      = if content W = m then 1 else 0 := by
+      = if m = content W then 1 else 0 := by
   rw [prod_X_eq, prod_X_pow_eq_monomial]
   classical
   rw [MvPowerSeries.coeff_monomial]
@@ -146,7 +146,7 @@ lemma coeff_prod_pow (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) :
     simp only [Finset.prod_mul_distrib]
     simp only [← map_prod]
   rw [h1, MvPowerSeries.coeff_C_mul, coeff_prod_X]
-  by_cases h : content W = m
+  by_cases h : m = content W
   · simp [h]
   · rw [if_neg h, if_neg (fun h' => h h'.symm), mul_zero]
 
