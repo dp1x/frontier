@@ -579,6 +579,21 @@ lemma iter_mem_of_mem {τ : Fin n → Fin n} {S : Finset (Fin n)} (hS : S.image 
     {x : Fin n} (hx : x ∈ S) (r : ℕ) : τ^[r] x ∈ S :=
   iter_mem_of_mapsTo (fun y hy => by rw [← hS]; exact Finset.mem_image_of_mem τ hy) hx r
 
+lemma exists_periodic_mem {τ : Fin n → Fin n} {S : Finset (Fin n)}
+    (hτ : ∀ x ∈ S, τ x ∈ S) (hne : S.Nonempty) :
+    ∃ b ∈ S, ∃ p, 0 < p ∧ τ^[p] b = b := by
+  obtain ⟨a, ha⟩ := hne
+  obtain ⟨i, hi, j, hj, hij, heq⟩ :=
+    Finset.exists_ne_map_eq_of_card_lt_of_maps_to
+      (s := Finset.range (S.card + 1)) (t := S)
+      (f := fun k => τ^[k] a) (by simp) (fun k _ => iter_mem_of_mapsTo hτ ha k)
+  rcases lt_or_gt_of_ne hij with hlt | hlt
+  · refine ⟨τ^[i] a, iter_mem_of_mapsTo hτ ha i, j - i, by omega, ?_⟩
+    rw [show j = (j - i) + i by omega, Function.iterate_add_apply] at heq
+    exact heq.symm
+  · refine ⟨τ^[j] a, iter_mem_of_mapsTo hτ ha j, i - j, by omega, ?_⟩
+    rw [show i = (i - j) + j by omega, Function.iterate_add_apply] at heq
+    exact heq
 lemma orbit_subset_of_mem {τ : Fin n → Fin n} {b : Fin n}
     (h : ∃ p, 0 < p ∧ τ^[p] b = b) {S : Finset (Fin n)}
     (hS : S.image τ = S) (hb : b ∈ S) : (orbitList τ b h).toFinset ⊆ S := by
@@ -639,7 +654,7 @@ lemma sign_toggle {τ : Fin n → Fin n} {S C : Finset (Fin n)} (hS : S.image τ
     have hdt : Disjoint (S \ C) C := Finset.sdiff_disjoint
     have h1 : F τ S hS = F τ (S \ C) (by rw [← symmDiff_eq_sdiff_of_subset hsub]; exact image_symmDiff_eq hS hC (Or.inl hsub))
         * F τ C hC := by
-      have h2 := F_union_mul (τ := τ) (S := S \\ C) (C := C)
+      have h2 := F_union_mul (τ := τ) (S := S \ C) (C := C)
         (by rw [← symmDiff_eq_sdiff_of_subset hsub]; exact image_symmDiff_eq hS hC (Or.inl hsub)) hC
         (fun x hx hc => (Finset.mem_sdiff.mp hx).2 hc)
       simp only [Finset.sdiff_union_of_subset hsub] at h2
@@ -678,8 +693,7 @@ lemma toggle_sum_zero (V : WordFamily (fun i => m i)) (hV : content V = m) (hm :
     rw [Finset.nonempty_iff_ne_empty]
     intro h
     exact hm (Finsupp.support_eq_empty.mp h)
-  obtain ⟨b, hb⟩ := hne
-  obtain ⟨_, p, hp, hfix⟩ := exists_periodic (tau m V) (Nonempty.intro b)
+  obtain ⟨b, hb, p, hp, hfix⟩ := exists_periodic_mem (tau m V) hmem hne
   have hper : ∃ p, 0 < p ∧ (tau m V)^[p] b = b := ⟨p, hp, hfix⟩
   set C : Finset (Fin n) := (orbitList (tau m V) b hper).toFinset with hCdef
   have hC : C.image (tau m V) = C := image_toFinset_orbit _ _ _
@@ -721,7 +735,8 @@ lemma toggle_sum_zero (V : WordFamily (fun i => m i)) (hV : content V = m) (hm :
           _ = (-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S hP) : R) * (-1) := by
               rw [hsignR]
           _ = -((-1 : R) ^ S.card * (Equiv.Perm.sign (F (tau m V) S hP) : R)) := by ring
-      rw [← sign_F (tau m V) S hP, ← sign_F (tau m V) (symmDiff S C) hP', htog]
+      rw [sgnR_of_inv hP, sgnR_of_inv hP', ← sign_F (tau m V) S hP,
+        ← sign_F (tau m V) (symmDiff S C) hP', htog]
       ring
     · have hP' : ¬ (symmDiff S C).image (tau m V) = symmDiff S C := by
         intro h
@@ -729,7 +744,8 @@ lemma toggle_sum_zero (V : WordFamily (fun i => m i)) (hV : content V = m) (hm :
         have h2 : (symmDiff (symmDiff S C) C).image (tau m V) = symmDiff (symmDiff S C) C :=
           image_symmDiff_eq h hC (cycle_subset_or_disjoint hper h)
         rwa [symmDiff_symmDiff] at h2
-      rw [sgnR_of_not_inv hP, sgnR_of_not_inv hP', add_zero]
+      rw [sgnR_of_not_inv hP, sgnR_of_not_inv hP']
+      ring
   · -- no fixed points
     intro S hS hf hfix
     have hCempty : C = ∅ := by
