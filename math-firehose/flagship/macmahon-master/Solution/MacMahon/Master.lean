@@ -110,6 +110,10 @@ lemma fin_cast_kSub_self_mem' {i : Fin n} (h : i ∈ S) (x : Fin (m i - 1)) :
     Fin.cast (kSub_of_mem h) (Fin.cast (kSub_of_mem h).symm x) = x :=
   fin_cast_cast_self _ _ _
 
+lemma fin_cast_sub_one_self' {a : ℕ} (h : a ≠ 0) (x : Fin a) :
+    Fin.cast (Nat.sub_one_add_one h) (Fin.cast (Nat.sub_one_add_one h).symm x) = x :=
+  fin_cast_cast_self _ _ _
+
 lemma fin_cast_kSub_self_not_mem {i : Fin n} (h : i ∉ S) (x : Fin (m i)) :
     Fin.cast (kSub_of_not_mem h) (Fin.cast (kSub_of_not_mem h).symm x) = x :=
   fin_cast_cast_self _ _ _
@@ -120,10 +124,10 @@ lemma fin_cast_kSub_self_not_mem' {i : Fin n} (h : i ∉ S) (x : Fin (kSub m S i
 
 /-- The last-letter map of a word family. -/
 def tau (m : Fin n →₀ ℕ) (V : WordFamily (fun i => m i)) (i : Fin n) : Fin n :=
-  if h : m i = 0 then i else V i ⟨m i - 1, by omega⟩
+  if h : m i = 0 then i else V i ⟨m i - 1, Nat.sub_lt (Nat.pos_of_ne_zero h) Nat.one_pos⟩
 
 lemma tau_apply_of_pos {V : WordFamily (fun i => m i)} {i : Fin n} (h : 0 < m i) :
-    tau m V i = V i ⟨m i - 1, by omega⟩ := by
+    tau m V i = V i ⟨m i - 1, Nat.sub_lt h Nat.one_pos⟩ := by
   simp only [tau, dif_neg (by omega : ¬ m i = 0)]
 
 /-- Taking the prefix of an appended family gives back the original family. -/
@@ -134,9 +138,9 @@ lemma pref_append (hS : S ⊆ m.support) (σ : (i : S) → Fin n) (W : WordFamil
   · rw [pref_apply_of_mem hS _ h, append_apply_of_mem hS σ W h]
     rw [fin_cast_sub_one_self]
     rw [Fin.snoc_castSucc]
-    exact fin_cast_kSub_self_mem h d
+    exact congrArg (W i) (fin_cast_kSub_self_mem h d)
   · rw [pref_apply_of_not_mem hS _ h, append_apply_of_not_mem hS σ W h]
-    exact fin_cast_kSub_self_not_mem' h d
+    exact congrArg (W i) (fin_cast_kSub_self_not_mem' h d)
 
 /-- Appending the last letters to the prefix of a family gives back the family. -/
 lemma append_pref (hS : S ⊆ m.support) (V : WordFamily (fun i => m i)) :
@@ -152,20 +156,19 @@ lemma append_pref (hS : S ⊆ m.support) (V : WordFamily (fun i => m i)) :
           (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h)))) (Fin.last (m i - 1)) := by
         have := congrArg (Fin.cast
           (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h))))) hd
-        rwa [fin_cast_sub_one_self] at this
+        rwa [fin_cast_sub_one_self'] at this
       rw [hd', tau_apply_of_pos (pos_of_mem_support (hS h))]
       congr 1
-      exact Fin.ext rfl
-    | castSucc e =>
+    | cast e =>
       rw [Fin.snoc_castSucc]
       have hd' : d = Fin.cast
           (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h)))) (Fin.castSucc e) := by
         have := congrArg (Fin.cast
           (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h))))) hd
-        rwa [fin_cast_sub_one_self] at this
+        rwa [fin_cast_sub_one_self'] at this
       rw [hd', pref_apply_of_mem hS V h, fin_cast_kSub_self_mem']
   · rw [append_apply_of_not_mem hS _ _ h, pref_apply_of_not_mem hS V h]
-    exact fin_cast_kSub_self_not_mem h d
+    exact congrArg (V i) (fin_cast_kSub_self_not_mem h d)
 
 end
 
