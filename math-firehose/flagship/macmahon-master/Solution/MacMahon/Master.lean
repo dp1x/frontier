@@ -136,11 +136,15 @@ lemma pref_append (hS : S ⊆ m.support) (σ : (i : S) → Fin n) (W : WordFamil
   funext i d
   by_cases h : i ∈ S
   · rw [pref_apply_of_mem hS _ h, append_apply_of_mem hS σ W h]
-    rw [fin_cast_sub_one_self]
-    rw [Fin.snoc_castSucc]
-    exact congrArg (W i) (fin_cast_kSub_self_mem h d)
+    have h1 : Fin.cast (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h)))).symm
+        (Fin.cast (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h))))
+          (Fin.castSucc (Fin.cast (kSub_of_mem h) d)))
+        = Fin.castSucc (Fin.cast (kSub_of_mem h) d) :=
+      fin_cast_cast_self _ _ _
+    rw [h1, Fin.snoc_castSucc]
+    exact congrArg (W i) (fin_cast_cast_self _ _ _)
   · rw [pref_apply_of_not_mem hS _ h, append_apply_of_not_mem hS σ W h]
-    exact congrArg (W i) (fin_cast_kSub_self_not_mem' h d)
+    exact congrArg (W i) (fin_cast_cast_self _ _ _)
 
 /-- Appending the last letters to the prefix of a family gives back the family. -/
 lemma append_pref (hS : S ⊆ m.support) (V : WordFamily (fun i => m i)) :
@@ -154,21 +158,30 @@ lemma append_pref (hS : S ⊆ m.support) (V : WordFamily (fun i => m i)) :
       rw [Fin.snoc_last]
       have hd' : d = Fin.cast
           (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h)))) (Fin.last (m i - 1)) := by
-        have := congrArg (Fin.cast
+        have hh : Fin.cast (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h))))
+            (Fin.cast (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h)))).symm d) = d :=
+          fin_cast_cast_self _ _ _
+        have hcongr := congrArg (Fin.cast
           (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h))))) hd
-        rwa [fin_cast_sub_one_self'] at this
+        rwa [hh] at hcongr
       rw [hd', tau_apply_of_pos (pos_of_mem_support (hS h))]
-      congr 1
+      exact congrArg (V i) (Fin.ext rfl)
     | cast e =>
       rw [Fin.snoc_castSucc]
       have hd' : d = Fin.cast
           (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h)))) (Fin.castSucc e) := by
-        have := congrArg (Fin.cast
+        have hh : Fin.cast (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h))))
+            (Fin.cast (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h)))).symm d) = d :=
+          fin_cast_cast_self _ _ _
+        have hcongr := congrArg (Fin.cast
           (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h))))) hd
-        rwa [fin_cast_sub_one_self'] at this
-      rw [hd', pref_apply_of_mem hS V h, fin_cast_kSub_self_mem']
+        rwa [hh] at hcongr
+      rw [hd', pref_apply_of_mem hS V h]
+      exact congrArg (V i) (by
+        rw [show Fin.cast (kSub_of_mem h) (Fin.cast (kSub_of_mem h).symm e) = e from
+          fin_cast_cast_self _ _ _])
   · rw [append_apply_of_not_mem hS _ _ h, pref_apply_of_not_mem hS V h]
-    exact congrArg (V i) (fin_cast_kSub_self_not_mem h d)
+    exact congrArg (V i) (fin_cast_cast_self _ _ _)
 
 end
 
