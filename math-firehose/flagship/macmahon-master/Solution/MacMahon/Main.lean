@@ -1,6 +1,7 @@
 import Mathlib
 
 import Solution.MacMahon.DetAux
+import Solution.MacMahon.Words
 
 open scoped BigOperators
 
