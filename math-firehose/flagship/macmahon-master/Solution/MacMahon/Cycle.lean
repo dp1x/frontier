@@ -129,7 +129,8 @@ lemma orbitList_length (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b
   simp [orbitList]
 
 lemma orbitList_getElem (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) (r : ℕ)
-    (hr : r < period τ b h) : (orbitList τ b h)[r] = τ^[r] b := by
+    (hr : r < period τ b h) :
+    (orbitList τ b h)[r]'(by rwa [orbitList_length]) = τ^[r] b := by
   simp only [orbitList, List.getElem_map, List.getElem_range]
 
 lemma orbitList_nodup (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) :
@@ -214,7 +215,7 @@ lemma sign_formPerm (l : List T) (hl : l.Nodup) :
         subst h
         exact (List.nodup_cons.mp hl).1 (by simp)
       rw [List.formPerm_cons_cons, Equiv.Perm.sign_mul, ih hl.of_cons,
-        Equiv.Perm.sign_swap hxy, ← pow_succ]
+        Equiv.Perm.sign_swap hxy, ← pow_succ']
       congr 1
       simp
 
@@ -241,13 +242,13 @@ lemma image_toFinset_orbit (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b
       · rw [List.mem_toFinset]
         exact mem_orbitList τ b h _ (by omega)
       · rw [← Function.iterate_succ_apply' (f := τ) (period τ b h - 1) b,
-          Nat.sub_one_add_one (ne_of_gt (period_pos τ b h)), iterate_period,
+          Nat.succ_eq_add_one, Nat.sub_one_add_one (ne_of_gt (period_pos τ b h)), iterate_period,
           orbitList_getElem τ b h 0 (period_pos τ b h)]
     · refine ⟨τ^[i - 1] b, ?_, ?_⟩
       · rw [List.mem_toFinset]
         exact mem_orbitList τ b h _ (by omega)
       · rw [orbitList_getElem τ b h i hi', ← Function.iterate_succ_apply' (f := τ) (i - 1) b,
-          Nat.sub_one_add_one (by omega)]
+          Nat.succ_eq_add_one, Nat.sub_one_add_one (by omega)]
 
 lemma ofSubtype_permOf_orbit (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) :
     F τ (orbitList τ b h).toFinset (image_toFinset_orbit τ b h) = (orbitList τ b h).formPerm := by
@@ -282,7 +283,6 @@ def symmDiff (S C : Finset T) : Finset T := (S \ C) ∪ (C \ S)
 lemma mem_symmDiff {S C : Finset T} {x : T} :
     x ∈ symmDiff S C ↔ (x ∈ S ∧ x ∉ C) ∨ (x ∈ C ∧ x ∉ S) := by
   simp only [symmDiff, Finset.mem_union, Finset.mem_sdiff]
-  tauto
 
 lemma symmDiff_comm (S C : Finset T) : symmDiff S C = symmDiff C S := by
   ext x
@@ -295,12 +295,24 @@ lemma symmDiff_symmDiff (S C : Finset T) : symmDiff (symmDiff S C) C = S := by
 lemma symmDiff_eq_union_of_disjoint {S C : Finset T} (h : Disjoint S C) :
     symmDiff S C = S ∪ C := by
   ext x
-  by_cases hx : x ∈ S <;> by_cases hc : x ∈ C <;> simp [mem_symmDiff, hx, hc]
+  rw [mem_symmDiff, Finset.mem_union]
+  by_cases hx : x ∈ S
+  · have hxc : x ∉ C := fun hc => Finset.disjoint_left.mp h hx hc
+    simp [hx, hxc]
+  · by_cases hc : x ∈ C
+    · simp [hx, hc]
+    · simp [hx, hc]
 
 lemma symmDiff_eq_sdiff_of_subset {S C : Finset T} (h : C ⊆ S) :
     symmDiff S C = S \ C := by
   ext x
-  by_cases hx : x ∈ S <;> by_cases hc : x ∈ C <;> simp [mem_symmDiff, hx, hc]
+  rw [mem_symmDiff, Finset.mem_sdiff]
+  by_cases hx : x ∈ S
+  · by_cases hc : x ∈ C
+    · simp [hx, hc]
+    · simp [hx, hc]
+  · have hc : x ∉ C := fun hc => hx (h hc)
+    simp [hx, hc]
 
 lemma card_symmDiff_add (S C : Finset T) :
     (symmDiff S C).card + 2 * (S ∩ C).card = S.card + C.card := by
@@ -327,11 +339,14 @@ lemma neg_one_pow_card_symmDiff (S C : Finset T) :
   have h := card_symmDiff_add S C
   have hmod : (symmDiff S C).card % 2 = (S.card + C.card) % 2 := by
     conv_rhs => rw [← h]
-    rw [Nat.mul_comm, Nat.add_mul_mod_self_left]
-  rw [← pow_add, negOnePow_eq_pow_mod_two, hmod]
+    rw [Nat.add_mul_mod_self_left]
+  rw [← pow_add]
+  conv_rhs => rw [negOnePow_eq_pow_mod_two]
+  rw [negOnePow_eq_pow_mod_two, hmod]
 
 end Cycle
 
 end
 
 end MacMahon
+
