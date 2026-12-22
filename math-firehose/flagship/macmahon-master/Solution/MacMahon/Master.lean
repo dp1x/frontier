@@ -446,71 +446,68 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
       = ∑ V : WordFamily (fun i => m i),
           if content V = m then weight A V * sgnR (tau m V) S else 0 := by
   classical
-  rw [← Finset.sum_product, Finset.univ_product_univ, ← Finset.sum_filter]
+  have hleft : (∑ σ : Equiv.Perm S, ∑ W : WordFamily (kSub m S),
+        (if content W = kSub m S then
+          (Equiv.Perm.sign σ : R) * (∏ i : S, A i (σ i)) * weight A W
+        else 0))
+      = ∑ x : Equiv.Perm S × WordFamily (kSub m S),
+          if content x.2 = kSub m S then
+            (Equiv.Perm.sign x.1 : R) * (∏ i : S, A i (x.1 i)) * weight A x.2
+          else 0 := by
+    rw [← Finset.sum_product (f := fun x : Equiv.Perm S × WordFamily (kSub m S) =>
+      if content x.2 = kSub m S then
+        (Equiv.Perm.sign x.1 : R) * (∏ i : S, A i (x.1 i)) * weight A x.2
+      else 0)]
+  rw [hleft, ← Finset.sum_filter, ← Finset.sum_filter]
   have hsub : (∑ V ∈ Finset.univ.filter (fun V : WordFamily (fun i => m i) => content V = m),
         weight A V * sgnR (tau m V) S)
       = ∑ V ∈ Finset.univ.filter (fun V : WordFamily (fun i => m i) =>
           content V = m ∧ S.image (tau m V) = S), weight A V * sgnR (tau m V) S := by
-    exact (Finset.sum_subset (by
-      intro V hV
+    refine (Finset.sum_subset ?_ ?_).symm
+    · intro V hV
       rw [Finset.mem_filter] at hV ⊢
-      exact ⟨Finset.mem_univ _, hV.2.1⟩) (by
-      intro V hVt hVnotin
+      exact ⟨Finset.mem_univ _, hV.2.1⟩
+    · intro V hVt hVnotin
       rw [Finset.mem_filter] at hVt
       have hP : ¬ S.image (tau m V) = S := by
         intro hc
         exact hVnotin (by rw [Finset.mem_filter]; exact ⟨Finset.mem_univ _, hVt.2, hc⟩)
-      rw [sgnR, dif_neg hP, mul_zero])).symm
+      rw [sgnR, dif_neg hP, mul_zero]
   rw [hsub]
-  refine Finset.sum_bij' (fun a _ => append m S hS (fun i => a.1 i) a.2)
-      (fun V hV => (permOf (tau m V) S (Finset.mem_filter.mp hV).2.2, pref m S hS V))
-      ?_ ?_ ?_ ?_ ?_
-    · -- membership of the image
-      intro a ha
-      rw [Finset.mem_filter] at ha ⊢
-      exact ⟨Finset.mem_univ _, content_append_perm hS a.1 a.2 ha.2, image_tau_append hS a.1 a.2⟩
-    · -- membership of the inverse image
-      intro V hV
-      rw [Finset.mem_filter] at hV ⊢
-      exact ⟨Finset.mem_univ _, content_pref hS V hV.2.1 hV.2.2⟩
-    · -- left inverse
-      intro a ha
-      rw [Finset.mem_filter] at ha
-      apply Prod.ext
-      · ext i
-        apply Subtype.ext
-        rw [permOf_apply]
-        exact tau_append hS _ _ i.2
-      · exact pref_append hS _ _
-    · -- right inverse
-      intro V hV
-      rw [Finset.mem_filter] at hV
-      exact append_pref_perm hS V hV.2.2
-    · -- the summands agree
-      intro a ha
-      rw [Finset.mem_filter] at ha
-      have hp : permOf (tau m (append m S hS (fun i => a.1 i) a.2)) S
-          (image_tau_append hS a.1 a.2) = a.1 := by
-        ext i
-        apply Subtype.ext
-        rw [permOf_apply]
-        exact tau_append hS _ _ i.2
-      show (Equiv.Perm.sign a.1 : R) * (∏ i : S, A i (a.1 i)) * weight A a.2
-        = weight A (append m S hS (fun i => a.1 i) a.2)
-            * sgnR (tau m (append m S hS (fun i => a.1 i) a.2)) S
-      rw [sgnR, dif_pos (image_tau_append hS a.1 a.2), hp, weight_append hS]
-      ring
-  · -- the smaller filter is contained in the larger one
-    intro V hV
+  refine Finset.sum_bij'
+    (fun a _ => append m S hS (fun i => a.1 i) a.2)
+    (fun V hV => (permOf (tau m V) S (Finset.mem_filter.mp hV).2.2, pref m S hS V))
+    (fun a ha => ?_) (fun V hV => ?_) (fun a ha => ?_) (fun V hV => ?_) (fun a ha => ?_)
+  · -- membership of the image
+    rw [Finset.mem_filter] at ha ⊢
+    exact ⟨Finset.mem_univ _, content_append_perm hS a.1 a.2 ha.2, image_tau_append hS a.1 a.2⟩
+  · -- membership of the inverse image
     rw [Finset.mem_filter] at hV ⊢
-    exact ⟨Finset.mem_univ _, hV.2.1⟩
-  · -- off `S.image τ = S` the summand vanishes
-    intro V _ hV
+    exact ⟨Finset.mem_univ _, content_pref hS V hV.2.1 hV.2.2⟩
+  · -- left inverse
+    rw [Finset.mem_filter] at ha
+    apply Prod.ext
+    · ext i
+      apply Subtype.ext
+      rw [permOf_apply]
+      exact tau_append hS _ _ i.2
+    · exact pref_append hS _ _
+  · -- right inverse
     rw [Finset.mem_filter] at hV
-    have hP : ¬ S.image (tau m V) = S := fun hc => hV (by
-      rw [Finset.mem_filter]
-      exact ⟨Finset.mem_univ _, hV.2.1, hc⟩)
-    rw [sgnR, dif_neg hP, mul_zero]
+    exact append_pref_perm hS V hV.2.2
+  · -- the summands agree
+    rw [Finset.mem_filter] at ha
+    have hp : permOf (tau m (append m S hS (fun i => a.1 i) a.2)) S
+        (image_tau_append hS a.1 a.2) = a.1 := by
+      ext i
+      apply Subtype.ext
+      rw [permOf_apply]
+      exact tau_append hS _ _ i.2
+    show (Equiv.Perm.sign a.1 : R) * (∏ i : S, A i (a.1 i)) * weight A a.2
+      = weight A (append m S hS (fun i => a.1 i) a.2)
+          * sgnR (tau m (append m S hS (fun i => a.1 i) a.2)) S
+    rw [sgnR, dif_pos (image_tau_append hS a.1 a.2), hp, weight_append hS]
+    ring
 end ContentWeight
 
 end
