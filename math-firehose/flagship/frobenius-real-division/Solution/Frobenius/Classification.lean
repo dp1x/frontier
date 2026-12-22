@@ -13,7 +13,7 @@ theorem exists_algEquiv_real_of_no_neg_one (h : ¬ ∃ j : D, j * j = -1) :
     · exact h1
     · exfalso
       apply h
-      refine exists_sq_eq_neg_one_of_quadratic hpq ?_
+      refine exists_sq_eq_neg_one_of_quadratic (a := a) (p := p) (q := q) hpq ?_
       rw [hquad, Algebra.algebraMap_eq_smul_one]
   refine ⟨(AlgEquiv.ofBijective (Algebra.ofId ℝ D) ⟨(algebraMap ℝ D).injective, ?_⟩).symm⟩
   intro a
@@ -87,7 +87,7 @@ theorem exists_algEquiv_quaternion {j : D} (hj : j * j = -1) (hne : Dneg j ≠ �
     obtain ⟨a, b, hab⟩ := hxp
     obtain ⟨c, d, hcd⟩ := exists_eq_smul_add_smul_of_mem_Dneg hj he₁ he₁sq hxn
     refine ⟨⟨a, b, c, -d⟩, ?_⟩
-    rw [hφ a b c (-d), ← hxsum, ← hab, ← hcd, he₁j]
+    rw [hφ a b c (-d), ← hxsum, ← hab, hcd, he₁j]
     module
   exact ⟨(AlgEquiv.ofBijective φ ⟨hinj, hsurj⟩).symm⟩
 
