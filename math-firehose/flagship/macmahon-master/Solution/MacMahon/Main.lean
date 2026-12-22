@@ -1,5 +1,7 @@
 import Mathlib
 
+import Solution.MacMahon.DetAux
+
 open scoped BigOperators
 
 /-!
