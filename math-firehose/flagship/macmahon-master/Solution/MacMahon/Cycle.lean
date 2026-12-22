@@ -124,6 +124,7 @@ lemma iterate_mod (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) (r 
 def orbitList (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) : List T :=
   (List.range (period τ b h)).map fun r => τ^[r] b
 
+omit [Fintype T] in
 lemma orbitList_length (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) :
     (orbitList τ b h).length = period τ b h := by
   simp [orbitList]
@@ -144,6 +145,7 @@ lemma orbitList_nodup (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b)
   rw [← orbitList_getElem τ b h i.1 hi, ← orbitList_getElem τ b h j.1 hj]
   exact hij
 
+omit [Fintype T] in
 lemma mem_orbitList (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) (r : ℕ)
     (hr : r < period τ b h) : τ^[r] b ∈ orbitList τ b h := by
   rw [orbitList]
@@ -219,7 +221,6 @@ lemma sign_formPerm (l : List T) (hl : l.Nodup) :
       rw [List.formPerm_cons_cons, Equiv.Perm.sign_mul, ih hl.of_cons,
         Equiv.Perm.sign_swap hxy, ← pow_succ']
       congr 1
-      simp
 
 lemma image_toFinset_orbit (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) :
     (orbitList τ b h).toFinset.image τ = (orbitList τ b h).toFinset := by
@@ -284,6 +285,7 @@ lemma sign_orbit (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) :
 /-- Symmetric difference of finite sets. -/
 def symmDiff (S C : Finset T) : Finset T := (S \ C) ∪ (C \ S)
 
+omit [Fintype T] in
 lemma mem_symmDiff {S C : Finset T} {x : T} :
     x ∈ symmDiff S C ↔ (x ∈ S ∧ x ∉ C) ∨ (x ∈ C ∧ x ∉ S) := by
   simp only [symmDiff, Finset.mem_union, Finset.mem_sdiff]
@@ -318,6 +320,7 @@ lemma symmDiff_eq_sdiff_of_subset {S C : Finset T} (h : C ⊆ S) :
   · have hc : x ∉ C := fun hc => hx (h hc)
     simp [hx, hc]
 
+omit [Fintype T] in
 lemma card_symmDiff_add (S C : Finset T) :
     (symmDiff S C).card + 2 * (S ∩ C).card = S.card + C.card := by
   have h1 : (S \ C).card + (S ∩ C).card = S.card := Finset.card_sdiff_add_card_inter S C
