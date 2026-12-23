@@ -1,0 +1,89 @@
+id: prf-2026-0006
+type: proof
+status: verified
+created_at: "2026-12-23T20:38:03Z"
+updated_at: "2026-12-23T20:38:03Z"
+summary: >
+  Lean 4 / Mathlib v4.36.0 kernel-checked proof of Witt's extension theorem
+  (target Q8028529): for a field K with 2 != 0, a finite-dimensional K-vector
+  space V with a symmetric nondegenerate bilinear form B, and an isometry
+  f : W1 =~ W2 between subspaces, f extends to an isometry g of V with
+  g x = f x on W1. W1 may be totally isotropic or degenerate. Zero sorries and
+  zero file-introduced axioms in the Solution; the comparator accepted it on
+  all six kernels (Lean paranoid, lean4lean, nanoda, con-leche, con-ron, Lean
+  default) with axioms subset of {propext, Classical.choice, Quot.sound}. This
+  record is the CI receipt only; it does not promote any finding.
+epistemic_status: verified_conclusion
+provenance:
+  created_by:
+    kind: model-agent
+    role: orchestrator
+    model: subq-savant-1.4-free
+    tool: OpenCode
+  sources:
+    - "https://github.com/dp1x/frontier/actions/runs/51431000532"
+    - "commit 30e4b6b on feat/math-firehose (dp1x/frontier)"
+    - math-firehose/flagship/witt-quadratic-forms/Challenge.lean
+    - math-firehose/flagship/witt-quadratic-forms/Solution/Witt/Basic.lean
+    - math-firehose/flagship/witt-quadratic-forms/Solution/Witt/Reflection.lean
+    - math-firehose/flagship/witt-quadratic-forms/Solution/Witt/Hyperbolic.lean
+    - math-firehose/flagship/witt-quadratic-forms/Solution/Witt/Extension.lean
+    - math-firehose/flagship/witt-quadratic-forms/Solution/Witt/Main.lean
+    - math-firehose/flagship/witt-quadratic-forms/README.md
+    - math-firehose/flagship/witt-quadratic-forms/MATHLIB_PR_FACTS.md
+    - "leanprover/lean4:v4.36.0 (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9)"
+    - "Mathlib v4.36.0 (commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842)"
+    - "reference architecture (Apache-2.0): AxiomMath/LeanEval-solutions, cfsg/LeanEval/NikolovSegal/Inputs/APRForms27/FormsWitt.lean"
+  parent: null
+  generation: 0
+links:
+  targets: []
+title: "Q8028529 - Witt's extension theorem (Lean 4 kernel-verified)"
+theorem_statements:
+  T1_witt_extension:
+    - "theorem witt_extension {K : Type*} [Field K] [NeZero (2 : K)] {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V] (B : LinearMap.BilinForm K V) (hSymm : B.IsSymm) (hND : B.Nondegenerate) (W1 W2 : Submodule K V) (f : W1 =~[K] W2) (hIso : forall x y : W1, B (f x) (f y) = B x y) : exists g : V =~[K] V, (forall x y : V, B (g x) (g y) = B x y) and (forall x : W1, g x = f x)"
+kernel_check:
+  toolchain: leanprover/lean4:v4.36.0
+  toolchain_commit: 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+  build_command: "gh workflow run flagship-witt.yml --ref feat/math-firehose -f expect=accept ; the job runs `lake update`, `lake exe cache get`, `lake build`, `lake comparator --config comparator.json --paranoid` on GitHub Actions ubuntu-latest (local lake build is prohibited in this workspace)"
+  build_log: "https://github.com/dp1x/frontier/actions/runs/51431000532"
+  build_status: "success - comparator exit 0, all six kernels accept"
+  build_output_tail: "Running Lean default kernel on solution\nLean default kernel accepts the solution\nYour solution is okay!"
+  sorries: 0
+  axioms_introduced: 0
+  total_axioms_used: [propext, Classical.choice, Quot.sound]
+  warnings: 16
+  warning_detail: >
+    4 module-system notices for the umbrella `import Mathlib` (Challenge.lean and
+    Solution/Witt/Basic.lean, each built twice), 1 intentional
+    `declaration uses sorry` in Challenge.lean, 4 `push_neg` deprecation notices,
+    1 `haveI` style hint and 6 unused-`simp`-argument lints in Solution/Witt.
+    All are cosmetic or structural.
+spec_citations:
+  - "Q8028529 in mathlib4 docs/1000.yaml: title only, no decl/decls/url (checked 2026-12-23)."
+  - "Witt 1937, Theorie der quadratischen Formen in beliebigen Korpern, J. Reine Angew. Math."
+  - "Lang, Algebra, Ch. XV Sec. 11; Artin, Geometric Algebra, Thm. 3.9; Lam, Introduction to Quadratic Forms, Ch. I Thm. 4.2 (standard proofs of the extension theorem)."
+  - "Statement audited in Challenge.lean: symmetric nondegenerate B, char K != 2, arbitrary subspaces W1 W2, isometry f : W1 =~ W2."
+scope_disclosure: >
+  The theorem is stated for a field K with 2 != 0 and a finite-dimensional
+  space with a symmetric nondegenerate bilinear form. It does not cover
+  alternating forms, hermitian forms, quadratic (as opposed to bilinear) forms,
+  or infinite-dimensional spaces. CI acceptance at run 51431000532 applies to
+  commit 30e4b6b exactly; the documentation commit that follows changes no
+  proof code.
+reproducer: "gh workflow run flagship-witt.yml --ref feat/math-firehose -f expect=accept (GitHub Actions ubuntu-latest). Local `lake build` is prohibited in this workspace; the comparator verdict is in the run's comparator-log artifact."
+follow_up:
+  - "Human-written Mathlib PR text and Zulip thread; add the LLM-generated label and disclose the AI tools (facts collected in MATHLIB_PR_FACTS.md)."
+  - "Import minimization (`lake exe shake`) before any upstream proposal."
+  - "Independent human review of the proof before any promotion beyond the kernel-checked claim."
+disclosure: public
+limitations: >
+  - Kernel acceptance verifies the Lean proof of the Challenge statement; it is not an
+    independent human review of the mathematics, and no non-synthesizer review artifact
+    exists for this proof record.
+  - Verification was CI-only (GitHub Actions); no local Lean run was possible in this
+    workspace by policy.
+  - The proof is classical (choice is used); the axiom set is exactly the permitted
+    {propext, Classical.choice, Quot.sound}.
+  - The proof architecture was adapted from an Apache-2.0 licensed Lean development; the
+    final proof is kernel-checked, but the attribution/porting question is a human decision.
