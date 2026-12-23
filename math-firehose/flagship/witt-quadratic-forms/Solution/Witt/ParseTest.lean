@@ -60,4 +60,18 @@ theorem v9 {V : Type u2} [AddCommGroup V] [Module K V]
     (ih : ∀ (W : Submodule K V), WittStmt2 (B.restrict W)) : True :=
   trivial
 
+namespace Witt
+
+theorem v10 {V : Type u2} [AddCommGroup V] [Module K V]
+    {B : LinearMap.BilinForm K V}
+    (ih : ∀ (W : Submodule K V), Module.finrank K W < Module.finrank K V → True) : True :=
+  trivial
+
+theorem v11 {V : Type u2} [AddCommGroup V] [Module K V]
+    {B : LinearMap.BilinForm K V}
+    (ih : ∀ (X : Submodule K V), Module.finrank K X < Module.finrank K V → True) : True :=
+  trivial
+
+end Witt
+
 end ParseTest
