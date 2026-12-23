@@ -1,0 +1,112 @@
+name: flagship-witt
+
+# Verifies the standalone flagship Lean project under
+# math-firehose/flagship/witt-quadratic-forms with Lean 4.36.0 / Mathlib v4.36.0
+# on ubuntu-latest, including the `lake comparator --paranoid` gate
+# (bubblewrap sandbox; bundled checkers leanchecker-paranoid, con-leche, con-ron).
+#
+# While the Solution is a sorry stub the gate runs with `expect: reject-sorry`;
+# once the proof is complete it runs with `expect: accept`: the job is green only
+# if `lake comparator --paranoid` accepts the solution.
+
+on:
+  workflow_dispatch:
+    inputs:
+      expect:
+        description: "Comparator expectation"
+        type: choice
+        options: [reject-sorry, accept]
+        default: accept
+  push:
+    branches: [feat/math-firehose]
+    paths:
+      - 'math-firehose/flagship/witt-quadratic-forms/**'
+      - '.github/workflows/flagship-witt.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        working-directory: math-firehose/flagship/witt-quadratic-forms
+    env:
+      EXPECT: ${{ github.event.inputs.expect || 'accept' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        working-directory: .
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install bubblewrap
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+
+      - name: Cache Lake workspace
+        uses: actions/cache@v4
+        with:
+          path: math-firehose/flagship/witt-quadratic-forms/.lake
+          key: flagship-witt-lake-${{ runner.os }}-${{ hashFiles('math-firehose/flagship/witt-quadratic-forms/lean-toolchain', 'math-firehose/flagship/witt-quadratic-forms/lakefile.toml') }}
+          restore-keys: |
+            flagship-witt-lake-${{ runner.os }}-
+            flagship-lake-${{ runner.os }}-
+
+      - name: Resolve dependencies
+        run: lake update
+
+      - name: Download Mathlib cache
+        run: lake exe cache get
+
+      - name: Build
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee build.log
+
+      - name: Comparator gate
+        run: |
+          set +e
+          lake comparator --config comparator.json --paranoid 2>&1 | tee comparator.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "comparator exit code: $rc"
+          if [ "$EXPECT" = "accept" ]; then
+            if [ "$rc" -ne 0 ]; then
+              echo "::error::comparator rejected a solution expected to be accepted"
+              exit 1
+            fi
+          else
+            if [ "$rc" -eq 0 ]; then
+              echo "::error::comparator accepted the sorry-stubbed solution"
+              exit 1
+            fi
+            if ! grep -qiE 'sorry|axiom|rejected|not permitted' comparator.log; then
+              echo "::error::comparator failed for an unexpected reason"
+              exit 1
+            fi
+            echo "Comparator correctly rejected the sorry-stubbed solution."
+          fi
+
+      - name: Upload comparator log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: witt-comparator-log
+          path: math-firehose/flagship/witt-quadratic-forms/comparator.log
+          if-no-files-found: ignore
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: witt-build-log
+          path: math-firehose/flagship/witt-quadratic-forms/build.log
+          if-no-files-found: ignore
