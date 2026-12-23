@@ -36,7 +36,7 @@ dimension: split off an anisotropic `u`, use it to conjugate `F u` back to `u`, 
 `uᗮ`. -/
 theorem witt_symm_nondeg {V : Type u} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
     {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate) (hS : B.IsSymm)
-    (ih : ∀ W : Submodule K V, Module.finrank K W < Module.finrank K V →
+    (ih : ∀ (W : Submodule K V), Module.finrank K W < Module.finrank K V →
       (B.restrict W).Nondegenerate → WittStmt (B.restrict W))
     (U : Submodule K V) (F : V →ₗ[K] V)
     (hiso : ∀ y ∈ U, ∀ y' ∈ U, B (F y) (F y') = B y y')
