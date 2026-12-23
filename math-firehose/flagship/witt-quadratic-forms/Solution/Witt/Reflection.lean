@@ -84,7 +84,7 @@ theorem exists_isometry_of_norm {B : LinearMap.BilinForm K V} (hS : B.IsSymm)
       have e' : p - (p + q) = -q := by abel
       rw [e']
       have e'' : 2 * B q (-q) / B q q = -2 := by
-        rw [map_neg, LinearMap.neg_apply]
+        rw [map_neg]
         field_simp
       rw [hφ2', e'']
       have e3 : (-2 : K) • q = -(q + q) := by
