@@ -13,7 +13,7 @@ noncomputable section
 variable {R : Type*} [CommRing R] {n : ℕ}
 
 /-- A family of words: for every vertex `i`, a head in `Fin n` for each of the `k i` darts at `i`. -/
-def WordFamily (k : Fin n → ℕ) : Type := (i : Fin n) → Fin (k i) → Fin n
+abbrev WordFamily (k : Fin n → ℕ) : Type := (i : Fin n) → Fin (k i) → Fin n
 
 instance (k : Fin n → ℕ) : Fintype (WordFamily k) :=
   inferInstanceAs (Fintype ((i : Fin n) → Fin (k i) → Fin n))
@@ -22,7 +22,7 @@ instance (k : Fin n → ℕ) : DecidableEq (WordFamily k) :=
   inferInstanceAs (DecidableEq ((i : Fin n) → Fin (k i) → Fin n))
 
 /-- Removing the indicator of `S` from a multiplicity function. -/
-def kSub (m : Fin n →₀ ℕ) (S : Finset (Fin n)) : Fin n → ℕ :=
+abbrev kSub (m : Fin n →₀ ℕ) (S : Finset (Fin n)) : Fin n → ℕ :=
   fun i => (m - one S) i
 
 lemma kSub_of_mem {m : Fin n →₀ ℕ} {S : Finset (Fin n)} {i : Fin n} (h : i ∈ S) :

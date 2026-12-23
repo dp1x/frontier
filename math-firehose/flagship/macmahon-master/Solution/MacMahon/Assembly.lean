@@ -98,14 +98,16 @@ lemma coeff_masterDet_mul (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) 
     intro W _
     have hiff : (content W = m - one S) ↔ (content W = kSub m S) := by
       constructor
-      · intro h i
+      · intro h
+        funext i
         rw [h]
         rfl
       · intro h i
-        exact congrFun h i
+        have hi := congrFun h i
+        rwa [show kSub m S i = (m - one S) i from rfl] at hi
     by_cases h : content W = kSub m S
-    · rw [if_pos h, if_pos (hiff.mpr h)]
-    · rw [if_neg h, if_neg (fun h' => h (hiff.mp h'))]
+    · rw [if_pos (hiff.mpr h), if_pos h]
+    · rw [if_neg (fun h' => h (hiff.mp h')), if_neg h]
   calc MvPowerSeries.coeff m (masterDet A * macmahonSeries A)
       = MvPowerSeries.coeff m ((∑ S : Finset (Fin n), (-1 : MvPowerSeries (Fin n) R) ^ S.card *
           MvPowerSeries.C (Matrix.det (A.submatrix (fun i : S => (i : Fin n))
@@ -148,6 +150,7 @@ lemma det_submatrix_eq_sum_sign (A : Matrix (Fin n) (Fin n) R) (S : Finset (Fin 
     Matrix.det (A.submatrix (fun i : S => (i : Fin n)) (fun i : S => (i : Fin n)))
       = ∑ σ : Equiv.Perm S, (Equiv.Perm.sign σ : R) * ∏ i : S, A i (σ i) := by
   rw [← Matrix.det_transpose, Matrix.det_apply']
+  simp only [Matrix.transpose_apply, Matrix.submatrix_apply]
 
 lemma sum_det_mul (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) (S : Finset (Fin n))
     (hS : S ⊆ m.support) :
@@ -164,7 +167,6 @@ lemma sum_det_mul (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) (S : Fin
   intro W _
   by_cases h : content W = kSub m S
   · rw [if_pos h, if_pos h]
-    ring
   · rw [if_neg h, if_neg h, mul_zero]
 
 lemma coeff_masterDet_mul' (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) :
