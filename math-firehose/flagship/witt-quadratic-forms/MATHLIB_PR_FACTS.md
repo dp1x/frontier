@@ -34,7 +34,7 @@ theorem witt_extension
 
 - Main proof entry: `Witt.witt_extension_aux` in `Solution/Witt/Extension.lean`;
   `Solution/Witt/Main.lean` declares the root-namespace theorem.
-- `Solution/` has 5 files and 488 Lean lines; 0 `sorry` and 0 banned tokens
+- `Solution/` has 5 files and 523 Lean lines; 0 `sorry` and 0 banned tokens
   (`math-firehose/lint.py`: `0 violation(s) in 5 file(s) checked`).
 
 ## Pin

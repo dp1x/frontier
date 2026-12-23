@@ -65,15 +65,15 @@ comparator, not by the provenance of the sketch.
 
 | File | Lines | Content |
 |---|---:|---|
-| `Challenge.lean` | 17 | target statement (the only `sorry`) |
+| `Challenge.lean` | 19 | target statement (the only `sorry`) |
 | `Solution.lean` | 1 | imports `Solution.Witt.Main` |
 | `Solution/Witt/Basic.lean` | 1 | umbrella `import Mathlib` |
-| `Solution/Witt/Reflection.lean` | 85 | reflection isometry, equal-norm transitivity |
-| `Solution/Witt/Hyperbolic.lean` | 130 | radical extension step |
-| `Solution/Witt/Extension.lean` | 241 | nondegenerate induction, double induction, workhorse |
-| `Solution/Witt/Main.lean` | 31 | the root-namespace theorem |
+| `Solution/Witt/Reflection.lean` | 95 | reflection isometry, equal-norm transitivity |
+| `Solution/Witt/Hyperbolic.lean` | 138 | radical extension step |
+| `Solution/Witt/Extension.lean` | 253 | nondegenerate induction, double induction, workhorse |
+| `Solution/Witt/Main.lean` | 36 | the root-namespace theorem |
 
-`Solution/` has 5 files and 488 lines; 0 `sorry` and 0 banned tokens
+`Solution/` has 5 files and 523 lines; 0 `sorry` and 0 banned tokens
 (`math-firehose/lint.py`: `0 violation(s) in 5 file(s) checked`).
 
 Environment note (fact, cause not identified): at this pin, the bare identifier `W` is not
