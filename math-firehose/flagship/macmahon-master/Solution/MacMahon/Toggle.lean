@@ -200,7 +200,7 @@ lemma neg_one_pow_sgnR_symmDiff {S C : Finset (Fin n)}
         = Equiv.Perm.sign (F τ (S \ C) hSdiff) * Equiv.Perm.sign (F τ (C \ S) hCsdiff) *
           (Equiv.Perm.sign (F τ (S ∩ C) hInt) * Equiv.Perm.sign (F τ (S ∩ C) hInt)) by ac_rfl,
       hsq, mul_one]
-  have hsignR : sgnR τ (symmDiff S C) = sgnR τ S * sgnR τ C := by
+  have hsignR : sgnR (R := R) τ (symmDiff S C) = sgnR τ S * sgnR τ C := by
     rw [sgnR_eq_sign_F hSC, sgnR_eq_sign_F hS, sgnR_eq_sign_F hC, hsign]
     rw [← Int.cast_mul, Units.val_mul]
   have hmain : (-1 : R) ^ (symmDiff S C).card * sgnR τ (symmDiff S C)
@@ -236,13 +236,10 @@ lemma cycle_sgnR {b : Fin n} (h : ∃ p : ℕ, 0 < p ∧ τ^[p] b = b) :
     have h2 : (-1 : R) ^ 2 = 1 := by ring
     rw [h2, one_pow]
   rw [hsgn]
-  calc (-1 : R) ^ ℓ * (-1 : R) ^ (ℓ - 1)
-      = (-1 : R) ^ ((ℓ - 1) + 1) * (-1 : R) ^ (ℓ - 1) := by
-        rw [show ℓ = (ℓ - 1) + 1 by omega]
-    _ = ((-1 : R) ^ (ℓ - 1) * (-1)) * (-1 : R) ^ (ℓ - 1) := by rw [pow_succ]
-    _ = ((-1 : R) ^ (ℓ - 1) * (-1 : R) ^ (ℓ - 1)) * (-1) := by ring
-    _ = 1 * (-1) := by rw [hsq]
-    _ = -1 := one_mul _
+  have hℓ' : ℓ = (ℓ - 1) + 1 := by omega
+  rw [show (-1 : R) ^ ℓ = (-1) ^ (ℓ - 1) * (-1) by rw [hℓ', pow_succ]]
+  rw [show (-1 : R) ^ (ℓ - 1) * (-1) * (-1 : R) ^ (ℓ - 1)
+      = ((-1 : R) ^ (ℓ - 1) * (-1 : R) ^ (ℓ - 1)) * (-1) by ring, hsq, one_mul]
 
 /-- The inner cancellation of M4: for a nonempty `T` and `τ : T → T`, the alternating
 signed sum over `τ`-invariant subsets of `T` vanishes. -/
