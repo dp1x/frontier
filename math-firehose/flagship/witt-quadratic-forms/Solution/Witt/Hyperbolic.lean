@@ -98,7 +98,7 @@ theorem witt_extend_step {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate) (h
   have hF'U : ∀ y ∈ U, F' y = F y := by
     intro y hy
     change (F + (B u).smulRight (x2 - F x)) y = F y
-    rw [LinearMap.add_apply, LinearMap.smulRight_apply, hrad y hy, smul_zero, add_zero]
+    rw [LinearMap.add_apply, LinearMap.smulRight_apply, hrad y hy, zero_smul, add_zero]
   have hF'x : F' x = x2 := by
     change (F + (B u).smulRight (x2 - F x)) x = x2
     rw [LinearMap.add_apply, LinearMap.smulRight_apply, hx, one_smul]
