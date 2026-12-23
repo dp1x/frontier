@@ -37,8 +37,10 @@ lemma exists_periodic_in (hT : T.Nonempty) (hτ : ∀ x ∈ T, τ x ∈ T) :
     induction k with
     | zero => rfl
     | succ k ih =>
-        rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
-        rfl
+        show τ (((fun x : T => (⟨τ x, hτ x x.2⟩ : T))^[k] b : T) : Fin n)
+          = τ^[k + 1] (b : Fin n)
+        rw [ih]
+        exact (Function.iterate_succ_apply' τ k (b : Fin n)).symm
   rw [← hcoe p, hbp]
 
 /-- Iterates of a point stay in a `τ`-stable finite set. -/
@@ -58,20 +60,18 @@ lemma image_symmDiff_of_invariant {S C : Finset (Fin n)}
     rw [Finset.image_union, hS, hC]
   have hfmem : ∀ x ∈ S ∪ C, F τ (S ∪ C) hU x = τ x := fun x hx => F_apply_of_mem τ _ _ hx
   have hS' : S.image (F τ (S ∪ C) hU) = S := by
-    rw [← hS]
-    exact Finset.image_congr (fun x hx => hfmem x (Finset.mem_union_left _ hx))
+    rw [Finset.image_congr (fun x hx => hfmem x (Finset.mem_union_left _ hx))]
+    exact hS
   have hC' : C.image (F τ (S ∪ C) hU) = C := by
-    rw [← hC]
-    exact Finset.image_congr (fun x hx => hfmem x (Finset.mem_union_right _ hx))
+    rw [Finset.image_congr (fun x hx => hfmem x (Finset.mem_union_right _ hx))]
+    exact hC
   have hmain : (symmDiff S C).image (F τ (S ∪ C) hU) = symmDiff S C := by
     rw [symmDiff, Finset.image_union, Finset.image_sdiff _ _ (F τ (S ∪ C) hU).injective,
       Finset.image_sdiff _ _ (F τ (S ∪ C) hU).injective, hS', hC']
-    rfl
-  rw [← hmain]
-  exact Finset.image_congr (fun x hx => by
+  exact (Finset.image_congr (fun x hx => by
     rcases mem_symmDiff.mp hx with ⟨h1, _⟩ | ⟨h1, _⟩
     · exact (hfmem x (Finset.mem_union_left _ h1)).symm
-    · exact (hfmem x (Finset.mem_union_right _ h1)).symm)
+    · exact (hfmem x (Finset.mem_union_right _ h1)).symm)).trans hmain
 
 /-- `(-1) ^ k` in a ring only depends on `k % 2`. -/
 lemma neg_one_pow_eq_pow_mod_two_R (k : ℕ) : (-1 : R) ^ k = (-1) ^ (k % 2) := by
@@ -101,64 +101,89 @@ lemma neg_one_pow_sgnR_symmDiff {S C : Finset (Fin n)}
     (hCsgn : (-1 : R) ^ C.card * sgnR τ C = -1) :
     (-1 : R) ^ (symmDiff S C).card * sgnR τ (symmDiff S C)
       = - ((-1 : R) ^ S.card * sgnR τ S) := by
-  have hfmem : ∀ x ∈ S ∪ C, F τ (S ∪ C) (by rw [Finset.image_union, hS, hC]) x = τ x :=
-    fun x hx => F_apply_of_mem τ _ _ hx
-  have hS' : S.image (F τ (S ∪ C) (by rw [Finset.image_union, hS, hC])) = S := by
-    rw [← hS]
-    exact Finset.image_congr (fun x hx => hfmem x (Finset.mem_union_left _ hx))
-  have hC' : C.image (F τ (S ∪ C) (by rw [Finset.image_union, hS, hC])) = C := by
-    rw [← hC]
-    exact Finset.image_congr (fun x hx => hfmem x (Finset.mem_union_right _ hx))
+  have hU : (S ∪ C).image τ = S ∪ C := by rw [Finset.image_union, hS, hC]
+  have hfmem : ∀ x ∈ S ∪ C, F τ (S ∪ C) hU x = τ x := fun x hx => F_apply_of_mem τ _ _ hx
+  have hS' : S.image (F τ (S ∪ C) hU) = S := by
+    rw [Finset.image_congr (fun x hx => hfmem x (Finset.mem_union_left _ hx))]
+    exact hS
+  have hC' : C.image (F τ (S ∪ C) hU) = C := by
+    rw [Finset.image_congr (fun x hx => hfmem x (Finset.mem_union_right _ hx))]
+    exact hC
   have hInt : (S ∩ C).image τ = S ∩ C := by
     rw [Finset.image_congr (s := S ∩ C)
       (fun x hx => (hfmem x (Finset.mem_union_left _ (Finset.mem_inter.mp hx).1)).symm)]
-    rw [Finset.image_inter _ _ (F τ (S ∪ C) (by rw [Finset.image_union, hS, hC])).injective,
-      hS', hC']
+    rw [Finset.image_inter _ _ (F τ (S ∪ C) hU).injective, hS', hC']
   have hSdiff : (S \ C).image τ = S \ C := by
     rw [Finset.image_congr (s := S \ C)
       (fun x hx => (hfmem x (Finset.mem_union_left _ (Finset.mem_sdiff.mp hx).1)).symm)]
-    rw [Finset.image_sdiff _ _ (F τ (S ∪ C) (by rw [Finset.image_union, hS, hC])).injective,
-      hS', hC']
+    rw [Finset.image_sdiff _ _ (F τ (S ∪ C) hU).injective, hS', hC']
   have hCsdiff : (C \ S).image τ = C \ S := by
     rw [Finset.image_congr (s := C \ S)
       (fun x hx => (hfmem x (Finset.mem_union_right _ (Finset.mem_sdiff.mp hx).1)).symm)]
-    rw [Finset.image_sdiff _ _ (F τ (S ∪ C) (by rw [Finset.image_union, hS, hC])).injective,
-      hC', hS']
+    rw [Finset.image_sdiff _ _ (F τ (S ∪ C) hU).injective, hC', hS']
   have hSC : (symmDiff S C).image τ = symmDiff S C := image_symmDiff_of_invariant hS hC
-  have hd1 : Disjoint (S \ C) (S ∩ C) := by
-    rw [Finset.disjoint_left]
-    intro x hx hy
-    exact (Finset.mem_sdiff.mp hx).2 (Finset.mem_inter.mp hy).2
-  have hd2 : Disjoint (C \ S) (S ∩ C) := by
-    rw [Finset.disjoint_left]
-    intro x hx hy
-    exact (Finset.mem_sdiff.mp hx).2 (Finset.mem_inter.mp hy).1
-  have hd3 : Disjoint (S \ C) (C \ S) := by
-    rw [Finset.disjoint_left]
-    intro x hx hy
-    exact (Finset.mem_sdiff.mp hx).2 (Finset.mem_sdiff.mp hy).1
-  have hu1 : S \ C ∪ S ∩ C = S := by
-    ext x
-    simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_inter]
-    tauto
-  have hu2 : C \ S ∪ S ∩ C = C := by
-    ext x
-    simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_inter]
-    tauto
-  have hu3 : S \ C ∪ C \ S = symmDiff S C := rfl
   have hF1 : F τ S hS = F τ (S \ C) hSdiff * F τ (S ∩ C) hInt := by
-    have h := F_union_mul τ (S := S \ C) (C := S ∩ C) hSdiff hInt hd1
-    rwa [hu1] at h
+    ext x
+    rw [Equiv.Perm.mul_apply]
+    by_cases hx : x ∈ S ∩ C
+    · have hxS : x ∈ S := (Finset.mem_inter.mp hx).1
+      have htx : τ x ∈ S ∩ C := by
+        rw [← hInt]
+        exact Finset.mem_image_of_mem τ hx
+      rw [F_apply_of_mem τ (S ∩ C) hInt hx,
+        F_apply_of_not_mem τ (S \ C) hSdiff (fun hc => (Finset.mem_sdiff.mp hc).2 htx),
+        F_apply_of_mem τ S hS hxS]
+    · by_cases hxS : x ∈ S
+      · have hx' : x ∈ S \ C :=
+          Finset.mem_sdiff.mpr ⟨hxS, fun hc => hx (Finset.mem_inter.mpr ⟨hxS, hc⟩)⟩
+        rw [F_apply_of_not_mem τ (S ∩ C) hInt (fun hc => hx hc),
+          F_apply_of_mem τ (S \ C) hSdiff hx', F_apply_of_mem τ S hS hxS]
+      · rw [F_apply_of_not_mem τ (S ∩ C) hInt (fun hc => hxS (Finset.mem_inter.mp hc).1),
+          F_apply_of_not_mem τ (S \ C) hSdiff (fun hc => hxS (Finset.mem_sdiff.mp hc).1),
+          F_apply_of_not_mem τ S hS hxS]
   have hF2 : F τ C hC = F τ (C \ S) hCsdiff * F τ (S ∩ C) hInt := by
-    have h := F_union_mul τ (S := C \ S) (C := S ∩ C) hCsdiff hInt hd2
-    rwa [hu2] at h
+    ext x
+    rw [Equiv.Perm.mul_apply]
+    by_cases hx : x ∈ S ∩ C
+    · have hxC : x ∈ C := (Finset.mem_inter.mp hx).2
+      have htx : τ x ∈ S ∩ C := by
+        rw [← hInt]
+        exact Finset.mem_image_of_mem τ hx
+      rw [F_apply_of_mem τ (S ∩ C) hInt hx,
+        F_apply_of_not_mem τ (C \ S) hCsdiff (fun hc => (Finset.mem_sdiff.mp hc).2 htx),
+        F_apply_of_mem τ C hC hxC]
+    · by_cases hxC : x ∈ C
+      · have hx' : x ∈ C \ S :=
+          Finset.mem_sdiff.mpr ⟨hxC, fun hs => hx (Finset.mem_inter.mpr ⟨hs, hxC⟩)⟩
+        rw [F_apply_of_not_mem τ (S ∩ C) hInt (fun hc => hx hc),
+          F_apply_of_mem τ (C \ S) hCsdiff hx', F_apply_of_mem τ C hC hxC]
+      · rw [F_apply_of_not_mem τ (S ∩ C) hInt (fun hc => hxC (Finset.mem_inter.mp hc).2),
+          F_apply_of_not_mem τ (C \ S) hCsdiff (fun hc => hxC (Finset.mem_sdiff.mp hc).1),
+          F_apply_of_not_mem τ C hC hxC]
   have hF3 : F τ (symmDiff S C) hSC = F τ (S \ C) hSdiff * F τ (C \ S) hCsdiff := by
-    have h := F_union_mul τ (S := S \ C) (C := C \ S) hSdiff hCsdiff hd3
-    rwa [hu3] at h
+    ext x
+    rw [Equiv.Perm.mul_apply]
+    by_cases hx : x ∈ symmDiff S C
+    · rcases mem_symmDiff.mp hx with hx | hx
+      · have hx' : x ∈ S \ C := hx.1
+        have hxn : x ∉ C \ S := fun hc => (Finset.mem_sdiff.mp hc).2 hx.1
+        rw [F_apply_of_not_mem τ (C \ S) hCsdiff hxn,
+          F_apply_of_mem τ (S \ C) hSdiff hx', F_apply_of_mem τ (symmDiff S C) hSC hx]
+      · have hx' : x ∈ C \ S := hx.1
+        have htx : τ x ∈ C \ S := by
+          rw [← hCsdiff]
+          exact Finset.mem_image_of_mem τ hx'
+        rw [F_apply_of_mem τ (C \ S) hCsdiff hx',
+          F_apply_of_not_mem τ (S \ C) hSdiff (fun hc => (Finset.mem_sdiff.mp hc).2 (Finset.mem_sdiff.mp htx).1),
+          F_apply_of_mem τ (symmDiff S C) hSC hx]
+    · have hx1 : x ∉ S \ C := fun hc => hx (Finset.mem_union_left _ hc)
+      have hx2 : x ∉ C \ S := fun hc => hx (Finset.mem_union_right _ hc)
+      rw [F_apply_of_not_mem τ (C \ S) hCsdiff hx2,
+        F_apply_of_not_mem τ (S \ C) hSdiff hx1, F_apply_of_not_mem τ (symmDiff S C) hSC hx]
   have hsq : Equiv.Perm.sign (F τ (S ∩ C) hInt) * Equiv.Perm.sign (F τ (S ∩ C) hInt) = 1 := by
     apply Units.ext
     rw [Units.val_mul, Units.val_one]
-    exact Int.isUnit_mul_self ⟨_, rfl⟩
+    exact Int.isUnit_mul_self ⟨Equiv.Perm.sign (F τ (S ∩ C) hInt), rfl⟩
   have hsign : Equiv.Perm.sign (F τ (symmDiff S C) hSC)
       = Equiv.Perm.sign (F τ S hS) * Equiv.Perm.sign (F τ C hC) := by
     have h1 : Equiv.Perm.sign (F τ S hS)
@@ -199,20 +224,25 @@ lemma cycle_sgnR {b : Fin n} (h : ∃ p : ℕ, 0 < p ∧ τ^[p] b = b) :
   have hZ : Equiv.Perm.sign (F τ _ hC) = (-1 : ℤˣ) ^ (ℓ - 1) := by
     rw [ofSubtype_permOf_orbit τ b h, sign_formPerm _ (orbitList_nodup τ b h)]
     rw [hℓ, List.toFinset_card_of_nodup (orbitList_nodup τ b h), orbitList_length]
-  have hcast : (((-1 : ℤˣ) ^ (ℓ - 1)) : R) = (-1 : R) ^ (ℓ - 1) := by
+  have hcast : ∀ k : ℕ, ((((-1 : ℤˣ) ^ k : ℤˣ) : ℤ) : R) = (-1 : R) ^ k := by
+    intro k
     rw [Units.val_pow_eq_pow_val, Int.cast_pow]
     congr 1
-    norm_num
+    simp
   have hsgn : sgnR τ ((orbitList τ b h).toFinset) = (-1 : R) ^ (ℓ - 1) := by
     rw [sgnR_eq_sign_F hC, hZ]
-    exact hcast
+    exact hcast (ℓ - 1)
   have hsq : (-1 : R) ^ (ℓ - 1) * (-1 : R) ^ (ℓ - 1) = 1 := by
     rw [← pow_add, show ℓ - 1 + (ℓ - 1) = 2 * (ℓ - 1) by omega, pow_mul]
     have h2 : (-1 : R) ^ 2 = 1 := by ring
     rw [h2, one_pow]
-  rw [hsgn, show ℓ = (ℓ - 1) + 1 by omega, pow_succ]
-  rw [show (-1 : R) ^ (ℓ - 1) * (-1) * (-1 : R) ^ (ℓ - 1)
-      = ((-1 : R) ^ (ℓ - 1) * (-1 : R) ^ (ℓ - 1)) * (-1) by ring, hsq, one_mul]
+  calc (-1 : R) ^ ℓ * (-1 : R) ^ (ℓ - 1)
+      = (-1 : R) ^ ((ℓ - 1) + 1) * (-1 : R) ^ (ℓ - 1) := by
+        rw [show ℓ = (ℓ - 1) + 1 by omega]
+    _ = ((-1 : R) ^ (ℓ - 1) * (-1)) * (-1 : R) ^ (ℓ - 1) := by rw [pow_succ]
+    _ = ((-1 : R) ^ (ℓ - 1) * (-1 : R) ^ (ℓ - 1)) * (-1) := by ring
+    _ = 1 * (-1) := by rw [hsq]
+    _ = -1 := one_mul _
 
 /-- The inner cancellation of M4: for a nonempty `T` and `τ : T → T`, the alternating
 signed sum over `τ`-invariant subsets of `T` vanishes. -/
@@ -258,7 +288,7 @@ theorem sum_neg_one_pow_sgnR_eq_zero (hT : T.Nonempty) (hτ : ∀ x ∈ T, τ x 
       by_contra h
       exact hf (by simp only [sgnR, dif_neg h, mul_zero])
     have hCempty : ((orbitList τ b hper).toFinset) = ∅ := by
-      apply Finset.eq_empty_iff_forall_not_mem.mpr
+      rw [Finset.eq_empty_iff_forall_not_mem]
       intro x hx
       by_cases hxS : x ∈ S
       · have : x ∉ symmDiff S ((orbitList τ b hper).toFinset) := by
