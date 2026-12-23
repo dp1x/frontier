@@ -38,8 +38,8 @@ lemma prod_X_eq_monomial (S : Finset (Fin n)) :
   have h : ∀ i ∈ S, (MvPowerSeries.X i : MvPowerSeries (Fin n) R)
       = MvPowerSeries.monomial (Finsupp.single i 1) 1 := fun i _ => by
     rw [← MvPowerSeries.X_pow_eq i 1, pow_one]
-  rw [Finset.prod_congr rfl h, ← MvPowerSeries.prod_monomial, one]
-  simp
+  rw [Finset.prod_congr rfl h, MvPowerSeries.prod_monomial]
+  simp [one]
 
 lemma coeff_monomial_one_mul (m : Fin n →₀ ℕ) (S : Finset (Fin n))
     (G : MvPowerSeries (Fin n) R) :
@@ -176,8 +176,7 @@ lemma coeff_masterDet_mul' (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ)
   rw [coeff_masterDet_mul]
   apply Finset.sum_congr rfl
   intro S hS
-  rw [sum_det_mul A m S (Finset.mem_powerset.mp hS)]
-  ring
+  rw [mul_assoc, sum_det_mul A m S (Finset.mem_powerset.mp hS)]
 
 lemma coeff_masterDet_mul_eq_sum (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) :
     MvPowerSeries.coeff m (masterDet A * macmahonSeries A)
@@ -207,16 +206,14 @@ lemma tau_mem_support (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ)
   rw [tau_apply_of_pos hxpos]
   rw [Finsupp.mem_support_iff]
   intro hzero
-  have hcont := Finsupp.ext_iff.mp hV (V x ⟨m x - 1, Nat.sub_lt hxpos Nat.one_pos⟩)
+  have hcont := DFunLike.ext_iff.mp hV (V x ⟨m x - 1, Nat.sub_lt hxpos Nat.one_pos⟩)
   have hpos : 0 < content V (V x ⟨m x - 1, Nat.sub_lt hxpos Nat.one_pos⟩) := by
     rw [content_apply]
     have hle : (Finset.univ.filter (fun d : Fin (m x) =>
           V x d = V x ⟨m x - 1, Nat.sub_lt hxpos Nat.one_pos⟩)).card
         ≤ ∑ i, (Finset.univ.filter (fun d : Fin (m i) =>
           V i d = V x ⟨m x - 1, Nat.sub_lt hxpos Nat.one_pos⟩)).card :=
-      Finset.single_le_sum (f := fun i => (Finset.univ.filter (fun d : Fin (m i) =>
-          V i d = V x ⟨m x - 1, Nat.sub_lt hxpos Nat.one_pos⟩)).card)
-        (fun i _ => Nat.zero_le _) (Finset.mem_univ x)
+      Finset.single_le_sum (fun i _ => Nat.zero_le _) (Finset.mem_univ x)
     have hsingle : 0 < (Finset.univ.filter (fun d : Fin (m x) =>
           V x d = V x ⟨m x - 1, Nat.sub_lt hxpos Nat.one_pos⟩)).card :=
       Finset.card_pos.mpr ⟨⟨m x - 1, Nat.sub_lt hxpos Nat.one_pos⟩, by simp⟩

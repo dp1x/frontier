@@ -239,7 +239,7 @@ lemma cycle_sgnR {b : Fin n} (h : ∃ p : ℕ, 0 < p ∧ τ^[p] b = b) :
   have hℓ' : ℓ = (ℓ - 1) + 1 := by omega
   rw [show (-1 : R) ^ ℓ = (-1) ^ (ℓ - 1) * (-1) by rw [hℓ', pow_succ]]
   rw [show (-1 : R) ^ (ℓ - 1) * (-1) * (-1 : R) ^ (ℓ - 1)
-      = ((-1 : R) ^ (ℓ - 1) * (-1 : R) ^ (ℓ - 1)) * (-1) by ring, hsq, one_mul]
+      = ((-1 : R) ^ (ℓ - 1) * (-1 : R) ^ (ℓ - 1)) * (-1) by ac_rfl, hsq, one_mul]
 
 /-- The inner cancellation of M4: for a nonempty `T` and `τ : T → T`, the alternating
 signed sum over `τ`-invariant subsets of `T` vanishes. -/
