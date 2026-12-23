@@ -22,6 +22,7 @@ variable {V : Type*} [AddCommGroup V] [Module K V]
 
 /-- One extension step of Witt's theorem across a radical vector of the domain. -/
 theorem witt_extend_step {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate) (hS : B.IsSymm)
+    [FiniteDimensional K V]
     (U : Submodule K V) (F : V →ₗ[K] V)
     (hiso : ∀ y ∈ U, ∀ y' ∈ U, B (F y) (F y') = B y y')
     (hinj : ∀ y ∈ U, F y = 0 → y = 0)
@@ -55,7 +56,7 @@ theorem witt_extend_step {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate) (h
     rw [hx1]
     have h1 := congrArg (fun t : U →ₗ[K] U => (t ⟨y, hy⟩ : U)) hh
     simp only [LinearMap.comp_apply, LinearMap.id_apply] at h1
-    rw [show (F.domRestrict U) ⟨y, hy⟩ = F y by rw [LinearMap.domRestrict_apply]; rfl] at h1
+    rw [show (F.domRestrict U) ⟨y, hy⟩ = F y by rw [LinearMap.domRestrict_apply]] at h1
     rw [h1]
   have hx1U' : ∀ y ∈ U, B (F y) x1 = B y x := by
     intro y hy
@@ -96,8 +97,8 @@ theorem witt_extend_step {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate) (h
   let F' : V →ₗ[K] V := F + (B u).smulRight (x2 - F x)
   have hF'U : ∀ y ∈ U, F' y = F y := by
     intro y hy
-    simp only [F', LinearMap.add_apply, LinearMap.smulRight_apply, hrad y hy, smul_zero,
-      add_zero]
+    change (F + (B u).smulRight (x2 - F x)) y = F y
+    rw [LinearMap.add_apply, LinearMap.smulRight_apply, hrad y hy, smul_zero, add_zero]
   have hF'x : F' x = x2 := by
     change (F + (B u).smulRight (x2 - F x)) x = x2
     rw [LinearMap.add_apply, LinearMap.smulRight_apply, hx, one_smul]
@@ -123,7 +124,6 @@ theorem witt_extend_step {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate) (h
     rw [h1, h2]
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
     rw [hiso y hy y' hy', hx2U y hy, hx2U' y' hy', hx2x2]
-    ring
   · intro z hz hz0
     obtain ⟨y, hy, a, rfl, h1⟩ := hmem z hz
     rw [h1] at hz0

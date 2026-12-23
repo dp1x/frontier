@@ -73,7 +73,8 @@ theorem witt_symm_nondeg {V : Type u} [AddCommGroup V] [Module K V] [FiniteDimen
     have hφsymm : ∀ a b, B (φ.symm a) (φ.symm b) = B a b := by
       intro a b
       have h := hφ (φ.symm a) (φ.symm b)
-      rwa [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply] at h
+      rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply] at h
+      exact h.symm
     let F1 : V →ₗ[K] V := φ.toLinearMap ∘ₗ F
     have hF1 : ∀ y, F1 y = φ (F y) := fun _ => rfl
     have iso1 : ∀ y ∈ U, ∀ y' ∈ U, B (F1 y) (F1 y') = B y y' := by
