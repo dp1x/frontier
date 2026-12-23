@@ -93,7 +93,7 @@ lemma coeff_masterDet_mul (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) 
       MvPowerSeries.coeff (m - one S) (macmahonSeries A)
         = ∑ W : WordFamily (kSub m S), if content W = kSub m S then weight A W else 0 := by
     intro S
-    rw [coeff_macmahonSeries]
+    rw [MvPowerSeries.coeff_apply, coeff_macmahonSeries]
     apply Finset.sum_congr rfl
     intro W _
     have hiff : (content W = m - one S) ↔ (content W = kSub m S) := by
@@ -148,7 +148,6 @@ lemma det_submatrix_eq_sum_sign (A : Matrix (Fin n) (Fin n) R) (S : Finset (Fin 
     Matrix.det (A.submatrix (fun i : S => (i : Fin n)) (fun i : S => (i : Fin n)))
       = ∑ σ : Equiv.Perm S, (Equiv.Perm.sign σ : R) * ∏ i : S, A i (σ i) := by
   rw [← Matrix.det_transpose, Matrix.det_apply']
-  simp only [Matrix.transpose_apply, Matrix.submatrix_apply]
 
 lemma sum_det_mul (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) (S : Finset (Fin n))
     (hS : S ⊆ m.support) :
@@ -184,7 +183,16 @@ lemma coeff_masterDet_mul_eq_sum (A : Matrix (Fin n) (Fin n) R) (m : Fin n →�
           if content V = m then weight A V *
             (∑ S ∈ m.support.powerset, (-1 : R) ^ S.card * sgnR (tau m V) S) else 0 := by
   rw [coeff_masterDet_mul']
-  rw [Finset.sum_comm]
+  have hstep : (∑ S ∈ m.support.powerset, (-1 : R) ^ S.card *
+        ∑ V : WordFamily (fun i => m i),
+          if content V = m then weight A V * sgnR (tau m V) S else 0)
+      = ∑ S ∈ m.support.powerset, ∑ V : WordFamily (fun i => m i),
+          (-1 : R) ^ S.card *
+            (if content V = m then weight A V * sgnR (tau m V) S else 0) := by
+    apply Finset.sum_congr rfl
+    intro S _
+    rw [Finset.mul_sum]
+  rw [hstep, Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro V _
   by_cases hV : content V = m
@@ -199,7 +207,7 @@ lemma coeff_masterDet_mul_eq_sum (A : Matrix (Fin n) (Fin n) R) (m : Fin n →�
     rw [if_neg hV, mul_zero]
 
 lemma tau_mem_support (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ)
-    (V : WordFamily (fun i => m i)) (hV : content V = m) :
+    (V : (i : Fin n) → Fin (m i) → Fin n) (hV : content V = m) :
     ∀ x ∈ m.support, tau m V x ∈ m.support := by
   intro x hx
   have hxpos : 0 < m x := pos_of_mem_support hx
@@ -226,7 +234,8 @@ lemma coeff_masterDet_mul_eq_zero (A : Matrix (Fin n) (Fin n) R) (m : Fin n →�
     MvPowerSeries.coeff m (masterDet A * macmahonSeries A) = 0 := by
   have hT : m.support.Nonempty := by
     rw [Finset.nonempty_iff_ne_empty]
-    rwa [Finsupp.support_eq_empty]
+    intro h
+    exact hm (Finsupp.support_eq_empty.mp h)
   rw [coeff_masterDet_mul_eq_sum]
   apply Finset.sum_eq_zero
   intro V _
@@ -237,13 +246,15 @@ lemma coeff_masterDet_mul_eq_zero (A : Matrix (Fin n) (Fin n) R) (m : Fin n →�
 
 lemma constantCoeff_masterDet_mul (A : Matrix (Fin n) (Fin n) R) :
     MvPowerSeries.constantCoeff (masterDet A * macmahonSeries A) = 1 := by
-  rw [map_mul, constantCoeff_det_one_sub_diagonal_mul]
+  rw [map_mul]
+  have hD : MvPowerSeries.constantCoeff (masterDet A) = 1 :=
+    constantCoeff_det_one_sub_diagonal_mul A
   have hG : MvPowerSeries.constantCoeff (macmahonSeries A) = 1 := by
     show MvPowerSeries.coeff (0 : Fin n →₀ ℕ)
       (∏ i, (∑ j, MvPowerSeries.C (A i j) * MvPowerSeries.X j)
         ^ ((0 : Fin n →₀ ℕ) i)) = 1
     simp
-  rw [hG, mul_one]
+  rw [hD, hG, mul_one]
 
 theorem masterDet_mul_macmahonSeries_eq_one (A : Matrix (Fin n) (Fin n) R) :
     masterDet A * macmahonSeries A = 1 := by
@@ -261,7 +272,7 @@ theorem macmahonSeries_eq_invOfUnit (A : Matrix (Fin n) (Fin n) R) :
   have h1 : masterDet A * macmahonSeries A = 1 := masterDet_mul_macmahonSeries_eq_one A
   have h2 : masterDet A * MvPowerSeries.invOfUnit (masterDet A) 1 = 1 :=
     MvPowerSeries.mul_invOfUnit _ _ (by
-      rw [Units.coe_one]
+      rw [Units.val_one]
       exact constantCoeff_det_one_sub_diagonal_mul A)
   calc macmahonSeries A = 1 * macmahonSeries A := (one_mul _).symm
     _ = (MvPowerSeries.invOfUnit (masterDet A) 1 * masterDet A) * macmahonSeries A := by
