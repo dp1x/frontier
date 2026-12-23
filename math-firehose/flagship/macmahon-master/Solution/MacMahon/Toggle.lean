@@ -37,6 +37,7 @@ lemma exists_periodic_in (hT : T.Nonempty) (hτ : ∀ x ∈ T, τ x ∈ T) :
     induction k with
     | zero => rfl
     | succ k ih =>
+        rw [Function.iterate_succ_apply']
         show τ (((fun x : T => (⟨τ x, hτ x x.2⟩ : T))^[k] b : T) : Fin n)
           = τ^[k + 1] (b : Fin n)
         rw [ih]
@@ -131,7 +132,7 @@ lemma neg_one_pow_sgnR_symmDiff {S C : Finset (Fin n)}
         rw [← hInt]
         exact Finset.mem_image_of_mem τ hx
       rw [F_apply_of_mem τ (S ∩ C) hInt hx,
-        F_apply_of_not_mem τ (S \ C) hSdiff (fun hc => (Finset.mem_sdiff.mp hc).2 htx),
+        F_apply_of_not_mem τ (S \ C) hSdiff (fun hc => (Finset.mem_sdiff.mp hc).2 (Finset.mem_inter.mp htx).2),
         F_apply_of_mem τ S hS hxS]
     · by_cases hxS : x ∈ S
       · have hx' : x ∈ S \ C :=
@@ -150,7 +151,7 @@ lemma neg_one_pow_sgnR_symmDiff {S C : Finset (Fin n)}
         rw [← hInt]
         exact Finset.mem_image_of_mem τ hx
       rw [F_apply_of_mem τ (S ∩ C) hInt hx,
-        F_apply_of_not_mem τ (C \ S) hCsdiff (fun hc => (Finset.mem_sdiff.mp hc).2 htx),
+        F_apply_of_not_mem τ (C \ S) hCsdiff (fun hc => (Finset.mem_sdiff.mp hc).2 (Finset.mem_inter.mp htx).1),
         F_apply_of_mem τ C hC hxC]
     · by_cases hxC : x ∈ C
       · have hx' : x ∈ C \ S :=
@@ -164,16 +165,14 @@ lemma neg_one_pow_sgnR_symmDiff {S C : Finset (Fin n)}
     ext x
     rw [Equiv.Perm.mul_apply]
     by_cases hx : x ∈ symmDiff S C
-    · rcases mem_symmDiff.mp hx with hx | hx
-      · have hx' : x ∈ S \ C := hx.1
-        have hxn : x ∉ C \ S := fun hc => (Finset.mem_sdiff.mp hc).2 hx.1
-        rw [F_apply_of_not_mem τ (C \ S) hCsdiff hxn,
-          F_apply_of_mem τ (S \ C) hSdiff hx', F_apply_of_mem τ (symmDiff S C) hSC hx]
-      · have hx' : x ∈ C \ S := hx.1
-        have htx : τ x ∈ C \ S := by
+    · rcases mem_symmDiff.mp hx with hx' | hx'
+      · rw [F_apply_of_not_mem τ (C \ S) hCsdiff (fun hc => (Finset.mem_sdiff.mp hc).2 hx'.1),
+          F_apply_of_mem τ (S \ C) hSdiff (Finset.mem_sdiff.mpr hx'),
+          F_apply_of_mem τ (symmDiff S C) hSC hx]
+      · have htx : τ x ∈ C \ S := by
           rw [← hCsdiff]
-          exact Finset.mem_image_of_mem τ hx'
-        rw [F_apply_of_mem τ (C \ S) hCsdiff hx',
+          exact Finset.mem_image_of_mem τ (Finset.mem_sdiff.mpr hx')
+        rw [F_apply_of_mem τ (C \ S) hCsdiff (Finset.mem_sdiff.mpr hx'),
           F_apply_of_not_mem τ (S \ C) hSdiff (fun hc => (Finset.mem_sdiff.mp hc).2 (Finset.mem_sdiff.mp htx).1),
           F_apply_of_mem τ (symmDiff S C) hSC hx]
     · have hx1 : x ∉ S \ C := fun hc => hx (Finset.mem_union_left _ hc)
@@ -203,13 +202,13 @@ lemma neg_one_pow_sgnR_symmDiff {S C : Finset (Fin n)}
       hsq, mul_one]
   have hsignR : sgnR τ (symmDiff S C) = sgnR τ S * sgnR τ C := by
     rw [sgnR_eq_sign_F hSC, sgnR_eq_sign_F hS, sgnR_eq_sign_F hC, hsign]
-    simp only [Units.val_mul, Int.cast_mul]
-  calc (-1 : R) ^ (symmDiff S C).card * sgnR τ (symmDiff S C)
-      = ((-1 : R) ^ S.card * (-1 : R) ^ C.card) * (sgnR τ S * sgnR τ C) := by
-        rw [neg_one_pow_card_symmDiff_R, hsignR]
-    _ = ((-1 : R) ^ S.card * sgnR τ S) * ((-1 : R) ^ C.card * sgnR τ C) := by ring
-    _ = ((-1 : R) ^ S.card * sgnR τ S) * (-1) := by rw [hCsgn]
-    _ = - ((-1 : R) ^ S.card * sgnR τ S) := by ring
+    rw [← Int.cast_mul, Units.val_mul]
+  have hmain : (-1 : R) ^ (symmDiff S C).card * sgnR τ (symmDiff S C)
+      = ((-1 : R) ^ S.card * sgnR τ S) * ((-1 : R) ^ C.card * sgnR τ C) := by
+    rw [neg_one_pow_card_symmDiff_R, hsignR]
+    ring
+  rw [hmain, hCsgn]
+  ring
 
 /-- The sign contribution of a single cycle: `(-1) ^ |C| * sign (τ|_C) = -1`. -/
 lemma cycle_sgnR {b : Fin n} (h : ∃ p : ℕ, 0 < p ∧ τ^[p] b = b) :
@@ -236,6 +235,7 @@ lemma cycle_sgnR {b : Fin n} (h : ∃ p : ℕ, 0 < p ∧ τ^[p] b = b) :
     rw [← pow_add, show ℓ - 1 + (ℓ - 1) = 2 * (ℓ - 1) by omega, pow_mul]
     have h2 : (-1 : R) ^ 2 = 1 := by ring
     rw [h2, one_pow]
+  rw [hsgn]
   calc (-1 : R) ^ ℓ * (-1 : R) ^ (ℓ - 1)
       = (-1 : R) ^ ((ℓ - 1) + 1) * (-1 : R) ^ (ℓ - 1) := by
         rw [show ℓ = (ℓ - 1) + 1 by omega]
@@ -288,7 +288,7 @@ theorem sum_neg_one_pow_sgnR_eq_zero (hT : T.Nonempty) (hτ : ∀ x ∈ T, τ x 
       by_contra h
       exact hf (by simp only [sgnR, dif_neg h, mul_zero])
     have hCempty : ((orbitList τ b hper).toFinset) = ∅ := by
-      rw [Finset.eq_empty_iff_forall_not_mem]
+      rw [Finset.eq_empty_iff_forall_notMem]
       intro x hx
       by_cases hxS : x ∈ S
       · have : x ∉ symmDiff S ((orbitList τ b hper).toFinset) := by

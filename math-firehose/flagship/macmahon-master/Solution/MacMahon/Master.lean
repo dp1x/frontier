@@ -23,7 +23,7 @@ instance (k : Fin n → ℕ) : DecidableEq (WordFamily k) :=
 
 /-- Removing the indicator of `S` from a multiplicity function. -/
 def kSub (m : Fin n →₀ ℕ) (S : Finset (Fin n)) : Fin n → ℕ :=
-  fun i => if i ∈ S then m i - 1 else m i
+  fun i => (m - one S) i
 
 lemma kSub_of_mem {m : Fin n →₀ ℕ} {S : Finset (Fin n)} {i : Fin n} (h : i ∈ S) :
     kSub m S i = m i - 1 := by simp [kSub, h]
