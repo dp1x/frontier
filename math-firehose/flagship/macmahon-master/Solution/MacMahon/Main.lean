@@ -23,5 +23,5 @@ theorem macmahon_master {R : Type*} [CommRing R] {n : ℕ}
           (∏ i, (∑ j, MvPowerSeries.C (A i j) * MvPowerSeries.X j) ^ (m i)) := by
   have hD : MacMahon.masterDet A = Matrix.det (1 - Matrix.diagonal
       (fun i => (MvPowerSeries.X i : MvPowerSeries (Fin n) R)) * A.map MvPowerSeries.C) := rfl
-  rw [← hD, ← MacMahon.macmahonSeries_eq_invOfUnit A, MvPowerSeries.coeff_apply]
+  rw [← hD, ← MacMahon.macmahonSeries_eq_invOfUnit A]
   rfl
