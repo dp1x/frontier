@@ -101,8 +101,8 @@ lemma coeff_masterDet_mul (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) 
       · intro h
         funext i
         rw [h]
-        rfl
-      · intro h i
+      · intro h
+        funext i
         have hi := congrFun h i
         rwa [show kSub m S i = (m - one S) i from rfl] at hi
     by_cases h : content W = kSub m S
@@ -223,7 +223,9 @@ lemma tau_mem_support (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ)
           V x d = V x ⟨m x - 1, Nat.sub_lt hxpos Nat.one_pos⟩)).card
         ≤ ∑ i, (Finset.univ.filter (fun d : Fin (m i) =>
           V i d = V x ⟨m x - 1, Nat.sub_lt hxpos Nat.one_pos⟩)).card :=
-      Finset.single_le_sum (fun i _ => Nat.zero_le _) (Finset.mem_univ x)
+      Finset.single_le_sum (f := fun i => (Finset.univ.filter (fun d : Fin (m i) =>
+          V i d = V x ⟨m x - 1, Nat.sub_lt hxpos Nat.one_pos⟩)).card)
+        (fun i _ => Nat.zero_le _) (Finset.mem_univ x)
     have hsingle : 0 < (Finset.univ.filter (fun d : Fin (m x) =>
           V x d = V x ⟨m x - 1, Nat.sub_lt hxpos Nat.one_pos⟩)).card :=
       Finset.card_pos.mpr ⟨⟨m x - 1, Nat.sub_lt hxpos Nat.one_pos⟩, by simp⟩
