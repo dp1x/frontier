@@ -102,7 +102,7 @@ lemma coeff_masterDet_mul (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) 
         funext i
         rw [h]
       · intro h
-        funext i
+        ext i
         have hi := congrFun h i
         rwa [show kSub m S i = (m - one S) i from rfl] at hi
     by_cases h : content W = kSub m S
