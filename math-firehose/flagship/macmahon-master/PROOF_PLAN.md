@@ -1,9 +1,9 @@
 # Flagship blueprint: MacMahon's Master Theorem
 
-Status: **in progress.**  Phase 22 replaced the Good–Lagrange/residue route by a
+Status: **complete.**  Phase 22 replaced the Good–Lagrange/residue route by a
 fully elementary *functional-graph cycle-toggling* proof (no residues, no
-derivatives, no `Field`/`CharZero` assumptions).  `Solution/MacMahon/Main.lean`
-still ends in a `sorry` until the assembly is complete.
+derivatives, no `Field`/`CharZero` assumptions).  The Solution is `sorry`-free
+and the comparator accepts it on all six kernels (Phase 24).
 Branch: `feat/math-firehose`. Location: `math-firehose/flagship/macmahon-master/`.
 This is a staging directory inside `dp1x/frontier`; no standalone GitHub repo is created.
 
@@ -147,13 +147,16 @@ value is `1`.
 | M1 | one/`content` bookkeeping over a general finite vertex type | **proved** (`Cycle.lean`) |
 | M2 | a self-map of a nonempty finite type has a cycle; minimal period, orbit list | **proved** (`Cycle.lean`) |
 | M3 | sign of the induced permutation of a cycle: `(-1)^|C| * sign = -1` | **proved** (`Cycle.lean`) |
-| M4 | the toggle is an involution on unions of cycles | TODO |
+| M4 | the toggle is an involution on unions of cycles | **proved** (`Toggle.lean`, `sum_neg_one_pow_sgnR_eq_zero`) |
 | M5 | reindexing `(S, σ, W) ↔ (V, S)` | **proved** (`Master.lean`, `sum_perm_words`) |
-| M6 | assembly `φ * macmahonSeries = 1` and `Challenge` statement | TODO |
+| M6 | assembly `φ * macmahonSeries = 1` and `Challenge` statement | **proved** (`Assembly.lean`, `Main.lean`) |
 
-`Solution/MacMahon/Cycle.lean` and `Solution/MacMahon/Master.lean` are `sorry`-free and
-CI-green; `Solution/MacMahon/Main.lean` still ends in the stub `sorry` until the
-toggle (M4) and the assembly (M6) are finished.
+All nodes are proved.  `Solution/MacMahon/Toggle.lean` contains the cycle
+toggle (M4), `Solution/MacMahon/Assembly.lean` the coefficient comparison and
+the inverse identification (M6), and `Solution/MacMahon/Main.lean` the
+statement matching `Challenge.lean`.  The Solution contains no `sorry` and no
+banned token; `lake comparator --config comparator.json --paranoid` accepts it
+on all six kernels with axioms `⊆ {propext, Classical.choice, Quot.sound}`.
 
 ## 5. Mathlib inventory at the pin (checked 2026-12-22 via Loogle)
 

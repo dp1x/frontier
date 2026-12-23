@@ -30,47 +30,86 @@ Hand checks before locking the statement: `m = 0` (both `1`), `n = 1`
 `n = 2, m = (2,2)` (`a₁₁²a₂₂² + 4a₁₁a₂₂a₁₂a₂₁ + a₁₂²a₂₁²`).  Details in
 `PROOF_PLAN.md`.
 
+## Proof outline
+
+Elementary *functional-graph cycle toggling*: no residues, no derivatives, no
+`Field`/`CharZero` assumptions.  Write `X = diag x`, `D = det (1 - X · A.map C)`,
+and let `G := macmahonSeries A` be the series whose `m`-th coefficient is the
+right-hand side.  It suffices to show `D * G = 1`, since then `G` is the
+power-series inverse of `D`.
+
+1. **Principal minors** (`DetExpand.lean`):
+   `D = ∑_S (-1)^|S| det(A_S) x^S`, where `A_S` is the submatrix on `S`.
+2. **Words** (`Words.lean`): the `m`-th coefficient of
+   `∏ᵢ (∑ⱼ Aᵢⱼ xⱼ)^{mᵢ}` is `∑_W ∏ A(i, W i d)` over dart families `W` with
+   `content W = m`.
+3. **Coefficient of `D * G`**: expanding `D` and taking the `m`-th coefficient
+   reduces to `∑_{S ⊆ supp m} (-1)^|S| det(A_S) · [x^{m-1_S}] G`, a signed sum
+   over `(S, σ, W)` with `σ ∈ Perm S` and `content W = m - 1_S`.
+4. **Reindexing** (`Master.lean`, `sum_perm_words`): appending the `σ`-letters
+   to the words gives a family `V` with `content V = m`; then `S` is exactly a
+   union of cycles of the last-letter map `τ_V`, and `(S, σ, W) ↦ (V, S)` is a
+   bijection.
+5. **Cancellation** (`Toggle.lean`, `sum_neg_one_pow_sgnR_eq_zero`): for
+   `m ≠ 0` the inner sum over unions of cycles of `τ_V` vanishes: toggling
+   `S ↦ S ∆ C` by one cycle `C` of `τ_V` is an involution that flips the sign of
+   `(-1)^|S| sign(τ_V|_S)` (a cycle has `(-1)^|C| sign = -1`).
+6. **Assembly** (`Assembly.lean`, `Main.lean`): the constant coefficient is
+   `1`, so `D * G = 1` and `G = invOfUnit D 1`; the challenge statement is this
+   identity read at `m`.
+
+## File / line summary (Lean sources)
+
+| File | Lines | Content |
+|---|---:|---|
+| `Challenge.lean` | 19 | target statement (the only `sorry`) |
+| `Solution.lean` | 1 | imports `Solution.MacMahon.Main` |
+| `Solution/MacMahon/Basic.lean` | 1 | umbrella `import Mathlib` |
+| `Solution/MacMahon/DetAux.lean` | 43 | M01: constant coefficient of the determinant is `1` |
+| `Solution/MacMahon/Words.lean` | 155 | W1–W3: multinomial expansion, content, coefficient formula |
+| `Solution/MacMahon/DetExpand.lean` | 148 | D1–D2: principal-minor expansion of `det (1 - B)` |
+| `Solution/MacMahon/Cycle.lean` | 373 | M1–M3: orbits/periods, `permOf`/`F`, cycle sign, symmetric difference |
+| `Solution/MacMahon/Master.lean` | 532 | M5: words, last-letter map `tau`, reindexing `sum_perm_words` |
+| `Solution/MacMahon/Toggle.lean` | 319 | M4: the cycle toggle and the inner cancellation |
+| `Solution/MacMahon/Assembly.lean` | 290 | M6: coefficient comparison and inverse identification |
+| `Solution/MacMahon/Main.lean` | 25 | the root-namespace theorem |
+
+`Solution/` has 9 files and 1886 lines; 0 `sorry` and 0 banned tokens
+(`math-firehose/lint.py`: `0 violation(s) in 9 file(s) checked`).
+
 ## Pin
 
 - `lean-toolchain`: `leanprover/lean4:v4.36.0`
   (Lean commit `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`)
 - Mathlib `v4.36.0` (commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`)
 
-## Status
+## CI / comparator verdict
 
-| Item | State |
-|---|---|
-| `Challenge.lean` | compiles in CI; audited statement |
-| `Solution.lean` / `Solution/MacMahon/Main.lean` | **`sorry` stub** for the final assembly |
-| `Solution/MacMahon/DetAux.lean` | **M01 proved**: `constantCoeff (det (1 - diag X * A.map C)) = 1` and `constantCoeff (invOfUnit ... 1) = 1` |
-| `Solution/MacMahon/Words.lean` | **W1–W3 proved**: multinomial expansion over dart families, content, `∏ X = ∏ X j ^ content j`, and the coefficient formula `coeff m (∏ᵢ (∑ⱼ C (A i j) X j)^{mᵢ}) = ∑_W [content W = m] ∏ A` |
-| `Solution/MacMahon/DetExpand.lean` | **D1–D2 proved**: principal-minor expansion `det (1 - B) = ∑_S (-1)^{|S|} det (B_S)` and its specialization `det (1 - diag X · A.map C)` |
-| Full proof | **not done**; Phase 22 switched to the elementary cycle-toggling involution, see `PROOF_PLAN.md` §4 |
-| WIP | `wip/Master.lean` holds the in-progress cycle/sign machinery (not part of the build) |
-
-## Proof route
-
-Phase 22 replaced the Good–Lagrange/residue route by an elementary
-**functional-graph cycle-toggling involution** (no residues, no derivatives, no
-`Field`/`CharZero` assumptions), written out in full in `PROOF_PLAN.md` §4:
-expanding `det (1 - X A)` over principal minors and the right-hand side over
-dart families turns the claim into a signed sum over `(S, σ, W)`; appending the
-σ-letters to the words exhibits it as a sum over full word families `V` of
-`∏ A · ∑_{S union of τ_V-cycles} (-1)^{|S|} sign (τ_V|_S)`, and toggling `S` by a
-single cycle `C` of `τ_V` cancels every term.  See `PROOF_PLAN.md` §4 for the
-details and §4.5 for the Lean node status.
+- Run: <https://github.com/dp1x/frontier/actions/runs/51302153073>
+  (`flagship-macmahon`, commit `27fb44a`, branch `feat/math-firehose`, success).
+- `lake comparator --config comparator.json --paranoid` → exit 0,
+  **all six kernels accept**: Lean paranoid, `lean4lean` (14629 declarations),
+  `nanoda`, `con-leche` (14628 declarations), `con-ron` (14628 declarations),
+  Lean default.  Verbatim tail: `Your solution is okay!`
+- Axioms of `macmahon_master`: `⊆ {propext, Classical.choice, Quot.sound}`
+  (comparator export list; no `sorryAx`).
+- Build warnings: 8, all cosmetic or structural:
+  4 × module-system notice for the umbrella `import Mathlib`
+  (`Challenge.lean` and `Solution/MacMahon/Basic.lean`, each built twice),
+  1 × the intentional `declaration uses sorry` in `Challenge.lean`, and
+  3 × unused-section-variable lints in `Cycle.lean`.
 
 ## Reproducing
 
-Local `lake build` is prohibited in this workspace.  CI:
+Local `lake build` is prohibited in this workspace (heavy build trees must not
+persist locally).  Run the CI job instead:
 
 ```bash
-gh workflow run flagship-macmahon.yml --ref feat/math-firehose -f expect=reject-sorry
+gh workflow run flagship-macmahon.yml --ref feat/math-firehose -f expect=accept
 ```
 
-(`expect=accept` once the proof is complete.)  The workflow runs
-`lake update`, `lake exe cache get`, `lake build` and
-`lake comparator --config comparator.json --paranoid` on `ubuntu-latest` and
+The workflow runs `lake update`, `lake exe cache get`, `lake build` and
+`lake comparator --config comparator.json --paranoid` on `ubuntu-latest`, and
 uploads both logs as artifacts.
 
 Static banned-token pre-filter (no Lean needed):
