@@ -475,9 +475,6 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
       = ∑ V ∈ Finset.univ.filter (fun V : WordFamily (fun i => m i) => content V = m),
           weight A V * sgnR (tau m V) S := by
     rw [Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro V _
-    by_cases hV : content V = m <;> simp [hV]
   rw [hR2]
   have hsub : (∑ V ∈ Finset.univ.filter (fun V : WordFamily (fun i => m i) => content V = m),
         weight A V * sgnR (tau m V) S)
