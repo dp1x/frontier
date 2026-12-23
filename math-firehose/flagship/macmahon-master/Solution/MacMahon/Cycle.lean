@@ -14,6 +14,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- The indicator function of `S` as a finitely supported natural-valued function. -/
 def one (S : Finset V) : V →₀ ℕ := ∑ i ∈ S, Finsupp.single i 1
 
+omit [Fintype V] in
 @[simp] lemma one_apply (S : Finset V) (i : V) : one S i = if i ∈ S then 1 else 0 := by
   classical
   simp [one, Finsupp.single_apply]
@@ -24,7 +25,7 @@ lemma one_le_iff (S : Finset V) (m : V →₀ ℕ) : one S ≤ m ↔ S ⊆ m.sup
   · intro h i hi
     have h1 : (1 : ℕ) ≤ m i := by
       have := h i
-      rwa [one_apply, if_pos hi] at this
+      rwa [one_apply, ite_eq_left hi] at this
     exact Finsupp.mem_support_iff.mpr (by omega)
   · intro h i
     rw [one_apply]
@@ -43,6 +44,7 @@ section Cycle
 variable {T : Type*} [Fintype T] [DecidableEq T]
 
 /-- Some positive iterate of `τ` fixes some point (pigeonhole on the orbit). -/
+omit [DecidableEq T] in
 lemma exists_periodic (τ : T → T) (hT : Nonempty T) :
     ∃ b : T, ∃ p : ℕ, 0 < p ∧ τ^[p] b = b := by
   obtain ⟨a⟩ := hT
@@ -61,13 +63,16 @@ lemma exists_periodic (τ : T → T) (hT : Nonempty T) :
 /-- The minimal period of `b` under `τ`. -/
 def period (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) : ℕ := Nat.find h
 
+omit [Fintype T] in
 lemma period_pos (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) : 0 < period τ b h :=
   (Nat.find_spec h).1
 
+omit [Fintype T] in
 lemma iterate_period (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) :
     τ^[period τ b h] b = b :=
   (Nat.find_spec h).2
 
+omit [Fintype T] in
 lemma period_min (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) {q : ℕ}
     (hq : 0 < q) (hq' : τ^[q] b = b) : period τ b h ≤ q :=
   Nat.find_min' h ⟨hq, hq'⟩
@@ -97,7 +102,7 @@ lemma period_dvd (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) {q :
     omega
 
 lemma iterate_ne_of_lt (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) {r s : ℕ}
-    (hr : r < period τ b h) (hs : s < period τ b h) (hrs : r < s) :
+    (_hr : r < period τ b h) (hs : s < period τ b h) (hrs : r < s) :
     τ^[r] b ≠ τ^[s] b := by
   intro h'
   have hpos : 0 < period τ b h - s + r := by omega
@@ -129,6 +134,7 @@ lemma orbitList_length (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b
     (orbitList τ b h).length = period τ b h := by
   simp [orbitList]
 
+omit [Fintype T] in
 lemma orbitList_getElem (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) (r : ℕ)
     (hr : r < period τ b h) :
     (orbitList τ b h)[r]'(by rwa [orbitList_length]) = τ^[r] b := by
@@ -290,14 +296,17 @@ lemma mem_symmDiff {S C : Finset T} {x : T} :
     x ∈ symmDiff S C ↔ (x ∈ S ∧ x ∉ C) ∨ (x ∈ C ∧ x ∉ S) := by
   simp only [symmDiff, Finset.mem_union, Finset.mem_sdiff]
 
+omit [Fintype T] in
 lemma symmDiff_comm (S C : Finset T) : symmDiff S C = symmDiff C S := by
   ext x
   by_cases hx : x ∈ S <;> by_cases hc : x ∈ C <;> simp [mem_symmDiff, hx, hc]
 
+omit [Fintype T] in
 lemma symmDiff_symmDiff (S C : Finset T) : symmDiff (symmDiff S C) C = S := by
   ext x
   by_cases hx : x ∈ S <;> by_cases hc : x ∈ C <;> simp [mem_symmDiff, hx, hc]
 
+omit [Fintype T] in
 lemma symmDiff_eq_union_of_disjoint {S C : Finset T} (h : Disjoint S C) :
     symmDiff S C = S ∪ C := by
   ext x
@@ -309,6 +318,7 @@ lemma symmDiff_eq_union_of_disjoint {S C : Finset T} (h : Disjoint S C) :
     · simp [hx, hc]
     · simp [hx, hc]
 
+omit [Fintype T] in
 lemma symmDiff_eq_sdiff_of_subset {S C : Finset T} (h : C ⊆ S) :
     symmDiff S C = S \ C := by
   ext x
@@ -341,6 +351,7 @@ lemma negOnePow_eq_pow_mod_two (n : ℕ) : (-1 : ℤˣ) ^ n = (-1) ^ (n % 2) := 
   have h2 : (-1 : ℤˣ) ^ 2 = 1 := by decide
   rw [h2, one_pow, mul_one]
 
+omit [Fintype T] in
 lemma neg_one_pow_card_symmDiff (S C : Finset T) :
     (-1 : ℤˣ) ^ (symmDiff S C).card = (-1) ^ S.card * (-1) ^ C.card := by
   have h := card_symmDiff_add S C

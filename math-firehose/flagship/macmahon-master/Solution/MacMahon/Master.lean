@@ -85,24 +85,24 @@ lemma append_apply_of_mem (hS : S ⊆ m.support) (σ : (i : S) → Fin n)
       Fin.snoc (α := fun _ => Fin n) (fun e => W i (Fin.cast (kSub_of_mem h).symm e))
         (σ ⟨i, h⟩)
         (Fin.cast (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h)))).symm d) := by
-  simp only [append, appendAt, dif_pos h]
+  simp only [append, appendAt, dite_eq_left h]
 
 lemma append_apply_of_not_mem (hS : S ⊆ m.support) (σ : (i : S) → Fin n)
     (W : WordFamily (kSub m S)) {i : Fin n} (h : i ∉ S) (d : Fin (m i)) :
     append m S hS σ W i d = W i (Fin.cast (kSub_of_not_mem h).symm d) := by
-  simp only [append, appendAt, dif_neg h]
+  simp only [append, appendAt, dite_eq_right h]
 
 lemma pref_apply_of_mem (hS : S ⊆ m.support) (V : WordFamily (fun i => m i))
     {i : Fin n} (h : i ∈ S) (d : Fin (kSub m S i)) :
     pref m S hS V i d = V i (Fin.cast
       (Nat.sub_one_add_one (ne_of_gt (pos_of_mem_support (hS h))))
       (Fin.castSucc (Fin.cast (kSub_of_mem h) d))) := by
-  simp only [pref, prefAt, dif_pos h]
+  simp only [pref, prefAt, dite_eq_left h]
 
 lemma pref_apply_of_not_mem (hS : S ⊆ m.support) (V : WordFamily (fun i => m i))
     {i : Fin n} (h : i ∉ S) (d : Fin (kSub m S i)) :
     pref m S hS V i d = V i (Fin.cast (kSub_of_not_mem h) d) := by
-  simp only [pref, prefAt, dif_neg h]
+  simp only [pref, prefAt, dite_eq_right h]
 
 lemma fin_cast_sub_one_self {a : ℕ} (h : a ≠ 0) (x : Fin (a - 1 + 1)) :
     Fin.cast (Nat.sub_one_add_one h).symm (Fin.cast (Nat.sub_one_add_one h) x) = x :=
@@ -134,7 +134,7 @@ def tau (m : Fin n →₀ ℕ) (V : WordFamily (fun i => m i)) (i : Fin n) : Fin
 
 lemma tau_apply_of_pos {V : WordFamily (fun i => m i)} {i : Fin n} (h : 0 < m i) :
     tau m V i = V i ⟨m i - 1, Nat.sub_lt h Nat.one_pos⟩ := by
-  simp only [tau, dif_neg (by omega : ¬ m i = 0)]
+  simp only [tau, dite_eq_right (by omega : ¬ m i = 0)]
 
 /-- Taking the prefix of an appended family gives back the original family. -/
 lemma pref_append (hS : S ⊆ m.support) (σ : (i : S) → Fin n) (W : WordFamily (kSub m S)) :
@@ -205,7 +205,7 @@ lemma prod_append_fin (hS : S ⊆ m.support) (σ : (i : S) → Fin n)
       = (∏ d : Fin (kSub m S i), A i (W i d)) *
         (if h : i ∈ S then A i (σ ⟨i, h⟩) else 1) := by
   by_cases h : i ∈ S
-  · rw [dif_pos h]
+  · rw [dite_eq_left h]
     have hne : m i ≠ 0 := ne_of_gt (pos_of_mem_support (hS h))
     rw [← Equiv.prod_comp (finCongr (Nat.sub_one_add_one hne))
       (fun d : Fin (m i) => A i (append m S hS σ W i d))]
@@ -227,7 +227,7 @@ lemma prod_append_fin (hS : S ⊆ m.support) (σ : (i : S) → Fin n)
         (fun d : Fin (kSub m S i) => A i (W i d))]
       simp only [finCongr_apply]
     rw [hprod]
-  · rw [dif_neg h, mul_one]
+  · rw [dite_eq_right h, mul_one]
     rw [← Equiv.prod_comp (finCongr (kSub_of_not_mem h))
       (fun d : Fin (m i) => A i (append m S hS σ W i d))]
     simp only [finCongr_apply]
@@ -247,13 +247,13 @@ lemma weight_append (hS : S ⊆ m.support) (σ : (i : S) → Fin n)
   simp_rw [prod_append_fin hS σ W]
   rw [Finset.prod_mul_distrib]
   congr 1
-  rw [← Finset.prod_subset (Finset.subset_univ S) (fun i _ hi => by rw [dif_neg hi])]
+  rw [← Finset.prod_subset (Finset.subset_univ S) (fun i _ hi => by rw [dite_eq_right hi])]
   have h2 : (∏ i ∈ S, (if h : i ∈ S then A i (σ ⟨i, h⟩) else 1)) = ∏ i : S, A i (σ i) := by
     rw [← Finset.prod_coe_sort S
       (fun i : Fin n => if h : i ∈ S then A i (σ ⟨i, h⟩) else 1)]
     apply Finset.prod_congr rfl
     intro i _
-    rw [dif_pos i.2]
+    rw [dite_eq_left i.2]
   exact h2
 
 lemma sum_append_fin (hS : S ⊆ m.support) (σ : (i : S) → Fin n)
@@ -262,7 +262,7 @@ lemma sum_append_fin (hS : S ⊆ m.support) (σ : (i : S) → Fin n)
       = (∑ d : Fin (kSub m S i), Finsupp.single (W i d) 1) +
         (if h : i ∈ S then Finsupp.single (σ ⟨i, h⟩) 1 else 0) := by
   by_cases h : i ∈ S
-  · rw [dif_pos h]
+  · rw [dite_eq_left h]
     have hne : m i ≠ 0 := ne_of_gt (pos_of_mem_support (hS h))
     rw [← Equiv.sum_comp (finCongr (Nat.sub_one_add_one hne))
       (fun d : Fin (m i) => Finsupp.single (append m S hS σ W i d) 1)]
@@ -285,7 +285,7 @@ lemma sum_append_fin (hS : S ⊆ m.support) (σ : (i : S) → Fin n)
         (fun d : Fin (kSub m S i) => Finsupp.single (W i d) 1)]
       simp only [finCongr_apply]
     rw [hsum]
-  · rw [dif_neg h, add_zero]
+  · rw [dite_eq_right h, add_zero]
     rw [← Equiv.sum_comp (finCongr (kSub_of_not_mem h))
       (fun d : Fin (m i) => Finsupp.single (append m S hS σ W i d) 1)]
     simp only [finCongr_apply]
@@ -301,11 +301,11 @@ lemma sum_ite_eq_sum_subtype {M : Type*} [AddCommMonoid M] {S : Finset (Fin n)}
     (f : (i : S) → M) :
     (∑ i : S, f i) = ∑ i, (if h : i ∈ S then f ⟨i, h⟩ else 0) := by
   have hL : (∑ i : S, f i) = ∑ i ∈ S.attach, f i := rfl
-  rw [hL, ← Finset.sum_subset (Finset.subset_univ S) (fun i _ hi => by rw [dif_neg hi])]
+  rw [hL, ← Finset.sum_subset (Finset.subset_univ S) (fun i _ hi => by rw [dite_eq_right hi])]
   rw [← Finset.sum_attach S (fun i : Fin n => if h : i ∈ S then f ⟨i, h⟩ else 0)]
   apply Finset.sum_congr rfl
   intro i _
-  rw [dif_pos i.2]
+  rw [dite_eq_left i.2]
 
 lemma content_append (hS : S ⊆ m.support) (σ : (i : S) → Fin n)
     (W : WordFamily (kSub m S)) :
@@ -334,7 +334,7 @@ lemma letters_perm {S : Finset (Fin n)} (σ : Equiv.Perm S) :
     rw [Finsupp.single_apply]
   rw [hsum, ← Finset.card_filter]
   by_cases hj : j ∈ S
-  · rw [if_pos hj]
+  · rw [ite_eq_left hj]
     have hfib : (Finset.univ.filter (fun i : S => ((σ i : S) : Fin n) = j))
         = {σ.symm ⟨j, hj⟩} := by
       ext i
@@ -348,7 +348,7 @@ lemma letters_perm {S : Finset (Fin n)} (σ : Equiv.Perm S) :
         rw [hi]
         exact congrArg Subtype.val (σ.apply_symm_apply ⟨j, hj⟩)
     rw [hfib, Finset.card_singleton]
-  · rw [if_neg hj]
+  · rw [ite_eq_right hj]
     have hfib : (Finset.univ.filter (fun i : S => ((σ i : S) : Fin n) = j)) = ∅ := by
       rw [Finset.filter_eq_empty_iff]
       intro i _ hi
@@ -393,10 +393,10 @@ lemma content_append_perm (hS : S ⊆ m.support) (σ : Equiv.Perm S) (W : WordFa
   ext i
   rw [Finsupp.add_apply, one_apply, hWi i]
   by_cases hi : i ∈ S
-  · rw [if_pos hi, kSub_of_mem hi]
+  · rw [ite_eq_left hi, kSub_of_mem hi]
     have := pos_of_mem_support (hS hi)
     omega
-  · rw [if_neg hi, kSub_of_not_mem hi, add_zero]
+  · rw [ite_eq_right hi, kSub_of_not_mem hi, add_zero]
 
 /-- Appending the permutation letters and then taking prefixes recovers the permutation
 and the word family. -/
@@ -424,10 +424,10 @@ lemma content_pref (hS : S ⊆ m.support) (V : WordFamily (fun i => m i))
   have h' := hci i
   rw [one_apply] at h'
   by_cases hi : i ∈ S
-  · rw [if_pos hi] at h'
+  · rw [ite_eq_left hi] at h'
     rw [kSub_of_mem hi]
     omega
-  · rw [if_neg hi, add_zero] at h'
+  · rw [ite_eq_right hi, add_zero] at h'
     rw [kSub_of_not_mem hi]
     exact h'.symm
 
@@ -489,7 +489,7 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
       have hP : ¬ S.image (tau m V) = S := by
         intro hc
         exact hVnotin (by rw [Finset.mem_filter]; exact ⟨Finset.mem_univ _, hVt.2, hc⟩)
-      rw [sgnR, dif_neg hP, mul_zero]
+      rw [sgnR, dite_eq_right hP, mul_zero]
   rw [hsub]
   refine Finset.sum_bij'
     (fun a _ => append m S hS (fun i => a.1 i) a.2)
@@ -525,7 +525,7 @@ theorem sum_perm_words (hS : S ⊆ m.support) :
     show (Equiv.Perm.sign a.1 : R) * (∏ i : S, A i (a.1 i)) * weight A a.2
       = weight A (append m S hS (fun i => a.1 i) a.2)
           * sgnR (tau m (append m S hS (fun i => a.1 i) a.2)) S
-    rw [sgnR, dif_pos (image_tau_append hS a.1 a.2), hp, weight_append hS]
+    rw [sgnR, dite_eq_left (image_tau_append hS a.1 a.2), hp, weight_append hS]
     ring
 end ContentWeight
 

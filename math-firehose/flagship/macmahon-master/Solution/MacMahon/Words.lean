@@ -54,10 +54,10 @@ lemma content_apply {m : Fin n → ℕ} (W : (i : Fin n) → Fin (m i) → Fin n
         rw [Finsupp.add_apply]
       rw [Finset.sum_insert hb, hadd, ih, Finset.filter_insert]
       split_ifs with h
-      · rw [Finsupp.single_apply, if_pos h, Finset.card_insert_of_notMem]
+      · rw [Finsupp.single_apply, ite_eq_left h, Finset.card_insert_of_notMem]
         · omega
         · simp [hb]
-      · rw [Finsupp.single_apply, if_neg h, zero_add]
+      · rw [Finsupp.single_apply, ite_eq_right h, zero_add]
   have outer : ∀ (s : Finset (Fin n)),
       (∑ i ∈ s, ∑ d : Fin (m i), Finsupp.single (W i d) (1 : ℕ)) j
         = ∑ i ∈ s, (Finset.univ.filter (fun d : Fin (m i) => W i d = j)).card := by
@@ -148,7 +148,7 @@ lemma coeff_prod_pow (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) :
   rw [h1, MvPowerSeries.coeff_C_mul, coeff_prod_X]
   by_cases h : m = content W
   · simp [h]
-  · rw [if_neg h, if_neg (fun h' => h h'.symm), mul_zero]
+  · rw [ite_eq_right h, ite_eq_right (fun h' => h h'.symm), mul_zero]
 
 end
 

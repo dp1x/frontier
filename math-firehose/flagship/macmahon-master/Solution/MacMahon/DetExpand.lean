@@ -30,9 +30,7 @@ theorem det_one_add_eq_sum_submatrix (M : Matrix (Fin n) (Fin n) R) :
     rw [RingHom.map_det]
     congr 1
     ext i j
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
-      Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_C,
-      Polynomial.eval_one]
+    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply]
     split_ifs <;> simp
   have hright : Polynomial.eval (1 : R) p = ∑ s : Finset (Fin n), F s := by
     rw [Polynomial.eval_eq_sum]

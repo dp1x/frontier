@@ -94,7 +94,7 @@ lemma neg_one_pow_card_symmDiff_R (S C : Finset (Fin n)) :
 
 lemma sgnR_eq_sign_F {S : Finset (Fin n)} (hS : S.image τ = S) :
     sgnR τ S = (Equiv.Perm.sign (F τ S hS) : R) := by
-  rw [sgnR, dif_pos hS, ← sign_F]
+  rw [sgnR, dite_eq_left hS, ← sign_F]
 
 /-- Toggling flips the sign of `(-1) ^ |S| * sign (τ|_S)`. -/
 lemma neg_one_pow_sgnR_symmDiff {S C : Finset (Fin n)}
@@ -280,12 +280,12 @@ theorem sum_neg_one_pow_sgnR_eq_zero (hT : T.Nonempty) (hτ : ∀ x ∈ T, τ x 
         apply hInv
         rw [← symmDiff_symmDiff S ((orbitList τ b hper).toFinset)]
         exact image_symmDiff_of_invariant h' hCimg
-      simp only [sgnR, dif_neg hInv, dif_neg hInv', mul_zero, add_zero]
+      simp only [sgnR, dite_eq_right hInv, dite_eq_right hInv', mul_zero, add_zero]
   · -- a nonzero summand is not fixed by the toggle
     intro S hS hf hfix'
     have hInv : S.image τ = S := by
       by_contra h
-      exact hf (by simp only [sgnR, dif_neg h, mul_zero])
+      exact hf (by simp only [sgnR, dite_eq_right h, mul_zero])
     have hCempty : ((orbitList τ b hper).toFinset) = ∅ := by
       rw [Finset.eq_empty_iff_forall_notMem]
       intro x hx

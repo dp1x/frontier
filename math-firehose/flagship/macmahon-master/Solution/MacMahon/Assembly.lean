@@ -48,8 +48,8 @@ lemma coeff_monomial_one_mul (m : Fin n →₀ ℕ) (S : Finset (Fin n))
   rw [MvPowerSeries.coeff_monomial_mul]
   simp only [one_mul]
   by_cases h : S ⊆ m.support
-  · rw [if_pos ((one_le_iff S m).mpr h), if_pos h]
-  · rw [if_neg (fun hh => h ((one_le_iff S m).mp hh)), if_neg h]
+  · rw [ite_eq_left ((one_le_iff S m).mpr h), ite_eq_left h]
+  · rw [ite_eq_right (fun hh => h ((one_le_iff S m).mp hh)), ite_eq_right h]
 
 lemma coeff_macmahonSeries (A : Matrix (Fin n) (Fin n) R) (k : Fin n →₀ ℕ) :
     macmahonSeries A k
@@ -106,8 +106,8 @@ lemma coeff_masterDet_mul (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) 
         have hi := congrFun h i
         rwa [show kSub m S i = (m - one S) i from rfl] at hi
     by_cases h : content W = kSub m S
-    · rw [if_pos (hiff.mpr h), if_pos h]
-    · rw [if_neg (fun h' => h (hiff.mp h')), if_neg h]
+    · rw [ite_eq_left (hiff.mpr h), ite_eq_left h]
+    · rw [ite_eq_right (fun h' => h (hiff.mp h')), ite_eq_right h]
   calc MvPowerSeries.coeff m (masterDet A * macmahonSeries A)
       = MvPowerSeries.coeff m ((∑ S : Finset (Fin n), (-1 : MvPowerSeries (Fin n) R) ^ S.card *
           MvPowerSeries.C (Matrix.det (A.submatrix (fun i : S => (i : Fin n))
@@ -166,8 +166,8 @@ lemma sum_det_mul (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) (S : Fin
   apply Finset.sum_congr rfl
   intro W _
   by_cases h : content W = kSub m S
-  · rw [if_pos h, if_pos h]
-  · rw [if_neg h, if_neg h, mul_zero]
+  · rw [ite_eq_left h, ite_eq_left h]
+  · rw [ite_eq_right h, ite_eq_right h, mul_zero]
 
 lemma coeff_masterDet_mul' (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ) :
     MvPowerSeries.coeff m (masterDet A * macmahonSeries A)
@@ -198,17 +198,18 @@ lemma coeff_masterDet_mul_eq_sum (A : Matrix (Fin n) (Fin n) R) (m : Fin n →�
   apply Finset.sum_congr rfl
   intro V _
   by_cases hV : content V = m
-  · rw [if_pos hV, Finset.mul_sum]
+  · rw [ite_eq_left hV, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro S _
-    rw [if_pos hV]
+    rw [ite_eq_left hV]
     ring
-  · rw [if_neg hV]
+  · rw [ite_eq_right hV]
     apply Finset.sum_eq_zero
     intro S _
-    rw [if_neg hV, mul_zero]
+    rw [ite_eq_right hV, mul_zero]
 
-lemma tau_mem_support (A : Matrix (Fin n) (Fin n) R) (m : Fin n →₀ ℕ)
+omit [CommRing R] in
+lemma tau_mem_support (m : Fin n →₀ ℕ)
     (V : (i : Fin n) → Fin (m i) → Fin n) (hV : content V = m) :
     ∀ x ∈ m.support, tau m V x ∈ m.support := by
   intro x hx
@@ -244,9 +245,9 @@ lemma coeff_masterDet_mul_eq_zero (A : Matrix (Fin n) (Fin n) R) (m : Fin n →�
   apply Finset.sum_eq_zero
   intro V _
   by_cases hV : content V = m
-  · rw [if_pos hV, sum_neg_one_pow_sgnR_eq_zero (T := m.support) (τ := tau m V) hT
-      (tau_mem_support A m V hV), mul_zero]
-  · rw [if_neg hV]
+  · rw [ite_eq_left hV, sum_neg_one_pow_sgnR_eq_zero (T := m.support) (τ := tau m V) hT
+      (tau_mem_support m V hV), mul_zero]
+  · rw [ite_eq_right hV]
 
 lemma constantCoeff_masterDet_mul (A : Matrix (Fin n) (Fin n) R) :
     MvPowerSeries.constantCoeff (masterDet A * macmahonSeries A) = 1 := by
@@ -266,9 +267,9 @@ theorem masterDet_mul_macmahonSeries_eq_one (A : Matrix (Fin n) (Fin n) R) :
   rw [MvPowerSeries.coeff_one]
   by_cases hm : m = 0
   · subst hm
-    rw [if_pos rfl, MvPowerSeries.coeff_zero_eq_constantCoeff_apply]
+    rw [ite_eq_left rfl, MvPowerSeries.coeff_zero_eq_constantCoeff_apply]
     exact constantCoeff_masterDet_mul A
-  · rw [if_neg hm]
+  · rw [ite_eq_right hm]
     exact coeff_masterDet_mul_eq_zero A m hm
 
 theorem macmahonSeries_eq_invOfUnit (A : Matrix (Fin n) (Fin n) R) :
