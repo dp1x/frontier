@@ -43,8 +43,8 @@ section Cycle
 
 variable {T : Type*} [Fintype T] [DecidableEq T]
 
-/-- Some positive iterate of `τ` fixes some point (pigeonhole on the orbit). -/
 omit [DecidableEq T] in
+/-- Some positive iterate of `τ` fixes some point (pigeonhole on the orbit). -/
 lemma exists_periodic (τ : T → T) (hT : Nonempty T) :
     ∃ b : T, ∃ p : ℕ, 0 < p ∧ τ^[p] b = b := by
   obtain ⟨a⟩ := hT

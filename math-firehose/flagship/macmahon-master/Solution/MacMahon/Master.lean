@@ -1,5 +1,3 @@
-import Mathlib
-
 import Solution.MacMahon.Cycle
 import Solution.MacMahon.Words
 

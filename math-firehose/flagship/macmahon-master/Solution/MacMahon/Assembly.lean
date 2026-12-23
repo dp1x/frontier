@@ -1,5 +1,3 @@
-import Mathlib
-
 import Solution.MacMahon.DetAux
 import Solution.MacMahon.DetExpand
 import Solution.MacMahon.Toggle

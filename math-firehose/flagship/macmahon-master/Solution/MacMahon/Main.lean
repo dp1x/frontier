@@ -1,5 +1,3 @@
-import Mathlib
-
 import Solution.MacMahon.Assembly
 
 open scoped BigOperators
