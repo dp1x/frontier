@@ -1,4 +1,4 @@
-import Mathlib
+import Solution.MacMahon.Basic
 
 open scoped BigOperators
 open Finset

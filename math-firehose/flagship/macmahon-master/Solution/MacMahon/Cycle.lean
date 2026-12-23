@@ -1,4 +1,4 @@
-import Mathlib
+import Solution.MacMahon.Basic
 
 open scoped BigOperators
 open Finset
@@ -19,6 +19,7 @@ omit [Fintype V] in
   classical
   simp [one, Finsupp.single_apply]
 
+omit [Fintype V] in
 lemma one_le_iff (S : Finset V) (m : V →₀ ℕ) : one S ≤ m ↔ S ⊆ m.support := by
   rw [Finsupp.le_def]
   constructor
@@ -77,6 +78,7 @@ lemma period_min (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) {q :
     (hq : 0 < q) (hq' : τ^[q] b = b) : period τ b h ≤ q :=
   Nat.find_min' h ⟨hq, hq'⟩
 
+omit [Fintype T] in
 lemma iterate_period_mul (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) (k : ℕ) :
     τ^[period τ b h * k] b = b := by
   induction k with
@@ -101,6 +103,7 @@ lemma period_dvd (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) {q :
     have h3 := Nat.mod_lt q (period_pos τ b h)
     omega
 
+omit [Fintype T] in
 lemma iterate_ne_of_lt (τ : T → T) (b : T) (h : ∃ p, 0 < p ∧ τ^[p] b = b) {r s : ℕ}
     (_hr : r < period τ b h) (hs : s < period τ b h) (hrs : r < s) :
     τ^[r] b ≠ τ^[s] b := by
