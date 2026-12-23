@@ -163,7 +163,7 @@ theorem witt_symm_nondeg {V : Type u} [AddCommGroup V] [Module K V] [FiniteDimen
       have e1 : B ((g' (Q v) : V')) ((g' (Q w) : V')) = B (q v) (q w) := by
         have h := hg'iso (Q v) (Q w)
         simpa only [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply,
-          Submodule.coe_subtype] using h
+          Submodule.coe_subtype, hQ] using h
       conv_rhs => rw [← decomp v, ← decomp w]
       rw [hg0, hg0]
       simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
@@ -176,11 +176,12 @@ theorem witt_symm_nondeg {V : Type u} [AddCommGroup V] [Module K V] [FiniteDimen
       rw [← hiso' v w, hv]
       simp
     have hsurj : Function.Surjective g0 := (LinearMap.injective_iff_surjective).mp hinjg
-    refine ⟨(LinearEquiv.ofBijective g0 ⟨hinjg, hsurj⟩).trans φ.symm, fun x y => ?_, fun y hy => ?_⟩
-    · rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, hφsymm, LinearEquiv.ofBijective_apply,
-        LinearEquiv.ofBijective_apply]
+    let e : V ≃ₗ[K] V := LinearEquiv.ofBijective g0 ⟨hinjg, hsurj⟩
+    have he : ∀ v, e v = g0 v := fun _ => rfl
+    refine ⟨e.trans φ.symm, fun x y => ?_, fun y hy => ?_⟩
+    · rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, hφsymm, he, he]
       exact hiso' x y
-    · rw [LinearEquiv.trans_apply, LinearEquiv.ofBijective_apply]
+    · rw [LinearEquiv.trans_apply, he]
       have hqy : q y ∈ U := by
         rw [hqv]
         exact U.sub_mem hy (U.smul_mem _ huU)
@@ -215,8 +216,8 @@ theorem witt_aux : ∀ (n : ℕ) (V : Type u) [AddCommGroup V] [Module K V] [Fin
     | _ d ihd =>
     intro U F hd hiso hinj
     by_cases hrad : ∀ u ∈ U, (∀ y ∈ U, B u y = 0) → u = 0
-    · exact witt_symm_nondeg hB hS (fun W hW hnd =>
-        ihn (Module.finrank K W) (hn ▸ hW) W (B.restrict W) hnd (hS.restrict W) rfl)
+    · exact witt_symm_nondeg hB hS (fun X hX hnd =>
+        ihn (Module.finrank K X) (hn ▸ hX) X (B.restrict X) hnd (hS.restrict X) rfl)
         U F hiso hinj hrad
     · push_neg at hrad
       obtain ⟨u, hu, h0, hu0⟩ := hrad
