@@ -36,8 +36,8 @@ dimension: split off an anisotropic `u`, use it to conjugate `F u` back to `u`, 
 `uᗮ`. -/
 theorem witt_symm_nondeg {V : Type u} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
     {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate) (hS : B.IsSymm)
-    (ih : ∀ (W : Submodule K V), Module.finrank K W < Module.finrank K V →
-      (B.restrict W).Nondegenerate → WittStmt (B.restrict W))
+    (ih : ∀ (X : Submodule K V), Module.finrank K X < Module.finrank K V →
+      (B.restrict X).Nondegenerate → WittStmt (B.restrict X))
     (U : Submodule K V) (F : V →ₗ[K] V)
     (hiso : ∀ y ∈ U, ∀ y' ∈ U, B (F y) (F y') = B y y')
     (hinj : ∀ y ∈ U, F y = 0 → y = 0)
@@ -248,30 +248,5 @@ theorem witt_extension_aux {V : Type u} [AddCommGroup V] [Module K V] [FiniteDim
       have h2 : (⟨y, hy⟩ : U) = 0 := hinj (by simpa using h1)
       simpa using congrArg Subtype.val h2)
   exact ⟨g, hg, fun u => by rw [hgU u u.2, hFu]⟩
-
-/- Temporary bisect probes, deleted before the final run. -/
-
-theorem probeA {V : Type u} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate) (hS : B.IsSymm)
-    (ih : ∀ (W : Submodule K V), Module.finrank K W < Module.finrank K V → True) : True :=
-  trivial
-
-theorem probeB {V : Type u} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate) (hS : B.IsSymm)
-    (ih : ∀ (W : Submodule K V), Module.finrank K W < Module.finrank K V →
-      (B.restrict W).Nondegenerate → True) : True :=
-  trivial
-
-theorem probeC {V : Type u} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate) (hS : B.IsSymm)
-    (ih : ∀ (W : Submodule K V), Module.finrank K W < Module.finrank K V →
-      (B.restrict W).Nondegenerate → WittStmt (B.restrict W)) : True :=
-  trivial
-
-theorem probeD {V : Type u} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate) (hS : B.IsSymm)
-    (ih : ∀ (X : Submodule K V), Module.finrank K X < Module.finrank K V →
-      (B.restrict X).Nondegenerate → WittStmt (B.restrict X)) : True :=
-  trivial
 
 end Witt

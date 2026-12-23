@@ -75,3 +75,30 @@ theorem v11 {V : Type u2} [AddCommGroup V] [Module K V]
 end Witt
 
 end ParseTest
+
+namespace Witt
+
+theorem w1 {V : Type u2} [AddCommGroup V] [Module K V]
+    (ih : ∀ (W : Submodule K V), Module.finrank K W < Module.finrank K V → True) : True :=
+  trivial
+
+theorem w2 {V : Type u2} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    (ih : ∀ (W : Submodule K V), Module.finrank K W < Module.finrank K V → True) : True :=
+  trivial
+
+theorem w3 {V : Type u2} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate)
+    (ih : ∀ (W : Submodule K V), Module.finrank K W < Module.finrank K V → True) : True :=
+  trivial
+
+theorem w4 {V : Type u2} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    {B : LinearMap.BilinForm K V} (hS : B.IsSymm)
+    (ih : ∀ (W : Submodule K V), Module.finrank K W < Module.finrank K V → True) : True :=
+  trivial
+
+theorem w5 {V : Type u2} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate) (hS : B.IsSymm)
+    (ih : ∀ (W : Submodule K V), Module.finrank K W < Module.finrank K V → True) : True :=
+  trivial
+
+end Witt
