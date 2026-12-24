@@ -44,8 +44,9 @@ lemma jacobson_quotient_jacobson_eq_bot {A : Type*} [Ring A] [IsArtinianRing A] 
     simpa only [Ideal.jacobson_bot] using hqx
   obtain ⟨qy, hqy⟩ :=
     Ideal.mem_jacobson_iff.mp hqx' (Ideal.Quotient.mk J a)
+  revert hqy
   refine Quotient.inductionOn qy ?_
-  intro y
+  intro y hqy
   refine ⟨y, ?_⟩
   rw [← Ideal.Quotient.eq_zero_iff_mem]
   change (Ideal.Quotient.mk J y) * Ideal.Quotient.mk J a * Ideal.Quotient.mk J x +
@@ -114,8 +115,8 @@ noncomputable def mkBlockData (k A : Type*) [Field k] [Ring A] [Algebra k A]
         π * π = π := by
       ext b' i j
       by_cases hb : b' = b
-      · subst hb; simp [Pi.single_eq_same]
-      · simp [Pi.single_eq_of_ne hb]
+      · subst hb; simp [π, Pi.single_eq_same]
+      · simp [π, Pi.single_eq_of_ne hb]
     have hx_mem : x * x - x ∈ J := by
       rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_mul, hx_mk]
       have : e.symm π * e.symm π = e.symm π := by
@@ -316,7 +317,6 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
         by_cases h' : b' = b
         · subst h'
           simp only [Pi.single_eq_same]
-          exact Matrix.add_apply X Y i j
         · simp [Pi.single_eq_of_ne h', Matrix.add_apply]
       zero_smul := fun s => by
         change liftR 0 • s = 0
@@ -350,7 +350,6 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
         by_cases h' : b' = b
         · subst h'
           simp only [Pi.single_eq_same]
-          exact Matrix.add_apply X Y i j
         · simp [Pi.single_eq_of_ne h', Matrix.add_apply]
       zero_smul := fun s => by
         change liftR 0 • s = 0
@@ -408,7 +407,7 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
         have hsbot : s ∈ (⊥ : Submodule R S₁) :=
           h ▸ (trivial : s ∈ (⊤ : Submodule R S₁))
         exact hs (by simpa using hsbot)⟩⟩
-    refine (isSimpleModule_iff R S₁).mpr ?_
+    refine (isSimpleModule_iff R S₁).mpr ⟨?_⟩
     intro U
     let UA : Submodule A S₁ :=
         { carrier := U
@@ -430,7 +429,7 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
         have hsbot : s ∈ (⊥ : Submodule R S₂) :=
           h ▸ (trivial : s ∈ (⊤ : Submodule R S₂))
         exact hs (by simpa using hsbot)⟩⟩
-    refine (isSimpleModule_iff R S₂).mpr ?_
+    refine (isSimpleModule_iff R S₂).mpr ⟨?_⟩
     intro U
     let UA : Submodule A S₂ :=
         { carrier := U
