@@ -52,6 +52,7 @@ theorem associator_eq_zero_iff (x y z : α) :
     associator x y z = 0 ↔ (x * y) * z = x * (y * z) := by
   simp [associator, sub_eq_zero]
 
+end AssociatorAdditivity
 
 /-- An **alternative** multiplication: the associator vanishes whenever two adjacent arguments
 coincide. Stated on `[Mul α]` as a `Prop` mixin, following `IsJordan`. -/
@@ -255,8 +256,6 @@ theorem middle_moufang (a b c : α) :
           rw [h_cyclic_mul]
         _ = a * ((b * c) * a) := by abel
 
-end IsAlternative
-
 /-- A form of the right Moufang identity used in the proof of Artin's theorem
 [Schafer, (3.7)]. -/
 theorem associator_mul_right_self (y x c : α) :
@@ -291,6 +290,7 @@ theorem associator_cyclic (x y z : α) : associator x y z = associator y z x := 
 theorem associator_swap_outer (x y z : α) : associator x y z = -associator z y x := by
   rw [associator_cyclic, associator_cyclic, associator_swap_right]
 
+end IsAlternative
 
 -- Legacy/scaffold-facing Moufang theorem names, stated from the two
 -- alternativity hypotheses used by `Challenge.lean`.
@@ -298,21 +298,24 @@ theorem moufang_left {A : Type*} [NonAssocRing A]
     (hLeftAlt : forall x y : A, x * (x * y) = (x * x) * y)
     (hRightAlt : forall x y : A, (x * y) * y = x * (y * y)) (x y z : A) :
     x * (y * (x * z)) = ((x * y) * x) * z := by
-  letI : IsAlternative A := { left_alt := hLeftAlt, right_alt := hRightAlt }
+  letI : IsAlternative A :=
+    { left_alt := hLeftAlt, right_alt := fun a b => hRightAlt b a }
   exact IsAlternative.left_moufang x y z
 
 theorem moufang_right {A : Type*} [NonAssocRing A]
     (hLeftAlt : forall x y : A, x * (x * y) = (x * x) * y)
     (hRightAlt : forall x y : A, (x * y) * y = x * (y * y)) (x y z : A) :
     ((z * x) * y) * x = z * (x * (y * x)) := by
-  letI : IsAlternative A := { left_alt := hLeftAlt, right_alt := hRightAlt }
+  letI : IsAlternative A :=
+    { left_alt := hLeftAlt, right_alt := fun a b => hRightAlt b a }
   exact IsAlternative.right_moufang x y z
 
 theorem moufang_middle {A : Type*} [NonAssocRing A]
     (hLeftAlt : forall x y : A, x * (x * y) = (x * x) * y)
     (hRightAlt : forall x y : A, (x * y) * y = x * (y * y)) (x y z : A) :
     (x * y) * (z * x) = x * ((y * z) * x) := by
-  letI : IsAlternative A := { left_alt := hLeftAlt, right_alt := hRightAlt }
+  letI : IsAlternative A :=
+    { left_alt := hLeftAlt, right_alt := fun a b => hRightAlt b a }
   exact IsAlternative.middle_moufang x y z
 
 end ArtinZorn

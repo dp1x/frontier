@@ -97,7 +97,8 @@ theorem artin_zorn
     (hLeftAlt : ∀ x y : A, x * (x * y) = (x * x) * y)
     (hRightAlt : ∀ x y : A, (x * y) * y = x * (y * y)) :
     (∀ x y z : A, (x * y) * z = x * (y * z)) ∧ (∀ x y : A, x * y = y * x) := by
-  letI : IsAlternative A := ⟨hLeftAlt, hRightAlt⟩
+  letI : IsAlternative A :=
+    { left_alt := hLeftAlt, right_alt := fun a b => hRightAlt b a }
   have hassoc := artin_zorn_assoc (R := A)
   refine ⟨hassoc, ?_⟩
   intro x y
