@@ -102,6 +102,8 @@ lemma rootMultiplicity_block_of_series
     [IsScalarTower k A X] [FiniteDimensional k X]
     (bd : BlockData k A) (c : CompositionSeries (Submodule A X))
     (hh : c.head = ⊥) (hl : c.last = ⊤) (b : Fin bd.numBlocks) :
+    letI : ∀ i : Fin c.length, IsSimpleModule A (bnFactor c i) :=
+      isSimpleModule_bnFactor c
     ((Algebra.lsmul k k X (bd.idem b)).charpoly).rootMultiplicity 1 =
       ∑ i ∈ Finset.univ.filter
         (fun i : Fin c.length => blockOf bd (bnFactor c i) = b),
