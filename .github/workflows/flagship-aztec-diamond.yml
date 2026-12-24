@@ -1,7 +1,7 @@
 name: flagship-aztec-diamond
 
 # Verifies the standalone flagship Lean project under
-# math-firehose/flagship/sinkhorn with Lean 4.36.0 / Mathlib v4.36.0
+# math-firehose/flagship/aztec-diamond with Lean 4.36.0 / Mathlib v4.36.0
 # on ubuntu-latest, including the `lake comparator --paranoid` gate
 # (bubblewrap sandbox; bundled checkers leanchecker-paranoid, con-leche, con-ron).
 #
@@ -20,7 +20,7 @@ on:
   push:
     branches: [feat/math-firehose]
     paths:
-      - 'math-firehose/flagship/sinkhorn/**'
+      - 'math-firehose/flagship/aztec-diamond/**'
       - '.github/workflows/flagship-aztec-diamond.yml'
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 150
     defaults:
       run:
-        working-directory: math-firehose/flagship/sinkhorn
+        working-directory: math-firehose/flagship/aztec-diamond
     env:
       EXPECT: ${{ github.event.inputs.expect || 'reject-sorry' }}
 
@@ -54,8 +54,8 @@ jobs:
       - name: Cache Lake workspace
         uses: actions/cache@v4
         with:
-          path: math-firehose/flagship/sinkhorn/.lake
-          key: flagship-aztec-diamond-lake-${{ runner.os }}-${{ hashFiles('math-firehose/flagship/sinkhorn/lean-toolchain', 'math-firehose/flagship/sinkhorn/lakefile.toml') }}
+          path: math-firehose/flagship/aztec-diamond/.lake
+          key: flagship-aztec-diamond-lake-${{ runner.os }}-${{ hashFiles('math-firehose/flagship/aztec-diamond/lean-toolchain', 'math-firehose/flagship/aztec-diamond/lakefile.toml') }}
           restore-keys: |
             flagship-aztec-diamond-lake-${{ runner.os }}-
             flagship-lake-${{ runner.os }}-
@@ -100,7 +100,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: aztec-diamond-comparator-log
-          path: math-firehose/flagship/sinkhorn/comparator.log
+          path: math-firehose/flagship/aztec-diamond/comparator.log
           if-no-files-found: ignore
 
       - name: Upload build log
@@ -108,5 +108,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: aztec-diamond-build-log
-          path: math-firehose/flagship/sinkhorn/build.log
+          path: math-firehose/flagship/aztec-diamond/build.log
           if-no-files-found: ignore

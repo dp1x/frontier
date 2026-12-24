@@ -47,8 +47,8 @@ theorem assoc_right_alt (hRightAlt : ∀ x y : A, (x * y) * y = x * (y * y))
 theorem assoc_swap_12 (hLeftAlt : ∀ x y : A, x * (x * y) = (x * x) * y)
     (x y z : A) : assoc x z y = -assoc z x y := by
   have h := assoc_left_alt hLeftAlt (x + z) y
-  simp only [assoc_add_left, assoc_add_mid, assoc_left_alt hLeftAlt, add_zero,
-    zero_add] at h
+  rw [assoc_add_left, assoc_add_mid, assoc_add_mid, assoc_left_alt hLeftAlt x y,
+    assoc_left_alt hLeftAlt z y, add_zero, zero_add] at h
   exact eq_neg_of_add_eq_zero_left h
 
 /-- Polarizing right alternativity: `[x, ·, ·]` is skew in the last two slots. -/
@@ -57,8 +57,8 @@ theorem assoc_swap_23 (_hRightAlt : ∀ x y : A, (x * y) * y = x * (y * y))
   have h : assoc y (x + z) (x + z) = 0 := by
     have h' := assoc_right_alt _hRightAlt y (x + z)
     exact h'
-  simp only [assoc_add_mid, assoc_add_right, assoc_right_alt _hRightAlt, add_zero,
-    zero_add] at h
+  rw [assoc_add_mid, assoc_add_right, assoc_add_right, assoc_right_alt _hRightAlt y x,
+    assoc_right_alt _hRightAlt y z, add_zero, zero_add] at h
   exact eq_neg_of_add_eq_zero_left h
 
 /-- Flexibility, valid in characteristic 2: `[x, y, x] = -[x, x, y] = 0`. -/
