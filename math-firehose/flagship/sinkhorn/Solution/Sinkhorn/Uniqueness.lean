@@ -53,7 +53,6 @@ lemma uniqueness {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ)
     have h1 : r i ≠ 0 := ne_of_gt (hr i)
     have h2 : s j ≠ 0 := ne_of_gt (hs j)
     field_simp
-    ring
   have hrowP : ∀ i, ∑ j, p i * (r i * A i j * s j) * q j = 1 := by
     intro i
     rw [← hrowB' i]
@@ -144,7 +143,9 @@ lemma uniqueness {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ)
       _ = (r' i_max / r i_max) * r i := by rw [hpi]
   · intro j
     have hqj := hq_eq j
-    have hqmin : q j_min = (p i_max)⁻¹ := eq_inv_of_mul_eq_one_left hPQ
+    have hqmin : q j_min = (p i_max)⁻¹ := by
+      rw [mul_comm] at hPQ
+      exact eq_inv_of_mul_eq_one_left hPQ
     calc s' j = q j * s j := by
           rw [hq_apply]
           exact (div_mul_cancel₀ _ (ne_of_gt (hs j))).symm
