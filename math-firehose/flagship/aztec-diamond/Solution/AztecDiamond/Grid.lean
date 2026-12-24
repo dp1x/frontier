@@ -350,17 +350,34 @@ lemma dominoOfAdj_eq_self {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
     · simp only [Domino.cells, Bool.false_eq_true, ↓reduceIte] at hc
       rw [Finset.mem_insert, Finset.mem_singleton] at hc
       rcases hc with rfl | rfl
-      · have hmin : min dj (dj + 1) = dj := by omega
-        simp [dominoOfAdj, Domino.mateCell, hmin]
-      · have hmin : min (dj + 1) dj = dj := by omega
-        simp [dominoOfAdj, Domino.mateCell, hmin]
+      · have hm : (⟨di, dj, false⟩ : Domino).mateCell (di, dj) = (di, dj + 1) := by
+          rw [Domino.mateCell_horiz_false (⟨di, dj, false⟩ : Domino) rfl di dj]
+          ext <;> simp
+        rw [hm]
+        have hmin : min dj (dj + 1) = dj := by omega
+        simp [dominoOfAdj, hmin]
+      · have hm : (⟨di, dj, false⟩ : Domino).mateCell (di, dj + 1) = (di, dj) := by
+          rw [Domino.mateCell_horiz_false (⟨di, dj, false⟩ : Domino) rfl di (dj + 1)]
+          ext <;> simp
+        rw [hm]
+        have hmin : min (dj + 1) dj = dj := by omega
+        simp [dominoOfAdj, hmin]
     · simp only [Domino.cells, ↓reduceIte] at hc
       rw [Finset.mem_insert, Finset.mem_singleton] at hc
       rcases hc with rfl | rfl
-      · have hmin : min di (di + 1) = di := by omega
-        simp [dominoOfAdj, Domino.mateCell, hmin]
-      · have hmin : min (di + 1) di = di := by omega
-        simp [dominoOfAdj, Domino.mateCell, hmin]
+      · have hm : (⟨di, dj, true⟩ : Domino).mateCell (di, dj) = (di + 1, dj) := by
+          rw [Domino.mateCell_horiz_true (⟨di, dj, true⟩ : Domino) rfl di dj]
+          ext <;> simp
+        rw [hm]
+        have hmin : min di (di + 1) = di := by omega
+        simp [dominoOfAdj, hmin]
+      · have hm : (⟨di, dj, true⟩ : Domino).mateCell (di + 1, dj) = (di, dj) := by
+          rw [Domino.mateCell_horiz_true (⟨di, dj, true⟩ : Domino) rfl (di + 1) dj]
+          ext <;> simp
+        rw [hm]
+        have hne : di + 1 ≠ di := by omega
+        have hmin : min (di + 1) di = di := by omega
+        simp [dominoOfAdj, hne, hmin]
 
 /-- White/black parity used by domino shuffling. -/
 def isWhite (n : ℕ) (p : Cell) : Prop :=
@@ -514,7 +531,7 @@ lemma partner_involutive (S : TilingSet n) (c : Cell) :
     rw [S.partner_of_mem hc] at hv0
     rw [S.partner_of_mem hc]
     rw [S.partner_of_mem hv0]
-    have huniq : S.coveringDomino (S.coveringDomino c hc).mateCell c hv0 =
+    have huniq : S.coveringDomino ((S.coveringDomino c hc).mateCell c) hv0 =
         S.coveringDomino c hc := by
       symm
       exact S.coveringDomino_unique _ hv0 hdmem hm
