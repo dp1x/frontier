@@ -32,8 +32,9 @@ lemma jacobson_quotient_jacobson_eq_bot {A : Type*} [Ring A] [IsArtinianRing A] 
   obtain ⟨N, hN⟩ := IsArtinianRing.isNilpotent_jacobson (R := A)
   rw [eq_bot_iff]
   intro qx hqx
+  revert hqx
   refine Quotient.inductionOn qx ?_
-  intro x
+  intro x hqx
   change Ideal.Quotient.mk J x = 0
   rw [Ideal.Quotient.eq_zero_iff_mem]
   change x ∈ Ring.jacobson A
@@ -418,8 +419,12 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
             rw [hact₁ a s]
             exact U.smul_mem (bd.equiv (Ideal.Quotient.mk _ a) b) hs }
     rcases eq_bot_or_eq_top UA with hbot | htop
-    · exact Or.inl (by ext s; exact congrArg (s ∈ ·) hbot)
-    · exact Or.inr (by ext s; exact congrArg (s ∈ ·) htop)
+    · exact Or.inl (by
+        ext s
+        simpa [UA] using (SetLike.ext_iff.mp hbot s))
+    · exact Or.inr (by
+        ext s
+        simpa [UA] using (SetLike.ext_iff.mp htop s))
   haveI : IsSimpleModule R S₂ := by
     letI : Nontrivial S₂ := IsSimpleModule.nontrivial A S₂
     letI : Nontrivial (Submodule R S₂) :=
@@ -440,8 +445,12 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
             rw [hact₂ a s]
             exact U.smul_mem (bd.equiv (Ideal.Quotient.mk _ a) b) hs }
     rcases eq_bot_or_eq_top UA with hbot | htop
-    · exact Or.inl (by ext s; exact congrArg (s ∈ ·) hbot)
-    · exact Or.inr (by ext s; exact congrArg (s ∈ ·) htop)
+    · exact Or.inl (by
+        ext s
+        simpa [UA] using (SetLike.ext_iff.mp hbot s))
+    · exact Or.inr (by
+        ext s
+        simpa [UA] using (SetLike.ext_iff.mp htop s))
   obtain ⟨eR⟩ := IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule R S₁ S₂
   refine ⟨{ toFun := eR
             invFun := eR.symm
