@@ -44,10 +44,7 @@ lemma lift_idempotent {A : Type*} [Ring A] {N : ℕ} (hN : 0 < N)
     have hpow := add_pow (X : Polynomial ℤ) (1 - X) (2 * N - 1)
     have h1 : (X : Polynomial ℤ) + (1 - X) = 1 := by ring
     rw [h1, one_pow] at hpow
-    rw [hpow]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    simp [C_eq_natCast]
-    ring
+    simpa [C_eq_natCast, mul_assoc, mul_left_comm, mul_comm] using hpow.symm
   have hv_eq : v = 1 - u := eq_sub_of_add_eq hsum
   have hdu : X ^ N ∣ u := by
     refine Finset.dvd_sum fun j hj => ?_
@@ -83,7 +80,9 @@ lemma lift_idempotent {A : Type*} [Ring A] {N : ℕ} (hN : 0 < N)
       exact sub_eq_zero.mp hq'
     have hy1 : y * (1 - y) = 0 := by rw [mul_sub, mul_one, hy, sub_self]
     have hy_comp : (1 - y) * (1 - y) = 1 - y := by
-      rw [mul_sub, sub_mul, one_mul, mul_one, hy]; abel
+      calc
+        (1 - y) * (1 - y) = 1 - y - y + y * y := by noncomm_ring
+        _ = 1 - y := by rw [hy]; abel
     have htop : 2 * N = (2 * N - 1) + 1 := by omega
     dsimp only [u]
     rw [map_sum, htop, Finset.sum_Ico_succ_top (by omega : N ≤ 2 * N - 1)]

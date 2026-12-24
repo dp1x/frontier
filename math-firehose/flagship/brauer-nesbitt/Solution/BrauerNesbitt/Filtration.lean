@@ -83,9 +83,9 @@ lemma charpoly_shortExact {k : Type*} [Field k]
   obtain ⟨W, hUW⟩ := Submodule.exists_isCompl Uk
   let e : (Uk × W) ≃ₗ[k] M := Submodule.prodEquivOfIsCompl Uk W hUW
   have he_inl : ∀ u : Uk, e.symm (u : M) = (u, 0) := fun u =>
-    e.symm_apply_eq.mpr (by simp [e, Submodule.prodEquivOfIsCompl_apply])
+    e.symm_apply_eq.mpr (by simp [e, Submodule.coe_prodEquivOfIsCompl'])
   have he_inr : ∀ w : W, e.symm (w : M) = (0, w) := fun w =>
-    e.symm_apply_eq.mpr (by simp [e, Submodule.prodEquivOfIsCompl_apply])
+    e.symm_apply_eq.mpr (by simp [e, Submodule.coe_prodEquivOfIsCompl'])
   let qMap : W →ₗ[k] (M ⧸ U) := (U.mkQ.restrictScalars k).comp W.subtype
   have hq_inj : Function.Injective qMap := by
     intro w₁ w₂ h
@@ -105,7 +105,7 @@ lemma charpoly_shortExact {k : Type*} [Field k]
     | H m =>
       refine ⟨(e.symm m).2, ?_⟩
       have hm : m = ((e.symm m).1 : M) + ((e.symm m).2 : M) := by
-        simpa [e, Submodule.prodEquivOfIsCompl_apply] using (e.apply_symm_apply m).symm
+        simpa [e, Submodule.coe_prodEquivOfIsCompl'] using (e.apply_symm_apply m).symm
       change U.mkQ ((e.symm m).2 : M) = U.mkQ m
       rw [hm, map_add, (Submodule.Quotient.mk_eq_zero U).mpr (e.symm m).1.2, zero_add]
   let qEquiv : W ≃ₗ[k] (M ⧸ U) := LinearEquiv.ofBijective qMap ⟨hq_inj, hq_surj⟩
@@ -120,9 +120,9 @@ lemma charpoly_shortExact {k : Type*} [Field k]
     intro i j
     simp only [T, LinearMap.toMatrix_apply, bM, Module.Basis.map_apply,
       Module.Basis.map_repr, LinearEquiv.trans_apply, bProd, Module.Basis.prod_apply,
-      Module.Basis.prod_repr_inl, Sum.inl_eq_inl]
+      Module.Basis.prod_repr_inl]
     have hact : f (e (bUk j, 0)) = ((fU (bU j) : U) : M) := by
-      simp [e, Submodule.prodEquivOfIsCompl_apply, f, fU, Algebra.lsmul_coe]
+      simp [e, Submodule.coe_prodEquivOfIsCompl', f, fU, Algebra.lsmul_coe]
     rw [hact, he_inl]
     rfl
   have h21 : ∀ i j, T (Sum.inr i) (Sum.inl j) = 0 := by
@@ -131,7 +131,7 @@ lemma charpoly_shortExact {k : Type*} [Field k]
       Module.Basis.map_repr, LinearEquiv.trans_apply, bProd, Module.Basis.prod_apply,
       Module.Basis.prod_repr_inr]
     have hact : f (e (bUk j, 0)) = ((fU (bU j) : U) : M) := by
-      simp [e, Submodule.prodEquivOfIsCompl_apply, f, fU, Algebra.lsmul_coe]
+      simp [e, Submodule.coe_prodEquivOfIsCompl', f, fU, Algebra.lsmul_coe]
     rw [hact, he_inl, map_zero]
     rfl
   have h22 : ∀ i j, T (Sum.inr i) (Sum.inr j) = LinearMap.toMatrix bQ bQ fQ i j := by
@@ -141,7 +141,7 @@ lemma charpoly_shortExact {k : Type*} [Field k]
       Module.Basis.prod_repr_inr]
     set p := e.symm (f (e (0, bW j)))
     have hp : f (e (0, bW j)) = (p.1 : M) + (p.2 : M) := by
-      simpa [e, Submodule.prodEquivOfIsCompl_apply] using
+      simpa [e, Submodule.coe_prodEquivOfIsCompl'] using
         (e.apply_symm_apply (f (e (0, bW j)))).symm
     have hfq : fQ (qEquiv (bW j)) = qEquiv p.2 := by
       change fQ (U.mkQ (bW j : M)) = U.mkQ (p.2 : M)
@@ -149,7 +149,7 @@ lemma charpoly_shortExact {k : Type*} [Field k]
         simp [fQ, f, Algebra.lsmul_coe]
       rw [hcomm]
       have he0 : e (0, bW j) = (bW j : M) := by
-        simp [e, Submodule.prodEquivOfIsCompl_apply]
+        simp [e, Submodule.coe_prodEquivOfIsCompl']
       rw [← he0, hp, map_add, (Submodule.Quotient.mk_eq_zero U).mpr p.1.2, zero_add]
     rw [hfq, qEquiv.symm_apply_apply]
   have hT : T = Matrix.fromBlocks (LinearMap.toMatrix bU bU fU)
