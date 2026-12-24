@@ -29,15 +29,15 @@ lemma cost_continuous {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
       (∑ i, ∑ j, A i j * Real.exp (p.1 i + p.2 j)) - (∑ i, p.1 i) - (∑ j, p.2 j)) := by
     apply Continuous.sub
     · apply Continuous.sub
-      · refine continuous_finset_sum' Finset.univ (fun i _ => ?_)
-        refine continuous_finset_sum' Finset.univ (fun j _ => ?_)
+      · refine continuous_finset_sum' (Finset.univ : Finset (Fin n)) (fun i _ => ?_)
+        refine continuous_finset_sum' (Finset.univ : Finset (Fin n)) (fun j _ => ?_)
         exact continuous_const.mul
           (Real.continuous_exp.comp
             (((continuous_apply i).comp continuous_fst).add
               ((continuous_apply j).comp continuous_snd)))
-      · exact continuous_finset_sum' Finset.univ
+      · exact continuous_finset_sum' (Finset.univ : Finset (Fin n))
           (fun i _ => (continuous_apply i).comp continuous_fst)
-    · exact continuous_finset_sum' Finset.univ
+    · exact continuous_finset_sum' (Finset.univ : Finset (Fin n))
         (fun j _ => (continuous_apply j).comp continuous_snd)
   exact h
 
@@ -201,7 +201,8 @@ lemma trap {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) {m : ℝ}
       Fintype.card_fin, Nat.cast_sub h1n, Nat.cast_mul, Nat.cast_one]
   have hτle : τ (i, j) ≤ U1 := by
     have hsplit := Finset.add_sum_erase (Finset.univ ×ˢ Finset.univ) τ hmem
-    have herase := Finset.card_nsmul_le_sum _ τ c0 (fun p _ => hτge p)
+    have herase := Finset.card_nsmul_le_sum
+      ((Finset.univ ×ˢ Finset.univ).erase (i, j)) τ c0 (fun p _ => hτge p)
     rw [nsmul_eq_mul, hcard] at herase
     rw [hτsum] at hsplit
     rw [hU1def]
@@ -401,9 +402,11 @@ lemma first_order_row {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     simp [Finset.sum_apply]
   have hlinD : HasDerivAt (fun t : ℝ => pstar.1 i + t) 1 0 := by
     have h := (hasDerivAt_const (0 : ℝ) (pstar.1 i)).add (hasDerivAt_id' (0 : ℝ))
-    refine h.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq ?_)
-    funext t
-    simp [Pi.add_apply]
+    have h' : HasDerivAt (fun t : ℝ => pstar.1 i + t) (0 + 1) 0 :=
+      h.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq (by
+        funext t
+        simp [Pi.add_apply]))
+    simpa only [zero_add] using h'
   have hderiv : HasDerivAt
       (fun t => cost A (Function.update pstar.1 i (pstar.1 i + t), pstar.2))
       ((∑ j, A i j * Real.exp (pstar.1 i + pstar.2 j)) - 1) 0 := by
@@ -483,9 +486,11 @@ lemma first_order_col {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     have h1 : HasDerivAt (fun t : ℝ => pstar.1 i + (pstar.2 j + t)) 1 0 := by
       have h := (hasDerivAt_const (0 : ℝ) (pstar.1 i)).add
         ((hasDerivAt_const (0 : ℝ) (pstar.2 j)).add (hasDerivAt_id' (0 : ℝ)))
-      refine h.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq ?_)
-      funext t
-      simp [Pi.add_apply]
+      have h' : HasDerivAt (fun t : ℝ => pstar.1 i + (pstar.2 j + t)) (0 + (0 + 1)) 0 :=
+        h.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq (by
+          funext t
+          simp [Pi.add_apply]))
+      simpa only [zero_add] using h'
     have h2 := (h1.exp).const_mul (A i j)
     simpa using h2
   have hsum : HasDerivAt
@@ -497,9 +502,11 @@ lemma first_order_col {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     simp [Finset.sum_apply]
   have hlinD : HasDerivAt (fun t : ℝ => pstar.2 j + t) 1 0 := by
     have h := (hasDerivAt_const (0 : ℝ) (pstar.2 j)).add (hasDerivAt_id' (0 : ℝ))
-    refine h.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq ?_)
-    funext t
-    simp [Pi.add_apply]
+    have h' : HasDerivAt (fun t : ℝ => pstar.2 j + t) (0 + 1) 0 :=
+      h.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq (by
+        funext t
+        simp [Pi.add_apply]))
+    simpa only [zero_add] using h'
   have hderiv : HasDerivAt
       (fun t => cost A (pstar.1, Function.update pstar.2 j (pstar.2 j + t)))
       ((∑ i, A i j * Real.exp (pstar.1 i + pstar.2 j)) - 1) 0 := by
