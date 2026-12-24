@@ -19,7 +19,7 @@ lemma rootMultiplicity_finset_prod {ι k : Type*} [Field k]
   induction s using Finset.induction_on with
   | empty =>
     rw [Finset.prod_empty, Finset.sum_empty]
-    exact (Polynomial.rootMultiplicity_eq_zero (by simp)).mpr (by simp)
+    exact Polynomial.rootMultiplicity_eq_zero (p := (1 : Polynomial k)) (x := r) (by simp)
   | @insert a s ha ih =>
     rw [Finset.prod_insert ha, Finset.sum_insert ha]
     have hfa : f a ≠ 0 := hf a (Finset.mem_insert_self a s)
@@ -33,7 +33,7 @@ lemma rootMultiplicity_one_X_sub_one_pow {k : Type*} [Field k] (d : ℕ) :
   induction d with
   | zero =>
     rw [pow_zero]
-    exact (Polynomial.rootMultiplicity_eq_zero (by simp)).mpr (by simp)
+    exact Polynomial.rootMultiplicity_eq_zero (p := (1 : Polynomial k)) (x := (1 : k)) (by simp)
   | succ d ih =>
     rw [pow_succ, Polynomial.rootMultiplicity_mul]
     · rw [ih]
@@ -81,11 +81,12 @@ lemma isSimpleModule_bnFactor {A M : Type*} [Ring A] [AddCommGroup M] [Module A 
         eq_of_le_of_not_lt hmap_le (fun hlt => hcov.2 hmap_gt hlt)
       rw [eq_top_iff]
       intro ⟨x, hx⟩ _
-      have : x ∈ W.map (c i.succ).subtype := hmap_eq ▸ hx
-      rcases this with ⟨⟨y, hy⟩, hyW, hxy⟩
+       have hxW : x ∈ W.map (c i.succ).subtype := by
+         simpa only [hmap_eq] using hx
+       rcases hxW with ⟨⟨y, hy⟩, hyW, hxy⟩
       have : (⟨y, hy⟩ : c i.succ) = ⟨x, hx⟩ := Subtype.ext hxy
       exact this ▸ hyW
-  exact (isSimpleModule_iff_isCoatom_quotient T).mpr hcoatom
+   exact (isSimpleModule_iff_isCoatom (R := A) (M := c i.succ) (m := T)).mpr hcoatom
 
 /-- Helper to cancel `cast` on `finCongr`. -/
 private lemma cast_finCongr {a b : ℕ} (h : a = b) (x : Fin b) :
