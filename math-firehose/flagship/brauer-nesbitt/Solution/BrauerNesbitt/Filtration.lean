@@ -178,7 +178,7 @@ lemma charpoly_shortExact {k : Type*} [Field k]
         _ = U.mkQ (p.2 : M) := by rw [map_add, hp0, zero_add]
     change (bW.repr p.2) i =
       (bW.repr (qEquiv.symm (fQ (qEquiv (bW j))))) i
-    rw [← hfq, qEquiv.symm_apply_apply]
+    rw [hfq, qEquiv.symm_apply_apply]
   have hT : T = Matrix.fromBlocks (LinearMap.toMatrix bU bU fU)
       (fun i j => T (Sum.inl i) (Sum.inr j)) 0
       (LinearMap.toMatrix bQ bQ fQ) := by
@@ -308,8 +308,11 @@ lemma exists_full_compositionSeries {k : Type*} [Field k]
           Submodule.finrank_mono (show V.restrictScalars k ≤ U.restrictScalars k from hVU.le)
         have hVge : d₀ ≤ Module.finrank k V := Nat.find_min' hex ⟨V, hVne, rfl⟩
         have hVeq : Module.finrank k V = Module.finrank k U := by omega
+        have hVU_k : V.restrictScalars k ≤ U.restrictScalars k := by
+          intro x hx
+          exact hVU.le hx
         have hEqk : V.restrictScalars k = U.restrictScalars k :=
-          Submodule.eq_of_le_of_finrank_eq hVU.le hVeq
+          Submodule.eq_of_le_of_finrank_eq (K := k) (V := N) hVU_k hVeq
          exact hVU.ne (Submodule.ext fun x => (SetLike.ext_iff.mp hEqk x))
       have hqlt : Module.finrank k (N ⧸ U) < n := by
         have hadd := Submodule.finrank_quotient_add_finrank (U.restrictScalars k)

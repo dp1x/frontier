@@ -36,6 +36,7 @@ lemma jacobson_quotient_jacobson_eq_bot {A : Type*} [Ring A] [IsArtinianRing A] 
   intro x
   change Ideal.Quotient.mk J x = 0
   rw [Ideal.Quotient.eq_zero_iff_mem]
+  change x ∈ Ring.jacobson A
   rw [Ring.mem_jacobson_iff]
   intro a
   have hqx' := (Ring.mem_jacobson_iff.mp hqx) (Ideal.Quotient.mk J a)
@@ -82,28 +83,10 @@ noncomputable def mkBlockData (k A : Type*) [Field k] [Ring A] [Algebra k A]
       jacobson_quotient_jacobson_eq_bot
   let hAW := IsSemisimpleRing.exists_ringEquiv_pi_matrix_divisionRing (A ⧸ J)
   let n : ℕ := Classical.choose hAW
-  have hAWn : ∃ D : Fin n → Type v, ∃ d : Fin n → ℕ,
-      ∃ hD : ∀ i, DivisionRing (D i),
-        (∀ i, NeZero (d i)) ∧
-          Nonempty ((A ⧸ J) ≃+* ∀ i : Fin n, Matrix (Fin (d i)) (Fin (d i)) (D i)) :=
-    Classical.choose_spec hAW
-  let D : Fin n → Type v := Classical.choose hAWn
-  have hAWD : ∃ d : Fin n → ℕ, ∃ hD : ∀ i, DivisionRing (D i),
-      (∀ i, NeZero (d i)) ∧
-        Nonempty ((A ⧸ J) ≃+* ∀ i : Fin n, Matrix (Fin (d i)) (Fin (d i)) (D i))) :=
-    Classical.choose_spec hAWn
-  let d : Fin n → ℕ := Classical.choose hAWD
-  have hAWd : ∃ hD : ∀ i, DivisionRing (D i),
-      (∀ i, NeZero (d i)) ∧
-        Nonempty ((A ⧸ J) ≃+* ∀ i : Fin n, Matrix (Fin (d i)) (Fin (d i)) (D i))) :=
-    Classical.choose_spec hAWD
-  let hD : ∀ b, DivisionRing (D b) := Classical.choose hAWd
-  have hAWh : (∀ b, NeZero (d b)) ∧
-      Nonempty ((A ⧸ J) ≃+* ∀ b : Fin n, Matrix (Fin (d b)) (Fin (d b)) (D b)) :=
-    Classical.choose_spec hAWd
-  have hne : ∀ b, NeZero (d b) := hAWh.1
+  obtain ⟨D, d, hD, hne, he⟩ := Classical.choose_spec hAW
+  letI : ∀ b, DivisionRing (D b) := hD
   let e : (A ⧸ J) ≃+* ∀ b : Fin n, Matrix (Fin (d b)) (Fin (d b)) (D b) :=
-    hAWh.2.some
+    he.some
   let hNil := IsArtinianRing.isNilpotent_jacobson (R := A)
   let N₀ : ℕ := Classical.choose hNil
   have hN₀ : J ^ N₀ = ⊥ := Classical.choose_spec hNil
@@ -320,7 +303,9 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
         refine smul_eq_of_mk_eq bd ?_ s
         ext b' i j
         simp only [map_add, hliftR, Pi.add_apply]
-        rfl
+        by_cases h' : b' = b
+        · subst h'; simp [Pi.single_eq_same]
+        · simp [Pi.single_eq_of_ne h']
       zero_smul := fun s => by
         change liftR 0 • s = 0
         have h := smul_eq_of_mk_eq bd (S := S₁) (a₁ := liftR 0) (a₂ := 0)
@@ -350,7 +335,9 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
         refine smul_eq_of_mk_eq bd ?_ s
         ext b' i j
         simp only [map_add, hliftR, Pi.add_apply]
-        rfl
+        by_cases h' : b' = b
+        · subst h'; simp [Pi.single_eq_same]
+        · simp [Pi.single_eq_of_ne h']
       zero_smul := fun s => by
         change liftR 0 • s = 0
         have h := smul_eq_of_mk_eq bd (S := S₂) (a₁ := liftR 0) (a₂ := 0)
@@ -400,40 +387,53 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
         rw [hfix₂ s]
   haveI : IsSimpleModule R S₁ := by
     refine (isSimpleModule_iff R S₁).mpr ?_
-    intro U
-    let UA : Submodule A S₁ :=
-        { carrier := U
-          add_mem' := U.add_mem'
-          zero_mem' := U.zero_mem'
-          smul_mem' := fun a s hs => by
-            change a • s ∈ U
-            rw [hact₁ a s]
-            exact U.smul_mem (bd.equiv (Ideal.Quotient.mk _ a) b) hs }
-    rcases eq_bot_or_eq_top UA with hbot | htop
-    · exact Or.inl (by ext s; exact congrArg (s ∈ ·) hbot)
-    · exact Or.inr (by ext s; exact congrArg (s ∈ ·) htop)
+    refine ⟨⟨⊥, ⊤, ?_⟩, ?_⟩
+    · intro h
+      obtain ⟨s, hs⟩ := exists_ne (0 : S₁)
+      exact hs (h ▸ (trivial : s ∈ (⊤ : Submodule R S₁)))
+    · intro U
+      let UA : Submodule A S₁ :=
+          { carrier := U
+            add_mem' := U.add_mem'
+            zero_mem' := U.zero_mem'
+            smul_mem' := fun a s hs => by
+              change a • s ∈ U
+              rw [hact₁ a s]
+              exact U.smul_mem (bd.equiv (Ideal.Quotient.mk _ a) b) hs }
+      rcases eq_bot_or_eq_top UA with hbot | htop
+      · exact Or.inl (by ext s; exact congrArg (s ∈ ·) hbot)
+      · exact Or.inr (by ext s; exact congrArg (s ∈ ·) htop)
   haveI : IsSimpleModule R S₂ := by
     refine (isSimpleModule_iff R S₂).mpr ?_
-    intro U
-    let UA : Submodule A S₂ :=
-        { carrier := U
-          add_mem' := U.add_mem'
-          zero_mem' := U.zero_mem'
-          smul_mem' := fun a s hs => by
-            change a • s ∈ U
-            rw [hact₂ a s]
-            exact U.smul_mem (bd.equiv (Ideal.Quotient.mk _ a) b) hs }
-    rcases eq_bot_or_eq_top UA with hbot | htop
-    · exact Or.inl (by ext s; exact congrArg (s ∈ ·) hbot)
-    · exact Or.inr (by ext s; exact congrArg (s ∈ ·) htop)
+    refine ⟨⟨⊥, ⊤, ?_⟩, ?_⟩
+    · intro h
+      obtain ⟨s, hs⟩ := exists_ne (0 : S₂)
+      exact hs (h ▸ (trivial : s ∈ (⊤ : Submodule R S₂)))
+    · intro U
+      let UA : Submodule A S₂ :=
+          { carrier := U
+            add_mem' := U.add_mem'
+            zero_mem' := U.zero_mem'
+            smul_mem' := fun a s hs => by
+              change a • s ∈ U
+              rw [hact₂ a s]
+              exact U.smul_mem (bd.equiv (Ideal.Quotient.mk _ a) b) hs }
+      rcases eq_bot_or_eq_top UA with hbot | htop
+      · exact Or.inl (by ext s; exact congrArg (s ∈ ·) hbot)
+      · exact Or.inr (by ext s; exact congrArg (s ∈ ·) htop)
   obtain ⟨eR⟩ := IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule R S₁ S₂
   refine ⟨{ toFun := eR
             invFun := eR.symm
             left_inv := eR.left_inv
-            right_inv := eR.right_inv
-            map_add' := eR.map_add'
-            map_smul' := fun a s => by
-              rw [hact₁ a s, hact₂ a (eR s)]
-              exact eR.map_smul (bd.equiv (Ideal.Quotient.mk _ a) b) s }⟩
+             right_inv := eR.right_inv
+             map_add' := eR.map_add'
+             map_smul' := fun a s => by
+              change eR (liftR (bd.equiv (Ideal.Quotient.mk _ a) b) • s) =
+                a • eR s
+              calc
+                eR (liftR (bd.equiv (Ideal.Quotient.mk _ a) b) • s) =
+                    liftR (bd.equiv (Ideal.Quotient.mk _ a) b) • eR s :=
+                  eR.map_smul _ _
+                _ = a • eR s := (hact₂ a (eR s)).symm }⟩
 
 end BrauerNesbitt
