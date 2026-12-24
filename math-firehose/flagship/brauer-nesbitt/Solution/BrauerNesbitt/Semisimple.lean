@@ -36,6 +36,7 @@ lemma jacobson_quotient_jacobson_eq_bot {A : Type*} [Ring A] [IsArtinianRing A] 
   intro x
   change Ideal.Quotient.mk J x = 0
   rw [Ideal.Quotient.eq_zero_iff_mem]
+  change x ∈ Ring.jacobson A
   rw [← Ideal.jacobson_bot]
   apply Ideal.mem_jacobson_iff.mpr
   intro a
@@ -102,8 +103,10 @@ noncomputable def mkBlockData (k A : Type*) [Field k] [Ring A] [Algebra k A]
     let x : A := (Ideal.Quotient.mk_surjective (e.symm (Pi.single b 1))).choose
     have hx_mk : Ideal.Quotient.mk J x = e.symm (Pi.single b 1) :=
       (Ideal.Quotient.mk_surjective (e.symm (Pi.single b 1))).choose_spec
-    have hπ_idem : (Pi.single b (1 : Matrix (Fin (d b)) (Fin (d b)) (D b))) *
-        Pi.single b 1 = Pi.single b 1 := by
+    have hπ_idem :
+        (Pi.single b (1 : Matrix (Fin (d b)) (Fin (d b)) (D b))) *
+            (Pi.single b (1 : Matrix (Fin (d b)) (Fin (d b)) (D b))) =
+          Pi.single b (1 : Matrix (Fin (d b)) (Fin (d b)) (D b)) := by
       ext b' i j
       by_cases hb : b' = b
       · subst hb; simp [Pi.single_eq_same]
@@ -305,8 +308,8 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
         ext b' i j
         simp only [map_add, hliftR, Pi.add_apply]
         by_cases h' : b' = b
-        · subst h'; simp [Pi.single_eq_same, Pi.add_apply]
-        · simp [Pi.single_eq_of_ne h', Pi.add_apply]
+        · subst h'; simp [Pi.single_eq_same, Matrix.add_apply]
+        · simp [Pi.single_eq_of_ne h', Matrix.add_apply]
       zero_smul := fun s => by
         change liftR 0 • s = 0
         have h := smul_eq_of_mk_eq bd (S := S₁) (a₁ := liftR 0) (a₂ := 0)
@@ -337,8 +340,8 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
         ext b' i j
         simp only [map_add, hliftR, Pi.add_apply]
         by_cases h' : b' = b
-        · subst h'; simp [Pi.single_eq_same, Pi.add_apply]
-        · simp [Pi.single_eq_of_ne h', Pi.add_apply]
+        · subst h'; simp [Pi.single_eq_same, Matrix.add_apply]
+        · simp [Pi.single_eq_of_ne h', Matrix.add_apply]
       zero_smul := fun s => by
         change liftR 0 • s = 0
         have h := smul_eq_of_mk_eq bd (S := S₂) (a₁ := liftR 0) (a₂ := 0)
@@ -387,6 +390,7 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
       _ = liftR (bd.equiv (Ideal.Quotient.mk _ a) b) • s := by
         rw [hfix₂ s]
   haveI : IsSimpleModule R S₁ := by
+    letI : Nontrivial S₁ := IsSimpleModule.nontrivial A S₁
     letI : Nontrivial (Submodule R S₁) :=
       ⟨⟨⊥, ⊤, by
         intro h
@@ -406,6 +410,7 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
     · exact Or.inl (by ext s; exact congrArg (s ∈ ·) hbot)
     · exact Or.inr (by ext s; exact congrArg (s ∈ ·) htop)
   haveI : IsSimpleModule R S₂ := by
+    letI : Nontrivial S₂ := IsSimpleModule.nontrivial A S₂
     letI : Nontrivial (Submodule R S₂) :=
       ⟨⟨⊥, ⊤, by
         intro h
@@ -431,12 +436,14 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
             right_inv := eR.right_inv
             map_add' := eR.map_add'
             map_smul' := fun a s => by
-              change eR (liftR (bd.equiv (Ideal.Quotient.mk _ a) b) • s) =
-                a • eR s
               calc
-                eR (liftR (bd.equiv (Ideal.Quotient.mk _ a) b) • s) =
+                eR (a • s) =
+                    eR (liftR (bd.equiv (Ideal.Quotient.mk _ a) b) • s) := by
+                  rw [hact₁ a s]
+                _ =
                     liftR (bd.equiv (Ideal.Quotient.mk _ a) b) • eR s :=
                   eR.map_smul _ _
-                _ = a • eR s := (hact₂ a (eR s)).symm }⟩
+                _ = a • eR s := (hact₂ a (eR s)).symm
+                _ = (RingHom.id A) a • eR s := by simp }⟩
 
 end BrauerNesbitt

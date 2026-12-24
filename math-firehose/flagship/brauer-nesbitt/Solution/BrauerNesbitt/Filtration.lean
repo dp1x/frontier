@@ -311,12 +311,22 @@ lemma exists_full_compositionSeries {k : Type*} [Field k]
         have hVU_k : V.restrictScalars k ≤ U.restrictScalars k := by
           intro x hx
           exact hVU.le hx
+        have hVfin :
+            Module.finrank k (V.restrictScalars k) = Module.finrank k V :=
+          LinearEquiv.finrank_eq ((Submodule.restrictScalarsEquiv k V).restrictScalars k)
+        have hUfin :
+            Module.finrank k (U.restrictScalars k) = Module.finrank k U :=
+          LinearEquiv.finrank_eq ((Submodule.restrictScalarsEquiv k U).restrictScalars k)
         have hVeq_k : Module.finrank k (V.restrictScalars k) =
             Module.finrank k (U.restrictScalars k) := by
-          simpa using hVeq
-        have hEqk : V.restrictScalars k = U.restrictScalars k :=
-          Submodule.eq_of_le_of_finrank_eq (K := k) (V := N)
-            (hle := hVU_k) (hd := hVeq_k)
+          calc
+            Module.finrank k (V.restrictScalars k) = Module.finrank k V := hVfin
+            _ = Module.finrank k U := hVeq
+            _ = Module.finrank k (U.restrictScalars k) := hUfin.symm
+        have hEqk : V.restrictScalars k = U.restrictScalars k := by
+          apply Submodule.eq_of_le_of_finrank_eq
+          · exact hVU_k
+          · exact hVeq_k
          exact hVU.ne (Submodule.ext fun x => (SetLike.ext_iff.mp hEqk x))
       have hqlt : Module.finrank k (N ⧸ U) < n := by
         have hadd := Submodule.finrank_quotient_add_finrank (U.restrictScalars k)
