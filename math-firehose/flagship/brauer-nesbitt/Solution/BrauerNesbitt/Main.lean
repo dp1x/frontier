@@ -134,6 +134,7 @@ theorem brauer_nesbitt_charpoly
     rw [rootMultiplicity_finset_prod _ _ (fun i _ => (LinearMap.charpoly_monic _).ne_zero)]
     rw [Finset.sum_filter]
     refine Finset.sum_congr rfl fun i _ => ?_
+    letI : IsSimpleModule A (bnFactor c i) := isSimpleModule_bnFactor c i
     by_cases hb : blockOf bd (bnFactor c i) = b
     · rw [if_pos hb]
       have hid : Algebra.lsmul k k (bnFactor c i) (bd.idem b) = LinearMap.id := by
@@ -143,7 +144,8 @@ theorem brauer_nesbitt_charpoly
     · rw [if_neg hb]
       have hzero : Algebra.lsmul k k (bnFactor c i) (bd.idem b) = 0 := by
         ext s; change bd.idem b • s = 0
-        exact blockOf_idem_ne bd (bnFactor c i) (Ne.symm hb) s
+        have hne : b ≠ blockOf bd (bnFactor c i) := Ne.symm hb
+        exact blockOf_idem_ne bd (bnFactor c i) hne s
       rw [hzero, charpoly_zero_eq, rootMultiplicity_one_X_pow]
   -- Same block ⇒ same `k`-dimension (because `A`-linear equivalence is `k`-linear via `IsScalarTower`).
   have hdim_eq : ∀ (b : Fin bd.numBlocks)
