@@ -317,18 +317,13 @@ lemma mateCell_dominoOfAdj {u v : Cell} (h : isGridAdj u v) :
       have hdom : dominoOfAdj (ux, uy) (ux, vy) = ⟨ux, vy, false⟩ := by
         simp [dominoOfAdj, hmin]
       rw [hdom]
-      ext
-      · simp [Domino.mateCell]
-      · simp [Domino.mateCell]
-        omega
+      ext <;> simp [Domino.mateCell] <;> omega
     · have hvy : vy = uy + 1 := by omega
       have hmin : min uy vy = uy := by omega
       have hdom : dominoOfAdj (ux, uy) (ux, vy) = ⟨ux, uy, false⟩ := by
         simp [dominoOfAdj, hmin]
       rw [hdom]
-      ext
-      · simp [Domino.mateCell]
-      · simp [Domino.mateCell]
+      ext <;> simp [Domino.mateCell] <;> omega
   · rcases hy with ⟨hy, hdx⟩
     subst hy
     rcases abs_eq_one_cases hdx with hd | hd
@@ -338,59 +333,34 @@ lemma mateCell_dominoOfAdj {u v : Cell} (h : isGridAdj u v) :
       have hdom : dominoOfAdj (ux, uy) (vx, uy) = ⟨vx, uy, true⟩ := by
         simp [dominoOfAdj, hne, hmin]
       rw [hdom]
-      ext
-      · simp [Domino.mateCell]
-      · simp [Domino.mateCell]
+      ext <;> simp [Domino.mateCell] <;> omega
     · have hvx : vx = ux + 1 := by omega
       have hne : ux ≠ vx := by omega
       have hmin : min ux vx = ux := by omega
       have hdom : dominoOfAdj (ux, uy) (vx, uy) = ⟨ux, uy, true⟩ := by
         simp [dominoOfAdj, hne, hmin]
       rw [hdom]
-      ext
-      · simp [Domino.mateCell]
-        omega
-      · simp [Domino.mateCell]
+      ext <;> simp [Domino.mateCell] <;> omega
 
 lemma dominoOfAdj_eq_self {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
     dominoOfAdj c (d.mateCell c) = d := by
-  cases h : d.horiz
-  · simp only [Domino.cells, h, Bool.false_eq_true, ↓reduceIte] at hc
-    rw [Finset.mem_insert, Finset.mem_singleton] at hc
-    rcases hc with rfl | rfl
-    · have hm : d.mateCell (d.i, d.j) = (d.i, d.j + 1) := by
-        rw [Domino.mateCell_horiz_false d h]
-        ext <;> simp
-      rw [hm]
-      simp only [dominoOfAdj, if_pos rfl, d]
-      have hmin : min d.j (d.j + 1) = d.j := by omega
-      rw [hmin]
-    · have hm : d.mateCell (d.i, d.j + 1) = (d.i, d.j) := by
-        rw [Domino.mateCell_horiz_false d h]
-        ext <;> simp
-      rw [hm]
-      simp only [dominoOfAdj, if_pos rfl, d]
-      have hmin : min (d.j + 1) d.j = d.j := by omega
-      rw [hmin]
-  · simp only [Domino.cells, h, ↓reduceIte] at hc
-    rw [Finset.mem_insert, Finset.mem_singleton] at hc
-    rcases hc with rfl | rfl
-    · have hm : d.mateCell (d.i, d.j) = (d.i + 1, d.j) := by
-        rw [Domino.mateCell_horiz_true d h]
-        ext <;> simp
-      rw [hm]
-      have hne : d.i ≠ d.i + 1 := by omega
-      simp only [dominoOfAdj, if_neg hne, d]
-      have hmin : min d.i (d.i + 1) = d.i := by omega
-      rw [hmin]
-    · have hm : d.mateCell (d.i + 1, d.j) = (d.i, d.j) := by
-        rw [Domino.mateCell_horiz_true d h]
-        ext <;> simp
-      rw [hm]
-      have hne : d.i + 1 ≠ d.i := by omega
-      simp only [dominoOfAdj, if_neg hne, d]
-      have hmin : min (d.i + 1) d.i = d.i := by omega
-      rw [hmin]
+  cases d with
+  | mk di dj hh =>
+    cases hh
+    · simp only [Domino.cells, Bool.false_eq_true, ↓reduceIte] at hc
+      rw [Finset.mem_insert, Finset.mem_singleton] at hc
+      rcases hc with rfl | rfl
+      · have hmin : min dj (dj + 1) = dj := by omega
+        simp [dominoOfAdj, Domino.mateCell, hmin]
+      · have hmin : min (dj + 1) dj = dj := by omega
+        simp [dominoOfAdj, Domino.mateCell, hmin]
+    · simp only [Domino.cells, ↓reduceIte] at hc
+      rw [Finset.mem_insert, Finset.mem_singleton] at hc
+      rcases hc with rfl | rfl
+      · have hmin : min di (di + 1) = di := by omega
+        simp [dominoOfAdj, Domino.mateCell, hmin]
+      · have hmin : min (di + 1) di = di := by omega
+        simp [dominoOfAdj, Domino.mateCell, hmin]
 
 /-- White/black parity used by domino shuffling. -/
 def isWhite (n : ℕ) (p : Cell) : Prop :=
@@ -540,16 +510,18 @@ lemma partner_involutive (S : TilingSet n) (c : Cell) :
   · have hdmem := S.coveringDomino_mem c hc
     have hdcell := S.coveringDomino_cells c hc
     have hm := Domino.mateCell_mem hdcell
-    have hv := S.partner_mem_inside hc
+    have hv0 := S.partner_mem_inside hc
+    rw [S.partner_of_mem hc] at hv0
     rw [S.partner_of_mem hc]
-    rw [S.partner_of_mem hv]
-    have huniq : S.coveringDomino (S.coveringDomino c hc).mateCell c hv =
+    rw [S.partner_of_mem hv0]
+    have huniq : S.coveringDomino (S.coveringDomino c hc).mateCell c hv0 =
         S.coveringDomino c hc := by
       symm
-      exact S.coveringDomino_unique _ hv hdmem hm
+      exact S.coveringDomino_unique _ hv0 hdmem hm
     rw [huniq]
     exact Domino.mateCell_involutive _ _
   · rw [S.partner_of_not_mem hc]
+    exact S.partner_of_not_mem hc
 
 noncomputable def toDominoTiling (S : TilingSet n) : DominoTiling n where
   partner := S.partner
@@ -587,7 +559,7 @@ noncomputable def ofTiling (T : DominoTiling n) : TilingSet n where
       · rfl
       · have hpu := T.involutive u
         rw [hpu]
-        exact (dominoOfAdj_symm (T.adj_inside u hu)).symm
+        exact dominoOfAdj_symm (T.adj_inside u hu)
 
 lemma toDominoTiling_ofTiling (T : DominoTiling n) :
     (ofTiling T).toDominoTiling = T := by
@@ -612,11 +584,11 @@ lemma ofTiling_toDominoTiling (S : TilingSet n) :
     ofTiling S.toDominoTiling = S := by
   apply TilingSet.ext
   ext d
+  change d ∈ (aztecCells n).image (fun c => dominoOfAdj c (S.partner c)) ↔ d ∈ S.dominoes
   constructor
   · intro hd
     rw [Finset.mem_image] at hd
     obtain ⟨c, hc, rfl⟩ := hd
-    change dominoOfAdj c (S.partner c) ∈ S.dominoes
     rw [S.partner_of_mem hc, dominoOfAdj_eq_self (S.coveringDomino_cells c hc)]
     exact S.coveringDomino_mem c hc
   · intro hd
@@ -627,7 +599,6 @@ lemma ofTiling_toDominoTiling (S : TilingSet n) :
     obtain ⟨c, hc⟩ := hne
     have hcAD : c ∈ aztecCells n := S.inside d hd c hc
     refine ⟨c, hcAD, ?_⟩
-    change dominoOfAdj c (S.partner c) = d
     rw [S.partner_of_mem hcAD]
     have hcover : S.coveringDomino c hcAD = d :=
       (S.coveringDomino_unique c hcAD hd hc).symm
@@ -666,8 +637,8 @@ noncomputable def zeroTiling : DominoTiling 0 where
     intro u hu
     exact (notMem_aztecCells_zero u hu).elim
 
-noncomputable def DominoTilingZeroEquiv : DominoTiling 0 ≃ PUnit where
-  toFun := fun _ => PUnit.unit
+noncomputable def DominoTilingZeroEquiv : DominoTiling 0 ≃ Unit where
+  toFun := fun _ => ()
   invFun := fun _ => zeroTiling
   left_inv := by
     intro T
@@ -679,7 +650,6 @@ noncomputable def DominoTilingZeroEquiv : DominoTiling 0 ≃ PUnit where
       rfl
   right_inv := by
     intro p
-    cases p
     rfl
 
 lemma card_dominoTiling_zero : Nat.card (DominoTiling 0) = 1 := by
