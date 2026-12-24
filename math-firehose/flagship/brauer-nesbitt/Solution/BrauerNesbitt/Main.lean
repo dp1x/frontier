@@ -11,7 +11,7 @@ namespace BrauerNesbitt
 
 open Polynomial
 
-universe u v w
+universe u v w z
 
 /-- `rootMultiplicity` converts finite products of nonzero polynomials into sums. -/
 lemma rootMultiplicity_finset_prod {ι k : Type*} [Field k]
@@ -95,6 +95,19 @@ private lemma cast_finCongr {a b : ℕ} (h : a = b) (x : Fin b) :
     (h ▸ finCongr h.symm x : Fin b) = x := by
   cases h; rfl
 
+lemma same_block_finrank
+    {k : Type u} [Field k]
+    {A : Type v} [Ring A] [Algebra k A] [FiniteDimensional k A]
+    {S₁ : Type w} [AddCommGroup S₁] [Module A S₁] [Module k S₁]
+    [IsScalarTower k A S₁] [IsSimpleModule A S₁]
+    {S₂ : Type z} [AddCommGroup S₂] [Module A S₂] [Module k S₂]
+    [IsScalarTower k A S₂] [IsSimpleModule A S₂]
+    (bd : BlockData k A) (b : Fin bd.numBlocks)
+    (h₁ : blockOf bd S₁ = b) (h₂ : blockOf bd S₂ = b) :
+    Module.finrank k S₁ = Module.finrank k S₂ := by
+  obtain ⟨e⟩ := same_block_equiv bd b S₁ S₂ h₁ h₂
+  exact LinearEquiv.finrank_eq (e.restrictScalars k)
+
 lemma rootMultiplicity_block_of_series
     {k : Type u} [Field k]
     {A : Type v} [Ring A] [Algebra k A] [FiniteDimensional k A]
@@ -158,17 +171,6 @@ theorem brauer_nesbitt_charpoly
     fun j => blockOf bd (bnFactor cN j)
   have hmultM := rootMultiplicity_block_of_series bd cM hHeadM hLastM
   have hmultN := rootMultiplicity_block_of_series bd cN hHeadN hLastN
-  -- Same block ⇒ same `k`-dimension (because `A`-linear equivalence is `k`-linear via `IsScalarTower`).
-  have hdim_eq : ∀ (b : Fin bd.numBlocks)
-      (S₁ S₂ : Type _) [AddCommGroup S₁] [Module A S₁] [Module k S₁]
-      [IsScalarTower k A S₁] [IsSimpleModule A S₁]
-      [AddCommGroup S₂] [Module A S₂] [Module k S₂]
-      [IsScalarTower k A S₂] [IsSimpleModule A S₂],
-      blockOf bd S₁ = b → blockOf bd S₂ = b →
-      Module.finrank k S₁ = Module.finrank k S₂ := by
-    intro b S₁ S₂ _ _ _ _ _ _ _ _ _ _ h₁ h₂
-    obtain ⟨e⟩ := same_block_equiv bd b S₁ S₂ h₁ h₂
-    exact LinearEquiv.finrank_eq (e.restrictScalars k)
   -- Block fiber cardinalities agree.
   have hcard_eq : ∀ b : Fin bd.numBlocks,
       (Finset.univ.filter (fun i : Fin cM.length => blockM i = b)).card =
@@ -202,14 +204,14 @@ theorem brauer_nesbitt_charpoly
           have hib : blockOf bd (bnFactor cM i) = b := by
             simpa [blockM] using (Finset.mem_filter.mp hi).2
           simpa [d₀] using
-            hdim_eq b (bnFactor cM i) (bnFactor cM i₀) hib hi₀b
+            same_block_finrank bd b hib hi₀b
         rw [Finset.sum_congr rfl hconst, Finset.sum_const, smul_eq_mul]
       have hsumN : ∑ j ∈ fN, Module.finrank k (bnFactor cN j) = fN.card * d₀ := by
         have hconst : ∀ j ∈ fN, Module.finrank k (bnFactor cN j) = d₀ := fun j hj => by
           have hjb : blockOf bd (bnFactor cN j) = b := by
             simpa [blockN] using (Finset.mem_filter.mp hj).2
           simpa [d₀] using
-            hdim_eq b (bnFactor cN j) (bnFactor cM i₀) hjb hi₀b
+            same_block_finrank bd b hjb hi₀b
         rw [Finset.sum_congr rfl hconst, Finset.sum_const, smul_eq_mul]
       rw [hsumM, hsumN] at heq
       exact Nat.eq_of_mul_eq_mul_right hd₀pos heq
