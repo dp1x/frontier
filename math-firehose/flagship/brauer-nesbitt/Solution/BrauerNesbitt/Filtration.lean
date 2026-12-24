@@ -176,8 +176,9 @@ lemma charpoly_shortExact {k : Type*} [Field k]
         _ = U.mkQ (f (e (0, bW j))) := by rw [he0]
         _ = U.mkQ ((p.1 : M) + (p.2 : M)) := congrArg U.mkQ hp
         _ = U.mkQ (p.2 : M) := by rw [map_add, hp0, zero_add]
-    change (bW.repr (e.symm (f (e (0, bW j)))).2) i = (bW.repr p.2) i
-    rw [hfq, qEquiv.symm_apply_apply]
+    change (bW.repr p.2) i =
+      (bW.repr (qEquiv.symm (fQ (qEquiv (bW j))))) i
+    rw [← hfq, qEquiv.symm_apply_apply]
   have hT : T = Matrix.fromBlocks (LinearMap.toMatrix bU bU fU)
       (fun i j => T (Sum.inl i) (Sum.inr j)) 0
       (LinearMap.toMatrix bQ bQ fQ) := by
@@ -242,15 +243,13 @@ lemma charpoly_eq_prod_factors {k : Type*} [Field k]
   have h := charpoly_compSeries_prefix (k := k) (A := A) (M := M) c hhead a
     c.length le_rfl
   have htop : c ⟨c.length, Nat.lt_succ_self c.length⟩ = ⊤ := hlast
-  have eTop : (c ⟨c.length, Nat.lt_succ_self c.length⟩) ≃ₗ[k] M :=
+  let eTop : (c ⟨c.length, Nat.lt_succ_self c.length⟩) ≃ₗ[k] M :=
     (LinearEquiv.ofEq _ _ htop).trans Submodule.topEquiv |>.restrictScalars k
   have hcp : (Algebra.lsmul k k M a).charpoly =
       (Algebra.lsmul k k (c ⟨c.length, Nat.lt_succ_self c.length⟩) a).charpoly := by
     symm
     exact charpoly_eq_of_linearEquiv eTop _ _ fun x => by
-      change ((a • x : c ⟨c.length, Nat.lt_succ_self c.length⟩) : M) =
-        a • (x : M)
-      rfl
+      simp [eTop, Algebra.lsmul_coe]
   rw [hcp, h]
 
 set_option maxHeartbeats 800000 in
@@ -311,7 +310,7 @@ lemma exists_full_compositionSeries {k : Type*} [Field k]
         have hVeq : Module.finrank k V = Module.finrank k U := by omega
         have hEqk : V.restrictScalars k = U.restrictScalars k :=
           Submodule.eq_of_le_of_finrank_eq hVU.le hVeq
-        exact hVU.ne (by ext x; exact congrArg (x ∈ ·) hEqk)
+         exact hVU.ne (Submodule.ext fun x => (SetLike.ext_iff.mp hEqk x))
       have hqlt : Module.finrank k (N ⧸ U) < n := by
         have hadd := Submodule.finrank_quotient_add_finrank (U.restrictScalars k)
         change Module.finrank k (N ⧸ U) + Module.finrank k U = Module.finrank k N at hadd
@@ -360,6 +359,7 @@ lemma exists_full_compositionSeries {k : Type*} [Field k]
                 exact hst.2 hWmap1 hWmap2 }
       refine ⟨c, rfl, ?_⟩
       change (c' (Fin.last c'.length)).comap U.mkQ = ⊤
+      change c'.last.comap U.mkQ = ⊤
       rw [hc'l, Submodule.comap_top]
 
 end BrauerNesbitt
