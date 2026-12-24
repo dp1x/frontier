@@ -1,6 +1,11 @@
 # Aztec diamond theorem (`Q4832965`) — in progress
 
-**Status: IN PROGRESS** (`reject-sorry` smoke-tested; Lean proof not yet written).
+**Status: IN PROGRESS** (`reject-sorry` smoke-tested green, run
+https://github.com/dp1x/frontier/actions/runs/51577717136; Lean proof not yet
+written). **Exact blocker:** `Grid.lean`/`Shuffle.lean` formalization (cell-count
+induction, slide-disjointness, good/bad block partitions, fiber counts) not yet
+written; conventions are Python-verified for n ≤ 3 (scripts deleted from scratch
+after session; summary in `PROOF_PLAN.md`).
 
 The number of domino tilings of the order-`n` Aztec diamond is `2^(n(n+1)/2)`
 (Elkies–Kuperberg–Larsen–Propp). Tilings are encoded as fixed-point-free adjacent
