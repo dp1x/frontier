@@ -738,7 +738,7 @@ lemma slotCell_ne (n : ℕ) (u v : Fin (n + 1)) {i j : Fin 4} (hij : i ≠ j) :
     intro h
     have hx := congrArg Prod.fst h
     have hy := congrArg Prod.snd h
-    simp [slotCell, swneSq, nwseSq] at hx hy
+    simp only [slotCell, swneSq, nwseSq] at hx hy
     omega
 
 private lemma gridAdj_symm {u v : Cell} (h : isGridAdj u v) : isGridAdj v u := by
@@ -756,7 +756,6 @@ private lemma slotCell_adj_02 (n : ℕ) (u v : Fin (n + 1)) :
   left
   constructor
   · rw [slotCell_coord0, slotCell_coord2]
-    ring
   · rw [slotCell_coord0, slotCell_coord2]
     have h : ((v : ℤ) - (u : ℤ) - 1) - ((v : ℤ) - (u : ℤ)) = -1 := by ring
     rw [h]
@@ -768,7 +767,6 @@ private lemma slotCell_adj_03 (n : ℕ) (u v : Fin (n + 1)) :
   right
   constructor
   · rw [slotCell_coord0, slotCell_coord3]
-    ring
   · rw [slotCell_coord0, slotCell_coord3]
     have h : ((u : ℤ) + (v : ℤ) - (n : ℤ) - 1) -
         ((u : ℤ) + (v : ℤ) - (n : ℤ)) = -1 := by ring
@@ -781,7 +779,6 @@ private lemma slotCell_adj_12 (n : ℕ) (u v : Fin (n + 1)) :
   right
   constructor
   · rw [slotCell_coord1, slotCell_coord2]
-    ring
   · rw [slotCell_coord1, slotCell_coord2]
     have h : ((u : ℤ) + (v : ℤ) - (n : ℤ)) -
         ((u : ℤ) + (v : ℤ) - (n : ℤ) - 1) = 1 := by ring
@@ -794,7 +791,6 @@ private lemma slotCell_adj_13 (n : ℕ) (u v : Fin (n + 1)) :
   left
   constructor
   · rw [slotCell_coord1, slotCell_coord3]
-    ring
   · rw [slotCell_coord1, slotCell_coord3]
     have h : ((v : ℤ) - (u : ℤ)) - ((v : ℤ) - (u : ℤ) - 1) = 1 := by ring
     rw [h]
@@ -880,7 +876,9 @@ def mateCell {n : ℕ} (s : Fin (n + 1) → Fin (n + 2) → Bool)
   slotCell n u v (mateSlot (s u v.castSucc) (s u v.succ)
     (t v u.castSucc) (t v u.succ) (choiceAt s t choice u v) slot)
 
-lemma slotCell_mem_in_of_away (n : ℕ) {s t}
+lemma slotCell_mem_in_of_away (n : ℕ)
+    {s : Fin (n + 1) → Fin (n + 2) → Bool}
+    {t : Fin (n + 1) → Fin (n + 2) → Bool}
     (bs0 : ∀ u, s u 0 = true) (bs1 : ∀ u, s u (Fin.last (n + 1)) = false)
     (bt0 : ∀ v, t v 0 = true) (bt1 : ∀ v, t v (Fin.last (n + 1)) = false)
     (u v : Fin (n + 1)) (slot : Fin 4)
@@ -888,7 +886,8 @@ lemma slotCell_mem_in_of_away (n : ℕ) {s t}
       (t v u.castSucc) (t v u.succ) slot = true) :
     slotCell n u v slot ∈ aztecCells n := by
   fin_cases slot
-  · rw [slotCell_zero, swneSq_mem_inner_iff]
+  · change slotCell n u v 0 ∈ aztecCells n
+    rw [slotCell_zero, swneSq_mem_inner_iff]
     simp only [Fin.val_castSucc]
     have hs : s u v.castSucc = false := by
       cases hb : s u v.castSucc <;> simp_all [awayBit]
@@ -902,7 +901,8 @@ lemma slotCell_mem_in_of_away (n : ℕ) {s t}
       simp at hs
     · have := v.isLt
       omega
-  · rw [slotCell_one, swneSq_mem_inner_iff]
+  · change slotCell n u v 1 ∈ aztecCells n
+    rw [slotCell_one, swneSq_mem_inner_iff]
     simp only [Fin.val_succ]
     have hs : s u v.succ = true := by
       cases hb : s u v.succ <;> simp_all [awayBit]
@@ -917,7 +917,8 @@ lemma slotCell_mem_in_of_away (n : ℕ) {s t}
         simpa using hveq
       rw [hvc, bs1 u] at hs
       simp at hs
-  · rw [slotCell_two, nwseSq_mem_inner_iff]
+  · change slotCell n u v 2 ∈ aztecCells n
+    rw [slotCell_two, nwseSq_mem_inner_iff]
     simp only [Fin.val_castSucc]
     have ht : t v u.castSucc = false := by
       cases hb : t v u.castSucc <;> simp_all [awayBit]
@@ -931,7 +932,8 @@ lemma slotCell_mem_in_of_away (n : ℕ) {s t}
       simp at ht
     · have := u.isLt
       omega
-  · rw [slotCell_three, nwseSq_mem_inner_iff]
+  · change slotCell n u v 3 ∈ aztecCells n
+    rw [slotCell_three, nwseSq_mem_inner_iff]
     simp only [Fin.val_succ]
     have ht : t v u.succ = true := by
       cases hb : t v u.succ <;> simp_all [awayBit]
@@ -1010,7 +1012,7 @@ private lemma swneRepOf_eq_none_of_nwse {n : ℕ} {v : Fin (n + 1)}
   unfold swneRepOf
   have hnot : ¬ ∃ q : Fin (n + 1) × Fin (n + 2), swneSq n q.1 q.2 = c := by
     rintro ⟨q, hq⟩
-    exact swneSq_ne_nwse n q.1 q.2 v u (hq.trans h.symm)
+    exact swneSq_ne_nwse q.1 q.2 v u (hq.trans h.symm)
   rw [dif_neg hnot]
 
 noncomputable def rawPartner (n : ℕ)
@@ -1046,9 +1048,8 @@ private lemma rawPartner_slot0 {n : ℕ} {s : Fin (n + 1) → Fin (n + 2) → Bo
     (u v : Fin (n + 1)) (hs : s u v.castSucc = false) :
     rawPartner n s t choice (slotCell n u v 0) =
       mateCell s t choice u v 0 := by
-  have hrep : swneRepOf n (slotCell n u v 0) = some (u, v.castSucc) := by
+  have hrep : swneRepOf n (swneSq n u v.castSucc) = some (u, v.castSucc) := by
     apply swneRepOf_eq_some_of
-    rw [slotCell_zero]
   have hlt : ((v.castSucc : Fin (n + 2))).val < n + 1 := by
     simpa using v.isLt
   have hcast : finCastLE (v.castSucc : Fin (n + 2)) hlt = v := by
@@ -1065,9 +1066,8 @@ private lemma rawPartner_slot1 {n : ℕ} {s : Fin (n + 1) → Fin (n + 2) → Bo
     (u v : Fin (n + 1)) (hs : s u v.succ = true) :
     rawPartner n s t choice (slotCell n u v 1) =
       mateCell s t choice u v 1 := by
-  have hrep : swneRepOf n (slotCell n u v 1) = some (u, v.succ) := by
+  have hrep : swneRepOf n (swneSq n u v.succ) = some (u, v.succ) := by
     apply swneRepOf_eq_some_of
-    rw [slotCell_one]
   have hpos : 0 < ((v.succ : Fin (n + 2))).val := by simp
   have hpred : finPred (v.succ : Fin (n + 2)) hpos = v := finPred_succ v
   have hraw : rawPartner n s t choice (slotCell n u v 1) =
@@ -1081,12 +1081,10 @@ private lemma rawPartner_slot2 {n : ℕ} {s : Fin (n + 1) → Fin (n + 2) → Bo
     (u v : Fin (n + 1)) (ht : t v u.castSucc = false) :
     rawPartner n s t choice (slotCell n u v 2) =
       mateCell s t choice u v 2 := by
-  have hnone : swneRepOf n (slotCell n u v 2) = none := by
+  have hnone : swneRepOf n (nwseSq n v u.castSucc) = none := by
     apply swneRepOf_eq_none_of_nwse
-    rw [slotCell_two]
-  have hrep : nwseRepOf n (slotCell n u v 2) = some (v, u.castSucc) := by
+  have hrep : nwseRepOf n (nwseSq n v u.castSucc) = some (v, u.castSucc) := by
     apply nwseRepOf_eq_some_of
-    rw [slotCell_two]
   have hlt : ((u.castSucc : Fin (n + 2))).val < n + 1 := by
     simpa using u.isLt
   have hcast : finCastLE (u.castSucc : Fin (n + 2)) hlt = u := by
@@ -1103,12 +1101,10 @@ private lemma rawPartner_slot3 {n : ℕ} {s : Fin (n + 1) → Fin (n + 2) → Bo
     (u v : Fin (n + 1)) (ht : t v u.succ = true) :
     rawPartner n s t choice (slotCell n u v 3) =
       mateCell s t choice u v 3 := by
-  have hnone : swneRepOf n (slotCell n u v 3) = none := by
+  have hnone : swneRepOf n (nwseSq n v u.succ) = none := by
     apply swneRepOf_eq_none_of_nwse
-    rw [slotCell_three]
-  have hrep : nwseRepOf n (slotCell n u v 3) = some (v, u.succ) := by
+  have hrep : nwseRepOf n (nwseSq n v u.succ) = some (v, u.succ) := by
     apply nwseRepOf_eq_some_of
-    rw [slotCell_three]
   have hpos : 0 < ((u.succ : Fin (n + 2))).val := by simp
   have hpred : finPred (u.succ : Fin (n + 2)) hpos = u := finPred_succ u
   have hraw : rawPartner n s t choice (slotCell n u v 3) =
@@ -1305,7 +1301,7 @@ private lemma swneSq_zero_adj_bound (n : ℕ) (u : Fin (n + 1)) {p : Cell}
   have hc1 : (swneSq n u 0).1 = (u : ℤ) - (n : ℤ) - 1 := by
     simp [swneSq]
   have hc2 : (swneSq n u 0).2 = -(u : ℤ) - 1 := by
-    simp [swneSq]; ring
+    simp [swneSq]
   rcases adjacent_cases hadj with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
   · omega
   · have hn1 : 2 * p.1 + 1 < 0 := by omega
@@ -1331,8 +1327,10 @@ private lemma swneSq_last_adj_bound (n : ℕ) (u : Fin (n + 1)) {p : Cell}
     simp [Fin.last]
   have hc1 : (swneSq n u (Fin.last (n + 1))).1 = (u : ℤ) := by
     simp [swneSq, hlastval]
+    ring
   have hc2 : (swneSq n u (Fin.last (n + 1))).2 = (n : ℤ) - (u : ℤ) := by
     simp [swneSq, hlastval]
+    ring
   rcases adjacent_cases hadj with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exfalso
     have hp1 : 0 < 2 * p.1 + 1 := by omega
@@ -1384,8 +1382,10 @@ private lemma nwseSq_last_adj_bound (n : ℕ) (v : Fin (n + 1)) {p : Cell}
     simp [Fin.last]
   have hc1 : (nwseSq n v (Fin.last (n + 1))).1 = (v : ℤ) := by
     simp [nwseSq, hlastval]
+    ring
   have hc2 : (nwseSq n v (Fin.last (n + 1))).2 = (v : ℤ) - (n : ℤ) - 1 := by
     simp [nwseSq, hlastval]
+    ring
   rcases adjacent_cases hadj with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
   · right; omega
   · exfalso
@@ -1659,12 +1659,12 @@ private lemma out_away1_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
   have hb := lt_eq_west_south hadj
   have hw : ((slotCell n u v 1).1 - 1, (slotCell n u v 1).2) = slotCell n u v 2 := by
     apply Prod.ext
-    · rw [slotCell_coord1, slotCell_coord2]; ring
+    · rw [slotCell_coord1, slotCell_coord2]
     · rw [slotCell_coord1, slotCell_coord2]
   have hs : ((slotCell n u v 1).1, (slotCell n u v 1).2 - 1) = slotCell n u v 3 := by
     apply Prod.ext
     · rw [slotCell_coord1, slotCell_coord3]
-    · rw [slotCell_coord1, slotCell_coord3]; ring
+    · rw [slotCell_coord1, slotCell_coord3]
   rw [hw, hs] at hb
   have hout : outS n T u v.succ =
       decide ((T.partner (slotCell n u v 1)).1 < (slotCell n u v 1).1 ∨
@@ -1688,7 +1688,7 @@ private lemma out_away2_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
   have hs : ((slotCell n u v 2).1, (slotCell n u v 2).2 - 1) = slotCell n u v 0 := by
     apply Prod.ext
     · rw [slotCell_coord2, slotCell_coord0]
-    · rw [slotCell_coord2, slotCell_coord0]; ring
+    · rw [slotCell_coord2, slotCell_coord0]
   rw [he, hs] at hb
   have hc1 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 1)
   have hc0 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 0)
@@ -1699,7 +1699,7 @@ private lemma out_away2_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
     simp only [outT]
     rw [← slotCell_two]
   rw [hout]
-  simpa [edge02, edge12] using hb
+  simpa [edge02, edge12, Bool.or_comm] using hb
 
 private lemma out_away3_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
     (u v : Fin (n + 1)) :
@@ -1710,7 +1710,7 @@ private lemma out_away3_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
   have hb := west_north_eq_west_north hadj
   have hw : ((slotCell n u v 3).1 - 1, (slotCell n u v 3).2) = slotCell n u v 0 := by
     apply Prod.ext
-    · rw [slotCell_coord3, slotCell_coord0]; ring
+    · rw [slotCell_coord3, slotCell_coord0]
     · rw [slotCell_coord3, slotCell_coord0]
   have hn : ((slotCell n u v 3).1, (slotCell n u v 3).2 + 1) = slotCell n u v 1 := by
     apply Prod.ext
@@ -1726,7 +1726,7 @@ private lemma out_away3_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
     simp only [outT]
     rw [← slotCell_three]
   rw [hout]
-  simpa [edge03, edge13] using hb
+  simpa [edge03, edge13, Bool.or_comm] using hb
 
 private lemma inS_of_mem (n : ℕ) (T : DominoTiling n)
     (u : Fin (n + 1)) (v : Fin (n + 2))
@@ -1807,12 +1807,12 @@ private lemma in_away1_eq_edges (n : ℕ) (T : DominoTiling n)
     have hb := lt_eq_west_south hadj
     have hw : ((slotCell n u v 1).1 - 1, (slotCell n u v 1).2) = slotCell n u v 2 := by
       apply Prod.ext
-      · rw [slotCell_coord1, slotCell_coord2]; ring
+      · rw [slotCell_coord1, slotCell_coord2]
       · rw [slotCell_coord1, slotCell_coord2]
     have hs : ((slotCell n u v 1).1, (slotCell n u v 1).2 - 1) = slotCell n u v 3 := by
       apply Prod.ext
       · rw [slotCell_coord1, slotCell_coord3]
-      · rw [slotCell_coord1, slotCell_coord3]; ring
+      · rw [slotCell_coord1, slotCell_coord3]
     rw [hw, hs] at hb
     have hout : inS n T u v.succ =
         decide ((T.partner (slotCell n u v 1)).1 < (slotCell n u v 1).1 ∨
@@ -1823,9 +1823,8 @@ private lemma in_away1_eq_edges (n : ℕ) (T : DominoTiling n)
     simpa [edge12, edge13] using hb
   · have hns : swneSq n u v.succ ∉ aztecCells n := by
       simpa [slotCell_one] using hc
-    have hvne : (v.succ : Fin (n + 2)).val ≠ 0 := by simp
     have hin : inS n T u v.succ = false := by
-      simp [inS, hns, hvne]
+      simp [inS, hns]
     have hpart : T.partner (slotCell n u v 1) = slotCell n u v 1 :=
       T.fix_outside _ hc
     have h12 : edge12 n T u v = false := by
@@ -1849,12 +1848,12 @@ private lemma in_away2_eq_edges (n : ℕ) (T : DominoTiling n)
     have hb := not_west_north_eq_east_south hadj
     have he : ((slotCell n u v 2).1 + 1, (slotCell n u v 2).2) = slotCell n u v 1 := by
       apply Prod.ext
-      · rw [slotCell_coord2, slotCell_coord1]; ring
+      · rw [slotCell_coord2, slotCell_coord1]
       · rw [slotCell_coord2, slotCell_coord1]
     have hs : ((slotCell n u v 2).1, (slotCell n u v 2).2 - 1) = slotCell n u v 0 := by
       apply Prod.ext
       · rw [slotCell_coord2, slotCell_coord0]
-      · rw [slotCell_coord2, slotCell_coord0]; ring
+      · rw [slotCell_coord2, slotCell_coord0]
     rw [he, hs] at hb
     have hc1 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 1)
     have hc0 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 0)
@@ -1865,7 +1864,7 @@ private lemma in_away2_eq_edges (n : ℕ) (T : DominoTiling n)
       rw [inT_of_mem n T v u.castSucc hc']
       rw [← slotCell_two]
     rw [hout]
-    simpa [edge02, edge12] using hb
+    simpa [edge02, edge12, Bool.or_comm] using hb
   · have hb := (nwseSq_mem_inner_iff n v u.castSucc).not.mp (by
       simpa [slotCell_two] using hc)
     simp only [Fin.val_castSucc] at hb
@@ -1904,7 +1903,7 @@ private lemma in_away3_eq_edges (n : ℕ) (T : DominoTiling n)
     have hb := west_north_eq_west_north hadj
     have hw : ((slotCell n u v 3).1 - 1, (slotCell n u v 3).2) = slotCell n u v 0 := by
       apply Prod.ext
-      · rw [slotCell_coord3, slotCell_coord0]; ring
+      · rw [slotCell_coord3, slotCell_coord0]
       · rw [slotCell_coord3, slotCell_coord0]
     have hn : ((slotCell n u v 3).1, (slotCell n u v 3).2 + 1) = slotCell n u v 1 := by
       apply Prod.ext
@@ -1920,12 +1919,11 @@ private lemma in_away3_eq_edges (n : ℕ) (T : DominoTiling n)
       rw [inT_of_mem n T v u.succ hc']
       rw [← slotCell_three]
     rw [hout]
-    simpa [edge03, edge13] using hb
+    simpa [edge03, edge13, Bool.or_comm] using hb
   · have hns : nwseSq n v u.succ ∉ aztecCells n := by
       simpa [slotCell_three] using hc
-    have hune : (u.succ : Fin (n + 2)).val ≠ 0 := by simp
     have hin : inT n T v u.succ = false := by
-      simp [inT, hns, hune]
+      simp [inT, hns]
     have hpart : T.partner (slotCell n u v 3) = slotCell n u v 3 :=
       T.fix_outside _ hc
     have h03 : edge03 n T u v = false := by
@@ -1985,5 +1983,1348 @@ noncomputable def toInwardField (n : ℕ) (T : DominoTiling n) :
   bdry_s1 := inS_bdry1 n T
   bdry_t0 := inT_bdry0 n T
   bdry_t1 := inT_bdry1 n T
+
+
+/-! ## Direction of paired slots -/
+
+private lemma adj0_ge (n : ℕ) (u v : Fin (n + 1)) {j : Fin 4}
+    (h : isAdjSlot 0 j = true) :
+    (slotCell n u v 0).1 ≤ (slotCell n u v j).1 ∧
+      (slotCell n u v 0).2 ≤ (slotCell n u v j).2 := by
+  fin_cases j <;> simp [isAdjSlot, slotCell, swneSq, nwseSq] at h ⊢
+  all_goals constructor <;> omega
+
+private lemma adj1_lt (n : ℕ) (u v : Fin (n + 1)) {j : Fin 4}
+    (h : isAdjSlot 1 j = true) :
+    (slotCell n u v j).1 < (slotCell n u v 1).1 ∨
+      (slotCell n u v j).2 < (slotCell n u v 1).2 := by
+  fin_cases j <;> simp [isAdjSlot, slotCell, swneSq, nwseSq] at h ⊢
+  all_goals first | (left; omega) | (right; omega)
+
+private lemma adj2_ge (n : ℕ) (u v : Fin (n + 1)) {j : Fin 4}
+    (h : isAdjSlot 2 j = true) :
+    (slotCell n u v 2).1 ≤ (slotCell n u v j).1 ∧
+      (slotCell n u v j).2 ≤ (slotCell n u v 2).2 := by
+  fin_cases j <;> simp [isAdjSlot, slotCell, swneSq, nwseSq] at h ⊢
+  all_goals constructor <;> omega
+
+private lemma adj3_lt (n : ℕ) (u v : Fin (n + 1)) {j : Fin 4}
+    (h : isAdjSlot 3 j = true) :
+    (slotCell n u v j).1 < (slotCell n u v 3).1 ∨
+      (slotCell n u v 3).2 < (slotCell n u v j).2 := by
+  fin_cases j <;> simp [isAdjSlot, slotCell, swneSq, nwseSq] at h ⊢
+  all_goals first | (left; omega) | (right; omega)
+
+/-! ## Specifying the partner via a field arrow -/
+
+private lemma rawPartner_out_spec (n : ℕ) (F : OutwardField n)
+    (choice : RepellingNode F.s F.t → Bool) (c : Cell)
+    (hc : c ∈ aztecCells (n + 1)) :
+    ∃ (u v : Fin (n + 1)) (slot : Fin 4),
+      c = slotCell n u v slot ∧
+      awayBit (F.s u v.castSucc) (F.s u v.succ)
+        (F.t v u.castSucc) (F.t v u.succ) slot = true ∧
+      rawPartner n F.s F.t choice c = mateCell F.s F.t choice u v slot := by
+  rcases mem_aztecCells_succ_rep n c hc with ⟨u, v, huv⟩ | ⟨v, u, hvu⟩
+  · by_cases hs : F.s u v = true
+    · have hvne : v.val ≠ 0 := by
+        intro hv0
+        have hvc : (v : Fin (n + 2)) = 0 := by
+          apply Fin.ext
+          simp [hv0]
+        have hfalse : F.s u v = false := by
+          rw [hvc]
+          exact F.bdry_s0 u
+        rw [hs] at hfalse
+        simp at hfalse
+      have hpos : 0 < v.val := by
+        have := v.isLt
+        omega
+      let qv : Fin (n + 1) := finPred v hpos
+      have hqsucc : qv.succ = v := by
+        apply Fin.ext
+        simp [qv, finPred]
+        omega
+      have hcell : c = slotCell n u qv 1 := by
+        rw [← huv, slotCell_one, hqsucc]
+      have haway : awayBit (F.s u qv.castSucc) (F.s u qv.succ)
+          (F.t qv u.castSucc) (F.t qv u.succ) 1 = true := by
+        simp [awayBit, hqsucc, hs]
+      refine ⟨u, qv, 1, hcell, haway, ?_⟩
+      rw [hcell]
+      exact rawPartner_slotCell_of_away u qv 1 haway
+    · have hsfalse : F.s u v = false := by
+        cases h : F.s u v <;> simp_all
+      have hvlt : v.val < n + 1 := by
+        by_contra h
+        have hveq : v.val = n + 1 := by
+          have := v.isLt
+          omega
+        have hvc : (v : Fin (n + 2)) = Fin.last (n + 1) := by
+          apply Fin.ext
+          simpa using hveq
+        have htrue : F.s u v = true := by
+          rw [hvc]
+          exact F.bdry_s1 u
+        rw [hsfalse] at htrue
+        simp at htrue
+      let qv : Fin (n + 1) := finCastLE v hvlt
+      have hqcast : qv.castSucc = v := by
+        apply Fin.ext
+        simp [qv, finCastLE]
+      have hcell : c = slotCell n u qv 0 := by
+        rw [← huv, slotCell_zero, hqcast]
+      have haway : awayBit (F.s u qv.castSucc) (F.s u qv.succ)
+          (F.t qv u.castSucc) (F.t qv u.succ) 0 = true := by
+        simp [awayBit, hqcast, hsfalse]
+      refine ⟨u, qv, 0, hcell, haway, ?_⟩
+      rw [hcell]
+      exact rawPartner_slotCell_of_away u qv 0 haway
+  · by_cases ht : F.t v u = true
+    · have hune : u.val ≠ 0 := by
+        intro hu0
+        have huc : (u : Fin (n + 2)) = 0 := by
+          apply Fin.ext
+          simp [hu0]
+        have hfalse : F.t v u = false := by
+          rw [huc]
+          exact F.bdry_t0 v
+        rw [ht] at hfalse
+        simp at hfalse
+      have hpos : 0 < u.val := by
+        have := u.isLt
+        omega
+      let qu : Fin (n + 1) := finPred u hpos
+      have hqsucc : qu.succ = u := by
+        apply Fin.ext
+        simp [qu, finPred]
+        omega
+      have hcell : c = slotCell n qu v 3 := by
+        rw [← hvu, slotCell_three, hqsucc]
+      have haway : awayBit (F.s qu v.castSucc) (F.s qu v.succ)
+          (F.t v qu.castSucc) (F.t v qu.succ) 3 = true := by
+        simp [awayBit, hqsucc, ht]
+      refine ⟨qu, v, 3, hcell, haway, ?_⟩
+      rw [hcell]
+      exact rawPartner_slotCell_of_away qu v 3 haway
+    · have htfalse : F.t v u = false := by
+        cases h : F.t v u <;> simp_all
+      have hult : u.val < n + 1 := by
+        by_contra h
+        have hueq : u.val = n + 1 := by
+          have := u.isLt
+          omega
+        have huc : (u : Fin (n + 2)) = Fin.last (n + 1) := by
+          apply Fin.ext
+          simpa using hueq
+        have htrue : F.t v u = true := by
+          rw [huc]
+          exact F.bdry_t1 v
+        rw [htfalse] at htrue
+        simp at htrue
+      let qu : Fin (n + 1) := finCastLE u hult
+      have hqcast : qu.castSucc = u := by
+        apply Fin.ext
+        simp [qu, finCastLE]
+      have hcell : c = slotCell n qu v 2 := by
+        rw [← hvu, slotCell_two, hqcast]
+      have haway : awayBit (F.s qu v.castSucc) (F.s qu v.succ)
+          (F.t v qu.castSucc) (F.t v qu.succ) 2 = true := by
+        simp [awayBit, hqcast, htfalse]
+      refine ⟨qu, v, 2, hcell, haway, ?_⟩
+      rw [hcell]
+      exact rawPartner_slotCell_of_away qu v 2 haway
+
+private lemma rawPartner_in_spec (n : ℕ) (F : InwardField n)
+    (choice : RepellingNode F.s F.t → Bool) (c : Cell)
+    (hc : c ∈ aztecCells n) :
+    ∃ (u v : Fin (n + 1)) (slot : Fin 4),
+      c = slotCell n u v slot ∧
+      awayBit (F.s u v.castSucc) (F.s u v.succ)
+        (F.t v u.castSucc) (F.t v u.succ) slot = true ∧
+      rawPartner n F.s F.t choice c = mateCell F.s F.t choice u v slot := by
+  have hc' : c ∈ aztecCells (n + 1) := aztecCells_subset_succ n hc
+  rcases mem_aztecCells_succ_rep n c hc' with ⟨u, v, huv⟩ | ⟨v, u, hvu⟩
+  · have hmem : swneSq n u v ∈ aztecCells n := by
+      rw [huv]
+      exact hc
+    have hv := (swneSq_mem_inner_iff n u v).mp hmem
+    obtain ⟨hv1, hv2⟩ := hv
+    by_cases hs : F.s u v = true
+    · have hpos : 0 < v.val := by omega
+      let qv : Fin (n + 1) := finPred v hpos
+      have hqsucc : qv.succ = v := by
+        apply Fin.ext
+        simp [qv, finPred]
+        omega
+      have hcell : c = slotCell n u qv 1 := by
+        rw [← huv, slotCell_one, hqsucc]
+      have haway : awayBit (F.s u qv.castSucc) (F.s u qv.succ)
+          (F.t qv u.castSucc) (F.t qv u.succ) 1 = true := by
+        simp [awayBit, hqsucc, hs]
+      refine ⟨u, qv, 1, hcell, haway, ?_⟩
+      rw [hcell]
+      exact rawPartner_slotCell_of_away u qv 1 haway
+    · have hsfalse : F.s u v = false := by
+        cases h : F.s u v <;> simp_all
+      have hvlt : v.val < n + 1 := by omega
+      let qv : Fin (n + 1) := finCastLE v hvlt
+      have hqcast : qv.castSucc = v := by
+        apply Fin.ext
+        simp [qv, finCastLE]
+      have hcell : c = slotCell n u qv 0 := by
+        rw [← huv, slotCell_zero, hqcast]
+      have haway : awayBit (F.s u qv.castSucc) (F.s u qv.succ)
+          (F.t qv u.castSucc) (F.t qv u.succ) 0 = true := by
+        simp [awayBit, hqcast, hsfalse]
+      refine ⟨u, qv, 0, hcell, haway, ?_⟩
+      rw [hcell]
+      exact rawPartner_slotCell_of_away u qv 0 haway
+  · have hmem : nwseSq n v u ∈ aztecCells n := by
+      rw [hvu]
+      exact hc
+    have hu := (nwseSq_mem_inner_iff n v u).mp hmem
+    obtain ⟨hu1, hu2⟩ := hu
+    by_cases ht : F.t v u = true
+    · have hpos : 0 < u.val := by omega
+      let qu : Fin (n + 1) := finPred u hpos
+      have hqsucc : qu.succ = u := by
+        apply Fin.ext
+        simp [qu, finPred]
+        omega
+      have hcell : c = slotCell n qu v 3 := by
+        rw [← hvu, slotCell_three, hqsucc]
+      have haway : awayBit (F.s qu v.castSucc) (F.s qu v.succ)
+          (F.t v qu.castSucc) (F.t v qu.succ) 3 = true := by
+        simp [awayBit, hqsucc, ht]
+      refine ⟨qu, v, 3, hcell, haway, ?_⟩
+      rw [hcell]
+      exact rawPartner_slotCell_of_away qu v 3 haway
+    · have htfalse : F.t v u = false := by
+        cases h : F.t v u <;> simp_all
+      have hult : u.val < n + 1 := by omega
+      let qu : Fin (n + 1) := finCastLE u hult
+      have hqcast : qu.castSucc = u := by
+        apply Fin.ext
+        simp [qu, finCastLE]
+      have hcell : c = slotCell n qu v 2 := by
+        rw [← hvu, slotCell_two, hqcast]
+      have haway : awayBit (F.s qu v.castSucc) (F.s qu v.succ)
+          (F.t v qu.castSucc) (F.t v qu.succ) 2 = true := by
+        simp [awayBit, hqcast, htfalse]
+      refine ⟨qu, v, 2, hcell, haway, ?_⟩
+      rw [hcell]
+      exact rawPartner_slotCell_of_away qu v 2 haway
+
+/-! ## The inverse tiling maps -/
+
+noncomputable def tilingPartnerOut (n : ℕ) (F : OutwardField n)
+    (choice : RepellingNode F.s F.t → Bool) (c : Cell) : Cell :=
+  if hc : c ∈ aztecCells (n + 1) then rawPartner n F.s F.t choice c else c
+
+noncomputable def tilingPartnerIn (n : ℕ) (F : InwardField n)
+    (choice : RepellingNode F.s F.t → Bool) (c : Cell) : Cell :=
+  if hc : c ∈ aztecCells n then rawPartner n F.s F.t choice c else c
+
+private lemma tilingPartnerOut_eq_of_mem (n : ℕ) (F : OutwardField n)
+    (choice : RepellingNode F.s F.t → Bool) {c : Cell}
+    (hc : c ∈ aztecCells (n + 1)) :
+    tilingPartnerOut n F choice c = rawPartner n F.s F.t choice c := by
+  simp only [tilingPartnerOut, dif_pos hc]
+
+private lemma tilingPartnerOut_eq_of_not_mem (n : ℕ) (F : OutwardField n)
+    (choice : RepellingNode F.s F.t → Bool) {c : Cell}
+    (hc : c ∉ aztecCells (n + 1)) :
+    tilingPartnerOut n F choice c = c := by
+  simp only [tilingPartnerOut, dif_neg hc]
+
+private lemma tilingPartnerIn_eq_of_mem (n : ℕ) (F : InwardField n)
+    (choice : RepellingNode F.s F.t → Bool) {c : Cell}
+    (hc : c ∈ aztecCells n) :
+    tilingPartnerIn n F choice c = rawPartner n F.s F.t choice c := by
+  simp only [tilingPartnerIn, dif_pos hc]
+
+private lemma tilingPartnerIn_eq_of_not_mem (n : ℕ) (F : InwardField n)
+    (choice : RepellingNode F.s F.t → Bool) {c : Cell}
+    (hc : c ∉ aztecCells n) :
+    tilingPartnerIn n F choice c = c := by
+  simp only [tilingPartnerIn, dif_neg hc]
+
+private lemma mateCell_mem_out (n : ℕ) (F : OutwardField n)
+    (choice : RepellingNode F.s F.t → Bool)
+    (u v : Fin (n + 1)) (slot : Fin 4) :
+    mateCell F.s F.t choice u v slot ∈ aztecCells (n + 1) := by
+  exact slotCell_mem_out n u v
+    (mateSlot (F.s u v.castSucc) (F.s u v.succ)
+      (F.t v u.castSucc) (F.t v u.succ) (choiceAt F.s F.t choice u v) slot)
+
+private lemma mateCell_mem_in (n : ℕ) (F : InwardField n)
+    (choice : RepellingNode F.s F.t → Bool)
+    (u v : Fin (n + 1)) (slot : Fin 4)
+    (haway : awayBit (F.s u v.castSucc) (F.s u v.succ)
+      (F.t v u.castSucc) (F.t v u.succ) slot = true) :
+    mateCell F.s F.t choice u v slot ∈ aztecCells n := by
+  have hcond' : attractB (F.s u v.castSucc) (F.s u v.succ)
+      (F.t v u.castSucc) (F.t v u.succ) = true ∨
+      repelB (F.s u v.castSucc) (F.s u v.succ)
+        (F.t v u.castSucc) (F.t v u.succ) = true ∨
+      transientB (F.s u v.castSucc) (F.s u v.succ)
+        (F.t v u.castSucc) (F.t v u.succ) = true := by
+    simpa [arrowCond, isAttracting, isRepelling, isTransient] using F.cond u v
+  have hspec := mateSlot_spec (F.s u v.castSucc) (F.s u v.succ)
+    (F.t v u.castSucc) (F.t v u.succ) (choiceAt F.s F.t choice u v)
+    hcond' slot haway
+  exact slotCell_mem_in_of_away n F.bdry_s0 F.bdry_s1 F.bdry_t0 F.bdry_t1
+    u v _ hspec.1
+
+noncomputable def tilingOfOut (n : ℕ) (F : OutwardField n)
+    (choice : RepellingNode F.s F.t → Bool) : DominoTiling (n + 1) where
+  partner := tilingPartnerOut n F choice
+  involutive := by
+    intro c
+    by_cases hc : c ∈ aztecCells (n + 1)
+    · obtain ⟨u, v, slot, hcell, haway, hraw⟩ :=
+        rawPartner_out_spec n F choice c hc
+      have hpart : tilingPartnerOut n F choice c =
+          mateCell F.s F.t choice u v slot := by
+        rw [tilingPartnerOut_eq_of_mem n F choice hc, hraw]
+      have hmem : mateCell F.s F.t choice u v slot ∈ aztecCells (n + 1) :=
+        mateCell_mem_out n F choice u v slot
+      rw [hpart, tilingPartnerOut_eq_of_mem n F choice hmem]
+      have hinv := rawPartner_slotCell_involutive (n := n) (s := F.s) (t := F.t)
+        (choice := choice) F.cond u v slot haway
+      -- rawPartner (mateCell ...) = slotCell ... slot
+      have hmat : rawPartner n F.s F.t choice (mateCell F.s F.t choice u v slot) =
+          slotCell n u v slot := hinv
+      rw [hmat]
+      exact hcell.symm
+    · rw [tilingPartnerOut_eq_of_not_mem n F choice hc,
+        tilingPartnerOut_eq_of_not_mem n F choice hc]
+  fix_outside := by
+    intro c hc
+    exact tilingPartnerOut_eq_of_not_mem n F choice hc
+  mem_inside := by
+    intro c hc
+    obtain ⟨u, v, slot, hcell, haway, hraw⟩ :=
+      rawPartner_out_spec n F choice c hc
+    rw [tilingPartnerOut_eq_of_mem n F choice hc, hraw]
+    exact mateCell_mem_out n F choice u v slot
+  adj_inside := by
+    intro c hc
+    obtain ⟨u, v, slot, hcell, haway, hraw⟩ :=
+      rawPartner_out_spec n F choice c hc
+    rw [tilingPartnerOut_eq_of_mem n F choice hc, hraw]
+    have hcond' : attractB (F.s u v.castSucc) (F.s u v.succ)
+        (F.t v u.castSucc) (F.t v u.succ) = true ∨
+        repelB (F.s u v.castSucc) (F.s u v.succ)
+          (F.t v u.castSucc) (F.t v u.succ) = true ∨
+        transientB (F.s u v.castSucc) (F.s u v.succ)
+          (F.t v u.castSucc) (F.t v u.succ) = true := by
+      simpa [arrowCond, isAttracting, isRepelling, isTransient] using F.cond u v
+    have hspec := mateSlot_spec (F.s u v.castSucc) (F.s u v.succ)
+      (F.t v u.castSucc) (F.t v u.succ) (choiceAt F.s F.t choice u v)
+      hcond' slot haway
+    rw [hcell]
+    exact slotCell_adj_of_isAdjSlot n u v hspec.2.2.2
+
+noncomputable def tilingOfIn (n : ℕ) (F : InwardField n)
+    (choice : RepellingNode F.s F.t → Bool) : DominoTiling n where
+  partner := tilingPartnerIn n F choice
+  involutive := by
+    intro c
+    by_cases hc : c ∈ aztecCells n
+    · obtain ⟨u, v, slot, hcell, haway, hraw⟩ :=
+        rawPartner_in_spec n F choice c hc
+      have hpart : tilingPartnerIn n F choice c =
+          mateCell F.s F.t choice u v slot := by
+        rw [tilingPartnerIn_eq_of_mem n F choice hc, hraw]
+      have hmem : mateCell F.s F.t choice u v slot ∈ aztecCells n :=
+        mateCell_mem_in n F choice u v slot haway
+      rw [hpart, tilingPartnerIn_eq_of_mem n F choice hmem]
+      have hinv := rawPartner_slotCell_involutive (n := n) (s := F.s) (t := F.t)
+        (choice := choice) F.cond u v slot haway
+      rw [hinv]
+      exact hcell.symm
+    · rw [tilingPartnerIn_eq_of_not_mem n F choice hc,
+        tilingPartnerIn_eq_of_not_mem n F choice hc]
+  fix_outside := by
+    intro c hc
+    exact tilingPartnerIn_eq_of_not_mem n F choice hc
+  mem_inside := by
+    intro c hc
+    obtain ⟨u, v, slot, hcell, haway, hraw⟩ :=
+      rawPartner_in_spec n F choice c hc
+    rw [tilingPartnerIn_eq_of_mem n F choice hc, hraw]
+    exact mateCell_mem_in n F choice u v slot haway
+  adj_inside := by
+    intro c hc
+    obtain ⟨u, v, slot, hcell, haway, hraw⟩ :=
+      rawPartner_in_spec n F choice c hc
+    rw [tilingPartnerIn_eq_of_mem n F choice hc, hraw]
+    have hcond' : attractB (F.s u v.castSucc) (F.s u v.succ)
+        (F.t v u.castSucc) (F.t v u.succ) = true ∨
+        repelB (F.s u v.castSucc) (F.s u v.succ)
+          (F.t v u.castSucc) (F.t v u.succ) = true ∨
+        transientB (F.s u v.castSucc) (F.s u v.succ)
+          (F.t v u.castSucc) (F.t v u.succ) = true := by
+      simpa [arrowCond, isAttracting, isRepelling, isTransient] using F.cond u v
+    have hspec := mateSlot_spec (F.s u v.castSucc) (F.s u v.succ)
+      (F.t v u.castSucc) (F.t v u.succ) (choiceAt F.s F.t choice u v)
+      hcond' slot haway
+    rw [hcell]
+    exact slotCell_adj_of_isAdjSlot n u v hspec.2.2.2
+
+
+/-! ## Partner formulas via edge indicators -/
+
+def partnerSlotFromEdges (e02 e03 e12 e13 : Bool) (slot : Fin 4) : Fin 4 :=
+  if slot = 0 then (if e02 then (2 : Fin 4) else 3)
+  else if slot = 1 then (if e12 then (2 : Fin 4) else 3)
+  else if slot = 2 then (if e02 then (0 : Fin 4) else 1)
+  else (if e03 then (0 : Fin 4) else 1)
+
+private lemma mateSlot_eq_partnerSlot :
+    ∀ (aSW aNE aNW aSE ch e02 e03 e12 e13 : Bool),
+      (!aSW) = (e02 || e03) →
+      aNE = (e12 || e13) →
+      (!aNW) = (e02 || e12) →
+      aSE = (e03 || e13) →
+      (e02 && e03) = false →
+      (e12 && e13) = false →
+      (e02 && e12) = false →
+      (e03 && e13) = false →
+      (repelB aSW aNE aNW aSE = true → ch = e12) →
+      ∀ (slot : Fin 4), awayBit aSW aNE aNW aSE slot = true →
+        mateSlot aSW aNE aNW aSE ch slot = partnerSlotFromEdges e02 e03 e12 e13 slot := by
+  decide
+
+private lemma or_eq_true_right {a b : Bool} (h : (a || b) = true) (ha : a = false) :
+    b = true := by
+  cases a <;> simp_all
+
+private lemma or_eq_true_left {a b : Bool} (h : (a || b) = true) (hb : b = false) :
+    a = true := by
+  cases b <;> simp_all
+
+private lemma partner_away_eq_mate {k : ℕ} (n : ℕ) (T : DominoTiling k)
+    (u v : Fin (n + 1)) (aSW aNE aNW aSE ch : Bool)
+    (h0 : (!aSW) = (edge02 n T u v || edge03 n T u v))
+    (h1 : aNE = (edge12 n T u v || edge13 n T u v))
+    (h2 : (!aNW) = (edge02 n T u v || edge12 n T u v))
+    (h3 : aSE = (edge03 n T u v || edge13 n T u v))
+    (hch : repelB aSW aNE aNW aSE = true → ch = edge12 n T u v)
+    (slot : Fin 4)
+    (haway : awayBit aSW aNE aNW aSE slot = true) :
+    T.partner (slotCell n u v slot) =
+      slotCell n u v (mateSlot aSW aNE aNW aSE ch slot) := by
+  rcases edge_constraints n T u v with ⟨hc1, hc2, hc3, hc4⟩
+  have hms := mateSlot_eq_partnerSlot aSW aNE aNW aSE ch
+    (edge02 n T u v) (edge03 n T u v) (edge12 n T u v) (edge13 n T u v)
+    h0 h1 h2 h3 hc1 hc2 hc3 hc4 hch slot haway
+  rw [hms]
+  fin_cases slot
+  · have haway0 : (!aSW) = true := by simpa [awayBit] using haway
+    have hor : (edge02 n T u v || edge03 n T u v) = true := by
+      rw [← h0]; exact haway0
+    by_cases h02 : edge02 n T u v = true
+    · have hp : T.partner (slotCell n u v 0) = slotCell n u v 2 := by
+        have h := h02
+        unfold edge02 at h
+        exact of_decide_eq_true h
+      simpa [partnerSlotFromEdges, h02] using hp
+    · have h02f : edge02 n T u v = false := by
+        cases h : edge02 n T u v <;> simp_all
+      have h03 : edge03 n T u v = true := or_eq_true_right hor h02f
+      have hp : T.partner (slotCell n u v 0) = slotCell n u v 3 := by
+        have h := h03
+        unfold edge03 at h
+        exact of_decide_eq_true h
+      simpa [partnerSlotFromEdges, h02f] using hp
+  · have haway1 : aNE = true := by simpa [awayBit] using haway
+    have hor : (edge12 n T u v || edge13 n T u v) = true := by
+      rw [← h1]; exact haway1
+    by_cases h12 : edge12 n T u v = true
+    · have hp : T.partner (slotCell n u v 1) = slotCell n u v 2 := by
+        have h := h12
+        unfold edge12 at h
+        exact of_decide_eq_true h
+      simpa [partnerSlotFromEdges, h12] using hp
+    · have h12f : edge12 n T u v = false := by
+        cases h : edge12 n T u v <;> simp_all
+      have h13 : edge13 n T u v = true := or_eq_true_right hor h12f
+      have hp : T.partner (slotCell n u v 1) = slotCell n u v 3 := by
+        have h := h13
+        unfold edge13 at h
+        exact of_decide_eq_true h
+      simpa [partnerSlotFromEdges, h12f] using hp
+  · have haway2 : (!aNW) = true := by simpa [awayBit] using haway
+    have hor : (edge02 n T u v || edge12 n T u v) = true := by
+      rw [← h2]; exact haway2
+    by_cases h02 : edge02 n T u v = true
+    · have hp0 : T.partner (slotCell n u v 0) = slotCell n u v 2 := by
+        have h := h02
+        unfold edge02 at h
+        exact of_decide_eq_true h
+      have hp2 : T.partner (slotCell n u v 2) = slotCell n u v 0 := by
+        rw [← hp0]
+        exact T.involutive (slotCell n u v 0)
+      simpa [partnerSlotFromEdges, h02] using hp2
+    · have h02f : edge02 n T u v = false := by
+        cases h : edge02 n T u v <;> simp_all
+      have h12 : edge12 n T u v = true := or_eq_true_right hor h02f
+      have hp1 : T.partner (slotCell n u v 1) = slotCell n u v 2 := by
+        have h := h12
+        unfold edge12 at h
+        exact of_decide_eq_true h
+      have hp2 : T.partner (slotCell n u v 2) = slotCell n u v 1 := by
+        rw [← hp1]
+        exact T.involutive (slotCell n u v 1)
+      simpa [partnerSlotFromEdges, h02f] using hp2
+  · have haway3 : aSE = true := by simpa [awayBit] using haway
+    have hor : (edge03 n T u v || edge13 n T u v) = true := by
+      rw [← h3]; exact haway3
+    by_cases h03 : edge03 n T u v = true
+    · have hp0 : T.partner (slotCell n u v 0) = slotCell n u v 3 := by
+        have h := h03
+        unfold edge03 at h
+        exact of_decide_eq_true h
+      have hp3 : T.partner (slotCell n u v 3) = slotCell n u v 0 := by
+        rw [← hp0]
+        exact T.involutive (slotCell n u v 0)
+      simpa [partnerSlotFromEdges, h03] using hp3
+    · have h03f : edge03 n T u v = false := by
+        cases h : edge03 n T u v <;> simp_all
+      have h13 : edge13 n T u v = true := or_eq_true_right hor h03f
+      have hp1 : T.partner (slotCell n u v 1) = slotCell n u v 3 := by
+        have h := h13
+        unfold edge13 at h
+        exact of_decide_eq_true h
+      have hp3 : T.partner (slotCell n u v 3) = slotCell n u v 1 := by
+        rw [← hp1]
+        exact T.involutive (slotCell n u v 1)
+      simpa [partnerSlotFromEdges, h03f] using hp3
+
+noncomputable def choiceOfTiling (n : ℕ) {k : ℕ} (T : DominoTiling k)
+    (q : Fin (n + 1) × Fin (n + 1)) : Bool :=
+  decide (T.partner (slotCell n q.1 q.2 2) = slotCell n q.1 q.2 1)
+
+private lemma fieldOut_partner_eq_mate (n : ℕ) (T : DominoTiling (n + 1))
+    (u v : Fin (n + 1)) (slot : Fin 4)
+    (haway : awayBit (outS n T u v.castSucc) (outS n T u v.succ)
+      (outT n T v u.castSucc) (outT n T v u.succ) slot = true) :
+    T.partner (slotCell n u v slot) =
+      mateCell (outS n T) (outT n T)
+        (fun q : RepellingNode (outS n T) (outT n T) => choiceOfTiling n T q.1)
+        u v slot := by
+  have hch : repelB (outS n T u v.castSucc) (outS n T u v.succ)
+      (outT n T v u.castSucc) (outT n T v u.succ) = true →
+      choiceAt (outS n T) (outT n T)
+        (fun q : RepellingNode (outS n T) (outT n T) => choiceOfTiling n T q.1) u v =
+      edge12 n T u v := by
+    intro hrep
+    have hrep' : isRepelling (outS n T) (outT n T) u v = true := by
+      simpa [isRepelling] using hrep
+    have hchoice : choiceAt (outS n T) (outT n T)
+        (fun q : RepellingNode (outS n T) (outT n T) => choiceOfTiling n T q.1) u v =
+        choiceOfTiling n T (u, v) := by
+      unfold choiceAt
+      rw [dif_pos hrep']
+    rw [hchoice]
+    unfold choiceOfTiling edge12
+    exact partner_decide_comm T (slotCell n u v 2) (slotCell n u v 1)
+  have hres := partner_away_eq_mate n T u v
+    (outS n T u v.castSucc) (outS n T u v.succ)
+    (outT n T v u.castSucc) (outT n T v u.succ)
+    (choiceAt (outS n T) (outT n T)
+      (fun q : RepellingNode (outS n T) (outT n T) => choiceOfTiling n T q.1) u v)
+    (out_away0_eq_edges n T u v) (out_away1_eq_edges n T u v)
+    (out_away2_eq_edges n T u v) (out_away3_eq_edges n T u v)
+    hch slot haway
+  simpa [mateCell] using hres
+
+private lemma fieldIn_partner_eq_mate (n : ℕ) (T : DominoTiling n)
+    (u v : Fin (n + 1)) (slot : Fin 4)
+    (haway : awayBit (inS n T u v.castSucc) (inS n T u v.succ)
+      (inT n T v u.castSucc) (inT n T v u.succ) slot = true) :
+    T.partner (slotCell n u v slot) =
+      mateCell (inS n T) (inT n T)
+        (fun q : RepellingNode (inS n T) (inT n T) => choiceOfTiling n T q.1)
+        u v slot := by
+  have hch : repelB (inS n T u v.castSucc) (inS n T u v.succ)
+      (inT n T v u.castSucc) (inT n T v u.succ) = true →
+      choiceAt (inS n T) (inT n T)
+        (fun q : RepellingNode (inS n T) (inT n T) => choiceOfTiling n T q.1) u v =
+      edge12 n T u v := by
+    intro hrep
+    have hrep' : isRepelling (inS n T) (inT n T) u v = true := by
+      simpa [isRepelling] using hrep
+    have hchoice : choiceAt (inS n T) (inT n T)
+        (fun q : RepellingNode (inS n T) (inT n T) => choiceOfTiling n T q.1) u v =
+        choiceOfTiling n T (u, v) := by
+      unfold choiceAt
+      rw [dif_pos hrep']
+    rw [hchoice]
+    unfold choiceOfTiling edge12
+    exact partner_decide_comm T (slotCell n u v 2) (slotCell n u v 1)
+  have hres := partner_away_eq_mate n T u v
+    (inS n T u v.castSucc) (inS n T u v.succ)
+    (inT n T v u.castSucc) (inT n T v u.succ)
+    (choiceAt (inS n T) (inT n T)
+      (fun q : RepellingNode (inS n T) (inT n T) => choiceOfTiling n T q.1) u v)
+    (in_away0_eq_edges n T u v) (in_away1_eq_edges n T u v)
+    (in_away2_eq_edges n T u v) (in_away3_eq_edges n T u v)
+    hch slot haway
+  simpa [mateCell] using hres
+
+/-! ## Recovering the field from the tiling -/
+
+private lemma outS_tilingOfOut (n : ℕ) (F : OutwardField n)
+    (choice : RepellingNode F.s F.t → Bool)
+    (u : Fin (n + 1)) (v : Fin (n + 2)) :
+    outS n (tilingOfOut n F choice) u v = F.s u v := by
+  let T := tilingOfOut n F choice
+  by_cases hv0 : v.val = 0
+  · have hv : v = 0 := by
+      apply Fin.ext
+      simpa using hv0
+    rw [hv, outS_bdry0 n T u, F.bdry_s0 u]
+  · by_cases hs : F.s u v = true
+    · have hpos : 0 < v.val := by
+        have := v.isLt
+        omega
+      let qv : Fin (n + 1) := finPred v hpos
+      have hqsucc : qv.succ = v := by
+        apply Fin.ext
+        simp [qv, finPred]
+        omega
+      have hcell : swneSq n u v = slotCell n u qv 1 := by
+        rw [slotCell_one, hqsucc]
+      have haway : awayBit (F.s u qv.castSucc) (F.s u qv.succ)
+          (F.t qv u.castSucc) (F.t qv u.succ) 1 = true := by
+        simp [awayBit, hqsucc, hs]
+      have hmem : swneSq n u v ∈ aztecCells (n + 1) := swneSq_mem n u v
+      have hpartner : T.partner (swneSq n u v) =
+          slotCell n u qv (mateSlot (F.s u qv.castSucc) (F.s u qv.succ)
+            (F.t qv u.castSucc) (F.t qv u.succ)
+            (choiceAt F.s F.t choice u qv) 1) := by
+        have hT : T.partner (swneSq n u v) =
+            rawPartner n F.s F.t choice (swneSq n u v) := by
+          change tilingPartnerOut n F choice (swneSq n u v) = _
+          rw [tilingPartnerOut_eq_of_mem n F choice hmem]
+        have hraw := rawPartner_slotCell_of_away (n := n) (s := F.s) (t := F.t)
+          (choice := choice) u qv 1 haway
+        rw [hT, hcell]
+        simpa [mateCell] using hraw
+      have hcond' : attractB (F.s u qv.castSucc) (F.s u qv.succ)
+          (F.t qv u.castSucc) (F.t qv u.succ) = true ∨
+          repelB (F.s u qv.castSucc) (F.s u qv.succ)
+            (F.t qv u.castSucc) (F.t qv u.succ) = true ∨
+          transientB (F.s u qv.castSucc) (F.s u qv.succ)
+            (F.t qv u.castSucc) (F.t qv u.succ) = true := by
+        simpa [arrowCond, isAttracting, isRepelling, isTransient] using F.cond u qv
+      have hspec := mateSlot_spec (F.s u qv.castSucc) (F.s u qv.succ)
+        (F.t qv u.castSucc) (F.t qv u.succ) (choiceAt F.s F.t choice u qv)
+        hcond' 1 haway
+      have hdir := adj1_lt n u qv hspec.2.2.2
+      simp only [outS]
+      rw [hpartner, hcell]
+      simpa [hs] using decide_eq_true hdir
+    · have hsfalse : F.s u v = false := by
+        cases h : F.s u v <;> simp_all
+      have hvlt : v.val < n + 1 := by
+        by_contra h
+        have hveq : v.val = n + 1 := by
+          have := v.isLt
+          omega
+        have hvc : (v : Fin (n + 2)) = Fin.last (n + 1) := by
+          apply Fin.ext
+          simpa using hveq
+        have htrue : F.s u v = true := by
+          rw [hvc]
+          exact F.bdry_s1 u
+        rw [hsfalse] at htrue
+        simp at htrue
+      let qv : Fin (n + 1) := finCastLE v hvlt
+      have hqcast : qv.castSucc = v := by
+        apply Fin.ext
+        simp [qv, finCastLE]
+      have hcell : swneSq n u v = slotCell n u qv 0 := by
+        rw [slotCell_zero, hqcast]
+      have haway : awayBit (F.s u qv.castSucc) (F.s u qv.succ)
+          (F.t qv u.castSucc) (F.t qv u.succ) 0 = true := by
+        simp [awayBit, hqcast, hsfalse]
+      have hmem : swneSq n u v ∈ aztecCells (n + 1) := swneSq_mem n u v
+      have hpartner : T.partner (swneSq n u v) =
+          slotCell n u qv (mateSlot (F.s u qv.castSucc) (F.s u qv.succ)
+            (F.t qv u.castSucc) (F.t qv u.succ)
+            (choiceAt F.s F.t choice u qv) 0) := by
+        have hT : T.partner (swneSq n u v) =
+            rawPartner n F.s F.t choice (swneSq n u v) := by
+          change tilingPartnerOut n F choice (swneSq n u v) = _
+          rw [tilingPartnerOut_eq_of_mem n F choice hmem]
+        have hraw := rawPartner_slotCell_of_away (n := n) (s := F.s) (t := F.t)
+          (choice := choice) u qv 0 haway
+        rw [hT, hcell]
+        simpa [mateCell] using hraw
+      have hcond' : attractB (F.s u qv.castSucc) (F.s u qv.succ)
+          (F.t qv u.castSucc) (F.t qv u.succ) = true ∨
+          repelB (F.s u qv.castSucc) (F.s u qv.succ)
+            (F.t qv u.castSucc) (F.t qv u.succ) = true ∨
+          transientB (F.s u qv.castSucc) (F.s u qv.succ)
+            (F.t qv u.castSucc) (F.t qv u.succ) = true := by
+        simpa [arrowCond, isAttracting, isRepelling, isTransient] using F.cond u qv
+      have hspec := mateSlot_spec (F.s u qv.castSucc) (F.s u qv.succ)
+        (F.t qv u.castSucc) (F.t qv u.succ) (choiceAt F.s F.t choice u qv)
+        hcond' 0 haway
+      have hge := adj0_ge n u qv hspec.2.2.2
+      have hnot : ¬((T.partner (swneSq n u v)).1 < (swneSq n u v).1 ∨
+          (T.partner (swneSq n u v)).2 < (swneSq n u v).2) := by
+        rw [hpartner, hcell]
+        intro hlt
+        rcases hlt with hlt | hlt <;> omega
+      simp only [outS]
+      rw [decide_eq_false hnot, hsfalse]
+
+private lemma outT_tilingOfOut (n : ℕ) (F : OutwardField n)
+    (choice : RepellingNode F.s F.t → Bool)
+    (v : Fin (n + 1)) (u : Fin (n + 2)) :
+    outT n (tilingOfOut n F choice) v u = F.t v u := by
+  let T := tilingOfOut n F choice
+  by_cases ht : F.t v u = true
+  · have hune : u.val ≠ 0 := by
+      intro hu0
+      have huc : (u : Fin (n + 2)) = 0 := by
+        apply Fin.ext
+        simp [hu0]
+      have hfalse : F.t v u = false := by
+        rw [huc]
+        exact F.bdry_t0 v
+      rw [ht] at hfalse
+      simp at hfalse
+    have hpos : 0 < u.val := by
+      have := u.isLt
+      omega
+    let qu : Fin (n + 1) := finPred u hpos
+    have hqsucc : qu.succ = u := by
+      apply Fin.ext
+      simp [qu, finPred]
+      omega
+    have hcell : nwseSq n v u = slotCell n qu v 3 := by
+      rw [slotCell_three, hqsucc]
+    have haway : awayBit (F.s qu v.castSucc) (F.s qu v.succ)
+        (F.t v qu.castSucc) (F.t v qu.succ) 3 = true := by
+      simp [awayBit, hqsucc, ht]
+    have hmem : nwseSq n v u ∈ aztecCells (n + 1) := nwseSq_mem n v u
+    have hpartner : T.partner (nwseSq n v u) =
+        slotCell n qu v (mateSlot (F.s qu v.castSucc) (F.s qu v.succ)
+          (F.t v qu.castSucc) (F.t v qu.succ)
+          (choiceAt F.s F.t choice qu v) 3) := by
+      have hT : T.partner (nwseSq n v u) =
+          rawPartner n F.s F.t choice (nwseSq n v u) := by
+        change tilingPartnerOut n F choice (nwseSq n v u) = _
+        rw [tilingPartnerOut_eq_of_mem n F choice hmem]
+      have hraw := rawPartner_slotCell_of_away (n := n) (s := F.s) (t := F.t)
+        (choice := choice) qu v 3 haway
+      rw [hT, hcell]
+      simpa [mateCell] using hraw
+    have hcond' : attractB (F.s qu v.castSucc) (F.s qu v.succ)
+        (F.t v qu.castSucc) (F.t v qu.succ) = true ∨
+        repelB (F.s qu v.castSucc) (F.s qu v.succ)
+          (F.t v qu.castSucc) (F.t v qu.succ) = true ∨
+        transientB (F.s qu v.castSucc) (F.s qu v.succ)
+          (F.t v qu.castSucc) (F.t v qu.succ) = true := by
+      simpa [arrowCond, isAttracting, isRepelling, isTransient] using F.cond qu v
+    have hspec := mateSlot_spec (F.s qu v.castSucc) (F.s qu v.succ)
+      (F.t v qu.castSucc) (F.t v qu.succ) (choiceAt F.s F.t choice qu v)
+      hcond' 3 haway
+    have hdir := adj3_lt n qu v hspec.2.2.2
+    simp only [outT]
+    rw [hpartner, hcell]
+    simpa [ht] using decide_eq_true hdir
+  · have htfalse : F.t v u = false := by
+      cases h : F.t v u <;> simp_all
+    have hult : u.val < n + 1 := by
+      by_contra h
+      have hueq : u.val = n + 1 := by
+        have := u.isLt
+        omega
+      have huc : (u : Fin (n + 2)) = Fin.last (n + 1) := by
+        apply Fin.ext
+        simpa using hueq
+      have htrue : F.t v u = true := by
+        rw [huc]
+        exact F.bdry_t1 v
+      rw [htfalse] at htrue
+      simp at htrue
+    let qu : Fin (n + 1) := finCastLE u hult
+    have hqcast : qu.castSucc = u := by
+      apply Fin.ext
+      simp [qu, finCastLE]
+    have hcell : nwseSq n v u = slotCell n qu v 2 := by
+      rw [slotCell_two, hqcast]
+    have haway : awayBit (F.s qu v.castSucc) (F.s qu v.succ)
+        (F.t v qu.castSucc) (F.t v qu.succ) 2 = true := by
+      simp [awayBit, hqcast, htfalse]
+    have hmem : nwseSq n v u ∈ aztecCells (n + 1) := nwseSq_mem n v u
+    have hpartner : T.partner (nwseSq n v u) =
+        slotCell n qu v (mateSlot (F.s qu v.castSucc) (F.s qu v.succ)
+          (F.t v qu.castSucc) (F.t v qu.succ)
+          (choiceAt F.s F.t choice qu v) 2) := by
+      have hT : T.partner (nwseSq n v u) =
+          rawPartner n F.s F.t choice (nwseSq n v u) := by
+        change tilingPartnerOut n F choice (nwseSq n v u) = _
+        rw [tilingPartnerOut_eq_of_mem n F choice hmem]
+      have hraw := rawPartner_slotCell_of_away (n := n) (s := F.s) (t := F.t)
+        (choice := choice) qu v 2 haway
+      rw [hT, hcell]
+      simpa [mateCell] using hraw
+    have hcond' : attractB (F.s qu v.castSucc) (F.s qu v.succ)
+        (F.t v qu.castSucc) (F.t v qu.succ) = true ∨
+        repelB (F.s qu v.castSucc) (F.s qu v.succ)
+          (F.t v qu.castSucc) (F.t v qu.succ) = true ∨
+        transientB (F.s qu v.castSucc) (F.s qu v.succ)
+          (F.t v qu.castSucc) (F.t v qu.succ) = true := by
+      simpa [arrowCond, isAttracting, isRepelling, isTransient] using F.cond qu v
+    have hspec := mateSlot_spec (F.s qu v.castSucc) (F.s qu v.succ)
+      (F.t v qu.castSucc) (F.t v qu.succ) (choiceAt F.s F.t choice qu v)
+      hcond' 2 haway
+    have hge := adj2_ge n qu v hspec.2.2.2
+    have hnot : ¬((T.partner (nwseSq n v u)).1 < (nwseSq n v u).1 ∨
+        (nwseSq n v u).2 < (T.partner (nwseSq n v u)).2) := by
+      rw [hpartner, hcell]
+      intro hlt
+      rcases hlt with hlt | hlt <;> omega
+    simp only [outT]
+    rw [decide_eq_false hnot, htfalse]
+
+private lemma inS_tilingOfIn (n : ℕ) (F : InwardField n)
+    (choice : RepellingNode F.s F.t → Bool)
+    (u : Fin (n + 1)) (v : Fin (n + 2)) :
+    inS n (tilingOfIn n F choice) u v = F.s u v := by
+  let T := tilingOfIn n F choice
+  by_cases hv0 : v.val = 0
+  · have hv : v = 0 := by
+      apply Fin.ext
+      simpa using hv0
+    rw [hv, inS_bdry0 n T u, F.bdry_s0 u]
+  · by_cases hvlast : v.val = n + 1
+    · have hv : v = Fin.last (n + 1) := by
+        apply Fin.ext
+        simp [Fin.last, hvlast]
+      rw [hv, inS_bdry1 n T u, F.bdry_s1 u]
+    · have hv1 : 1 ≤ v.val := by
+        have := Nat.zero_le v.val
+        omega
+      have hv2 : v.val ≤ n := by
+        have := v.isLt
+        omega
+      have hc : swneSq n u v ∈ aztecCells n := by
+        rw [swneSq_mem_inner_iff]
+        exact ⟨hv1, hv2⟩
+      by_cases hs : F.s u v = true
+      · have hpos : 0 < v.val := by omega
+        let qv : Fin (n + 1) := finPred v hpos
+        have hqsucc : qv.succ = v := by
+          apply Fin.ext
+          simp [qv, finPred]
+          omega
+        have hcell : swneSq n u v = slotCell n u qv 1 := by
+          rw [slotCell_one, hqsucc]
+        have haway : awayBit (F.s u qv.castSucc) (F.s u qv.succ)
+            (F.t qv u.castSucc) (F.t qv u.succ) 1 = true := by
+          simp [awayBit, hqsucc, hs]
+        have hmem : slotCell n u qv 1 ∈ aztecCells n := by
+          rw [← hcell]
+          exact hc
+        have hpartner : T.partner (swneSq n u v) =
+            slotCell n u qv (mateSlot (F.s u qv.castSucc) (F.s u qv.succ)
+              (F.t qv u.castSucc) (F.t qv u.succ)
+              (choiceAt F.s F.t choice u qv) 1) := by
+          have hT : T.partner (swneSq n u v) =
+              rawPartner n F.s F.t choice (swneSq n u v) := by
+            change tilingPartnerIn n F choice (swneSq n u v) = _
+            rw [tilingPartnerIn_eq_of_mem n F choice hc]
+          have hraw := rawPartner_slotCell_of_away (n := n) (s := F.s) (t := F.t)
+            (choice := choice) u qv 1 haway
+          rw [hT, hcell]
+          simpa [mateCell] using hraw
+        have hcond' : attractB (F.s u qv.castSucc) (F.s u qv.succ)
+            (F.t qv u.castSucc) (F.t qv u.succ) = true ∨
+            repelB (F.s u qv.castSucc) (F.s u qv.succ)
+              (F.t qv u.castSucc) (F.t qv u.succ) = true ∨
+            transientB (F.s u qv.castSucc) (F.s u qv.succ)
+              (F.t qv u.castSucc) (F.t qv u.succ) = true := by
+          simpa [arrowCond, isAttracting, isRepelling, isTransient] using F.cond u qv
+        have hspec := mateSlot_spec (F.s u qv.castSucc) (F.s u qv.succ)
+          (F.t qv u.castSucc) (F.t qv u.succ) (choiceAt F.s F.t choice u qv)
+          hcond' 1 haway
+        have hdir := adj1_lt n u qv hspec.2.2.2
+        rw [inS_of_mem n T u v hc]
+        rw [hpartner, hcell]
+        simpa [hs] using decide_eq_true hdir
+      · have hsfalse : F.s u v = false := by
+          cases h : F.s u v <;> simp_all
+        have hvlt : v.val < n + 1 := by omega
+        let qv : Fin (n + 1) := finCastLE v hvlt
+        have hqcast : qv.castSucc = v := by
+          apply Fin.ext
+          simp [qv, finCastLE]
+        have hcell : swneSq n u v = slotCell n u qv 0 := by
+          rw [slotCell_zero, hqcast]
+        have haway : awayBit (F.s u qv.castSucc) (F.s u qv.succ)
+            (F.t qv u.castSucc) (F.t qv u.succ) 0 = true := by
+          simp [awayBit, hqcast, hsfalse]
+        have hmem : slotCell n u qv 0 ∈ aztecCells n := by
+          rw [← hcell]
+          exact hc
+        have hpartner : T.partner (swneSq n u v) =
+            slotCell n u qv (mateSlot (F.s u qv.castSucc) (F.s u qv.succ)
+              (F.t qv u.castSucc) (F.t qv u.succ)
+              (choiceAt F.s F.t choice u qv) 0) := by
+          have hT : T.partner (swneSq n u v) =
+              rawPartner n F.s F.t choice (swneSq n u v) := by
+            change tilingPartnerIn n F choice (swneSq n u v) = _
+            rw [tilingPartnerIn_eq_of_mem n F choice hc]
+          have hraw := rawPartner_slotCell_of_away (n := n) (s := F.s) (t := F.t)
+            (choice := choice) u qv 0 haway
+          rw [hT, hcell]
+          simpa [mateCell] using hraw
+        have hcond' : attractB (F.s u qv.castSucc) (F.s u qv.succ)
+            (F.t qv u.castSucc) (F.t qv u.succ) = true ∨
+            repelB (F.s u qv.castSucc) (F.s u qv.succ)
+              (F.t qv u.castSucc) (F.t qv u.succ) = true ∨
+            transientB (F.s u qv.castSucc) (F.s u qv.succ)
+              (F.t qv u.castSucc) (F.t qv u.succ) = true := by
+          simpa [arrowCond, isAttracting, isRepelling, isTransient] using F.cond u qv
+        have hspec := mateSlot_spec (F.s u qv.castSucc) (F.s u qv.succ)
+          (F.t qv u.castSucc) (F.t qv u.succ) (choiceAt F.s F.t choice u qv)
+          hcond' 0 haway
+        have hge := adj0_ge n u qv hspec.2.2.2
+        rw [inS_of_mem n T u v hc]
+        have hnot : ¬((T.partner (swneSq n u v)).1 < (swneSq n u v).1 ∨
+            (T.partner (swneSq n u v)).2 < (swneSq n u v).2) := by
+          rw [hpartner, hcell]
+          intro hlt
+          rcases hlt with hlt | hlt <;> omega
+        rw [decide_eq_false hnot, hsfalse]
+
+private lemma inT_tilingOfIn (n : ℕ) (F : InwardField n)
+    (choice : RepellingNode F.s F.t → Bool)
+    (v : Fin (n + 1)) (u : Fin (n + 2)) :
+    inT n (tilingOfIn n F choice) v u = F.t v u := by
+  let T := tilingOfIn n F choice
+  by_cases hu0 : u.val = 0
+  · have hu : u = 0 := by
+      apply Fin.ext
+      simpa using hu0
+    rw [hu, inT_bdry0 n T v, F.bdry_t0 v]
+  · by_cases hulast : u.val = n + 1
+    · have hu : u = Fin.last (n + 1) := by
+        apply Fin.ext
+        simp [Fin.last, hulast]
+      rw [hu, inT_bdry1 n T v, F.bdry_t1 v]
+    · have hu1 : 1 ≤ u.val := by
+        have := Nat.zero_le u.val
+        omega
+      have hu2 : u.val ≤ n := by
+        have := u.isLt
+        omega
+      have hc : nwseSq n v u ∈ aztecCells n := by
+        rw [nwseSq_mem_inner_iff]
+        exact ⟨hu1, hu2⟩
+      by_cases ht : F.t v u = true
+      · have hpos : 0 < u.val := by omega
+        let qu : Fin (n + 1) := finPred u hpos
+        have hqsucc : qu.succ = u := by
+          apply Fin.ext
+          simp [qu, finPred]
+          omega
+        have hcell : nwseSq n v u = slotCell n qu v 3 := by
+          rw [slotCell_three, hqsucc]
+        have haway : awayBit (F.s qu v.castSucc) (F.s qu v.succ)
+            (F.t v qu.castSucc) (F.t v qu.succ) 3 = true := by
+          simp [awayBit, hqsucc, ht]
+        have hmem : slotCell n qu v 3 ∈ aztecCells n := by
+          rw [← hcell]
+          exact hc
+        have hpartner : T.partner (nwseSq n v u) =
+            slotCell n qu v (mateSlot (F.s qu v.castSucc) (F.s qu v.succ)
+              (F.t v qu.castSucc) (F.t v qu.succ)
+              (choiceAt F.s F.t choice qu v) 3) := by
+          have hT : T.partner (nwseSq n v u) =
+              rawPartner n F.s F.t choice (nwseSq n v u) := by
+            change tilingPartnerIn n F choice (nwseSq n v u) = _
+            rw [tilingPartnerIn_eq_of_mem n F choice hc]
+          have hraw := rawPartner_slotCell_of_away (n := n) (s := F.s) (t := F.t)
+            (choice := choice) qu v 3 haway
+          rw [hT, hcell]
+          simpa [mateCell] using hraw
+        have hcond' : attractB (F.s qu v.castSucc) (F.s qu v.succ)
+            (F.t v qu.castSucc) (F.t v qu.succ) = true ∨
+            repelB (F.s qu v.castSucc) (F.s qu v.succ)
+              (F.t v qu.castSucc) (F.t v qu.succ) = true ∨
+            transientB (F.s qu v.castSucc) (F.s qu v.succ)
+              (F.t v qu.castSucc) (F.t v qu.succ) = true := by
+          simpa [arrowCond, isAttracting, isRepelling, isTransient] using F.cond qu v
+        have hspec := mateSlot_spec (F.s qu v.castSucc) (F.s qu v.succ)
+          (F.t v qu.castSucc) (F.t v qu.succ) (choiceAt F.s F.t choice qu v)
+          hcond' 3 haway
+        have hdir := adj3_lt n qu v hspec.2.2.2
+        rw [inT_of_mem n T v u hc]
+        rw [hpartner, hcell]
+        simpa [ht] using decide_eq_true hdir
+      · have htfalse : F.t v u = false := by
+          cases h : F.t v u <;> simp_all
+        have hult : u.val < n + 1 := by omega
+        let qu : Fin (n + 1) := finCastLE u hult
+        have hqcast : qu.castSucc = u := by
+          apply Fin.ext
+          simp [qu, finCastLE]
+        have hcell : nwseSq n v u = slotCell n qu v 2 := by
+          rw [slotCell_two, hqcast]
+        have haway : awayBit (F.s qu v.castSucc) (F.s qu v.succ)
+            (F.t v qu.castSucc) (F.t v qu.succ) 2 = true := by
+          simp [awayBit, hqcast, htfalse]
+        have hmem : slotCell n qu v 2 ∈ aztecCells n := by
+          rw [← hcell]
+          exact hc
+        have hpartner : T.partner (nwseSq n v u) =
+            slotCell n qu v (mateSlot (F.s qu v.castSucc) (F.s qu v.succ)
+              (F.t v qu.castSucc) (F.t v qu.succ)
+              (choiceAt F.s F.t choice qu v) 2) := by
+          have hT : T.partner (nwseSq n v u) =
+              rawPartner n F.s F.t choice (nwseSq n v u) := by
+            change tilingPartnerIn n F choice (nwseSq n v u) = _
+            rw [tilingPartnerIn_eq_of_mem n F choice hc]
+          have hraw := rawPartner_slotCell_of_away (n := n) (s := F.s) (t := F.t)
+            (choice := choice) qu v 2 haway
+          rw [hT, hcell]
+          simpa [mateCell] using hraw
+        have hcond' : attractB (F.s qu v.castSucc) (F.s qu v.succ)
+            (F.t v qu.castSucc) (F.t v qu.succ) = true ∨
+            repelB (F.s qu v.castSucc) (F.s qu v.succ)
+              (F.t v qu.castSucc) (F.t v qu.succ) = true ∨
+            transientB (F.s qu v.castSucc) (F.s qu v.succ)
+              (F.t v qu.castSucc) (F.t v qu.succ) = true := by
+          simpa [arrowCond, isAttracting, isRepelling, isTransient] using F.cond qu v
+        have hspec := mateSlot_spec (F.s qu v.castSucc) (F.s qu v.succ)
+          (F.t v qu.castSucc) (F.t v qu.succ) (choiceAt F.s F.t choice qu v)
+          hcond' 2 haway
+        have hge := adj2_ge n qu v hspec.2.2.2
+        rw [inT_of_mem n T v u hc]
+        have hnot : ¬((T.partner (nwseSq n v u)).1 < (nwseSq n v u).1 ∨
+            (nwseSq n v u).2 < (T.partner (nwseSq n v u)).2) := by
+          rw [hpartner, hcell]
+          intro hlt
+          rcases hlt with hlt | hlt <;> omega
+        rw [decide_eq_false hnot, htfalse]
+
+
+/-! ## The two equivalences and the recurrence -/
+
+private lemma rawPartner_eq_partner_out (n : ℕ) (T : DominoTiling (n + 1))
+    (c : Cell) (hc : c ∈ aztecCells (n + 1)) :
+    rawPartner n (outS n T) (outT n T)
+      (fun q : RepellingNode (outS n T) (outT n T) => choiceOfTiling n T q.1) c =
+      T.partner c := by
+  have hspec := rawPartner_out_spec n (toOutwardField n T)
+    (fun q : RepellingNode (outS n T) (outT n T) => choiceOfTiling n T q.1) c hc
+  obtain ⟨u, v, slot, hcell, haway, hraw⟩ := hspec
+  have hraw' : rawPartner n (outS n T) (outT n T)
+      (fun q : RepellingNode (outS n T) (outT n T) => choiceOfTiling n T q.1) c =
+      mateCell (outS n T) (outT n T)
+        (fun q : RepellingNode (outS n T) (outT n T) => choiceOfTiling n T q.1)
+        u v slot := by
+    simpa [toOutwardField] using hraw
+  rw [hraw']
+  have hpartner : T.partner c = mateCell (outS n T) (outT n T)
+      (fun q : RepellingNode (outS n T) (outT n T) => choiceOfTiling n T q.1)
+      u v slot := by
+    rw [hcell]
+    have haway' : awayBit (outS n T u v.castSucc) (outS n T u v.succ)
+        (outT n T v u.castSucc) (outT n T v u.succ) slot = true := by
+      simpa [toOutwardField] using haway
+    exact fieldOut_partner_eq_mate n T u v slot haway'
+  exact hpartner.symm
+
+private lemma rawPartner_eq_partner_in (n : ℕ) (T : DominoTiling n)
+    (c : Cell) (hc : c ∈ aztecCells n) :
+    rawPartner n (inS n T) (inT n T)
+      (fun q : RepellingNode (inS n T) (inT n T) => choiceOfTiling n T q.1) c =
+      T.partner c := by
+  have hspec := rawPartner_in_spec n (toInwardField n T)
+    (fun q : RepellingNode (inS n T) (inT n T) => choiceOfTiling n T q.1) c hc
+  obtain ⟨u, v, slot, hcell, haway, hraw⟩ := hspec
+  have hraw' : rawPartner n (inS n T) (inT n T)
+      (fun q : RepellingNode (inS n T) (inT n T) => choiceOfTiling n T q.1) c =
+      mateCell (inS n T) (inT n T)
+        (fun q : RepellingNode (inS n T) (inT n T) => choiceOfTiling n T q.1)
+        u v slot := by
+    simpa [toInwardField] using hraw
+  rw [hraw']
+  have hpartner : T.partner c = mateCell (inS n T) (inT n T)
+      (fun q : RepellingNode (inS n T) (inT n T) => choiceOfTiling n T q.1)
+      u v slot := by
+    rw [hcell]
+    have haway' : awayBit (inS n T u v.castSucc) (inS n T u v.succ)
+        (inT n T v u.castSucc) (inT n T v u.succ) slot = true := by
+      simpa [toInwardField] using haway
+    exact fieldIn_partner_eq_mate n T u v slot haway'
+  exact hpartner.symm
+
+noncomputable def toOutDecoration (n : ℕ) (T : DominoTiling (n + 1)) :
+    Σ F : OutwardField n, (RepellingNode F.s F.t → Bool) :=
+  ⟨toOutwardField n T, fun q => choiceOfTiling n T q.1⟩
+
+noncomputable def fromOutDecoration (n : ℕ)
+    (X : Σ F : OutwardField n, (RepellingNode F.s F.t → Bool)) :
+    DominoTiling (n + 1) :=
+  tilingOfOut n X.1 X.2
+
+noncomputable def toInDecoration (n : ℕ) (T : DominoTiling n) :
+    Σ F : InwardField n, (RepellingNode F.s F.t → Bool) :=
+  ⟨toInwardField n T, fun q => choiceOfTiling n T q.1⟩
+
+noncomputable def fromInDecoration (n : ℕ)
+    (X : Σ F : InwardField n, (RepellingNode F.s F.t → Bool)) :
+    DominoTiling n :=
+  tilingOfIn n X.1 X.2
+
+private lemma repel_components :
+    ∀ (aSW aNE aNW aSE : Bool),
+      repelB aSW aNE aNW aSE = true →
+      aSW = false ∧ aNE = true ∧ aNW = false ∧ aSE = true := by
+  decide
+
+private lemma choice_tilingOfOut (n : ℕ) (F : OutwardField n)
+    (choice : RepellingNode F.s F.t → Bool)
+    (q : RepellingNode F.s F.t) :
+    choiceOfTiling n (tilingOfOut n F choice) q.1 = choice q := by
+  rcases q with ⟨⟨u, v⟩, hq⟩
+  have hrep : repelB (F.s u v.castSucc) (F.s u v.succ)
+      (F.t v u.castSucc) (F.t v u.succ) = true := by
+    simpa [isRepelling] using hq
+  obtain ⟨haSW, haNE, haNW, haSE⟩ := repel_components _ _ _ _ hrep
+  have hrep' : isRepelling F.s F.t u v = true := by
+    simpa [isRepelling] using hrep
+  have haway2 : awayBit (F.s u v.castSucc) (F.s u v.succ)
+      (F.t v u.castSucc) (F.t v u.succ) 2 = true := by
+    simp [awayBit, haNW]
+  have hchoiceAt : choiceAt F.s F.t choice u v = choice ⟨(u, v), hq⟩ := by
+    unfold choiceAt
+    rw [dif_pos hrep']
+    have hqeq : (⟨(u, v), hrep'⟩ : RepellingNode F.s F.t) = ⟨(u, v), hq⟩ := by
+      apply Subtype.ext
+      rfl
+    rw [hqeq]
+  have hmate2 : mateSlot (F.s u v.castSucc) (F.s u v.succ)
+      (F.t v u.castSucc) (F.t v u.succ) (choiceAt F.s F.t choice u v) 2 =
+      if choice ⟨(u, v), hq⟩ then (1 : Fin 4) else 0 := by
+    rw [hchoiceAt]
+    simp [mateSlot, haSW, haNE, haNW, haSE]
+  have hmem2 : slotCell n u v 2 ∈ aztecCells (n + 1) := slotCell_mem_out n u v 2
+  have hpart2 : (tilingOfOut n F choice).partner (slotCell n u v 2) =
+      slotCell n u v (mateSlot (F.s u v.castSucc) (F.s u v.succ)
+        (F.t v u.castSucc) (F.t v u.succ)
+        (choiceAt F.s F.t choice u v) 2) := by
+    change tilingPartnerOut n F choice (slotCell n u v 2) = _
+    rw [tilingPartnerOut_eq_of_mem n F choice hmem2]
+    simpa [mateCell] using rawPartner_slotCell_of_away (n := n) (s := F.s) (t := F.t)
+      (choice := choice) u v 2 haway2
+  unfold choiceOfTiling
+  dsimp only
+  rw [hpart2, hmate2]
+  cases hch : choice ⟨(u, v), hq⟩
+  · simp [hch, decide_eq_false (slotCell_ne n u v (by decide : (0 : Fin 4) ≠ 1))]
+  · simp [hch, decide_eq_true rfl]
+
+private lemma choice_tilingOfIn (n : ℕ) (F : InwardField n)
+    (choice : RepellingNode F.s F.t → Bool)
+    (q : RepellingNode F.s F.t) :
+    choiceOfTiling n (tilingOfIn n F choice) q.1 = choice q := by
+  rcases q with ⟨⟨u, v⟩, hq⟩
+  have hrep : repelB (F.s u v.castSucc) (F.s u v.succ)
+      (F.t v u.castSucc) (F.t v u.succ) = true := by
+    simpa [isRepelling] using hq
+  obtain ⟨haSW, haNE, haNW, haSE⟩ := repel_components _ _ _ _ hrep
+  have hrep' : isRepelling F.s F.t u v = true := by
+    simpa [isRepelling] using hrep
+  have haway2 : awayBit (F.s u v.castSucc) (F.s u v.succ)
+      (F.t v u.castSucc) (F.t v u.succ) 2 = true := by
+    simp [awayBit, haNW]
+  have hchoiceAt : choiceAt F.s F.t choice u v = choice ⟨(u, v), hq⟩ := by
+    unfold choiceAt
+    rw [dif_pos hrep']
+    have hqeq : (⟨(u, v), hrep'⟩ : RepellingNode F.s F.t) = ⟨(u, v), hq⟩ := by
+      apply Subtype.ext
+      rfl
+    rw [hqeq]
+  have hmate2 : mateSlot (F.s u v.castSucc) (F.s u v.succ)
+      (F.t v u.castSucc) (F.t v u.succ) (choiceAt F.s F.t choice u v) 2 =
+      if choice ⟨(u, v), hq⟩ then (1 : Fin 4) else 0 := by
+    rw [hchoiceAt]
+    simp [mateSlot, haSW, haNE, haNW, haSE]
+  have hmem2 : slotCell n u v 2 ∈ aztecCells n :=
+    slotCell_mem_in_of_away n F.bdry_s0 F.bdry_s1 F.bdry_t0 F.bdry_t1
+      u v 2 haway2
+  have hpart2 : (tilingOfIn n F choice).partner (slotCell n u v 2) =
+      slotCell n u v (mateSlot (F.s u v.castSucc) (F.s u v.succ)
+        (F.t v u.castSucc) (F.t v u.succ)
+        (choiceAt F.s F.t choice u v) 2) := by
+    change tilingPartnerIn n F choice (slotCell n u v 2) = _
+    rw [tilingPartnerIn_eq_of_mem n F choice hmem2]
+    simpa [mateCell] using rawPartner_slotCell_of_away (n := n) (s := F.s) (t := F.t)
+      (choice := choice) u v 2 haway2
+  unfold choiceOfTiling
+  dsimp only
+  rw [hpart2, hmate2]
+  cases hch : choice ⟨(u, v), hq⟩
+  · simp [hch, decide_eq_false (slotCell_ne n u v (by decide : (0 : Fin 4) ≠ 1))]
+  · simp [hch, decide_eq_true rfl]
+
+noncomputable def outEquiv (n : ℕ) :
+    DominoTiling (n + 1) ≃ Σ F : OutwardField n, (RepellingNode F.s F.t → Bool) where
+  toFun := toOutDecoration n
+  invFun := fromOutDecoration n
+  left_inv := by
+    intro T
+    apply DominoTiling.ext
+    funext c
+    change tilingPartnerOut n (toOutwardField n T)
+      (fun q : RepellingNode (toOutwardField n T).s (toOutwardField n T).t =>
+        choiceOfTiling n T q.1) c = T.partner c
+    by_cases hc : c ∈ aztecCells (n + 1)
+    · rw [tilingPartnerOut_eq_of_mem n (toOutwardField n T) _ hc]
+      simpa [toOutwardField] using rawPartner_eq_partner_out n T c hc
+    · rw [tilingPartnerOut_eq_of_not_mem n (toOutwardField n T) _ hc]
+      exact (T.fix_outside c hc).symm
+  right_inv := by
+    rintro ⟨F, choice⟩
+    let T := tilingOfOut n F choice
+    have hF : toOutwardField n T = F := by
+      apply OutwardField.ext
+      · funext u v
+        exact outS_tilingOfOut n F choice u v
+      · funext v u
+        exact outT_tilingOfOut n F choice v u
+    rw [hF]
+    congr 1
+    funext q
+    exact choice_tilingOfOut n F choice q
+
+noncomputable def inEquiv (n : ℕ) :
+    DominoTiling n ≃ Σ F : InwardField n, (RepellingNode F.s F.t → Bool) where
+  toFun := toInDecoration n
+  invFun := fromInDecoration n
+  left_inv := by
+    intro T
+    apply DominoTiling.ext
+    funext c
+    change tilingPartnerIn n (toInwardField n T)
+      (fun q : RepellingNode (toInwardField n T).s (toInwardField n T).t =>
+        choiceOfTiling n T q.1) c = T.partner c
+    by_cases hc : c ∈ aztecCells n
+    · rw [tilingPartnerIn_eq_of_mem n (toInwardField n T) _ hc]
+      simpa [toInwardField] using rawPartner_eq_partner_in n T c hc
+    · rw [tilingPartnerIn_eq_of_not_mem n (toInwardField n T) _ hc]
+      exact (T.fix_outside c hc).symm
+  right_inv := by
+    rintro ⟨F, choice⟩
+    let T := tilingOfIn n F choice
+    have hF : toInwardField n T = F := by
+      apply InwardField.ext
+      · funext u v
+        exact inS_tilingOfIn n F choice u v
+      · funext v u
+        exact inT_tilingOfIn n F choice v u
+    rw [hF]
+    congr 1
+    funext q
+    exact choice_tilingOfIn n F choice q
+
+private lemma card_repellingNode {n : ℕ}
+    (s : Fin (n + 1) → Fin (n + 2) → Bool)
+    (t : Fin (n + 1) → Fin (n + 2) → Bool) :
+    Fintype.card (RepellingNode s t) = repellingCount s t := by
+  classical
+  unfold RepellingNode repellingCount countNodes
+  rw [Fintype.card_subtype]
+
+private lemma card_dominoTiling_succ (n : ℕ) :
+    Nat.card (DominoTiling (n + 1)) =
+      ∑ F : OutwardField n, 2 ^ (repellingCount F.s F.t) := by
+  classical
+  rw [Nat.card_congr (outEquiv n)]
+  rw [Nat.card_eq_fintype_card, Fintype.card_sigma]
+  apply Finset.sum_congr rfl
+  intro F _
+  rw [Fintype.card_fun, card_repellingNode]
+  simp
+
+private lemma card_dominoTiling_inward (n : ℕ) :
+    Nat.card (DominoTiling n) =
+      ∑ G : InwardField n, 2 ^ (repellingCount G.s G.t) := by
+  classical
+  rw [Nat.card_congr (inEquiv n)]
+  rw [Nat.card_eq_fintype_card, Fintype.card_sigma]
+  apply Finset.sum_congr rfl
+  intro G _
+  rw [Fintype.card_fun, card_repellingNode]
+  simp
+
+lemma card_dominoTiling_succ_eq (n : ℕ) :
+    Nat.card (DominoTiling (n + 1)) = 2 ^ (n + 1) * Nat.card (DominoTiling n) := by
+  classical
+  rw [card_dominoTiling_succ n]
+  have hterm : ∀ F : OutwardField n,
+      2 ^ (repellingCount F.s F.t) =
+        2 ^ (attractingCount F.s F.t) * 2 ^ (n + 1) := by
+    intro F
+    rw [repelling_eq_attracting_add n F, pow_add]
+  simp_rw [hterm]
+  rw [Finset.sum_mul]
+  have hflip : (∑ F : OutwardField n, 2 ^ (attractingCount F.s F.t)) =
+      ∑ G : InwardField n, 2 ^ (repellingCount G.s G.t) := by
+    refine Fintype.sum_equiv (flipEquiv n) _ _ ?_
+    intro F
+    change 2 ^ (attractingCount F.s F.t) =
+      2 ^ (repellingCount (flipOutwardToInward F).s (flipOutwardToInward F).t)
+    rw [repellingCount_flip n F]
+  rw [hflip, ← card_dominoTiling_inward n]
+  exact Nat.mul_comm _ _
+
+lemma exponent_step (n : ℕ) :
+    (n + 1) + n * (n + 1) / 2 = (n + 1) * (n + 2) / 2 := by
+  rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
+  · have h1 : (2 * k * (2 * k + 1)) / 2 = k * (2 * k + 1) := by
+      have hm := Nat.mul_div_cancel'
+        (show 2 ∣ 2 * k * (2 * k + 1) from ⟨k * (2 * k + 1), by ring⟩)
+      have h2 : 2 * (k * (2 * k + 1)) = 2 * k * (2 * k + 1) := by ring
+      omega
+    have h2q : ((2 * k + 1) * (2 * k + 2)) / 2 = (2 * k + 1) * (k + 1) := by
+      have hm := Nat.mul_div_cancel'
+        (show 2 ∣ (2 * k + 1) * (2 * k + 2) from
+          ⟨(2 * k + 1) * (k + 1), by ring⟩)
+      have h2 : 2 * ((2 * k + 1) * (k + 1)) = (2 * k + 1) * (2 * k + 2) := by ring
+      omega
+    rw [h1, h2q]
+    ring
+  · have h1 : ((2 * k + 1) * (2 * k + 1 + 1)) / 2 = (2 * k + 1) * (k + 1) := by
+      have hm := Nat.mul_div_cancel'
+        (show 2 ∣ (2 * k + 1) * (2 * k + 1 + 1) from
+          ⟨(2 * k + 1) * (k + 2), by ring⟩)
+      have h2 : 2 * ((2 * k + 1) * (k + 2)) =
+          (2 * k + 1) * (2 * k + 1 + 1) := by ring
+      omega
+    have h2q : ((2 * k + 1 + 1) * (2 * k + 1 + 2)) / 2 =
+        (k + 1) * (2 * k + 3) := by
+      have hm := Nat.mul_div_cancel'
+        (show 2 ∣ (2 * k + 1 + 1) * (2 * k + 1 + 2) from
+          ⟨(k + 1) * (2 * k + 3), by ring⟩)
+      have h2 : 2 * ((k + 1) * (2 * k + 3)) =
+          (2 * k + 1 + 1) * (2 * k + 1 + 2) := by ring
+      omega
+    rw [h1, h2q]
+    ring
 
 end AztecDiamond
