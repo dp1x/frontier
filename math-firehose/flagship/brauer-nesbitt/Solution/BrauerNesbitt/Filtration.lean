@@ -41,7 +41,8 @@ variable {k A M : Type*} [Field k] [Ring A] [Algebra k A]
   [FiniteDimensional k M]
 
 /-- Every finite-dimensional `A`-module has a composition series from `⊥` to `⊤`. -/
-theorem exists_compositionSeries :
+theorem exists_compositionSeries (k : Type*) [Field k] [Algebra k A]
+    [Module k M] [IsScalarTower k A M] [FiniteDimensional k M] :
     ∃ s : CompositionSeries (Submodule A M), s.head = ⊥ ∧ s.last = ⊤ := by
   have : IsNoetherian A M := isNoetherian_of_tower k inferInstance
   have : IsArtinian A M := isArtinian_of_tower k inferInstance
@@ -133,7 +134,9 @@ theorem charpoly_shortExact (U : Submodule A M) (a : A) :
     have hm : ((e.symm m).1 : M) + ((e.symm m).2 : M) = m := by
       simpa [e, Submodule.coe_prodEquivOfIsCompl'] using e.apply_symm_apply m
     change (e.symm m).2 = eQ (Uk.mkQ m)
-    rw [← hm, map_add]
+    have hq : Uk.mkQ m = Uk.mkQ ((e.symm m).1 : M) + Uk.mkQ ((e.symm m).2 : M) := by
+      rw [← map_add, hm]
+    rw [hq]
     have hzero : Uk.mkQ ((e.symm m).1 : M) = 0 := by
       rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
       exact (e.symm m).1.2
@@ -146,10 +149,10 @@ theorem charpoly_shortExact (U : Submodule A M) (a : A) :
   let mat := LinearMap.toMatrix b b f
   have h21 : mat.toBlocks₂₁ = 0 := by
     ext i j
-    change b.repr (f (b (Sum.inl j))) (Sum.inr i) = 0
-    simp only [b, Module.Basis.map_apply, Module.Basis.map_repr, LinearEquiv.trans_apply,
-      Module.Basis.prod_apply, LinearEquiv.symm_apply_apply, Module.Basis.prod_repr_inr,
-      Matrix.zero_apply]
+    simp only [Matrix.toBlocks₂₁, Matrix.of_apply, Matrix.zero_apply, mat,
+      LinearMap.toMatrix_apply, b, Module.Basis.map_apply, Module.Basis.map_repr,
+      LinearEquiv.trans_apply, Module.Basis.prod_apply, LinearEquiv.symm_apply_apply,
+      Module.Basis.prod_repr_inr]
     have hmem : f (e (bU j, 0)) ∈ Uk := by
       have : e (bU j, 0) = (bU j : M) := by simp [e, Submodule.coe_prodEquivOfIsCompl']
       rw [this]
@@ -159,10 +162,10 @@ theorem charpoly_shortExact (U : Submodule A M) (a : A) :
     rw [hsym, map_zero, Finsupp.zero_apply]
   have h11 : mat.toBlocks₁₁ = LinearMap.toMatrix bU bU (eU.symm.conj (Algebra.lsmul k k U a)) := by
     ext i j
-    change b.repr (f (b (Sum.inl j))) (Sum.inl i)
-      = bU.repr (eU.symm (Algebra.lsmul k k U a (eU (bU j)))) i
-    simp only [b, Module.Basis.map_apply, Module.Basis.map_repr, LinearEquiv.trans_apply,
-      Module.Basis.prod_apply, LinearEquiv.symm_apply_apply, Module.Basis.prod_repr_inl]
+    simp only [Matrix.toBlocks₁₁, Matrix.of_apply, mat,
+      LinearMap.toMatrix_apply, b, Module.Basis.map_apply, Module.Basis.map_repr,
+      LinearEquiv.trans_apply, Module.Basis.prod_apply, LinearEquiv.symm_apply_apply,
+      Module.Basis.prod_repr_inl]
     congr 2
     have hmem : a • (bU j : M) ∈ Uk := U.smul_mem a (bU j).2
     have he1 : e (bU j, 0) = (bU j : M) := by simp [e, Submodule.coe_prodEquivOfIsCompl']
@@ -172,10 +175,10 @@ theorem charpoly_shortExact (U : Submodule A M) (a : A) :
     rfl
   have h22 : mat.toBlocks₂₂ = LinearMap.toMatrix bW bW (eQ'.conj (Algebra.lsmul k k (M ⧸ U) a)) := by
     ext i j
-    change b.repr (f (b (Sum.inr j))) (Sum.inr i)
-      = bW.repr (eQ' (Algebra.lsmul k k (M ⧸ U) a (eQ'.symm (bW j)))) i
-    simp only [b, Module.Basis.map_apply, Module.Basis.map_repr, LinearEquiv.trans_apply,
-      Module.Basis.prod_apply, LinearEquiv.symm_apply_apply, Module.Basis.prod_repr_inr]
+    simp only [Matrix.toBlocks₂₂, Matrix.of_apply, mat,
+      LinearMap.toMatrix_apply, b, Module.Basis.map_apply, Module.Basis.map_repr,
+      LinearEquiv.trans_apply, Module.Basis.prod_apply, LinearEquiv.symm_apply_apply,
+      Module.Basis.prod_repr_inr]
     congr 2
     have he2 : e (0, bW j) = (bW j : M) := by simp [e, Submodule.coe_prodEquivOfIsCompl']
     rw [he_snd (f (e (0, bW j)))]
@@ -209,7 +212,7 @@ theorem charpoly_last_eq_prod (a : A) :
     symm
     apply Finset.prod_eq_one
     intro i _
-    exact (False.elim (by omega : False))
+    exact Fin.elim0 (hn ▸ i)
   | m + 1, s, hn, hs0 => by
     have hpos : 0 < s.length := by omega
     let s' := s.eraseLast
@@ -217,7 +220,7 @@ theorem charpoly_last_eq_prod (a : A) :
       change s.length - 1 = m
       omega
     have hs'_head : s'.head = ⊥ := by
-      change s.toFun (Fin.castSucc (0 : Fin s.length)) = ⊥
+      change s.toFun ⟨0, by omega⟩ = ⊥
       exact hs0
     have ih := charpoly_last_eq_prod a m s' hs'_len hs'_head
     have hle : s'.last ≤ s.last := CompositionSeries.last_eraseLast_le s
@@ -232,21 +235,18 @@ theorem charpoly_last_eq_prod (a : A) :
       congrArg s.toFun (Fin.ext (by simp [lastIdx, hn]))
     have hlast_cast : s.toFun lastIdx.castSucc = s'.last := by
       change s.toFun ⟨m, by omega⟩ = s.toFun ⟨s.length - 1, by omega⟩
-      congr 1
-      ext
-      omega
+      exact congrArg s.toFun (Fin.ext (by change m = s.length - 1; omega))
     let eLast : (s.last ⧸ U) ≃ₗ[A] bnFactor s lastIdx :=
       Submodule.Quotient.equiv U _ (LinearEquiv.ofEq _ _ hlast_succ.symm) <| by
         ext x
-        simp only [Submodule.mem_map, Submodule.mem_comap, LinearEquiv.coe_coe,
-          LinearEquiv.ofEq_apply, U]
+        simp only [Submodule.mem_map, Submodule.mem_comap, LinearEquiv.coe_coe, U]
         constructor
         · rintro ⟨y, hy, rfl⟩
           change (y : M) ∈ s.toFun lastIdx.castSucc
           rw [hlast_cast]
           exact hy
         · intro hx
-          refine ⟨⟨x.1, hlast_succ ▸ x.2⟩, ?_, rfl⟩
+          refine ⟨⟨x.1, by rw [← hlast_succ]; exact x.2⟩, ?_, rfl⟩
           change x.1 ∈ s'.last
           rw [← hlast_cast]
           exact hx
@@ -269,21 +269,18 @@ theorem charpoly_last_eq_prod (a : A) :
       let eFac : bnFactor s' j1 ≃ₗ[A] bnFactor s j2 :=
         Submodule.Quotient.equiv _ _ (LinearEquiv.ofEq _ _ hs_succ) <| by
           ext x
-          simp only [Submodule.mem_map, Submodule.mem_comap, LinearEquiv.coe_coe,
-            LinearEquiv.ofEq_apply]
+          simp only [Submodule.mem_map, Submodule.mem_comap, LinearEquiv.coe_coe]
           constructor
           · rintro ⟨y, hy, rfl⟩
             change (y : M) ∈ s.toFun j2.castSucc
             rw [← hs_cast]
             exact hy
           · intro hx
-            refine ⟨⟨x.1, hs_succ.symm ▸ x.2⟩, ?_, rfl⟩
+            refine ⟨⟨x.1, by rw [hs_succ]; exact x.2⟩, ?_, rfl⟩
             change x.1 ∈ s'.toFun j1.castSucc
             rw [hs_cast]
             exact hx
       exact charpoly_lsmul_congr eFac a
-    · have : eFin (Fin.last m) = lastIdx := Fin.ext rfl
-      rw [this]
 
 /-- Product formula over a composition series from `⊥` to `⊤`. -/
 theorem charpoly_eq_prod (a : A) (s : CompositionSeries (Submodule A M))

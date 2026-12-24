@@ -26,11 +26,10 @@ theorem idempotentLift_mod_pow_eq_bot {J : Ideal A} [J.IsTwoSided] {N : ℕ} (hN
   have hu_def : u = ∑ j ∈ Finset.Ico N (2 * N), f j := rfl
   have hv_def : v = ∑ j ∈ Finset.range N, f j := rfl
   have huv : u + v = 1 := by
-    have hsum : (∑ j ∈ Finset.range (m + 1), f j) = 1 := by
-      rw [← add_pow X (1 - X) m]
+    have hsum : (∑ j ∈ Finset.range (2 * N), f j) = 1 := by
+      rw [← hm2, ← add_pow X (1 - X) m]
       simp
     have hsplit := Finset.sum_range_add_sum_Ico f (show N ≤ 2 * N by omega)
-    rw [← hm2] at hsplit
     rw [hu_def, hv_def, add_comm, ← hsum]
     exact hsplit
   have hu_dvd : (X : Polynomial ℤ) ^ N ∣ u := by
