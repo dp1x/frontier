@@ -49,23 +49,27 @@ theorem brauer_nesbitt_charpoly
           Finset.prod_ne_zero_iff.mpr fun i _ => (LinearMap.charpoly_monic _).ne_zero
         have hrm : Polynomial.rootMultiplicity (1 : k) (∏ i : Fin cM.length, (Algebra.lsmul k k (bnFactor cM i) (e b)).charpoly)
             = ∑ i : Fin cM.length, Polynomial.rootMultiplicity (1 : k) (Algebra.lsmul k k (bnFactor cM i) (e b)).charpoly := by
-          induction cM.length with
-          | zero => simp
-          | succ n ih =>
-            rw [Fin.prod_univ_succ]
-            have hne : (∏ i : Fin n, (Algebra.lsmul k k (bnFactor cM (Fin.succ i)) (e b)).charpoly) ≠ 0 := by
-              apply Finset.prod_ne_zero_iff.mpr
-              intro i _
-              exact (LinearMap.charpoly_monic _).ne_zero
-            rw [Polynomial.rootMultiplicity_mul hprod_ne]
-            congr 1
-            exact ih (fun i => (Algebra.lsmul k k (bnFactor cM (Fin.succ i)) (e b)).charpoly) hne
+          have hrm_prod : ∀ {n : ℕ} (f : Fin n → Polynomial k), (∏ i, f i) ≠ 0 →
+              Polynomial.rootMultiplicity (1 : k) (∏ i, f i) = ∑ i, Polynomial.rootMultiplicity (1 : k) (f i) := by
+            intro n f hne
+            induction n with
+            | zero => simp
+            | succ n ih =>
+              rw [Fin.prod_univ_succ]
+              have hne' : (∏ i : Fin n, f (Fin.succ i)) ≠ 0 := by
+                apply Finset.prod_ne_zero_iff.mpr
+                intro i _
+                exact (Finset.prod_ne_zero_iff.mp hne) (Fin.succ i) (Finset.mem_univ _)
+              rw [Polynomial.rootMultiplicity_mul hne]
+              congr 1
+              exact ih (fun i => f (Fin.succ i)) hne'
+          exact hrm_prod (fun i => (Algebra.lsmul k k (bnFactor cM i) (e b)).charpoly) hprod_ne
         rw [hrm]
         apply Finset.sum_congr rfl
         intro i _
         by_cases h : bM i = b
-        · rw [if_pos h, BrauerNesbitt.charpoly_lsmul_eq_id (hbM_id i), hrm_id]
-        · rw [if_neg h, BrauerNesbitt.charpoly_lsmul_eq_zero (hbM_zero i b (Ne.symm h)), hrm_zero]
+        · rw [if_pos h, BrauerNesbitt.charpoly_lsmul_eq_id ((hbM i b).1 h.symm), hrm_id]
+        · rw [if_neg h, BrauerNesbitt.charpoly_lsmul_eq_zero ((hbM i b).2 (Ne.symm h)), hrm_zero]
       have hrmN : Polynomial.rootMultiplicity (1 : k) (Algebra.lsmul k k N (e b)).charpoly
           = ∑ j : Fin cN.length, if bN j = b then Module.finrank k (bnFactor cN j) else 0 := by
         rw [BrauerNesbitt.charpoly_eq_prod (e b) cN hcN0 hcN1]
@@ -88,8 +92,8 @@ theorem brauer_nesbitt_charpoly
         apply Finset.sum_congr rfl
         intro j _
         by_cases h : bN j = b
-        · rw [if_pos h, BrauerNesbitt.charpoly_lsmul_eq_id (hbN_id j), hrm_id]
-        · rw [if_neg h, BrauerNesbitt.charpoly_lsmul_eq_zero (hbN_zero j b (Ne.symm h)), hrm_zero]
+        · rw [if_pos h, BrauerNesbitt.charpoly_lsmul_eq_id ((hbN j b).1 h.symm), hrm_id]
+        · rw [if_neg h, BrauerNesbitt.charpoly_lsmul_eq_zero ((hbN j b).2 (Ne.symm h)), hrm_zero]
       rw [hrmM, hrmN, hChar (e b)]
     by_cases hM : ∃ i : Fin cM.length, bM i = b
     · obtain ⟨i₀, hi₀⟩ := hM
