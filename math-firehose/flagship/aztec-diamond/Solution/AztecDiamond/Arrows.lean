@@ -550,7 +550,7 @@ private lemma sum_fin_succ_sub (m : ℕ) (g : Fin (m + 1) → ℤ) :
       ring
 
 private lemma sum_bInt_filter_card {α : Type*} (s : Finset α) (p : α → Bool) :
-    (∑ a in s, bInt (p a)) = ((s.filter (fun a => p a = true)).card : ℤ) := by
+    (∑ a ∈ s, bInt (p a)) = ((s.filter (fun a => p a = true)).card : ℤ) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
@@ -655,6 +655,7 @@ lemma repelling_eq_attracting_add (n : ℕ) (F : OutwardField n) :
           apply Finset.sum_congr rfl
           intro u _
           rw [← Finset.mul_sum, Finset.sum_sub_distrib]
+          ring
       _ = (∑ u : Fin (n + 1), 2 * (∑ v : Fin (n + 1), bInt (isRepelling F.s F.t u v))) -
             (∑ u : Fin (n + 1), 2 * (∑ v : Fin (n + 1), bInt (isAttracting F.s F.t u v))) := by
           rw [Finset.sum_sub_distrib]
@@ -676,5 +677,1313 @@ lemma repelling_eq_attracting_add (n : ℕ) (F : OutwardField n) :
     push_cast
     omega
   exact_mod_cast hZ
+
+
+/-! ## Squares around a node and local domino pairings -/
+
+def slotCell (n : ℕ) (u v : Fin (n + 1)) (slot : Fin 4) : Cell :=
+  if slot = 0 then swneSq n u v.castSucc
+  else if slot = 1 then swneSq n u v.succ
+  else if slot = 2 then nwseSq n v u.castSucc
+  else nwseSq n v u.succ
+
+@[simp] lemma slotCell_zero (n : ℕ) (u v : Fin (n + 1)) :
+    slotCell n u v 0 = swneSq n u v.castSucc := by
+  simp [slotCell]
+
+@[simp] lemma slotCell_one (n : ℕ) (u v : Fin (n + 1)) :
+    slotCell n u v 1 = swneSq n u v.succ := by
+  simp [slotCell]
+
+@[simp] lemma slotCell_two (n : ℕ) (u v : Fin (n + 1)) :
+    slotCell n u v 2 = nwseSq n v u.castSucc := by
+  simp [slotCell]
+
+@[simp] lemma slotCell_three (n : ℕ) (u v : Fin (n + 1)) :
+    slotCell n u v 3 = nwseSq n v u.succ := by
+  simp [slotCell]
+
+lemma slotCell_coord0 (n : ℕ) (u v : Fin (n + 1)) :
+    slotCell n u v 0 = ((u : ℤ) + (v : ℤ) - (n : ℤ) - 1, (v : ℤ) - (u : ℤ) - 1) := by
+  rw [slotCell_zero]
+  apply Prod.ext <;> simp [swneSq]
+
+lemma slotCell_coord1 (n : ℕ) (u v : Fin (n + 1)) :
+    slotCell n u v 1 = ((u : ℤ) + (v : ℤ) - (n : ℤ), (v : ℤ) - (u : ℤ)) := by
+  rw [slotCell_one]
+  apply Prod.ext <;> simp [swneSq] <;> ring
+
+lemma slotCell_coord2 (n : ℕ) (u v : Fin (n + 1)) :
+    slotCell n u v 2 = ((u : ℤ) + (v : ℤ) - (n : ℤ) - 1, (v : ℤ) - (u : ℤ)) := by
+  rw [slotCell_two]
+  apply Prod.ext <;> simp [nwseSq] <;> ring
+
+lemma slotCell_coord3 (n : ℕ) (u v : Fin (n + 1)) :
+    slotCell n u v 3 = ((u : ℤ) + (v : ℤ) - (n : ℤ), (v : ℤ) - (u : ℤ) - 1) := by
+  rw [slotCell_three]
+  apply Prod.ext <;> simp [nwseSq] <;> ring
+
+lemma slotCell_mem_out (n : ℕ) (u v : Fin (n + 1)) (slot : Fin 4) :
+    slotCell n u v slot ∈ aztecCells (n + 1) := by
+  fin_cases slot
+  · simpa [slotCell] using swneSq_mem n u v.castSucc
+  · simpa [slotCell] using swneSq_mem n u v.succ
+  · simpa [slotCell] using nwseSq_mem n v u.castSucc
+  · simpa [slotCell] using nwseSq_mem n v u.succ
+
+lemma slotCell_ne (n : ℕ) (u v : Fin (n + 1)) {i j : Fin 4} (hij : i ≠ j) :
+    slotCell n u v i ≠ slotCell n u v j := by
+  fin_cases i <;> fin_cases j <;> try contradiction
+  all_goals
+    intro h
+    have hx := congrArg Prod.fst h
+    have hy := congrArg Prod.snd h
+    simp [slotCell, swneSq, nwseSq] at hx hy
+    omega
+
+private lemma gridAdj_symm {u v : Cell} (h : isGridAdj u v) : isGridAdj v u := by
+  unfold isGridAdj at h ⊢
+  have h1 : |v.1 - u.1| = |u.1 - v.1| := by
+    rw [show v.1 - u.1 = -(u.1 - v.1) by ring, abs_neg]
+  have h2 : |v.2 - u.2| = |u.2 - v.2| := by
+    rw [show v.2 - u.2 = -(u.2 - v.2) by ring, abs_neg]
+  rw [h1, h2]
+  exact h
+
+private lemma slotCell_adj_02 (n : ℕ) (u v : Fin (n + 1)) :
+    isGridAdj (slotCell n u v 0) (slotCell n u v 2) := by
+  rw [isGridAdj_iff]
+  left
+  constructor
+  · rw [slotCell_coord0, slotCell_coord2]
+    ring
+  · rw [slotCell_coord0, slotCell_coord2]
+    have h : ((v : ℤ) - (u : ℤ) - 1) - ((v : ℤ) - (u : ℤ)) = -1 := by ring
+    rw [h]
+    norm_num
+
+private lemma slotCell_adj_03 (n : ℕ) (u v : Fin (n + 1)) :
+    isGridAdj (slotCell n u v 0) (slotCell n u v 3) := by
+  rw [isGridAdj_iff]
+  right
+  constructor
+  · rw [slotCell_coord0, slotCell_coord3]
+    ring
+  · rw [slotCell_coord0, slotCell_coord3]
+    have h : ((u : ℤ) + (v : ℤ) - (n : ℤ) - 1) -
+        ((u : ℤ) + (v : ℤ) - (n : ℤ)) = -1 := by ring
+    rw [h]
+    norm_num
+
+private lemma slotCell_adj_12 (n : ℕ) (u v : Fin (n + 1)) :
+    isGridAdj (slotCell n u v 1) (slotCell n u v 2) := by
+  rw [isGridAdj_iff]
+  right
+  constructor
+  · rw [slotCell_coord1, slotCell_coord2]
+    ring
+  · rw [slotCell_coord1, slotCell_coord2]
+    have h : ((u : ℤ) + (v : ℤ) - (n : ℤ)) -
+        ((u : ℤ) + (v : ℤ) - (n : ℤ) - 1) = 1 := by ring
+    rw [h]
+    norm_num
+
+private lemma slotCell_adj_13 (n : ℕ) (u v : Fin (n + 1)) :
+    isGridAdj (slotCell n u v 1) (slotCell n u v 3) := by
+  rw [isGridAdj_iff]
+  left
+  constructor
+  · rw [slotCell_coord1, slotCell_coord3]
+    ring
+  · rw [slotCell_coord1, slotCell_coord3]
+    have h : ((v : ℤ) - (u : ℤ)) - ((v : ℤ) - (u : ℤ) - 1) = 1 := by ring
+    rw [h]
+    norm_num
+
+def isAdjSlot (i j : Fin 4) : Bool :=
+  (decide (i.val < 2) && decide (2 ≤ j.val)) ||
+    (decide (j.val < 2) && decide (2 ≤ i.val))
+
+lemma slotCell_adj_of_isAdjSlot (n : ℕ) (u v : Fin (n + 1)) {i j : Fin 4}
+    (h : isAdjSlot i j = true) :
+    isGridAdj (slotCell n u v i) (slotCell n u v j) := by
+  fin_cases i <;> fin_cases j <;> simp [isAdjSlot] at h
+  all_goals try contradiction
+  all_goals first
+    | exact slotCell_adj_02 n u v
+    | exact slotCell_adj_03 n u v
+    | exact slotCell_adj_12 n u v
+    | exact slotCell_adj_13 n u v
+    | exact gridAdj_symm (slotCell_adj_02 n u v)
+    | exact gridAdj_symm (slotCell_adj_03 n u v)
+    | exact gridAdj_symm (slotCell_adj_12 n u v)
+    | exact gridAdj_symm (slotCell_adj_13 n u v)
+
+/-! ## Local arrow pairing functions -/
+
+def awayBit (aSW aNE aNW aSE : Bool) (slot : Fin 4) : Bool :=
+  if slot = 0 then !aSW
+  else if slot = 1 then aNE
+  else if slot = 2 then !aNW
+  else aSE
+
+def mateSlot (aSW aNE aNW aSE ch : Bool) (slot : Fin 4) : Fin 4 :=
+  match aSW, aNE, aNW, aSE with
+  | false, true, false, true =>
+      if slot = 0 then (if ch then (3 : Fin 4) else 2)
+      else if slot = 1 then (if ch then (2 : Fin 4) else 3)
+      else if slot = 2 then (if ch then (1 : Fin 4) else 0)
+      else (if ch then (0 : Fin 4) else 1)
+  | true, true, true, true =>
+      if slot = 0 then (0 : Fin 4)
+      else if slot = 1 then (3 : Fin 4)
+      else if slot = 2 then (2 : Fin 4) else 1
+  | true, true, false, false =>
+      if slot = 0 then (0 : Fin 4)
+      else if slot = 1 then (2 : Fin 4)
+      else if slot = 2 then (1 : Fin 4) else 3
+  | false, false, true, true =>
+      if slot = 0 then (3 : Fin 4)
+      else if slot = 1 then (1 : Fin 4)
+      else if slot = 2 then (2 : Fin 4) else 0
+  | false, false, false, false =>
+      if slot = 0 then (2 : Fin 4)
+      else if slot = 1 then (1 : Fin 4)
+      else if slot = 2 then (0 : Fin 4) else 3
+  | _, _, _, _ => slot
+
+private lemma mateSlot_spec :
+    ∀ (aSW aNE aNW aSE ch : Bool),
+      (attractB aSW aNE aNW aSE = true ∨ repelB aSW aNE aNW aSE = true ∨
+        transientB aSW aNE aNW aSE = true) →
+      ∀ (slot : Fin 4), awayBit aSW aNE aNW aSE slot = true →
+        awayBit aSW aNE aNW aSE (mateSlot aSW aNE aNW aSE ch slot) = true ∧
+          mateSlot aSW aNE aNW aSE ch (mateSlot aSW aNE aNW aSE ch slot) = slot ∧
+          mateSlot aSW aNE aNW aSE ch slot ≠ slot ∧
+          isAdjSlot slot (mateSlot aSW aNE aNW aSE ch slot) = true := by
+  decide
+
+abbrev RepellingNode {n : ℕ}
+    (s : Fin (n + 1) → Fin (n + 2) → Bool)
+    (t : Fin (n + 1) → Fin (n + 2) → Bool) :=
+  {q : Fin (n + 1) × Fin (n + 1) // isRepelling s t q.1 q.2 = true}
+
+def choiceAt {n : ℕ} (s : Fin (n + 1) → Fin (n + 2) → Bool)
+    (t : Fin (n + 1) → Fin (n + 2) → Bool)
+    (choice : RepellingNode s t → Bool) (u v : Fin (n + 1)) : Bool :=
+  if h : isRepelling s t u v = true then choice ⟨(u, v), h⟩ else false
+
+def mateCell {n : ℕ} (s : Fin (n + 1) → Fin (n + 2) → Bool)
+    (t : Fin (n + 1) → Fin (n + 2) → Bool)
+    (choice : RepellingNode s t → Bool)
+    (u v : Fin (n + 1)) (slot : Fin 4) : Cell :=
+  slotCell n u v (mateSlot (s u v.castSucc) (s u v.succ)
+    (t v u.castSucc) (t v u.succ) (choiceAt s t choice u v) slot)
+
+lemma slotCell_mem_in_of_away (n : ℕ) {s t}
+    (bs0 : ∀ u, s u 0 = true) (bs1 : ∀ u, s u (Fin.last (n + 1)) = false)
+    (bt0 : ∀ v, t v 0 = true) (bt1 : ∀ v, t v (Fin.last (n + 1)) = false)
+    (u v : Fin (n + 1)) (slot : Fin 4)
+    (haway : awayBit (s u v.castSucc) (s u v.succ)
+      (t v u.castSucc) (t v u.succ) slot = true) :
+    slotCell n u v slot ∈ aztecCells n := by
+  fin_cases slot
+  · rw [slotCell_zero, swneSq_mem_inner_iff]
+    simp only [Fin.val_castSucc]
+    have hs : s u v.castSucc = false := by
+      cases hb : s u v.castSucc <;> simp_all [awayBit]
+    constructor
+    · by_contra h
+      have hv0 : v.val = 0 := by omega
+      have hvc : (v.castSucc : Fin (n + 2)) = 0 := by
+        apply Fin.ext
+        simp [hv0]
+      rw [hvc, bs0 u] at hs
+      simp at hs
+    · have := v.isLt
+      omega
+  · rw [slotCell_one, swneSq_mem_inner_iff]
+    simp only [Fin.val_succ]
+    have hs : s u v.succ = true := by
+      cases hb : s u v.succ <;> simp_all [awayBit]
+    constructor
+    · omega
+    · by_contra h
+      have hveq : (v.succ : Fin (n + 2)).val = n + 1 := by
+        have := v.isLt
+        omega
+      have hvc : (v.succ : Fin (n + 2)) = Fin.last (n + 1) := by
+        apply Fin.ext
+        simpa using hveq
+      rw [hvc, bs1 u] at hs
+      simp at hs
+  · rw [slotCell_two, nwseSq_mem_inner_iff]
+    simp only [Fin.val_castSucc]
+    have ht : t v u.castSucc = false := by
+      cases hb : t v u.castSucc <;> simp_all [awayBit]
+    constructor
+    · by_contra h
+      have hu0 : u.val = 0 := by omega
+      have huc : (u.castSucc : Fin (n + 2)) = 0 := by
+        apply Fin.ext
+        simp [hu0]
+      rw [huc, bt0 v] at ht
+      simp at ht
+    · have := u.isLt
+      omega
+  · rw [slotCell_three, nwseSq_mem_inner_iff]
+    simp only [Fin.val_succ]
+    have ht : t v u.succ = true := by
+      cases hb : t v u.succ <;> simp_all [awayBit]
+    constructor
+    · omega
+    · by_contra h
+      have hueq : (u.succ : Fin (n + 2)).val = n + 1 := by
+        have := u.isLt
+        omega
+      have huc : (u.succ : Fin (n + 2)) = Fin.last (n + 1) := by
+        apply Fin.ext
+        simpa using hueq
+      rw [huc, bt1 v] at ht
+      simp at ht
+
+/-! ## Recovering a tiling from a decorated field -/
+
+private def finPred {n : ℕ} (v : Fin (n + 2)) (hv : 0 < v.val) : Fin (n + 1) :=
+  ⟨v.val - 1, by omega⟩
+
+private def finCastLE {n : ℕ} (v : Fin (n + 2)) (hv : v.val < n + 1) : Fin (n + 1) :=
+  ⟨v.val, hv⟩
+
+private lemma finPred_succ {n : ℕ} (v : Fin (n + 1)) :
+    finPred v.succ (by simp) = v := by
+  apply Fin.ext
+  simp [finPred]
+
+private lemma finPred_castSucc {n : ℕ} (v : Fin (n + 1)) :
+    finPred v.succ (by simp) = v := finPred_succ v
+
+private lemma finCastLE_castSucc {n : ℕ} (v : Fin (n + 1)) :
+    finCastLE v.castSucc (by simpa using v.isLt) = v := by
+  apply Fin.ext
+  simp [finCastLE]
+
+noncomputable def swneRepOf (n : ℕ) (c : Cell) :
+    Option (Fin (n + 1) × Fin (n + 2)) :=
+  if h : ∃ q : Fin (n + 1) × Fin (n + 2), swneSq n q.1 q.2 = c then
+    some (Classical.choose h)
+  else none
+
+noncomputable def nwseRepOf (n : ℕ) (c : Cell) :
+    Option (Fin (n + 1) × Fin (n + 2)) :=
+  if h : ∃ q : Fin (n + 1) × Fin (n + 2), nwseSq n q.1 q.2 = c then
+    some (Classical.choose h)
+  else none
+
+private lemma swneRepOf_eq_some_of {n : ℕ} {u : Fin (n + 1)} {v : Fin (n + 2)}
+    {c : Cell} (h : swneSq n u v = c) :
+    swneRepOf n c = some (u, v) := by
+  unfold swneRepOf
+  have hex : ∃ q : Fin (n + 1) × Fin (n + 2), swneSq n q.1 q.2 = c :=
+    ⟨(u, v), h⟩
+  rw [dif_pos hex]
+  congr 1
+  have hspec := Classical.choose_spec hex
+  have hinj := swneSq_inj (hspec.trans h.symm)
+  exact Prod.ext hinj.1 hinj.2
+
+private lemma nwseRepOf_eq_some_of {n : ℕ} {v : Fin (n + 1)} {u : Fin (n + 2)}
+    {c : Cell} (h : nwseSq n v u = c) :
+    nwseRepOf n c = some (v, u) := by
+  unfold nwseRepOf
+  have hex : ∃ q : Fin (n + 1) × Fin (n + 2), nwseSq n q.1 q.2 = c :=
+    ⟨(v, u), h⟩
+  rw [dif_pos hex]
+  congr 1
+  have hspec := Classical.choose_spec hex
+  have hinj := nwseSq_inj (hspec.trans h.symm)
+  exact Prod.ext hinj.1 hinj.2
+
+private lemma swneRepOf_eq_none_of_nwse {n : ℕ} {v : Fin (n + 1)}
+    {u : Fin (n + 2)} {c : Cell} (h : nwseSq n v u = c) :
+    swneRepOf n c = none := by
+  unfold swneRepOf
+  have hnot : ¬ ∃ q : Fin (n + 1) × Fin (n + 2), swneSq n q.1 q.2 = c := by
+    rintro ⟨q, hq⟩
+    exact swneSq_ne_nwse n q.1 q.2 v u (hq.trans h.symm)
+  rw [dif_neg hnot]
+
+noncomputable def rawPartner (n : ℕ)
+    (s : Fin (n + 1) → Fin (n + 2) → Bool)
+    (t : Fin (n + 1) → Fin (n + 2) → Bool)
+    (choice : RepellingNode s t → Bool) (c : Cell) : Cell :=
+  match swneRepOf n c with
+  | some q =>
+      if s q.1 q.2 then
+        if hv : 0 < q.2.val then
+          mateCell s t choice q.1 (finPred q.2 hv) 1
+        else c
+      else
+        if hv : q.2.val < n + 1 then
+          mateCell s t choice q.1 (finCastLE q.2 hv) 0
+        else c
+  | none =>
+      match nwseRepOf n c with
+      | some q =>
+          if t q.1 q.2 then
+            if hu : 0 < q.2.val then
+              mateCell s t choice (finPred q.2 hu) q.1 3
+            else c
+          else
+            if hu : q.2.val < n + 1 then
+              mateCell s t choice (finCastLE q.2 hu) q.1 2
+            else c
+      | none => c
+
+private lemma rawPartner_slot0 {n : ℕ} {s : Fin (n + 1) → Fin (n + 2) → Bool}
+    {t : Fin (n + 1) → Fin (n + 2) → Bool}
+    {choice : RepellingNode s t → Bool}
+    (u v : Fin (n + 1)) (hs : s u v.castSucc = false) :
+    rawPartner n s t choice (slotCell n u v 0) =
+      mateCell s t choice u v 0 := by
+  have hrep : swneRepOf n (slotCell n u v 0) = some (u, v.castSucc) := by
+    apply swneRepOf_eq_some_of
+    rw [slotCell_zero]
+  have hlt : ((v.castSucc : Fin (n + 2))).val < n + 1 := by
+    simpa using v.isLt
+  have hcast : finCastLE (v.castSucc : Fin (n + 2)) hlt = v := by
+    apply Fin.ext
+    simp [finCastLE]
+  have hraw : rawPartner n s t choice (slotCell n u v 0) =
+      mateCell s t choice u (finCastLE (v.castSucc : Fin (n + 2)) hlt) 0 := by
+    simp [rawPartner, hrep, hs, dif_pos hlt]
+  rw [hraw, hcast]
+
+private lemma rawPartner_slot1 {n : ℕ} {s : Fin (n + 1) → Fin (n + 2) → Bool}
+    {t : Fin (n + 1) → Fin (n + 2) → Bool}
+    {choice : RepellingNode s t → Bool}
+    (u v : Fin (n + 1)) (hs : s u v.succ = true) :
+    rawPartner n s t choice (slotCell n u v 1) =
+      mateCell s t choice u v 1 := by
+  have hrep : swneRepOf n (slotCell n u v 1) = some (u, v.succ) := by
+    apply swneRepOf_eq_some_of
+    rw [slotCell_one]
+  have hpos : 0 < ((v.succ : Fin (n + 2))).val := by simp
+  have hpred : finPred (v.succ : Fin (n + 2)) hpos = v := finPred_succ v
+  have hraw : rawPartner n s t choice (slotCell n u v 1) =
+      mateCell s t choice u (finPred (v.succ : Fin (n + 2)) hpos) 1 := by
+    simp [rawPartner, hrep, hs, dif_pos hpos]
+  rw [hraw, hpred]
+
+private lemma rawPartner_slot2 {n : ℕ} {s : Fin (n + 1) → Fin (n + 2) → Bool}
+    {t : Fin (n + 1) → Fin (n + 2) → Bool}
+    {choice : RepellingNode s t → Bool}
+    (u v : Fin (n + 1)) (ht : t v u.castSucc = false) :
+    rawPartner n s t choice (slotCell n u v 2) =
+      mateCell s t choice u v 2 := by
+  have hnone : swneRepOf n (slotCell n u v 2) = none := by
+    apply swneRepOf_eq_none_of_nwse
+    rw [slotCell_two]
+  have hrep : nwseRepOf n (slotCell n u v 2) = some (v, u.castSucc) := by
+    apply nwseRepOf_eq_some_of
+    rw [slotCell_two]
+  have hlt : ((u.castSucc : Fin (n + 2))).val < n + 1 := by
+    simpa using u.isLt
+  have hcast : finCastLE (u.castSucc : Fin (n + 2)) hlt = u := by
+    apply Fin.ext
+    simp [finCastLE]
+  have hraw : rawPartner n s t choice (slotCell n u v 2) =
+      mateCell s t choice (finCastLE (u.castSucc : Fin (n + 2)) hlt) v 2 := by
+    simp [rawPartner, hnone, hrep, ht, dif_pos hlt]
+  rw [hraw, hcast]
+
+private lemma rawPartner_slot3 {n : ℕ} {s : Fin (n + 1) → Fin (n + 2) → Bool}
+    {t : Fin (n + 1) → Fin (n + 2) → Bool}
+    {choice : RepellingNode s t → Bool}
+    (u v : Fin (n + 1)) (ht : t v u.succ = true) :
+    rawPartner n s t choice (slotCell n u v 3) =
+      mateCell s t choice u v 3 := by
+  have hnone : swneRepOf n (slotCell n u v 3) = none := by
+    apply swneRepOf_eq_none_of_nwse
+    rw [slotCell_three]
+  have hrep : nwseRepOf n (slotCell n u v 3) = some (v, u.succ) := by
+    apply nwseRepOf_eq_some_of
+    rw [slotCell_three]
+  have hpos : 0 < ((u.succ : Fin (n + 2))).val := by simp
+  have hpred : finPred (u.succ : Fin (n + 2)) hpos = u := finPred_succ u
+  have hraw : rawPartner n s t choice (slotCell n u v 3) =
+      mateCell s t choice (finPred (u.succ : Fin (n + 2)) hpos) v 3 := by
+    simp [rawPartner, hnone, hrep, ht, dif_pos hpos]
+  rw [hraw, hpred]
+
+private lemma rawPartner_slotCell_of_away {n : ℕ} {s : Fin (n + 1) → Fin (n + 2) → Bool}
+    {t : Fin (n + 1) → Fin (n + 2) → Bool}
+    {choice : RepellingNode s t → Bool}
+    (u v : Fin (n + 1)) (slot : Fin 4)
+    (haway : awayBit (s u v.castSucc) (s u v.succ)
+      (t v u.castSucc) (t v u.succ) slot = true) :
+    rawPartner n s t choice (slotCell n u v slot) =
+      mateCell s t choice u v slot := by
+  fin_cases slot
+  · have hs : s u v.castSucc = false := by
+      cases hb : s u v.castSucc <;> simp_all [awayBit]
+    exact rawPartner_slot0 u v hs
+  · have hs : s u v.succ = true := by
+      cases hb : s u v.succ <;> simp_all [awayBit]
+    exact rawPartner_slot1 u v hs
+  · have ht : t v u.castSucc = false := by
+      cases hb : t v u.castSucc <;> simp_all [awayBit]
+    exact rawPartner_slot2 u v ht
+  · have ht : t v u.succ = true := by
+      cases hb : t v u.succ <;> simp_all [awayBit]
+    exact rawPartner_slot3 u v ht
+
+private lemma rawPartner_slotCell_involutive {n : ℕ} {s : Fin (n + 1) → Fin (n + 2) → Bool}
+    {t : Fin (n + 1) → Fin (n + 2) → Bool}
+    {choice : RepellingNode s t → Bool}
+    (hcond : ∀ u v, arrowCond s t u v)
+    (u v : Fin (n + 1)) (slot : Fin 4)
+    (haway : awayBit (s u v.castSucc) (s u v.succ)
+      (t v u.castSucc) (t v u.succ) slot = true) :
+    rawPartner n s t choice (mateCell s t choice u v slot) = slotCell n u v slot := by
+  have hcond' : attractB (s u v.castSucc) (s u v.succ)
+      (t v u.castSucc) (t v u.succ) = true ∨
+      repelB (s u v.castSucc) (s u v.succ) (t v u.castSucc) (t v u.succ) = true ∨
+      transientB (s u v.castSucc) (s u v.succ)
+        (t v u.castSucc) (t v u.succ) = true := by
+    simpa [arrowCond, isAttracting, isRepelling, isTransient] using hcond u v
+  have hspec := mateSlot_spec (s u v.castSucc) (s u v.succ)
+    (t v u.castSucc) (t v u.succ) (choiceAt s t choice u v) hcond' slot haway
+  obtain ⟨haway', hinv, -, -⟩ := hspec
+  have hmate : mateCell s t choice u v slot =
+      slotCell n u v (mateSlot (s u v.castSucc) (s u v.succ)
+        (t v u.castSucc) (t v u.succ) (choiceAt s t choice u v) slot) := rfl
+  rw [hmate]
+  rw [rawPartner_slotCell_of_away u v
+    (mateSlot (s u v.castSucc) (s u v.succ)
+      (t v u.castSucc) (t v u.succ) (choiceAt s t choice u v) slot) haway']
+  simp only [mateCell]
+  rw [hinv]
+
+
+/-! ## Geometry of adjacent cells and local edge decisions -/
+
+private lemma adjacent_cases {c p : Cell} (h : isGridAdj c p) :
+    (p.1 = c.1 ∧ p.2 = c.2 + 1) ∨ (p.1 = c.1 ∧ p.2 = c.2 - 1) ∨
+    (p.1 = c.1 + 1 ∧ p.2 = c.2) ∨ (p.1 = c.1 - 1 ∧ p.2 = c.2) := by
+  rw [isGridAdj_iff] at h
+  rcases h with ⟨hx, hy⟩ | ⟨hy, hx⟩
+  · rcases abs_eq_one_cases hy with hd | hd
+    · right; left; constructor <;> omega
+    · left; constructor <;> omega
+  · rcases abs_eq_one_cases hx with hd | hd
+    · right; right; right; constructor <;> omega
+    · right; right; left; constructor <;> omega
+
+private lemma bool_not_decide (p : Prop) [Decidable p] :
+    (!decide p) = decide (¬p) := by
+  by_cases h : p <;> simp [h]
+
+private lemma decide_or_decide (p q : Prop) [Decidable p] [Decidable q] :
+    (decide p || decide q) = decide (p ∨ q) := by
+  by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq]
+
+private lemma bool_eq_of_decide_iff {p q : Prop} [Decidable p] [Decidable q]
+    (h : p ↔ q) : decide p = decide q := by
+  by_cases hp : p
+  · have hq : q := h.mp hp
+    rw [decide_eq_true hp, decide_eq_true hq]
+  · have hq : ¬q := fun hq => hp (h.mpr hq)
+    rw [decide_eq_false hp, decide_eq_false hq]
+
+private lemma away0_eq_east_north {c p : Cell} (h : isGridAdj c p) :
+    (!decide (p.1 < c.1 ∨ p.2 < c.2)) =
+      (decide (p = (c.1, c.2 + 1)) || decide (p = (c.1 + 1, c.2))) := by
+  rw [bool_not_decide, decide_or_decide]
+  apply bool_eq_of_decide_iff
+  rcases adjacent_cases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · constructor
+    · intro _; left; apply Prod.ext <;> omega
+    · intro _ hh; exfalso; rcases hh with hh | hh <;> omega
+  · constructor
+    · intro hh; exfalso; apply hh; right; omega
+    · intro hq; exfalso; rcases hq with hq | hq <;>
+        (have := congrArg Prod.snd hq; omega)
+  · constructor
+    · intro _; right; apply Prod.ext <;> omega
+    · intro _ hh; exfalso; rcases hh with hh | hh <;> omega
+  · constructor
+    · intro hh; exfalso; apply hh; left; omega
+    · intro hq; exfalso; rcases hq with hq | hq <;>
+        (have := congrArg Prod.fst hq; omega)
+
+private lemma lt_eq_west_south {c p : Cell} (h : isGridAdj c p) :
+    decide (p.1 < c.1 ∨ p.2 < c.2) =
+      (decide (p = (c.1 - 1, c.2)) || decide (p = (c.1, c.2 - 1))) := by
+  rw [decide_or_decide]
+  apply bool_eq_of_decide_iff
+  rcases adjacent_cases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · constructor
+    · intro hh; exfalso; rcases hh with hh | hh <;> omega
+    · intro hq; exfalso; rcases hq with hq | hq <;>
+        (have := congrArg Prod.snd hq; omega)
+  · constructor
+    · intro _; right; apply Prod.ext <;> omega
+    · intro hq; rcases hq with hq | hq
+      · exfalso; have := congrArg Prod.snd hq; omega
+      · right; omega
+  · constructor
+    · intro hh; exfalso; rcases hh with hh | hh <;> omega
+    · intro hq; exfalso; rcases hq with hq | hq
+      · have := congrArg Prod.fst hq; omega
+      · have := congrArg Prod.snd hq; omega
+  · constructor
+    · intro _; left; apply Prod.ext <;> omega
+    · intro hq; rcases hq with hq | hq
+      · left; omega
+      · exfalso; have := congrArg Prod.fst hq; omega
+
+private lemma not_west_north_eq_east_south {c p : Cell} (h : isGridAdj c p) :
+    (!decide (p.1 < c.1 ∨ c.2 < p.2)) =
+      (decide (p = (c.1 + 1, c.2)) || decide (p = (c.1, c.2 - 1))) := by
+  rw [bool_not_decide, decide_or_decide]
+  apply bool_eq_of_decide_iff
+  rcases adjacent_cases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · constructor
+    · intro hh; exfalso; apply hh; right; omega
+    · intro hq; exfalso; rcases hq with hq | hq <;>
+        (have := congrArg Prod.snd hq; omega)
+  · constructor
+    · intro _; right; apply Prod.ext <;> omega
+    · intro hq hh; exfalso; rcases hh with hh | hh <;> omega
+  · constructor
+    · intro _; left; apply Prod.ext <;> omega
+    · intro hq hh; exfalso; rcases hh with hh | hh
+      · omega
+      · omega
+  · constructor
+    · intro hh; exfalso; apply hh; left; omega
+    · intro hq; exfalso; rcases hq with hq | hq
+      · have := congrArg Prod.fst hq; omega
+      · have := congrArg Prod.fst hq; omega
+
+private lemma west_north_eq_west_north {c p : Cell} (h : isGridAdj c p) :
+    decide (p.1 < c.1 ∨ c.2 < p.2) =
+      (decide (p = (c.1 - 1, c.2)) || decide (p = (c.1, c.2 + 1))) := by
+  rw [decide_or_decide]
+  apply bool_eq_of_decide_iff
+  rcases adjacent_cases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · constructor
+    · intro _; right; apply Prod.ext <;> omega
+    · intro hq; rcases hq with hq | hq
+      · exfalso; have := congrArg Prod.snd hq; omega
+      · right; omega
+  · constructor
+    · intro hh; exfalso; rcases hh with hh | hh <;> omega
+    · intro hq; exfalso; rcases hq with hq | hq <;>
+        (have := congrArg Prod.snd hq; omega)
+  · constructor
+    · intro hh; exfalso; rcases hh with hh | hh <;> omega
+    · intro hq; exfalso; rcases hq with hq | hq <;>
+        (have := congrArg Prod.fst hq; omega)
+  · constructor
+    · intro _; left; apply Prod.ext <;> omega
+    · intro hq; rcases hq with hq | hq
+      · left; omega
+      · exfalso; have := congrArg Prod.fst hq; omega
+
+/-! ## Boundary direction constraints -/
+
+private lemma swneSq_zero_adj_bound (n : ℕ) (u : Fin (n + 1)) {p : Cell}
+    (hp : p ∈ aztecCells (n + 1)) (hadj : isGridAdj (swneSq n u 0) p) :
+    ¬(p.1 < (swneSq n u 0).1 ∨ p.2 < (swneSq n u 0).2) := by
+  intro hlt
+  rw [mem_aztecCells_iff] at hp
+  push_cast at hp
+  have hu0 : (0 : ℤ) ≤ (u : ℤ) := fin_nonneg u
+  have hu1 : (u : ℤ) < (n : ℤ) + 1 := fin_lt_int u
+  have hc1 : (swneSq n u 0).1 = (u : ℤ) - (n : ℤ) - 1 := by
+    simp [swneSq]
+  have hc2 : (swneSq n u 0).2 = -(u : ℤ) - 1 := by
+    simp [swneSq]; ring
+  rcases adjacent_cases hadj with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · omega
+  · have hn1 : 2 * p.1 + 1 < 0 := by omega
+    have hn2 : 2 * p.2 + 1 < 0 := by omega
+    rw [abs_of_neg hn1, abs_of_neg hn2] at hp
+    omega
+  · omega
+  · have hn1 : 2 * p.1 + 1 < 0 := by omega
+    have hn2 : 2 * p.2 + 1 < 0 := by omega
+    rw [abs_of_neg hn1, abs_of_neg hn2] at hp
+    omega
+
+private lemma swneSq_last_adj_bound (n : ℕ) (u : Fin (n + 1)) {p : Cell}
+    (hp : p ∈ aztecCells (n + 1))
+    (hadj : isGridAdj (swneSq n u (Fin.last (n + 1))) p) :
+    p.1 < (swneSq n u (Fin.last (n + 1))).1 ∨
+      p.2 < (swneSq n u (Fin.last (n + 1))).2 := by
+  rw [mem_aztecCells_iff] at hp
+  push_cast at hp
+  have hu0 : (0 : ℤ) ≤ (u : ℤ) := fin_nonneg u
+  have hu1 : (u : ℤ) < (n : ℤ) + 1 := fin_lt_int u
+  have hlastval : ((Fin.last (n + 1) : Fin (n + 2)) : ℤ) = (n : ℤ) + 1 := by
+    simp [Fin.last]
+  have hc1 : (swneSq n u (Fin.last (n + 1))).1 = (u : ℤ) := by
+    simp [swneSq, hlastval]
+  have hc2 : (swneSq n u (Fin.last (n + 1))).2 = (n : ℤ) - (u : ℤ) := by
+    simp [swneSq, hlastval]
+  rcases adjacent_cases hadj with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exfalso
+    have hp1 : 0 < 2 * p.1 + 1 := by omega
+    have hp2 : 0 < 2 * p.2 + 1 := by omega
+    rw [abs_of_pos hp1, abs_of_pos hp2] at hp
+    omega
+  · right; omega
+  · exfalso
+    have hp1 : 0 < 2 * p.1 + 1 := by omega
+    have hp2 : 0 < 2 * p.2 + 1 := by omega
+    rw [abs_of_pos hp1, abs_of_pos hp2] at hp
+    omega
+  · left; omega
+
+private lemma nwseSq_zero_adj_bound (n : ℕ) (v : Fin (n + 1)) {p : Cell}
+    (hp : p ∈ aztecCells (n + 1)) (hadj : isGridAdj (nwseSq n v 0) p) :
+    ¬(p.1 < (nwseSq n v 0).1 ∨ (nwseSq n v 0).2 < p.2) := by
+  intro hlt
+  rw [mem_aztecCells_iff] at hp
+  push_cast at hp
+  have hv0 : (0 : ℤ) ≤ (v : ℤ) := fin_nonneg v
+  have hv1 : (v : ℤ) < (n : ℤ) + 1 := fin_lt_int v
+  have hc1 : (nwseSq n v 0).1 = (v : ℤ) - (n : ℤ) - 1 := by
+    simp [nwseSq]
+  have hc2 : (nwseSq n v 0).2 = (v : ℤ) := by
+    simp [nwseSq]
+  rcases adjacent_cases hadj with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · have hn1 : 2 * p.1 + 1 < 0 := by omega
+    have hp2 : 0 < 2 * p.2 + 1 := by omega
+    rw [abs_of_neg hn1, abs_of_pos hp2] at hp
+    omega
+  · omega
+  · omega
+  · have hn1 : 2 * p.1 + 1 < 0 := by omega
+    have hp2 : 0 < 2 * p.2 + 1 := by omega
+    rw [abs_of_neg hn1, abs_of_pos hp2] at hp
+    omega
+
+private lemma nwseSq_last_adj_bound (n : ℕ) (v : Fin (n + 1)) {p : Cell}
+    (hp : p ∈ aztecCells (n + 1))
+    (hadj : isGridAdj (nwseSq n v (Fin.last (n + 1))) p) :
+    p.1 < (nwseSq n v (Fin.last (n + 1))).1 ∨
+      (nwseSq n v (Fin.last (n + 1))).2 < p.2 := by
+  rw [mem_aztecCells_iff] at hp
+  push_cast at hp
+  have hv0 : (0 : ℤ) ≤ (v : ℤ) := fin_nonneg v
+  have hv1 : (v : ℤ) < (n : ℤ) + 1 := fin_lt_int v
+  have hlastval : ((Fin.last (n + 1) : Fin (n + 2)) : ℤ) = (n : ℤ) + 1 := by
+    simp [Fin.last]
+  have hc1 : (nwseSq n v (Fin.last (n + 1))).1 = (v : ℤ) := by
+    simp [nwseSq, hlastval]
+  have hc2 : (nwseSq n v (Fin.last (n + 1))).2 = (v : ℤ) - (n : ℤ) - 1 := by
+    simp [nwseSq, hlastval]
+  rcases adjacent_cases hadj with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · right; omega
+  · exfalso
+    have hp1 : 0 < 2 * p.1 + 1 := by omega
+    have hn2 : 2 * p.2 + 1 < 0 := by omega
+    rw [abs_of_pos hp1, abs_of_neg hn2] at hp
+    omega
+  · exfalso
+    have hp1 : 0 < 2 * p.1 + 1 := by omega
+    have hn2 : 2 * p.2 + 1 < 0 := by omega
+    rw [abs_of_pos hp1, abs_of_neg hn2] at hp
+    omega
+  · left; omega
+
+
+/-! ## Forward map: tiling to arrow field -/
+
+private lemma arrowCond_of_edges :
+    ∀ (aSW aNE aNW aSE e02 e03 e12 e13 : Bool),
+      (!aSW) = (e02 || e03) →
+      aNE = (e12 || e13) →
+      (!aNW) = (e02 || e12) →
+      aSE = (e03 || e13) →
+      (e02 && e03) = false →
+      (e12 && e13) = false →
+      (e02 && e12) = false →
+      (e03 && e13) = false →
+      attractB aSW aNE aNW aSE = true ∨ repelB aSW aNE aNW aSE = true ∨
+        transientB aSW aNE aNW aSE = true := by
+  decide
+
+noncomputable def outS (n : ℕ) (T : DominoTiling (n + 1))
+    (u : Fin (n + 1)) (v : Fin (n + 2)) : Bool :=
+  let c := swneSq n u v
+  decide ((T.partner c).1 < c.1 ∨ (T.partner c).2 < c.2)
+
+noncomputable def outT (n : ℕ) (T : DominoTiling (n + 1))
+    (v : Fin (n + 1)) (u : Fin (n + 2)) : Bool :=
+  let c := nwseSq n v u
+  decide ((T.partner c).1 < c.1 ∨ c.2 < (T.partner c).2)
+
+noncomputable def inS (n : ℕ) (T : DominoTiling n)
+    (u : Fin (n + 1)) (v : Fin (n + 2)) : Bool :=
+  let c := swneSq n u v
+  if h : c ∈ aztecCells n then
+    decide ((T.partner c).1 < c.1 ∨ (T.partner c).2 < c.2)
+  else if v.val = 0 then true else false
+
+noncomputable def inT (n : ℕ) (T : DominoTiling n)
+    (v : Fin (n + 1)) (u : Fin (n + 2)) : Bool :=
+  let c := nwseSq n v u
+  if h : c ∈ aztecCells n then
+    decide ((T.partner c).1 < c.1 ∨ c.2 < (T.partner c).2)
+  else if u.val = 0 then true else false
+
+private lemma outS_bdry0 (n : ℕ) (T : DominoTiling (n + 1)) (u : Fin (n + 1)) :
+    outS n T u 0 = false := by
+  have hc : swneSq n u 0 ∈ aztecCells (n + 1) := swneSq_mem n u 0
+  have hmem : T.partner (swneSq n u 0) ∈ aztecCells (n + 1) :=
+    T.mem_inside _ hc
+  have hadj : isGridAdj (swneSq n u 0) (T.partner (swneSq n u 0)) :=
+    T.adj_inside _ hc
+  have hnot := swneSq_zero_adj_bound n u hmem hadj
+  simp only [outS]
+  exact decide_eq_false hnot
+
+private lemma outS_bdry1 (n : ℕ) (T : DominoTiling (n + 1)) (u : Fin (n + 1)) :
+    outS n T u (Fin.last (n + 1)) = true := by
+  have hc : swneSq n u (Fin.last (n + 1)) ∈ aztecCells (n + 1) :=
+    swneSq_mem n u (Fin.last (n + 1))
+  have hmem : T.partner (swneSq n u (Fin.last (n + 1))) ∈ aztecCells (n + 1) :=
+    T.mem_inside _ hc
+  have hadj : isGridAdj (swneSq n u (Fin.last (n + 1)))
+      (T.partner (swneSq n u (Fin.last (n + 1)))) := T.adj_inside _ hc
+  have hdir := swneSq_last_adj_bound n u hmem hadj
+  simp only [outS]
+  exact decide_eq_true hdir
+
+private lemma outT_bdry0 (n : ℕ) (T : DominoTiling (n + 1)) (v : Fin (n + 1)) :
+    outT n T v 0 = false := by
+  have hc : nwseSq n v 0 ∈ aztecCells (n + 1) := nwseSq_mem n v 0
+  have hmem : T.partner (nwseSq n v 0) ∈ aztecCells (n + 1) :=
+    T.mem_inside _ hc
+  have hadj : isGridAdj (nwseSq n v 0) (T.partner (nwseSq n v 0)) :=
+    T.adj_inside _ hc
+  have hnot := nwseSq_zero_adj_bound n v hmem hadj
+  simp only [outT]
+  exact decide_eq_false hnot
+
+private lemma outT_bdry1 (n : ℕ) (T : DominoTiling (n + 1)) (v : Fin (n + 1)) :
+    outT n T v (Fin.last (n + 1)) = true := by
+  have hc : nwseSq n v (Fin.last (n + 1)) ∈ aztecCells (n + 1) :=
+    nwseSq_mem n v (Fin.last (n + 1))
+  have hmem : T.partner (nwseSq n v (Fin.last (n + 1))) ∈ aztecCells (n + 1) :=
+    T.mem_inside _ hc
+  have hadj : isGridAdj (nwseSq n v (Fin.last (n + 1)))
+      (T.partner (nwseSq n v (Fin.last (n + 1)))) := T.adj_inside _ hc
+  have hdir := nwseSq_last_adj_bound n v hmem hadj
+  simp only [outT]
+  exact decide_eq_true hdir
+
+private lemma inS_bdry0 (n : ℕ) (T : DominoTiling n) (u : Fin (n + 1)) :
+    inS n T u 0 = true := by
+  have hnot : swneSq n u 0 ∉ aztecCells n := by
+    intro h
+    rw [swneSq_mem_inner_iff] at h
+    simp at h
+  simp [inS, hnot]
+
+private lemma inS_bdry1 (n : ℕ) (T : DominoTiling n) (u : Fin (n + 1)) :
+    inS n T u (Fin.last (n + 1)) = false := by
+  have hnot : swneSq n u (Fin.last (n + 1)) ∉ aztecCells n := by
+    intro h
+    rw [swneSq_mem_inner_iff] at h
+    have hv : ((Fin.last (n + 1) : Fin (n + 2))).val = n + 1 := by simp [Fin.last]
+    rw [hv] at h
+    omega
+  have hvne : ((Fin.last (n + 1) : Fin (n + 2))).val ≠ 0 := by
+    have hv : ((Fin.last (n + 1) : Fin (n + 2))).val = n + 1 := by simp [Fin.last]
+    omega
+  simp [inS, hnot, hvne]
+
+private lemma inT_bdry0 (n : ℕ) (T : DominoTiling n) (v : Fin (n + 1)) :
+    inT n T v 0 = true := by
+  have hnot : nwseSq n v 0 ∉ aztecCells n := by
+    intro h
+    rw [nwseSq_mem_inner_iff] at h
+    simp at h
+  simp [inT, hnot]
+
+private lemma inT_bdry1 (n : ℕ) (T : DominoTiling n) (v : Fin (n + 1)) :
+    inT n T v (Fin.last (n + 1)) = false := by
+  have hnot : nwseSq n v (Fin.last (n + 1)) ∉ aztecCells n := by
+    intro h
+    rw [nwseSq_mem_inner_iff] at h
+    have hu : ((Fin.last (n + 1) : Fin (n + 2))).val = n + 1 := by simp [Fin.last]
+    rw [hu] at h
+    omega
+  have hune : ((Fin.last (n + 1) : Fin (n + 2))).val ≠ 0 := by
+    have hu : ((Fin.last (n + 1) : Fin (n + 2))).val = n + 1 := by simp [Fin.last]
+    omega
+  simp [inT, hnot, hune]
+
+/-! ## Edge indicators and their symmetry -/
+
+noncomputable def edge02 {k : ℕ} (n : ℕ) (T : DominoTiling k)
+    (u v : Fin (n + 1)) : Bool :=
+  decide (T.partner (slotCell n u v 0) = slotCell n u v 2)
+
+noncomputable def edge03 {k : ℕ} (n : ℕ) (T : DominoTiling k)
+    (u v : Fin (n + 1)) : Bool :=
+  decide (T.partner (slotCell n u v 0) = slotCell n u v 3)
+
+noncomputable def edge12 {k : ℕ} (n : ℕ) (T : DominoTiling k)
+    (u v : Fin (n + 1)) : Bool :=
+  decide (T.partner (slotCell n u v 1) = slotCell n u v 2)
+
+noncomputable def edge13 {k : ℕ} (n : ℕ) (T : DominoTiling k)
+    (u v : Fin (n + 1)) : Bool :=
+  decide (T.partner (slotCell n u v 1) = slotCell n u v 3)
+
+private lemma partner_decide_comm {k : ℕ} (T : DominoTiling k) (a b : Cell) :
+    decide (T.partner a = b) = decide (T.partner b = a) := by
+  by_cases h : T.partner a = b
+  · have h2 : T.partner b = a := by
+      rw [← h]
+      exact T.involutive a
+    rw [decide_eq_true h, decide_eq_true h2]
+  · have h2 : ¬(T.partner b = a) := by
+      intro hba
+      apply h
+      have hinv := T.involutive b
+      rw [hba] at hinv
+      exact hinv
+    rw [decide_eq_false h, decide_eq_false h2]
+
+private lemma edge_constraints {k : ℕ} (n : ℕ) (T : DominoTiling k)
+    (u v : Fin (n + 1)) :
+    (edge02 n T u v && edge03 n T u v) = false ∧
+    (edge12 n T u v && edge13 n T u v) = false ∧
+    (edge02 n T u v && edge12 n T u v) = false ∧
+    (edge03 n T u v && edge13 n T u v) = false := by
+  have h01 : slotCell n u v 0 ≠ slotCell n u v 1 := slotCell_ne n u v (by decide)
+  have h23 : slotCell n u v 2 ≠ slotCell n u v 3 := slotCell_ne n u v (by decide)
+  constructor
+  · unfold edge02 edge03
+    by_cases h : T.partner (slotCell n u v 0) = slotCell n u v 2
+    · have hnot : T.partner (slotCell n u v 0) ≠ slotCell n u v 3 := by
+        rw [h]; exact h23
+      rw [decide_eq_true h, decide_eq_false hnot]
+      rfl
+    · rw [decide_eq_false h]
+      rfl
+  constructor
+  · unfold edge12 edge13
+    by_cases h : T.partner (slotCell n u v 1) = slotCell n u v 2
+    · have hnot : T.partner (slotCell n u v 1) ≠ slotCell n u v 3 := by
+        rw [h]; exact h23
+      rw [decide_eq_true h, decide_eq_false hnot]
+      rfl
+    · rw [decide_eq_false h]
+      rfl
+  constructor
+  · unfold edge02 edge12
+    by_cases h0 : T.partner (slotCell n u v 0) = slotCell n u v 2
+    · by_cases h1 : T.partner (slotCell n u v 1) = slotCell n u v 2
+      · exfalso
+        have h1' : T.partner (slotCell n u v 2) = slotCell n u v 1 := by
+          rw [← h1]
+          exact T.involutive (slotCell n u v 1)
+        have heq : slotCell n u v 0 = slotCell n u v 1 := by
+          calc slotCell n u v 0
+              = T.partner (T.partner (slotCell n u v 0)) :=
+                (T.involutive (slotCell n u v 0)).symm
+            _ = T.partner (slotCell n u v 2) := by rw [h0]
+            _ = slotCell n u v 1 := h1'
+        exact h01 heq
+      · rw [decide_eq_true h0, decide_eq_false h1]
+        rfl
+    · rw [decide_eq_false h0]
+      rfl
+  · unfold edge03 edge13
+    by_cases h0 : T.partner (slotCell n u v 0) = slotCell n u v 3
+    · by_cases h1 : T.partner (slotCell n u v 1) = slotCell n u v 3
+      · exfalso
+        have h1' : T.partner (slotCell n u v 3) = slotCell n u v 1 := by
+          rw [← h1]
+          exact T.involutive (slotCell n u v 1)
+        have heq : slotCell n u v 0 = slotCell n u v 1 := by
+          calc slotCell n u v 0
+              = T.partner (T.partner (slotCell n u v 0)) :=
+                (T.involutive (slotCell n u v 0)).symm
+            _ = T.partner (slotCell n u v 3) := by rw [h0]
+            _ = slotCell n u v 1 := h1'
+        exact h01 heq
+      · rw [decide_eq_true h0, decide_eq_false h1]
+        rfl
+    · rw [decide_eq_false h0]
+      rfl
+
+private lemma out_away0_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
+    (u v : Fin (n + 1)) :
+    (!(outS n T u v.castSucc)) = (edge02 n T u v || edge03 n T u v) := by
+  have hc : slotCell n u v 0 ∈ aztecCells (n + 1) := slotCell_mem_out n u v 0
+  have hadj : isGridAdj (slotCell n u v 0) (T.partner (slotCell n u v 0)) :=
+    T.adj_inside _ hc
+  have hb := away0_eq_east_north hadj
+  have hn : ((slotCell n u v 0).1, (slotCell n u v 0).2 + 1) = slotCell n u v 2 := by
+    apply Prod.ext
+    · rw [slotCell_coord0, slotCell_coord2]
+    · rw [slotCell_coord0, slotCell_coord2]; ring
+  have he : ((slotCell n u v 0).1 + 1, (slotCell n u v 0).2) = slotCell n u v 3 := by
+    apply Prod.ext
+    · rw [slotCell_coord0, slotCell_coord3]; ring
+    · rw [slotCell_coord0, slotCell_coord3]
+  rw [hn, he] at hb
+  have hout : outS n T u v.castSucc =
+      decide ((T.partner (slotCell n u v 0)).1 < (slotCell n u v 0).1 ∨
+        (T.partner (slotCell n u v 0)).2 < (slotCell n u v 0).2) := by
+    simp only [outS]
+    rw [← slotCell_zero]
+  rw [hout]
+  simpa [edge02, edge03] using hb
+
+private lemma out_away1_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
+    (u v : Fin (n + 1)) :
+    outS n T u v.succ = (edge12 n T u v || edge13 n T u v) := by
+  have hc : slotCell n u v 1 ∈ aztecCells (n + 1) := slotCell_mem_out n u v 1
+  have hadj : isGridAdj (slotCell n u v 1) (T.partner (slotCell n u v 1)) :=
+    T.adj_inside _ hc
+  have hb := lt_eq_west_south hadj
+  have hw : ((slotCell n u v 1).1 - 1, (slotCell n u v 1).2) = slotCell n u v 2 := by
+    apply Prod.ext
+    · rw [slotCell_coord1, slotCell_coord2]; ring
+    · rw [slotCell_coord1, slotCell_coord2]
+  have hs : ((slotCell n u v 1).1, (slotCell n u v 1).2 - 1) = slotCell n u v 3 := by
+    apply Prod.ext
+    · rw [slotCell_coord1, slotCell_coord3]
+    · rw [slotCell_coord1, slotCell_coord3]; ring
+  rw [hw, hs] at hb
+  have hout : outS n T u v.succ =
+      decide ((T.partner (slotCell n u v 1)).1 < (slotCell n u v 1).1 ∨
+        (T.partner (slotCell n u v 1)).2 < (slotCell n u v 1).2) := by
+    simp only [outS]
+    rw [← slotCell_one]
+  rw [hout]
+  simpa [edge12, edge13] using hb
+
+private lemma out_away2_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
+    (u v : Fin (n + 1)) :
+    (!(outT n T v u.castSucc)) = (edge02 n T u v || edge12 n T u v) := by
+  have hc : slotCell n u v 2 ∈ aztecCells (n + 1) := slotCell_mem_out n u v 2
+  have hadj : isGridAdj (slotCell n u v 2) (T.partner (slotCell n u v 2)) :=
+    T.adj_inside _ hc
+  have hb := not_west_north_eq_east_south hadj
+  have he : ((slotCell n u v 2).1 + 1, (slotCell n u v 2).2) = slotCell n u v 1 := by
+    apply Prod.ext
+    · rw [slotCell_coord2, slotCell_coord1]; ring
+    · rw [slotCell_coord2, slotCell_coord1]
+  have hs : ((slotCell n u v 2).1, (slotCell n u v 2).2 - 1) = slotCell n u v 0 := by
+    apply Prod.ext
+    · rw [slotCell_coord2, slotCell_coord0]
+    · rw [slotCell_coord2, slotCell_coord0]; ring
+  rw [he, hs] at hb
+  have hc1 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 1)
+  have hc0 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 0)
+  rw [hc1, hc0] at hb
+  have hout : outT n T v u.castSucc =
+      decide ((T.partner (slotCell n u v 2)).1 < (slotCell n u v 2).1 ∨
+        (slotCell n u v 2).2 < (T.partner (slotCell n u v 2)).2) := by
+    simp only [outT]
+    rw [← slotCell_two]
+  rw [hout]
+  simpa [edge02, edge12] using hb
+
+private lemma out_away3_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
+    (u v : Fin (n + 1)) :
+    outT n T v u.succ = (edge03 n T u v || edge13 n T u v) := by
+  have hc : slotCell n u v 3 ∈ aztecCells (n + 1) := slotCell_mem_out n u v 3
+  have hadj : isGridAdj (slotCell n u v 3) (T.partner (slotCell n u v 3)) :=
+    T.adj_inside _ hc
+  have hb := west_north_eq_west_north hadj
+  have hw : ((slotCell n u v 3).1 - 1, (slotCell n u v 3).2) = slotCell n u v 0 := by
+    apply Prod.ext
+    · rw [slotCell_coord3, slotCell_coord0]; ring
+    · rw [slotCell_coord3, slotCell_coord0]
+  have hn : ((slotCell n u v 3).1, (slotCell n u v 3).2 + 1) = slotCell n u v 1 := by
+    apply Prod.ext
+    · rw [slotCell_coord3, slotCell_coord1]
+    · rw [slotCell_coord3, slotCell_coord1]; ring
+  rw [hw, hn] at hb
+  have hc0 := partner_decide_comm T (slotCell n u v 3) (slotCell n u v 0)
+  have hc1 := partner_decide_comm T (slotCell n u v 3) (slotCell n u v 1)
+  rw [hc0, hc1] at hb
+  have hout : outT n T v u.succ =
+      decide ((T.partner (slotCell n u v 3)).1 < (slotCell n u v 3).1 ∨
+        (slotCell n u v 3).2 < (T.partner (slotCell n u v 3)).2) := by
+    simp only [outT]
+    rw [← slotCell_three]
+  rw [hout]
+  simpa [edge03, edge13] using hb
+
+private lemma inS_of_mem (n : ℕ) (T : DominoTiling n)
+    (u : Fin (n + 1)) (v : Fin (n + 2))
+    (hc : swneSq n u v ∈ aztecCells n) :
+    inS n T u v =
+      decide ((T.partner (swneSq n u v)).1 < (swneSq n u v).1 ∨
+        (T.partner (swneSq n u v)).2 < (swneSq n u v).2) := by
+  simp only [inS]
+  rw [dif_pos hc]
+
+private lemma inT_of_mem (n : ℕ) (T : DominoTiling n)
+    (v : Fin (n + 1)) (u : Fin (n + 2))
+    (hc : nwseSq n v u ∈ aztecCells n) :
+    inT n T v u =
+      decide ((T.partner (nwseSq n v u)).1 < (nwseSq n v u).1 ∨
+        (nwseSq n v u).2 < (T.partner (nwseSq n v u)).2) := by
+  simp only [inT]
+  rw [dif_pos hc]
+
+private lemma in_away0_eq_edges (n : ℕ) (T : DominoTiling n)
+    (u v : Fin (n + 1)) :
+    (!(inS n T u v.castSucc)) = (edge02 n T u v || edge03 n T u v) := by
+  by_cases hc : slotCell n u v 0 ∈ aztecCells n
+  · have hc' : swneSq n u v.castSucc ∈ aztecCells n := by
+      simpa [slotCell_zero] using hc
+    have hadj : isGridAdj (slotCell n u v 0) (T.partner (slotCell n u v 0)) :=
+      T.adj_inside _ hc
+    have hb := away0_eq_east_north hadj
+    have hn : ((slotCell n u v 0).1, (slotCell n u v 0).2 + 1) = slotCell n u v 2 := by
+      apply Prod.ext
+      · rw [slotCell_coord0, slotCell_coord2]
+      · rw [slotCell_coord0, slotCell_coord2]; ring
+    have he : ((slotCell n u v 0).1 + 1, (slotCell n u v 0).2) = slotCell n u v 3 := by
+      apply Prod.ext
+      · rw [slotCell_coord0, slotCell_coord3]; ring
+      · rw [slotCell_coord0, slotCell_coord3]
+    rw [hn, he] at hb
+    have hout : inS n T u v.castSucc =
+        decide ((T.partner (slotCell n u v 0)).1 < (slotCell n u v 0).1 ∨
+          (T.partner (slotCell n u v 0)).2 < (slotCell n u v 0).2) := by
+      rw [inS_of_mem n T u v.castSucc hc']
+      rw [← slotCell_zero]
+    rw [hout]
+    simpa [edge02, edge03] using hb
+  · have hb := (swneSq_mem_inner_iff n u v.castSucc).not.mp (by
+      simpa [slotCell_zero] using hc)
+    simp only [Fin.val_castSucc] at hb
+    have hvle : v.val ≤ n := by
+      have := v.isLt
+      omega
+    have hv0 : v.val = 0 := by
+      by_contra h
+      exact hb ⟨by omega, hvle⟩
+    have hns : swneSq n u v.castSucc ∉ aztecCells n := by
+      simpa [slotCell_zero] using hc
+    have hin : inS n T u v.castSucc = true := by
+      simp [inS, hns, hv0]
+    have hpart : T.partner (slotCell n u v 0) = slotCell n u v 0 :=
+      T.fix_outside _ hc
+    have h02 : edge02 n T u v = false := by
+      unfold edge02
+      rw [hpart]
+      exact decide_eq_false (slotCell_ne n u v (by decide : (0 : Fin 4) ≠ 2))
+    have h03 : edge03 n T u v = false := by
+      unfold edge03
+      rw [hpart]
+      exact decide_eq_false (slotCell_ne n u v (by decide : (0 : Fin 4) ≠ 3))
+    simp [hin, h02, h03]
+
+private lemma in_away1_eq_edges (n : ℕ) (T : DominoTiling n)
+    (u v : Fin (n + 1)) :
+    inS n T u v.succ = (edge12 n T u v || edge13 n T u v) := by
+  by_cases hc : slotCell n u v 1 ∈ aztecCells n
+  · have hc' : swneSq n u v.succ ∈ aztecCells n := by
+      simpa [slotCell_one] using hc
+    have hadj : isGridAdj (slotCell n u v 1) (T.partner (slotCell n u v 1)) :=
+      T.adj_inside _ hc
+    have hb := lt_eq_west_south hadj
+    have hw : ((slotCell n u v 1).1 - 1, (slotCell n u v 1).2) = slotCell n u v 2 := by
+      apply Prod.ext
+      · rw [slotCell_coord1, slotCell_coord2]; ring
+      · rw [slotCell_coord1, slotCell_coord2]
+    have hs : ((slotCell n u v 1).1, (slotCell n u v 1).2 - 1) = slotCell n u v 3 := by
+      apply Prod.ext
+      · rw [slotCell_coord1, slotCell_coord3]
+      · rw [slotCell_coord1, slotCell_coord3]; ring
+    rw [hw, hs] at hb
+    have hout : inS n T u v.succ =
+        decide ((T.partner (slotCell n u v 1)).1 < (slotCell n u v 1).1 ∨
+          (T.partner (slotCell n u v 1)).2 < (slotCell n u v 1).2) := by
+      rw [inS_of_mem n T u v.succ hc']
+      rw [← slotCell_one]
+    rw [hout]
+    simpa [edge12, edge13] using hb
+  · have hns : swneSq n u v.succ ∉ aztecCells n := by
+      simpa [slotCell_one] using hc
+    have hvne : (v.succ : Fin (n + 2)).val ≠ 0 := by simp
+    have hin : inS n T u v.succ = false := by
+      simp [inS, hns, hvne]
+    have hpart : T.partner (slotCell n u v 1) = slotCell n u v 1 :=
+      T.fix_outside _ hc
+    have h12 : edge12 n T u v = false := by
+      unfold edge12
+      rw [hpart]
+      exact decide_eq_false (slotCell_ne n u v (by decide : (1 : Fin 4) ≠ 2))
+    have h13 : edge13 n T u v = false := by
+      unfold edge13
+      rw [hpart]
+      exact decide_eq_false (slotCell_ne n u v (by decide : (1 : Fin 4) ≠ 3))
+    simp [hin, h12, h13]
+
+private lemma in_away2_eq_edges (n : ℕ) (T : DominoTiling n)
+    (u v : Fin (n + 1)) :
+    (!(inT n T v u.castSucc)) = (edge02 n T u v || edge12 n T u v) := by
+  by_cases hc : slotCell n u v 2 ∈ aztecCells n
+  · have hc' : nwseSq n v u.castSucc ∈ aztecCells n := by
+      simpa [slotCell_two] using hc
+    have hadj : isGridAdj (slotCell n u v 2) (T.partner (slotCell n u v 2)) :=
+      T.adj_inside _ hc
+    have hb := not_west_north_eq_east_south hadj
+    have he : ((slotCell n u v 2).1 + 1, (slotCell n u v 2).2) = slotCell n u v 1 := by
+      apply Prod.ext
+      · rw [slotCell_coord2, slotCell_coord1]; ring
+      · rw [slotCell_coord2, slotCell_coord1]
+    have hs : ((slotCell n u v 2).1, (slotCell n u v 2).2 - 1) = slotCell n u v 0 := by
+      apply Prod.ext
+      · rw [slotCell_coord2, slotCell_coord0]
+      · rw [slotCell_coord2, slotCell_coord0]; ring
+    rw [he, hs] at hb
+    have hc1 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 1)
+    have hc0 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 0)
+    rw [hc1, hc0] at hb
+    have hout : inT n T v u.castSucc =
+        decide ((T.partner (slotCell n u v 2)).1 < (slotCell n u v 2).1 ∨
+          (slotCell n u v 2).2 < (T.partner (slotCell n u v 2)).2) := by
+      rw [inT_of_mem n T v u.castSucc hc']
+      rw [← slotCell_two]
+    rw [hout]
+    simpa [edge02, edge12] using hb
+  · have hb := (nwseSq_mem_inner_iff n v u.castSucc).not.mp (by
+      simpa [slotCell_two] using hc)
+    simp only [Fin.val_castSucc] at hb
+    have hule : u.val ≤ n := by
+      have := u.isLt
+      omega
+    have hu0 : u.val = 0 := by
+      by_contra h
+      exact hb ⟨by omega, hule⟩
+    have hns : nwseSq n v u.castSucc ∉ aztecCells n := by
+      simpa [slotCell_two] using hc
+    have hin : inT n T v u.castSucc = true := by
+      simp [inT, hns, hu0]
+    have hpart : T.partner (slotCell n u v 2) = slotCell n u v 2 :=
+      T.fix_outside _ hc
+    have h02 : edge02 n T u v = false := by
+      unfold edge02
+      rw [partner_decide_comm T (slotCell n u v 0) (slotCell n u v 2)]
+      rw [hpart]
+      exact decide_eq_false (slotCell_ne n u v (by decide : (2 : Fin 4) ≠ 0))
+    have h12 : edge12 n T u v = false := by
+      unfold edge12
+      rw [partner_decide_comm T (slotCell n u v 1) (slotCell n u v 2)]
+      rw [hpart]
+      exact decide_eq_false (slotCell_ne n u v (by decide : (2 : Fin 4) ≠ 1))
+    simp [hin, h02, h12]
+
+private lemma in_away3_eq_edges (n : ℕ) (T : DominoTiling n)
+    (u v : Fin (n + 1)) :
+    inT n T v u.succ = (edge03 n T u v || edge13 n T u v) := by
+  by_cases hc : slotCell n u v 3 ∈ aztecCells n
+  · have hc' : nwseSq n v u.succ ∈ aztecCells n := by
+      simpa [slotCell_three] using hc
+    have hadj : isGridAdj (slotCell n u v 3) (T.partner (slotCell n u v 3)) :=
+      T.adj_inside _ hc
+    have hb := west_north_eq_west_north hadj
+    have hw : ((slotCell n u v 3).1 - 1, (slotCell n u v 3).2) = slotCell n u v 0 := by
+      apply Prod.ext
+      · rw [slotCell_coord3, slotCell_coord0]; ring
+      · rw [slotCell_coord3, slotCell_coord0]
+    have hn : ((slotCell n u v 3).1, (slotCell n u v 3).2 + 1) = slotCell n u v 1 := by
+      apply Prod.ext
+      · rw [slotCell_coord3, slotCell_coord1]
+      · rw [slotCell_coord3, slotCell_coord1]; ring
+    rw [hw, hn] at hb
+    have hc0 := partner_decide_comm T (slotCell n u v 3) (slotCell n u v 0)
+    have hc1 := partner_decide_comm T (slotCell n u v 3) (slotCell n u v 1)
+    rw [hc0, hc1] at hb
+    have hout : inT n T v u.succ =
+        decide ((T.partner (slotCell n u v 3)).1 < (slotCell n u v 3).1 ∨
+          (slotCell n u v 3).2 < (T.partner (slotCell n u v 3)).2) := by
+      rw [inT_of_mem n T v u.succ hc']
+      rw [← slotCell_three]
+    rw [hout]
+    simpa [edge03, edge13] using hb
+  · have hns : nwseSq n v u.succ ∉ aztecCells n := by
+      simpa [slotCell_three] using hc
+    have hune : (u.succ : Fin (n + 2)).val ≠ 0 := by simp
+    have hin : inT n T v u.succ = false := by
+      simp [inT, hns, hune]
+    have hpart : T.partner (slotCell n u v 3) = slotCell n u v 3 :=
+      T.fix_outside _ hc
+    have h03 : edge03 n T u v = false := by
+      unfold edge03
+      rw [partner_decide_comm T (slotCell n u v 0) (slotCell n u v 3)]
+      rw [hpart]
+      exact decide_eq_false (slotCell_ne n u v (by decide : (3 : Fin 4) ≠ 0))
+    have h13 : edge13 n T u v = false := by
+      unfold edge13
+      rw [partner_decide_comm T (slotCell n u v 1) (slotCell n u v 3)]
+      rw [hpart]
+      exact decide_eq_false (slotCell_ne n u v (by decide : (3 : Fin 4) ≠ 1))
+    simp [hin, h03, h13]
+
+lemma out_arrowCond (n : ℕ) (T : DominoTiling (n + 1))
+    (u v : Fin (n + 1)) : arrowCond (outS n T) (outT n T) u v := by
+  have h0 := out_away0_eq_edges n T u v
+  have h1 := out_away1_eq_edges n T u v
+  have h2 := out_away2_eq_edges n T u v
+  have h3 := out_away3_eq_edges n T u v
+  rcases edge_constraints n T u v with ⟨hc1, hc2, hc3, hc4⟩
+  have hp := arrowCond_of_edges (outS n T u v.castSucc) (outS n T u v.succ)
+    (outT n T v u.castSucc) (outT n T v u.succ)
+    (edge02 n T u v) (edge03 n T u v) (edge12 n T u v) (edge13 n T u v)
+    h0 h1 h2 h3 hc1 hc2 hc3 hc4
+  simpa [arrowCond, isAttracting, isRepelling, isTransient] using hp
+
+lemma in_arrowCond (n : ℕ) (T : DominoTiling n)
+    (u v : Fin (n + 1)) : arrowCond (inS n T) (inT n T) u v := by
+  have h0 := in_away0_eq_edges n T u v
+  have h1 := in_away1_eq_edges n T u v
+  have h2 := in_away2_eq_edges n T u v
+  have h3 := in_away3_eq_edges n T u v
+  rcases edge_constraints n T u v with ⟨hc1, hc2, hc3, hc4⟩
+  have hp := arrowCond_of_edges (inS n T u v.castSucc) (inS n T u v.succ)
+    (inT n T v u.castSucc) (inT n T v u.succ)
+    (edge02 n T u v) (edge03 n T u v) (edge12 n T u v) (edge13 n T u v)
+    h0 h1 h2 h3 hc1 hc2 hc3 hc4
+  simpa [arrowCond, isAttracting, isRepelling, isTransient] using hp
+
+noncomputable def toOutwardField (n : ℕ) (T : DominoTiling (n + 1)) :
+    OutwardField n where
+  s := outS n T
+  t := outT n T
+  cond := out_arrowCond n T
+  bdry_s0 := outS_bdry0 n T
+  bdry_s1 := outS_bdry1 n T
+  bdry_t0 := outT_bdry0 n T
+  bdry_t1 := outT_bdry1 n T
+
+noncomputable def toInwardField (n : ℕ) (T : DominoTiling n) :
+    InwardField n where
+  s := inS n T
+  t := inT n T
+  cond := in_arrowCond n T
+  bdry_s0 := inS_bdry0 n T
+  bdry_s1 := inS_bdry1 n T
+  bdry_t0 := inT_bdry0 n T
+  bdry_t1 := inT_bdry1 n T
 
 end AztecDiamond
