@@ -745,7 +745,7 @@ lemma slotCell_ne (n : ℕ) (u v : Fin (n + 1)) {i j : Fin 4} (hij : i ≠ j) :
     have hx := congrArg Prod.fst h
     have hy := congrArg Prod.snd h
     simp only [slotCell_zero, slotCell_one, slotCell_two, slotCell_three,
-      swneSq, nwseSq] at hx hy
+      swneSq, nwseSq, Fin.val_succ, Fin.val_castSucc] at hx hy
     omega
 
 private lemma gridAdj_symm {u v : Cell} (h : isGridAdj u v) : isGridAdj v u := by
@@ -1651,12 +1651,12 @@ private lemma out_away0_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
   have hb := away0_eq_east_north hadj
   have hn : ((slotCell n u v 0).1, (slotCell n u v 0).2 + 1) = slotCell n u v 2 := by
     apply Prod.ext
-    · simp only [slotCell_coord0, slotCell_coord2] <;> dsimp only <;> omega
-    · simp only [slotCell_coord0, slotCell_coord2] <;> dsimp only <;> omega
+    · simp only [slotCell_coord0, slotCell_coord2] <;> omega
+    · simp only [slotCell_coord0, slotCell_coord2] <;> omega
   have he : ((slotCell n u v 0).1 + 1, (slotCell n u v 0).2) = slotCell n u v 3 := by
     apply Prod.ext
-    · simp only [slotCell_coord0, slotCell_coord3] <;> dsimp only <;> omega
-    · simp only [slotCell_coord0, slotCell_coord3] <;> dsimp only <;> omega
+    · simp only [slotCell_coord0, slotCell_coord3] <;> omega
+    · simp only [slotCell_coord0, slotCell_coord3] <;> omega
   rw [hn, he] at hb
   have hout : outS n T u v.castSucc =
       decide ((T.partner (slotCell n u v 0)).1 < (slotCell n u v 0).1 ∨
@@ -1675,12 +1675,12 @@ private lemma out_away1_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
   have hb := lt_eq_west_south hadj
   have hw : ((slotCell n u v 1).1 - 1, (slotCell n u v 1).2) = slotCell n u v 2 := by
     apply Prod.ext
-    · simp only [slotCell_coord1, slotCell_coord2] <;> dsimp only <;> omega
-    · simp only [slotCell_coord1, slotCell_coord2] <;> dsimp only <;> omega
+    · simp only [slotCell_coord1, slotCell_coord2] <;> omega
+    · simp only [slotCell_coord1, slotCell_coord2] <;> omega
   have hs : ((slotCell n u v 1).1, (slotCell n u v 1).2 - 1) = slotCell n u v 3 := by
     apply Prod.ext
-    · simp only [slotCell_coord1, slotCell_coord3] <;> dsimp only <;> omega
-    · simp only [slotCell_coord1, slotCell_coord3] <;> dsimp only <;> omega
+    · simp only [slotCell_coord1, slotCell_coord3] <;> omega
+    · simp only [slotCell_coord1, slotCell_coord3] <;> omega
   rw [hw, hs] at hb
   have hout : outS n T u v.succ =
       decide ((T.partner (slotCell n u v 1)).1 < (slotCell n u v 1).1 ∨
@@ -1699,12 +1699,12 @@ private lemma out_away2_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
   have hb := not_west_north_eq_east_south hadj
   have he : ((slotCell n u v 2).1 + 1, (slotCell n u v 2).2) = slotCell n u v 1 := by
     apply Prod.ext
-    · simp only [slotCell_coord2, slotCell_coord1] <;> dsimp only <;> omega
-    · simp only [slotCell_coord2, slotCell_coord1] <;> dsimp only <;> omega
+    · simp only [slotCell_coord2, slotCell_coord1] <;> omega
+    · simp only [slotCell_coord2, slotCell_coord1] <;> omega
   have hs : ((slotCell n u v 2).1, (slotCell n u v 2).2 - 1) = slotCell n u v 0 := by
     apply Prod.ext
-    · simp only [slotCell_coord2, slotCell_coord0] <;> dsimp only <;> omega
-    · simp only [slotCell_coord2, slotCell_coord0] <;> dsimp only <;> omega
+    · simp only [slotCell_coord2, slotCell_coord0] <;> omega
+    · simp only [slotCell_coord2, slotCell_coord0] <;> omega
   rw [he, hs] at hb
   have hc1 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 1)
   have hc0 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 0)
@@ -1726,12 +1726,12 @@ private lemma out_away3_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
   have hb := west_north_eq_west_north hadj
   have hw : ((slotCell n u v 3).1 - 1, (slotCell n u v 3).2) = slotCell n u v 0 := by
     apply Prod.ext
-    · simp only [slotCell_coord3, slotCell_coord0] <;> dsimp only <;> omega
-    · simp only [slotCell_coord3, slotCell_coord0] <;> dsimp only <;> omega
+    · simp only [slotCell_coord3, slotCell_coord0] <;> omega
+    · simp only [slotCell_coord3, slotCell_coord0] <;> omega
   have hn : ((slotCell n u v 3).1, (slotCell n u v 3).2 + 1) = slotCell n u v 1 := by
     apply Prod.ext
-    · simp only [slotCell_coord3, slotCell_coord1] <;> dsimp only <;> omega
-    · simp only [slotCell_coord3, slotCell_coord1] <;> dsimp only <;> omega
+    · simp only [slotCell_coord3, slotCell_coord1] <;> omega
+    · simp only [slotCell_coord3, slotCell_coord1] <;> omega
   rw [hw, hn] at hb
   have hc0 := partner_decide_comm T (slotCell n u v 3) (slotCell n u v 0)
   have hc1 := partner_decide_comm T (slotCell n u v 3) (slotCell n u v 1)
@@ -1773,12 +1773,12 @@ private lemma in_away0_eq_edges (n : ℕ) (T : DominoTiling n)
     have hb := away0_eq_east_north hadj
     have hn : ((slotCell n u v 0).1, (slotCell n u v 0).2 + 1) = slotCell n u v 2 := by
       apply Prod.ext
-      · simp only [slotCell_coord0, slotCell_coord2] <;> dsimp only <;> omega
-      · simp only [slotCell_coord0, slotCell_coord2] <;> dsimp only <;> omega
+      · simp only [slotCell_coord0, slotCell_coord2] <;> omega
+      · simp only [slotCell_coord0, slotCell_coord2] <;> omega
     have he : ((slotCell n u v 0).1 + 1, (slotCell n u v 0).2) = slotCell n u v 3 := by
       apply Prod.ext
-      · simp only [slotCell_coord0, slotCell_coord3] <;> dsimp only <;> omega
-      · simp only [slotCell_coord0, slotCell_coord3] <;> dsimp only <;> omega
+      · simp only [slotCell_coord0, slotCell_coord3] <;> omega
+      · simp only [slotCell_coord0, slotCell_coord3] <;> omega
     rw [hn, he] at hb
     have hout : inS n T u v.castSucc =
         decide ((T.partner (slotCell n u v 0)).1 < (slotCell n u v 0).1 ∨
@@ -1823,12 +1823,12 @@ private lemma in_away1_eq_edges (n : ℕ) (T : DominoTiling n)
     have hb := lt_eq_west_south hadj
     have hw : ((slotCell n u v 1).1 - 1, (slotCell n u v 1).2) = slotCell n u v 2 := by
       apply Prod.ext
-      · simp only [slotCell_coord1, slotCell_coord2] <;> dsimp only <;> omega
-      · simp only [slotCell_coord1, slotCell_coord2] <;> dsimp only <;> omega
+      · simp only [slotCell_coord1, slotCell_coord2] <;> omega
+      · simp only [slotCell_coord1, slotCell_coord2] <;> omega
     have hs : ((slotCell n u v 1).1, (slotCell n u v 1).2 - 1) = slotCell n u v 3 := by
       apply Prod.ext
-      · simp only [slotCell_coord1, slotCell_coord3] <;> dsimp only <;> omega
-      · simp only [slotCell_coord1, slotCell_coord3] <;> dsimp only <;> omega
+      · simp only [slotCell_coord1, slotCell_coord3] <;> omega
+      · simp only [slotCell_coord1, slotCell_coord3] <;> omega
     rw [hw, hs] at hb
     have hout : inS n T u v.succ =
         decide ((T.partner (slotCell n u v 1)).1 < (slotCell n u v 1).1 ∨
@@ -1864,12 +1864,12 @@ private lemma in_away2_eq_edges (n : ℕ) (T : DominoTiling n)
     have hb := not_west_north_eq_east_south hadj
     have he : ((slotCell n u v 2).1 + 1, (slotCell n u v 2).2) = slotCell n u v 1 := by
       apply Prod.ext
-      · simp only [slotCell_coord2, slotCell_coord1] <;> dsimp only <;> omega
-      · simp only [slotCell_coord2, slotCell_coord1] <;> dsimp only <;> omega
+      · simp only [slotCell_coord2, slotCell_coord1] <;> omega
+      · simp only [slotCell_coord2, slotCell_coord1] <;> omega
     have hs : ((slotCell n u v 2).1, (slotCell n u v 2).2 - 1) = slotCell n u v 0 := by
       apply Prod.ext
-      · simp only [slotCell_coord2, slotCell_coord0] <;> dsimp only <;> omega
-      · simp only [slotCell_coord2, slotCell_coord0] <;> dsimp only <;> omega
+      · simp only [slotCell_coord2, slotCell_coord0] <;> omega
+      · simp only [slotCell_coord2, slotCell_coord0] <;> omega
     rw [he, hs] at hb
     have hc1 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 1)
     have hc0 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 0)
@@ -1919,12 +1919,12 @@ private lemma in_away3_eq_edges (n : ℕ) (T : DominoTiling n)
     have hb := west_north_eq_west_north hadj
     have hw : ((slotCell n u v 3).1 - 1, (slotCell n u v 3).2) = slotCell n u v 0 := by
       apply Prod.ext
-      · simp only [slotCell_coord3, slotCell_coord0] <;> dsimp only <;> omega
-      · simp only [slotCell_coord3, slotCell_coord0] <;> dsimp only <;> omega
+      · simp only [slotCell_coord3, slotCell_coord0] <;> omega
+      · simp only [slotCell_coord3, slotCell_coord0] <;> omega
     have hn : ((slotCell n u v 3).1, (slotCell n u v 3).2 + 1) = slotCell n u v 1 := by
       apply Prod.ext
-      · simp only [slotCell_coord3, slotCell_coord1] <;> dsimp only <;> omega
-      · simp only [slotCell_coord3, slotCell_coord1] <;> dsimp only <;> omega
+      · simp only [slotCell_coord3, slotCell_coord1] <;> omega
+      · simp only [slotCell_coord3, slotCell_coord1] <;> omega
     rw [hw, hn] at hb
     have hc0 := partner_decide_comm T (slotCell n u v 3) (slotCell n u v 0)
     have hc1 := partner_decide_comm T (slotCell n u v 3) (slotCell n u v 1)
