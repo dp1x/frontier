@@ -352,13 +352,13 @@ lemma dominoOfAdj_eq_self {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
       rcases hc with rfl | rfl
       · have hm : (⟨di, dj, false⟩ : Domino).mateCell (di, dj) = (di, dj + 1) := by
           rw [Domino.mateCell_horiz_false (⟨di, dj, false⟩ : Domino) rfl di dj]
-          ext <;> simp
+          ext <;> simp <;> omega
         rw [hm]
         have hmin : min dj (dj + 1) = dj := by omega
         simp [dominoOfAdj, hmin]
       · have hm : (⟨di, dj, false⟩ : Domino).mateCell (di, dj + 1) = (di, dj) := by
           rw [Domino.mateCell_horiz_false (⟨di, dj, false⟩ : Domino) rfl di (dj + 1)]
-          ext <;> simp
+          ext <;> simp <;> omega
         rw [hm]
         have hmin : min (dj + 1) dj = dj := by omega
         simp [dominoOfAdj, hmin]
@@ -367,13 +367,13 @@ lemma dominoOfAdj_eq_self {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
       rcases hc with rfl | rfl
       · have hm : (⟨di, dj, true⟩ : Domino).mateCell (di, dj) = (di + 1, dj) := by
           rw [Domino.mateCell_horiz_true (⟨di, dj, true⟩ : Domino) rfl di dj]
-          ext <;> simp
+          ext <;> simp <;> omega
         rw [hm]
         have hmin : min di (di + 1) = di := by omega
         simp [dominoOfAdj, hmin]
       · have hm : (⟨di, dj, true⟩ : Domino).mateCell (di + 1, dj) = (di, dj) := by
           rw [Domino.mateCell_horiz_true (⟨di, dj, true⟩ : Domino) rfl (di + 1) dj]
-          ext <;> simp
+          ext <;> simp <;> omega
         rw [hm]
         have hne : di + 1 ≠ di := by omega
         have hmin : min (di + 1) di = di := by omega
