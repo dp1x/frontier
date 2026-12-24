@@ -137,12 +137,12 @@ theorem brauer_nesbitt_charpoly
     · rw [if_pos hb]
       have hid : Algebra.lsmul k k (bnFactor c i) (bd.idem b) = LinearMap.id := by
         ext s; change bd.idem b • s = s
-        rw [← hb]; exact blockOf_idem_self bd _ s
+        simpa only [hb] using (blockOf_idem_self bd (bnFactor c i) s)
       rw [hid, charpoly_id_eq, rootMultiplicity_one_X_sub_one_pow]
     · rw [if_neg hb]
       have hzero : Algebra.lsmul k k (bnFactor c i) (bd.idem b) = 0 := by
         ext s; change bd.idem b • s = 0
-        exact blockOf_idem_ne bd _ (Ne.symm hb) s
+        exact blockOf_idem_ne bd (bnFactor c i) (Ne.symm hb) s
       rw [hzero, charpoly_zero_eq, rootMultiplicity_one_X_pow]
   -- Same block ⇒ same `k`-dimension (because `A`-linear equivalence is `k`-linear via `IsScalarTower`).
   have hdim_eq : ∀ (b : Fin bd.numBlocks)
