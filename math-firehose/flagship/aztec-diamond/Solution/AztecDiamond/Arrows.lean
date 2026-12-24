@@ -560,6 +560,7 @@ private lemma sum_bInt_filter_card {α : Type*} (s : Finset α) (p : α → Bool
       · have hmem : a ∉ s.filter (fun a => p a = true) := by simp [ha]
         rw [Finset.filter_insert, if_pos h, Finset.card_insert_of_notMem hmem]
         simp [bInt, h]
+        ring
       · have hfalse : p a = false := by
           cases hp : p a <;> simp_all
         rw [Finset.filter_insert, if_neg h]
@@ -731,9 +732,14 @@ lemma slotCell_mem_out (n : ℕ) (u v : Fin (n + 1)) (slot : Fin 4) :
   · simpa [slotCell] using nwseSq_mem n v u.castSucc
   · simpa [slotCell] using nwseSq_mem n v u.succ
 
+private lemma fin4_cases (i : Fin 4) : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by
+  fin_cases i <;> simp
+
 lemma slotCell_ne (n : ℕ) (u v : Fin (n + 1)) {i j : Fin 4} (hij : i ≠ j) :
     slotCell n u v i ≠ slotCell n u v j := by
-  fin_cases i <;> fin_cases j <;> try contradiction
+  rcases fin4_cases i with rfl | rfl | rfl | rfl <;>
+    rcases fin4_cases j with rfl | rfl | rfl | rfl <;>
+    try contradiction
   all_goals
     intro h
     have hx := congrArg Prod.fst h
@@ -888,7 +894,7 @@ lemma slotCell_mem_in_of_away (n : ℕ)
   fin_cases slot
   · change slotCell n u v 0 ∈ aztecCells n
     rw [slotCell_zero, swneSq_mem_inner_iff]
-    simp only [Fin.val_castSucc]
+    change 1 ≤ v.val ∧ v.val ≤ n
     have hs : s u v.castSucc = false := by
       cases hb : s u v.castSucc <;> simp_all [awayBit]
     constructor
@@ -903,7 +909,7 @@ lemma slotCell_mem_in_of_away (n : ℕ)
       omega
   · change slotCell n u v 1 ∈ aztecCells n
     rw [slotCell_one, swneSq_mem_inner_iff]
-    simp only [Fin.val_succ]
+    change 1 ≤ v.val + 1 ∧ v.val + 1 ≤ n
     have hs : s u v.succ = true := by
       cases hb : s u v.succ <;> simp_all [awayBit]
     constructor
@@ -919,7 +925,7 @@ lemma slotCell_mem_in_of_away (n : ℕ)
       simp at hs
   · change slotCell n u v 2 ∈ aztecCells n
     rw [slotCell_two, nwseSq_mem_inner_iff]
-    simp only [Fin.val_castSucc]
+    change 1 ≤ u.val ∧ u.val ≤ n
     have ht : t v u.castSucc = false := by
       cases hb : t v u.castSucc <;> simp_all [awayBit]
     constructor
@@ -934,7 +940,7 @@ lemma slotCell_mem_in_of_away (n : ℕ)
       omega
   · change slotCell n u v 3 ∈ aztecCells n
     rw [slotCell_three, nwseSq_mem_inner_iff]
-    simp only [Fin.val_succ]
+    change 1 ≤ u.val + 1 ∧ u.val + 1 ≤ n
     have ht : t v u.succ = true := by
       cases hb : t v u.succ <;> simp_all [awayBit]
     constructor
@@ -954,8 +960,8 @@ lemma slotCell_mem_in_of_away (n : ℕ)
 private def finPred {n : ℕ} (v : Fin (n + 2)) (hv : 0 < v.val) : Fin (n + 1) :=
   ⟨v.val - 1, by omega⟩
 
-private def finCastLE {n : ℕ} (v : Fin (n + 2)) (hv : v.val < n + 1) : Fin (n + 1) :=
-  ⟨v.val, hv⟩
+private def finCastLE {n : ℕ} (v : Fin (n + 2)) (hv : v.val ≤ n) : Fin (n + 1) :=
+  ⟨v.val, by omega⟩
 
 private lemma finPred_succ {n : ℕ} (v : Fin (n + 1)) :
     finPred v.succ (by simp) = v := by
@@ -966,7 +972,7 @@ private lemma finPred_castSucc {n : ℕ} (v : Fin (n + 1)) :
     finPred v.succ (by simp) = v := finPred_succ v
 
 private lemma finCastLE_castSucc {n : ℕ} (v : Fin (n + 1)) :
-    finCastLE v.castSucc (by simpa using v.isLt) = v := by
+    finCastLE v.castSucc (by have := v.isLt; omega) = v := by
   apply Fin.ext
   simp [finCastLE]
 
@@ -1026,7 +1032,7 @@ noncomputable def rawPartner (n : ℕ)
           mateCell s t choice q.1 (finPred q.2 hv) 1
         else c
       else
-        if hv : q.2.val < n + 1 then
+        if hv : q.2.val ≤ n then
           mateCell s t choice q.1 (finCastLE q.2 hv) 0
         else c
   | none =>
@@ -1037,7 +1043,7 @@ noncomputable def rawPartner (n : ℕ)
               mateCell s t choice (finPred q.2 hu) q.1 3
             else c
           else
-            if hu : q.2.val < n + 1 then
+            if hu : q.2.val ≤ n then
               mateCell s t choice (finCastLE q.2 hu) q.1 2
             else c
       | none => c
@@ -1048,10 +1054,12 @@ private lemma rawPartner_slot0 {n : ℕ} {s : Fin (n + 1) → Fin (n + 2) → Bo
     (u v : Fin (n + 1)) (hs : s u v.castSucc = false) :
     rawPartner n s t choice (slotCell n u v 0) =
       mateCell s t choice u v 0 := by
-  have hrep : swneRepOf n (swneSq n u v.castSucc) = some (u, v.castSucc) := by
-    apply swneRepOf_eq_some_of
-  have hlt : ((v.castSucc : Fin (n + 2))).val < n + 1 := by
-    simpa using v.isLt
+  have hrep : swneRepOf n (swneSq n u v.castSucc) = some (u, v.castSucc) :=
+    swneRepOf_eq_some_of (u := u) (v := v.castSucc) rfl
+  have hlt : ((v.castSucc : Fin (n + 2))).val ≤ n := by
+    change v.val ≤ n
+    have := v.isLt
+    omega
   have hcast : finCastLE (v.castSucc : Fin (n + 2)) hlt = v := by
     apply Fin.ext
     simp [finCastLE]
@@ -1066,8 +1074,8 @@ private lemma rawPartner_slot1 {n : ℕ} {s : Fin (n + 1) → Fin (n + 2) → Bo
     (u v : Fin (n + 1)) (hs : s u v.succ = true) :
     rawPartner n s t choice (slotCell n u v 1) =
       mateCell s t choice u v 1 := by
-  have hrep : swneRepOf n (swneSq n u v.succ) = some (u, v.succ) := by
-    apply swneRepOf_eq_some_of
+  have hrep : swneRepOf n (swneSq n u v.succ) = some (u, v.succ) :=
+    swneRepOf_eq_some_of (u := u) (v := v.succ) rfl
   have hpos : 0 < ((v.succ : Fin (n + 2))).val := by simp
   have hpred : finPred (v.succ : Fin (n + 2)) hpos = v := finPred_succ v
   have hraw : rawPartner n s t choice (slotCell n u v 1) =
@@ -1081,12 +1089,14 @@ private lemma rawPartner_slot2 {n : ℕ} {s : Fin (n + 1) → Fin (n + 2) → Bo
     (u v : Fin (n + 1)) (ht : t v u.castSucc = false) :
     rawPartner n s t choice (slotCell n u v 2) =
       mateCell s t choice u v 2 := by
-  have hnone : swneRepOf n (nwseSq n v u.castSucc) = none := by
-    apply swneRepOf_eq_none_of_nwse
-  have hrep : nwseRepOf n (nwseSq n v u.castSucc) = some (v, u.castSucc) := by
-    apply nwseRepOf_eq_some_of
-  have hlt : ((u.castSucc : Fin (n + 2))).val < n + 1 := by
-    simpa using u.isLt
+  have hnone : swneRepOf n (nwseSq n v u.castSucc) = none :=
+    swneRepOf_eq_none_of_nwse (v := v) (u := u.castSucc) rfl
+  have hrep : nwseRepOf n (nwseSq n v u.castSucc) = some (v, u.castSucc) :=
+    nwseRepOf_eq_some_of (v := v) (u := u.castSucc) rfl
+  have hlt : ((u.castSucc : Fin (n + 2))).val ≤ n := by
+    change u.val ≤ n
+    have := u.isLt
+    omega
   have hcast : finCastLE (u.castSucc : Fin (n + 2)) hlt = u := by
     apply Fin.ext
     simp [finCastLE]
@@ -1101,10 +1111,10 @@ private lemma rawPartner_slot3 {n : ℕ} {s : Fin (n + 1) → Fin (n + 2) → Bo
     (u v : Fin (n + 1)) (ht : t v u.succ = true) :
     rawPartner n s t choice (slotCell n u v 3) =
       mateCell s t choice u v 3 := by
-  have hnone : swneRepOf n (nwseSq n v u.succ) = none := by
-    apply swneRepOf_eq_none_of_nwse
-  have hrep : nwseRepOf n (nwseSq n v u.succ) = some (v, u.succ) := by
-    apply nwseRepOf_eq_some_of
+  have hnone : swneRepOf n (nwseSq n v u.succ) = none :=
+    swneRepOf_eq_none_of_nwse (v := v) (u := u.succ) rfl
+  have hrep : nwseRepOf n (nwseSq n v u.succ) = some (v, u.succ) :=
+    nwseRepOf_eq_some_of (v := v) (u := u.succ) rfl
   have hpos : 0 < ((u.succ : Fin (n + 2))).val := by simp
   have hpred : finPred (u.succ : Fin (n + 2)) hpos = u := finPred_succ u
   have hraw : rawPartner n s t choice (slotCell n u v 3) =
@@ -1635,12 +1645,12 @@ private lemma out_away0_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
   have hb := away0_eq_east_north hadj
   have hn : ((slotCell n u v 0).1, (slotCell n u v 0).2 + 1) = slotCell n u v 2 := by
     apply Prod.ext
-    · rw [slotCell_coord0, slotCell_coord2]
-    · rw [slotCell_coord0, slotCell_coord2]; ring
+    · simp [slotCell_coord0, slotCell_coord2]
+    · simp [slotCell_coord0, slotCell_coord2]
   have he : ((slotCell n u v 0).1 + 1, (slotCell n u v 0).2) = slotCell n u v 3 := by
     apply Prod.ext
-    · rw [slotCell_coord0, slotCell_coord3]; ring
-    · rw [slotCell_coord0, slotCell_coord3]
+    · simp [slotCell_coord0, slotCell_coord3]
+    · simp [slotCell_coord0, slotCell_coord3]
   rw [hn, he] at hb
   have hout : outS n T u v.castSucc =
       decide ((T.partner (slotCell n u v 0)).1 < (slotCell n u v 0).1 ∨
@@ -1659,12 +1669,12 @@ private lemma out_away1_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
   have hb := lt_eq_west_south hadj
   have hw : ((slotCell n u v 1).1 - 1, (slotCell n u v 1).2) = slotCell n u v 2 := by
     apply Prod.ext
-    · rw [slotCell_coord1, slotCell_coord2]
-    · rw [slotCell_coord1, slotCell_coord2]
+    · simp [slotCell_coord1, slotCell_coord2]
+    · simp [slotCell_coord1, slotCell_coord2]
   have hs : ((slotCell n u v 1).1, (slotCell n u v 1).2 - 1) = slotCell n u v 3 := by
     apply Prod.ext
-    · rw [slotCell_coord1, slotCell_coord3]
-    · rw [slotCell_coord1, slotCell_coord3]
+    · simp [slotCell_coord1, slotCell_coord3]
+    · simp [slotCell_coord1, slotCell_coord3]
   rw [hw, hs] at hb
   have hout : outS n T u v.succ =
       decide ((T.partner (slotCell n u v 1)).1 < (slotCell n u v 1).1 ∨
@@ -1683,12 +1693,12 @@ private lemma out_away2_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
   have hb := not_west_north_eq_east_south hadj
   have he : ((slotCell n u v 2).1 + 1, (slotCell n u v 2).2) = slotCell n u v 1 := by
     apply Prod.ext
-    · rw [slotCell_coord2, slotCell_coord1]; ring
-    · rw [slotCell_coord2, slotCell_coord1]
+    · simp [slotCell_coord2, slotCell_coord1]
+    · simp [slotCell_coord2, slotCell_coord1]
   have hs : ((slotCell n u v 2).1, (slotCell n u v 2).2 - 1) = slotCell n u v 0 := by
     apply Prod.ext
-    · rw [slotCell_coord2, slotCell_coord0]
-    · rw [slotCell_coord2, slotCell_coord0]
+    · simp [slotCell_coord2, slotCell_coord0]
+    · simp [slotCell_coord2, slotCell_coord0]
   rw [he, hs] at hb
   have hc1 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 1)
   have hc0 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 0)
@@ -1710,12 +1720,12 @@ private lemma out_away3_eq_edges (n : ℕ) (T : DominoTiling (n + 1))
   have hb := west_north_eq_west_north hadj
   have hw : ((slotCell n u v 3).1 - 1, (slotCell n u v 3).2) = slotCell n u v 0 := by
     apply Prod.ext
-    · rw [slotCell_coord3, slotCell_coord0]
-    · rw [slotCell_coord3, slotCell_coord0]
+    · simp [slotCell_coord3, slotCell_coord0]
+    · simp [slotCell_coord3, slotCell_coord0]
   have hn : ((slotCell n u v 3).1, (slotCell n u v 3).2 + 1) = slotCell n u v 1 := by
     apply Prod.ext
-    · rw [slotCell_coord3, slotCell_coord1]
-    · rw [slotCell_coord3, slotCell_coord1]; ring
+    · simp [slotCell_coord3, slotCell_coord1]
+    · simp [slotCell_coord3, slotCell_coord1]
   rw [hw, hn] at hb
   have hc0 := partner_decide_comm T (slotCell n u v 3) (slotCell n u v 0)
   have hc1 := partner_decide_comm T (slotCell n u v 3) (slotCell n u v 1)
@@ -1757,12 +1767,12 @@ private lemma in_away0_eq_edges (n : ℕ) (T : DominoTiling n)
     have hb := away0_eq_east_north hadj
     have hn : ((slotCell n u v 0).1, (slotCell n u v 0).2 + 1) = slotCell n u v 2 := by
       apply Prod.ext
-      · rw [slotCell_coord0, slotCell_coord2]
-      · rw [slotCell_coord0, slotCell_coord2]; ring
+      · simp [slotCell_coord0, slotCell_coord2]
+      · simp [slotCell_coord0, slotCell_coord2]
     have he : ((slotCell n u v 0).1 + 1, (slotCell n u v 0).2) = slotCell n u v 3 := by
       apply Prod.ext
-      · rw [slotCell_coord0, slotCell_coord3]; ring
-      · rw [slotCell_coord0, slotCell_coord3]
+      · simp [slotCell_coord0, slotCell_coord3]
+      · simp [slotCell_coord0, slotCell_coord3]
     rw [hn, he] at hb
     have hout : inS n T u v.castSucc =
         decide ((T.partner (slotCell n u v 0)).1 < (slotCell n u v 0).1 ∨
@@ -1807,12 +1817,12 @@ private lemma in_away1_eq_edges (n : ℕ) (T : DominoTiling n)
     have hb := lt_eq_west_south hadj
     have hw : ((slotCell n u v 1).1 - 1, (slotCell n u v 1).2) = slotCell n u v 2 := by
       apply Prod.ext
-      · rw [slotCell_coord1, slotCell_coord2]
-      · rw [slotCell_coord1, slotCell_coord2]
+      · simp [slotCell_coord1, slotCell_coord2]
+      · simp [slotCell_coord1, slotCell_coord2]
     have hs : ((slotCell n u v 1).1, (slotCell n u v 1).2 - 1) = slotCell n u v 3 := by
       apply Prod.ext
-      · rw [slotCell_coord1, slotCell_coord3]
-      · rw [slotCell_coord1, slotCell_coord3]
+      · simp [slotCell_coord1, slotCell_coord3]
+      · simp [slotCell_coord1, slotCell_coord3]
     rw [hw, hs] at hb
     have hout : inS n T u v.succ =
         decide ((T.partner (slotCell n u v 1)).1 < (slotCell n u v 1).1 ∨
@@ -1848,12 +1858,12 @@ private lemma in_away2_eq_edges (n : ℕ) (T : DominoTiling n)
     have hb := not_west_north_eq_east_south hadj
     have he : ((slotCell n u v 2).1 + 1, (slotCell n u v 2).2) = slotCell n u v 1 := by
       apply Prod.ext
-      · rw [slotCell_coord2, slotCell_coord1]
-      · rw [slotCell_coord2, slotCell_coord1]
+      · simp [slotCell_coord2, slotCell_coord1]
+      · simp [slotCell_coord2, slotCell_coord1]
     have hs : ((slotCell n u v 2).1, (slotCell n u v 2).2 - 1) = slotCell n u v 0 := by
       apply Prod.ext
-      · rw [slotCell_coord2, slotCell_coord0]
-      · rw [slotCell_coord2, slotCell_coord0]
+      · simp [slotCell_coord2, slotCell_coord0]
+      · simp [slotCell_coord2, slotCell_coord0]
     rw [he, hs] at hb
     have hc1 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 1)
     have hc0 := partner_decide_comm T (slotCell n u v 2) (slotCell n u v 0)
@@ -1903,12 +1913,12 @@ private lemma in_away3_eq_edges (n : ℕ) (T : DominoTiling n)
     have hb := west_north_eq_west_north hadj
     have hw : ((slotCell n u v 3).1 - 1, (slotCell n u v 3).2) = slotCell n u v 0 := by
       apply Prod.ext
-      · rw [slotCell_coord3, slotCell_coord0]
-      · rw [slotCell_coord3, slotCell_coord0]
+      · simp [slotCell_coord3, slotCell_coord0]
+      · simp [slotCell_coord3, slotCell_coord0]
     have hn : ((slotCell n u v 3).1, (slotCell n u v 3).2 + 1) = slotCell n u v 1 := by
       apply Prod.ext
-      · rw [slotCell_coord3, slotCell_coord1]
-      · rw [slotCell_coord3, slotCell_coord1]; ring
+      · simp [slotCell_coord3, slotCell_coord1]
+      · simp [slotCell_coord3, slotCell_coord1]
     rw [hw, hn] at hb
     have hc0 := partner_decide_comm T (slotCell n u v 3) (slotCell n u v 0)
     have hc1 := partner_decide_comm T (slotCell n u v 3) (slotCell n u v 1)
@@ -1992,7 +2002,7 @@ private lemma adj0_ge (n : ℕ) (u v : Fin (n + 1)) {j : Fin 4}
     (slotCell n u v 0).1 ≤ (slotCell n u v j).1 ∧
       (slotCell n u v 0).2 ≤ (slotCell n u v j).2 := by
   fin_cases j <;> simp [isAdjSlot, slotCell, swneSq, nwseSq] at h ⊢
-  all_goals constructor <;> omega
+  all_goals omega
 
 private lemma adj1_lt (n : ℕ) (u v : Fin (n + 1)) {j : Fin 4}
     (h : isAdjSlot 1 j = true) :
@@ -2006,7 +2016,7 @@ private lemma adj2_ge (n : ℕ) (u v : Fin (n + 1)) {j : Fin 4}
     (slotCell n u v 2).1 ≤ (slotCell n u v j).1 ∧
       (slotCell n u v j).2 ≤ (slotCell n u v 2).2 := by
   fin_cases j <;> simp [isAdjSlot, slotCell, swneSq, nwseSq] at h ⊢
-  all_goals constructor <;> omega
+  all_goals omega
 
 private lemma adj3_lt (n : ℕ) (u v : Fin (n + 1)) {j : Fin 4}
     (h : isAdjSlot 3 j = true) :
@@ -2055,7 +2065,7 @@ private lemma rawPartner_out_spec (n : ℕ) (F : OutwardField n)
       exact rawPartner_slotCell_of_away u qv 1 haway
     · have hsfalse : F.s u v = false := by
         cases h : F.s u v <;> simp_all
-      have hvlt : v.val < n + 1 := by
+      have hvlt : v.val ≤ n := by
         by_contra h
         have hveq : v.val = n + 1 := by
           have := v.isLt
@@ -2109,7 +2119,7 @@ private lemma rawPartner_out_spec (n : ℕ) (F : OutwardField n)
       exact rawPartner_slotCell_of_away qu v 3 haway
     · have htfalse : F.t v u = false := by
         cases h : F.t v u <;> simp_all
-      have hult : u.val < n + 1 := by
+      have hult : u.val ≤ n := by
         by_contra h
         have hueq : u.val = n + 1 := by
           have := u.isLt
@@ -2167,7 +2177,7 @@ private lemma rawPartner_in_spec (n : ℕ) (F : InwardField n)
       exact rawPartner_slotCell_of_away u qv 1 haway
     · have hsfalse : F.s u v = false := by
         cases h : F.s u v <;> simp_all
-      have hvlt : v.val < n + 1 := by omega
+      have hvlt : v.val ≤ n := by omega
       let qv : Fin (n + 1) := finCastLE v hvlt
       have hqcast : qv.castSucc = v := by
         apply Fin.ext
@@ -2202,7 +2212,7 @@ private lemma rawPartner_in_spec (n : ℕ) (F : InwardField n)
       exact rawPartner_slotCell_of_away qu v 3 haway
     · have htfalse : F.t v u = false := by
         cases h : F.t v u <;> simp_all
-      have hult : u.val < n + 1 := by omega
+      have hult : u.val ≤ n := by omega
       let qu : Fin (n + 1) := finCastLE u hult
       have hqcast : qu.castSucc = u := by
         apply Fin.ext
@@ -2631,7 +2641,7 @@ private lemma outS_tilingOfOut (n : ℕ) (F : OutwardField n)
       simpa [hs] using decide_eq_true hdir
     · have hsfalse : F.s u v = false := by
         cases h : F.s u v <;> simp_all
-      have hvlt : v.val < n + 1 := by
+      have hvlt : v.val ≤ n := by
         by_contra h
         have hveq : v.val = n + 1 := by
           have := v.isLt
@@ -2743,7 +2753,7 @@ private lemma outT_tilingOfOut (n : ℕ) (F : OutwardField n)
     simpa [ht] using decide_eq_true hdir
   · have htfalse : F.t v u = false := by
       cases h : F.t v u <;> simp_all
-    have hult : u.val < n + 1 := by
+    have hult : u.val ≤ n := by
       by_contra h
       have hueq : u.val = n + 1 := by
         have := u.isLt
@@ -2864,7 +2874,7 @@ private lemma inS_tilingOfIn (n : ℕ) (F : InwardField n)
         simpa [hs] using decide_eq_true hdir
       · have hsfalse : F.s u v = false := by
           cases h : F.s u v <;> simp_all
-        have hvlt : v.val < n + 1 := by omega
+        have hvlt : v.val ≤ n := by omega
         let qv : Fin (n + 1) := finCastLE v hvlt
         have hqcast : qv.castSucc = v := by
           apply Fin.ext
@@ -2975,7 +2985,7 @@ private lemma inT_tilingOfIn (n : ℕ) (F : InwardField n)
         simpa [ht] using decide_eq_true hdir
       · have htfalse : F.t v u = false := by
           cases h : F.t v u <;> simp_all
-        have hult : u.val < n + 1 := by omega
+        have hult : u.val ≤ n := by omega
         let qu : Fin (n + 1) := finCastLE u hult
         have hqcast : qu.castSucc = u := by
           apply Fin.ext
@@ -3113,10 +3123,6 @@ private lemma choice_tilingOfOut (n : ℕ) (F : OutwardField n)
   have hchoiceAt : choiceAt F.s F.t choice u v = choice ⟨(u, v), hq⟩ := by
     unfold choiceAt
     rw [dif_pos hrep']
-    have hqeq : (⟨(u, v), hrep'⟩ : RepellingNode F.s F.t) = ⟨(u, v), hq⟩ := by
-      apply Subtype.ext
-      rfl
-    rw [hqeq]
   have hmate2 : mateSlot (F.s u v.castSucc) (F.s u v.succ)
       (F.t v u.castSucc) (F.t v u.succ) (choiceAt F.s F.t choice u v) 2 =
       if choice ⟨(u, v), hq⟩ then (1 : Fin 4) else 0 := by
@@ -3134,9 +3140,17 @@ private lemma choice_tilingOfOut (n : ℕ) (F : OutwardField n)
   unfold choiceOfTiling
   dsimp only
   rw [hpart2, hmate2]
-  cases hch : choice ⟨(u, v), hq⟩
-  · simp [hch, decide_eq_false (slotCell_ne n u v (by decide : (0 : Fin 4) ≠ 1))]
-  · simp [hch, decide_eq_true rfl]
+  by_cases hch : choice ⟨(u, v), hq⟩ = true
+  · have hif : (if choice ⟨(u, v), hq⟩ = true then (1 : Fin 4) else 0) = 1 := by
+      rw [if_pos hch]
+    rw [hif, hch]
+    exact decide_eq_true rfl
+  · have hchf : choice ⟨(u, v), hq⟩ = false := by
+      cases h : choice ⟨(u, v), hq⟩ <;> simp_all
+    have hif : (if choice ⟨(u, v), hq⟩ = true then (1 : Fin 4) else 0) = 0 := by
+      rw [if_neg (by rw [hchf]; decide)]
+    rw [hif, hchf]
+    exact decide_eq_false (slotCell_ne n u v (by decide : (0 : Fin 4) ≠ 1))
 
 private lemma choice_tilingOfIn (n : ℕ) (F : InwardField n)
     (choice : RepellingNode F.s F.t → Bool)
@@ -3155,10 +3169,6 @@ private lemma choice_tilingOfIn (n : ℕ) (F : InwardField n)
   have hchoiceAt : choiceAt F.s F.t choice u v = choice ⟨(u, v), hq⟩ := by
     unfold choiceAt
     rw [dif_pos hrep']
-    have hqeq : (⟨(u, v), hrep'⟩ : RepellingNode F.s F.t) = ⟨(u, v), hq⟩ := by
-      apply Subtype.ext
-      rfl
-    rw [hqeq]
   have hmate2 : mateSlot (F.s u v.castSucc) (F.s u v.succ)
       (F.t v u.castSucc) (F.t v u.succ) (choiceAt F.s F.t choice u v) 2 =
       if choice ⟨(u, v), hq⟩ then (1 : Fin 4) else 0 := by
@@ -3178,9 +3188,17 @@ private lemma choice_tilingOfIn (n : ℕ) (F : InwardField n)
   unfold choiceOfTiling
   dsimp only
   rw [hpart2, hmate2]
-  cases hch : choice ⟨(u, v), hq⟩
-  · simp [hch, decide_eq_false (slotCell_ne n u v (by decide : (0 : Fin 4) ≠ 1))]
-  · simp [hch, decide_eq_true rfl]
+  by_cases hch : choice ⟨(u, v), hq⟩ = true
+  · have hif : (if choice ⟨(u, v), hq⟩ = true then (1 : Fin 4) else 0) = 1 := by
+      rw [if_pos hch]
+    rw [hif, hch]
+    exact decide_eq_true rfl
+  · have hchf : choice ⟨(u, v), hq⟩ = false := by
+      cases h : choice ⟨(u, v), hq⟩ <;> simp_all
+    have hif : (if choice ⟨(u, v), hq⟩ = true then (1 : Fin 4) else 0) = 0 := by
+      rw [if_neg (by rw [hchf]; decide)]
+    rw [hif, hchf]
+    exact decide_eq_false (slotCell_ne n u v (by decide : (0 : Fin 4) ≠ 1))
 
 noncomputable def outEquiv (n : ℕ) :
     DominoTiling (n + 1) ≃ Σ F : OutwardField n, (RepellingNode F.s F.t → Bool) where
@@ -3207,6 +3225,10 @@ noncomputable def outEquiv (n : ℕ) :
         exact outS_tilingOfOut n F choice u v
       · funext v u
         exact outT_tilingOfOut n F choice v u
+    change (⟨toOutwardField n T,
+      fun q : RepellingNode (toOutwardField n T).s (toOutwardField n T).t =>
+        choiceOfTiling n T q.1⟩ :
+        Σ F : OutwardField n, (RepellingNode F.s F.t → Bool)) = ⟨F, choice⟩
     rw [hF]
     congr 1
     funext q
@@ -3237,6 +3259,10 @@ noncomputable def inEquiv (n : ℕ) :
         exact inS_tilingOfIn n F choice u v
       · funext v u
         exact inT_tilingOfIn n F choice v u
+    change (⟨toInwardField n T,
+      fun q : RepellingNode (toInwardField n T).s (toInwardField n T).t =>
+        choiceOfTiling n T q.1⟩ :
+        Σ F : InwardField n, (RepellingNode F.s F.t → Bool)) = ⟨F, choice⟩
     rw [hF]
     congr 1
     funext q
@@ -3282,7 +3308,7 @@ lemma card_dominoTiling_succ_eq (n : ℕ) :
     intro F
     rw [repelling_eq_attracting_add n F, pow_add]
   simp_rw [hterm]
-  rw [Finset.sum_mul]
+  rw [← Finset.sum_mul]
   have hflip : (∑ F : OutwardField n, 2 ^ (attractingCount F.s F.t)) =
       ∑ G : InwardField n, 2 ^ (repellingCount G.s G.t) := by
     refine Fintype.sum_equiv (flipEquiv n) _ _ ?_
@@ -3312,8 +3338,8 @@ lemma exponent_step (n : ℕ) :
   · have h1 : ((2 * k + 1) * (2 * k + 1 + 1)) / 2 = (2 * k + 1) * (k + 1) := by
       have hm := Nat.mul_div_cancel'
         (show 2 ∣ (2 * k + 1) * (2 * k + 1 + 1) from
-          ⟨(2 * k + 1) * (k + 2), by ring⟩)
-      have h2 : 2 * ((2 * k + 1) * (k + 2)) =
+          ⟨(2 * k + 1) * (k + 1), by ring⟩)
+      have h2 : 2 * ((2 * k + 1) * (k + 1)) =
           (2 * k + 1) * (2 * k + 1 + 1) := by ring
       omega
     have h2q : ((2 * k + 1 + 1) * (2 * k + 1 + 2)) / 2 =
