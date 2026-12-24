@@ -107,7 +107,15 @@ lemma charpoly_shortExact {k : Type*} [Field k]
       have hm : m = ((e.symm m).1 : M) + ((e.symm m).2 : M) := by
         simpa [e, Submodule.coe_prodEquivOfIsCompl'] using (e.apply_symm_apply m).symm
       change U.mkQ ((e.symm m).2 : M) = U.mkQ m
-      rw [hm, map_add, (Submodule.Quotient.mk_eq_zero U).mpr (e.symm m).1.2, zero_add]
+      have hu : U.mkQ ((e.symm m).1 : M) = 0 :=
+        (Submodule.Quotient.mk_eq_zero U).mpr (e.symm m).1.2
+      calc
+        U.mkQ ((e.symm m).2 : M) =
+            U.mkQ ((e.symm m).1 : M) + U.mkQ ((e.symm m).2 : M) := by
+              rw [hu, zero_add]
+        _ = U.mkQ (((e.symm m).1 : M) + ((e.symm m).2 : M)) :=
+          (map_add U.mkQ _ _).symm
+        _ = U.mkQ m := congrArg U.mkQ hm.symm
   let qEquiv : W ≃ₗ[k] (M ⧸ U) := LinearEquiv.ofBijective qMap ⟨hq_inj, hq_surj⟩
   let bUk := Module.finBasis k Uk
   let bU : Module.Basis (Fin (Module.finrank k Uk)) k U := bUk
@@ -122,7 +130,10 @@ lemma charpoly_shortExact {k : Type*} [Field k]
       Module.Basis.map_repr, LinearEquiv.trans_apply, bProd, Module.Basis.prod_apply,
       Module.Basis.prod_repr_inl]
     have hact : f (e (bUk j, 0)) = ((fU (bU j) : U) : M) := by
-      simp [e, Submodule.coe_prodEquivOfIsCompl', f, fU, Algebra.lsmul_coe]
+      have hb : (bUk j : M) = (bU j : M) := rfl
+      simpa [e, Submodule.coe_prodEquivOfIsCompl', f, fU, Algebra.lsmul_coe, hb]
+    change (bUk.repr (e.symm (f (e (bUk j, 0)))).1) i =
+      (bU.repr (fU (bU j))) i
     rw [hact, he_inl]
     rfl
   have h21 : ∀ i j, T (Sum.inr i) (Sum.inl j) = 0 := by
@@ -131,7 +142,9 @@ lemma charpoly_shortExact {k : Type*} [Field k]
       Module.Basis.map_repr, LinearEquiv.trans_apply, bProd, Module.Basis.prod_apply,
       Module.Basis.prod_repr_inr]
     have hact : f (e (bUk j, 0)) = ((fU (bU j) : U) : M) := by
-      simp [e, Submodule.coe_prodEquivOfIsCompl', f, fU, Algebra.lsmul_coe]
+      have hb : (bUk j : M) = (bU j : M) := rfl
+      simpa [e, Submodule.coe_prodEquivOfIsCompl', f, fU, Algebra.lsmul_coe, hb]
+    change (bW.repr (e.symm (f (e (bUk j, 0)))).2) i = 0
     rw [hact, he_inl, map_zero]
     rfl
   have h22 : ∀ i j, T (Sum.inr i) (Sum.inr j) = LinearMap.toMatrix bQ bQ fQ i j := by
@@ -141,16 +154,24 @@ lemma charpoly_shortExact {k : Type*} [Field k]
       Module.Basis.prod_repr_inr]
     set p := e.symm (f (e (0, bW j)))
     have hp : f (e (0, bW j)) = (p.1 : M) + (p.2 : M) := by
-      simpa [e, Submodule.coe_prodEquivOfIsCompl'] using
-        (e.apply_symm_apply (f (e (0, bW j)))).symm
+      have hdecomp (z : M) :
+          z = ((e.symm z).1 : M) + ((e.symm z).2 : M) := by
+        simpa [e, Submodule.coe_prodEquivOfIsCompl'] using (e.apply_symm_apply z).symm
+      simpa [p] using hdecomp (f (e (0, bW j)))
     have hfq : fQ (qEquiv (bW j)) = qEquiv p.2 := by
       change fQ (U.mkQ (bW j : M)) = U.mkQ (p.2 : M)
       have hcomm : fQ (U.mkQ (bW j : M)) = U.mkQ (f (bW j : M)) := by
         simp [fQ, f, Algebra.lsmul_coe]
-      rw [hcomm]
       have he0 : e (0, bW j) = (bW j : M) := by
         simp [e, Submodule.coe_prodEquivOfIsCompl']
-      rw [← he0, hp, map_add, (Submodule.Quotient.mk_eq_zero U).mpr p.1.2, zero_add]
+      have hp0 : U.mkQ (p.1 : M) = 0 :=
+        (Submodule.Quotient.mk_eq_zero U).mpr p.1.2
+      calc
+        fQ (U.mkQ (bW j : M)) = U.mkQ (f (bW j : M)) := hcomm
+        _ = U.mkQ (f (e (0, bW j))) := by rw [he0]
+        _ = U.mkQ ((p.1 : M) + (p.2 : M)) := congrArg U.mkQ hp
+        _ = U.mkQ (p.2 : M) := by rw [map_add, hp0, zero_add]
+    change (bW.repr (e.symm (f (e (0, bW j)))).2) i = (bW.repr p.2) i
     rw [hfq, qEquiv.symm_apply_apply]
   have hT : T = Matrix.fromBlocks (LinearMap.toMatrix bU bU fU)
       (fun i j => T (Sum.inl i) (Sum.inr j)) 0
@@ -165,7 +186,8 @@ lemma charpoly_shortExact {k : Type*} [Field k]
       ← LinearMap.charpoly_toMatrix fQ bQ]
   change T.charpoly = (LinearMap.toMatrix bU bU fU).charpoly *
     (LinearMap.toMatrix bQ bQ fQ).charpoly
-  rw [hT, charpoly_fromBlocks_zero₂₁']
+  rw [hT]
+  exact charpoly_fromBlocks_zero₂₁' _ _ _
 
 /-- Prefix product along a composition series starting at `⊥`. -/
 lemma charpoly_compSeries_prefix {k : Type*} [Field k]
@@ -183,7 +205,8 @@ lemma charpoly_compSeries_prefix {k : Type*} [Field k]
     have hsub : Subsingleton (c ⟨0, Nat.lt_succ_of_le hm⟩) := by
       rw [hc0]; infer_instance
     have hzero : Algebra.lsmul k k (c ⟨0, Nat.lt_succ_of_le hm⟩) a = 0 := by
-      ext x; exact Subsingleton.elim _ _
+      ext x
+      exact hsub.elim _ _
     rw [hzero, charpoly_zero_eq, hfr, pow_zero, Fin.prod_univ_zero]
   | m + 1, hm => by
     let idxM : Fin (c.length + 1) := ⟨m, Nat.lt_succ_of_le (Nat.le_of_succ_le hm)⟩
@@ -211,7 +234,8 @@ lemma charpoly_eq_prod_factors {k : Type*} [Field k]
     (a : A) :
     (Algebra.lsmul k k M a).charpoly =
       ∏ i : Fin c.length, (Algebra.lsmul k k (bnFactor c i) a).charpoly := by
-  have h := charpoly_compSeries_prefix c hhead a c.length le_rfl
+  have h := charpoly_compSeries_prefix (k := k) (A := A) (M := M) c hhead a
+    c.length le_rfl
   have htop : c ⟨c.length, Nat.lt_succ_self c.length⟩ = ⊤ := hlast
   have eTop : (c ⟨c.length, Nat.lt_succ_self c.length⟩) ≃ₗ[k] M :=
     (LinearEquiv.ofEq _ _ htop).trans Submodule.topEquiv |>.restrictScalars k
@@ -237,7 +261,7 @@ lemma exists_full_compositionSeries {k : Type*} [Field k]
     exact this (Module.finrank k M) M rfl
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro N _ _ _ _ _ hn
     by_cases h0 : n = 0
     · subst h0
@@ -247,7 +271,7 @@ lemma exists_full_compositionSeries {k : Type*} [Field k]
                 step := fun i => Fin.elim0 i }, rfl, ?_⟩
       change (⊥ : Submodule A N) = ⊤
       ext x
-      simp [Subsingleton.elim x 0]
+      simp [hsub.elim x 0]
     · have hpos : 0 < Module.finrank k N := by omega
       have hex : ∃ d : ℕ, ∃ U : Submodule A N, U ≠ ⊥ ∧ Module.finrank k U = d := by
         refine ⟨Module.finrank k N, ⊤, ?_, ?_⟩
@@ -269,7 +293,7 @@ lemma exists_full_compositionSeries {k : Type*} [Field k]
         apply hUne
         ext x
         simp only [Submodule.mem_bot]
-        exact ⟨fun hx => congrArg Subtype.val (Subsingleton.elim (⟨x, hx⟩ : U) 0),
+        exact ⟨fun hx => congrArg Subtype.val (hsub.elim (⟨x, hx⟩ : U) 0),
                fun hx => hx ▸ U.zero_mem⟩
       have hUcov : (⊥ : Submodule A N) ⋖ U := by
         refine ⟨bot_lt_iff_ne_bot.mpr hUne, fun V hbotV hVU => ?_⟩

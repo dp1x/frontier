@@ -16,19 +16,14 @@ For a finite-dimensional `k`-algebra `A`:
 
 namespace BrauerNesbitt
 
+universe u v
+
 /-- Left multiplication by a nilpotent element `t` makes `1 - t` a left unit. -/
 private lemma exists_left_inv_one_sub_of_pow_zero {A : Type*} [Ring A]
     {t : A} {N : ℕ} (ht : t ^ N = 0) : ∃ s : A, s * (1 - t) = 1 := by
   refine ⟨∑ i ∈ Finset.range N, t ^ i, ?_⟩
   have h := geom_sum_mul_neg t N
-  rw [ht, zero_sub] at h
-  -- `(∑ i ∈ range N, t^i) * (t - 1) = t^N - 1 = -1`
-  have h' : (∑ i ∈ Finset.range N, t ^ i) * (t - 1) = -1 := by
-    simpa [sub_eq_add_neg, mul_neg] using h
-  calc (∑ i ∈ Finset.range N, t ^ i) * (1 - t)
-      = -((∑ i ∈ Finset.range N, t ^ i) * (t - 1)) := by rw [← mul_neg, neg_sub]
-    _ = -(-1) := by rw [h']
-    _ = 1 := neg_neg 1
+  simpa [ht] using h
 
 /-- The quotient of an Artinian ring by its Jacobson radical has trivial Jacobson radical. -/
 lemma jacobson_quotient_jacobson_eq_bot {A : Type*} [Ring A] [IsArtinianRing A] :
@@ -37,35 +32,35 @@ lemma jacobson_quotient_jacobson_eq_bot {A : Type*} [Ring A] [IsArtinianRing A] 
   obtain ⟨N, hN⟩ := IsArtinianRing.isNilpotent_jacobson (R := A)
   rw [eq_bot_iff]
   intro qx hqx
-  induction qx using Ideal.Quotient.inductionOn with
-  | _ x =>
-    rw [Submodule.mem_bot, Ideal.Quotient.eq_zero_iff_mem]
-    rw [Ring.mem_jacobson_iff]
-    intro a
-    have hqx' := (Ring.mem_jacobson_iff.mp hqx) (Ideal.Quotient.mk J a)
-    rcases hqx' with ⟨qy, hqy⟩
-    induction qy using Ideal.Quotient.inductionOn with
-    | _ y =>
-      have ht_mem : 1 - y * (1 + x * a) ∈ J := by
-        rw [← Ideal.Quotient.eq_zero_iff_mem]
-        simpa [map_sub, map_one, map_mul, map_add] using sub_eq_zero.mpr hqy.symm
-      have ht_pow : (1 - y * (1 + x * a)) ^ N = 0 := by
-        have hmem : (1 - y * (1 + x * a)) ^ N ∈ J ^ N := Ideal.pow_mem_pow ht_mem N
-        rw [hN] at hmem
-        exact hmem
-      obtain ⟨s, hs⟩ := exists_left_inv_one_sub_of_pow_zero ht_pow
-      refine ⟨s * y, ?_⟩
-      calc s * y * (1 + x * a)
-          = s * (1 - (1 - y * (1 + x * a))) := by noncomm_ring
-        _ = 1 := hs
+  refine Quotient.inductionOn qx ?_
+  intro x
+  rw [Submodule.mem_bot, Ideal.Quotient.eq_zero_iff_mem]
+  rw [Ring.mem_jacobson_iff]
+  intro a
+  have hqx' := (Ring.mem_jacobson_iff.mp hqx) (Ideal.Quotient.mk J a)
+  rcases hqx' with ⟨qy, hqy⟩
+  refine Quotient.inductionOn qy ?_
+  intro y
+  have ht_mem : 1 - y * (1 + x * a) ∈ J := by
+    rw [← Ideal.Quotient.eq_zero_iff_mem]
+    simpa [map_sub, map_one, map_mul, map_add] using sub_eq_zero.mpr hqy.symm
+  have ht_pow : (1 - y * (1 + x * a)) ^ N = 0 := by
+    have hmem : (1 - y * (1 + x * a)) ^ N ∈ J ^ N := Ideal.pow_mem_pow ht_mem N
+    rw [hN] at hmem
+    exact hmem
+  obtain ⟨s, hs⟩ := exists_left_inv_one_sub_of_pow_zero ht_pow
+  refine ⟨s * y, ?_⟩
+  calc s * y * (1 + x * a)
+      = s * (1 - (1 - y * (1 + x * a))) := by noncomm_ring
+    _ = 1 := hs
 
 /-- Package of Wedderburn–Artin block data and lifted idempotents for a finite-dim `k`-algebra. -/
-structure BlockData (k A : Type*) [Field k] [Ring A] [Algebra k A]
+structure BlockData (k : Type u) (A : Type v) [Field k] [Ring A] [Algebra k A]
     [FiniteDimensional k A] where
   numBlocks : ℕ
   d : Fin numBlocks → ℕ
   neZero_d : ∀ b, NeZero (d b)
-  D : Fin numBlocks → Type _
+  D : Fin numBlocks → Type v
   divRing_D : ∀ b, DivisionRing (D b)
   equiv : (A ⧸ Ring.jacobson A) ≃+*
     ∀ b : Fin numBlocks, Matrix (Fin (d b)) (Fin (d b)) (D b)
@@ -80,12 +75,11 @@ noncomputable def mkBlockData (k A : Type*) [Field k] [Ring A] [Algebra k A]
     [FiniteDimensional k A] : BlockData k A := by
   haveI : IsArtinianRing A := isArtinian_of_tower k (inferInstance : IsArtinian k A)
   set J := Ring.jacobson A
-  haveI : IsArtinianRing (A ⧸ J) :=
-    isArtinian_of_surjective (Ideal.Quotient.mk J).toLinearMap Ideal.Quotient.mk_surjective
+  haveI : IsArtinianRing (A ⧸ J) := inferInstance
   haveI : IsSemisimpleRing (A ⧸ J) :=
     (IsArtinian.isSemisimpleModule_iff_jacobson (R := A ⧸ J) (M := A ⧸ J)).mpr
       jacobson_quotient_jacobson_eq_bot
-  obtain ⟨n, d, hne, D, hD, ⟨e⟩⟩ :=
+  obtain ⟨n, D, d, hD, hne, ⟨e⟩⟩ :=
     IsSemisimpleRing.exists_ringEquiv_pi_matrix_divisionRing (A ⧸ J)
   obtain ⟨N₀, hN₀⟩ := IsArtinianRing.isNilpotent_jacobson (R := A)
   have hN : 0 < N₀ + 1 := Nat.succ_pos N₀
@@ -134,27 +128,9 @@ noncomputable def mkBlockData (k A : Type*) [Field k] [Ring A] [Algebra k A]
 lemma jacobson_smul_eq_zero {A : Type*} [Ring A] [IsArtinianRing A]
     {S : Type*} [AddCommGroup S] [Module A S] [IsSimpleModule A S]
     {j : A} (hj : j ∈ Ring.jacobson A) (s : S) : j • s = 0 := by
-  haveI : Module.Finite A S := by
-    obtain ⟨x, hx⟩ := exists_ne (0 : S)
-    refine ⟨⟨{x}, ?_⟩⟩
-    rw [eq_top_iff]
-    intro y _
-    have hne : Submodule.span A ({x} : Set S) ≠ ⊥ := by
-      intro hbot
-      have : x ∈ (⊥ : Submodule A S) := hbot ▸ Submodule.subset_span (Set.mem_singleton x)
-      exact hx this
-    have htop : Submodule.span A ({x} : Set S) = ⊤ :=
-      (IsSimpleModule.eq_bot_or_eq_top _).resolve_left hne
-    exact htop ▸ trivial
-  have hle : Ring.jacobson A • (⊤ : Submodule A S) ≤ ⊥ := by
-    by_contra hnot
-    have htop : Ring.jacobson A • (⊤ : Submodule A S) = ⊤ :=
-      (IsSimpleModule.eq_bot_or_eq_top _).resolve_left (fun h => hnot (le_of_eq h))
-    have hbot : (⊤ : Submodule A S) = ⊥ :=
-      Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ (Submodule.fg_top.mpr inferInstance)
-        (le_of_eq htop.symm) le_rfl
-    exact bot_ne_top (hbot.symm)
-  exact hle (Submodule.smul_mem_smul hj trivial)
+  have hle : Ring.jacobson A ≤ Module.annihilator A S :=
+    IsSemisimpleModule.jacobson_le_annihilator A S
+  exact Module.mem_annihilator.mp (hle hj) s
 
 /-- Action of `a : A` on a simple `A`-module depends only on `e (mk a)`. -/
 lemma smul_eq_of_mk_eq {k A : Type*} [Field k] [Ring A] [Algebra k A]
@@ -228,7 +204,7 @@ lemma exists_unique_block {k A : Type*} [Field k] [Ring A] [Algebra k A]
         · subst h; simp [Pi.single_eq_same]
         · simp [Pi.single_eq_of_ne h]
       exact hs₀ (hbot ▸ hmem)
-    have htop : U = ⊤ := (IsSimpleModule.eq_bot_or_eq_top U).resolve_left hne
+    have htop : U = ⊤ := (eq_bot_or_eq_top U).resolve_left hne
     intro s
     exact htop ▸ trivial
   have horth : ∀ b' : Fin bd.numBlocks, b' ≠ b → ∀ s : S, bd.idem b' • s = 0 := by
@@ -345,7 +321,7 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
           smul_mem' := fun a s hs => by
             rw [hact_eq S hb a s]
             exact U.smul_mem (bd.equiv (Ideal.Quotient.mk _ a) b) hs }
-      rcases IsSimpleModule.eq_bot_or_eq_top UA with hbot | htop
+      rcases eq_bot_or_eq_top UA with hbot | htop
       · left; ext s; exact congrArg (s ∈ ·) hbot
       · right; ext s; exact congrArg (s ∈ ·) htop
   letI : Module R S₁ := mkMod S₁ h₁
