@@ -235,6 +235,163 @@ lemma mateCell_ne {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
 
 end Domino
 
+/-- Canonical domino determined by two adjacent cells. -/
+def dominoOfAdj (u v : Cell) : Domino :=
+  if u.1 = v.1 then ⟨u.1, min u.2 v.2, false⟩
+  else ⟨min u.1 v.1, u.2, true⟩
+
+@[simp] lemma cells_mk_true (i j : ℤ) :
+    (⟨i, j, true⟩ : Domino).cells = {(i, j), (i + 1, j)} := rfl
+
+@[simp] lemma cells_mk_false (i j : ℤ) :
+    (⟨i, j, false⟩ : Domino).cells = {(i, j), (i, j + 1)} := rfl
+
+lemma dominoOfAdj_symm {u v : Cell} (h : isGridAdj u v) :
+    dominoOfAdj u v = dominoOfAdj v u := by
+  rcases u with ⟨ux, uy⟩
+  rcases v with ⟨vx, vy⟩
+  rcases (isGridAdj_iff (ux, uy) (vx, vy)).mp h with hx | hy
+  · rcases hx with ⟨hx, _⟩
+    subst hx
+    simp [dominoOfAdj, min_comm]
+  · rcases hy with ⟨hy, hdx⟩
+    subst hy
+    have hne : ux ≠ vx := by
+      intro he
+      subst he
+      rw [sub_self, abs_zero] at hdx
+      norm_num at hdx
+    have hne' : vx ≠ ux := Ne.symm hne
+    simp [dominoOfAdj, hne, hne', min_comm]
+
+lemma cells_dominoOfAdj {u v : Cell} (h : isGridAdj u v) :
+    (dominoOfAdj u v).cells = {u, v} := by
+  rcases u with ⟨ux, uy⟩
+  rcases v with ⟨vx, vy⟩
+  rcases (isGridAdj_iff (ux, uy) (vx, vy)).mp h with hx | hy
+  · rcases hx with ⟨hx, hdy⟩
+    subst hx
+    rcases abs_eq_one_cases hdy with hd | hd
+    · have hvy : vy = uy - 1 := by omega
+      have hmin : min uy vy = vy := by omega
+      have hdom : dominoOfAdj (ux, uy) (ux, vy) = ⟨ux, vy, false⟩ := by
+        simp [dominoOfAdj, hmin]
+      rw [hdom, cells_mk_false]
+      have hvy' : vy + 1 = uy := by omega
+      rw [hvy']
+      exact Finset.pair_comm _ _
+    · have hvy : vy = uy + 1 := by omega
+      have hmin : min uy vy = uy := by omega
+      have hdom : dominoOfAdj (ux, uy) (ux, vy) = ⟨ux, uy, false⟩ := by
+        simp [dominoOfAdj, hmin]
+      rw [hdom, cells_mk_false, hvy]
+  · rcases hy with ⟨hy, hdx⟩
+    subst hy
+    rcases abs_eq_one_cases hdx with hd | hd
+    · have hvx : vx = ux - 1 := by omega
+      have hne : ux ≠ vx := by omega
+      have hmin : min ux vx = vx := by omega
+      have hdom : dominoOfAdj (ux, uy) (vx, uy) = ⟨vx, uy, true⟩ := by
+        simp [dominoOfAdj, hne, hmin]
+      rw [hdom, cells_mk_true]
+      have hvx' : vx + 1 = ux := by omega
+      rw [hvx']
+      exact Finset.pair_comm _ _
+    · have hvx : vx = ux + 1 := by omega
+      have hne : ux ≠ vx := by omega
+      have hmin : min ux vx = ux := by omega
+      have hdom : dominoOfAdj (ux, uy) (vx, uy) = ⟨ux, uy, true⟩ := by
+        simp [dominoOfAdj, hne, hmin]
+      rw [hdom, cells_mk_true, hvx]
+
+lemma mateCell_dominoOfAdj {u v : Cell} (h : isGridAdj u v) :
+    (dominoOfAdj u v).mateCell u = v := by
+  rcases u with ⟨ux, uy⟩
+  rcases v with ⟨vx, vy⟩
+  rcases (isGridAdj_iff (ux, uy) (vx, vy)).mp h with hx | hy
+  · rcases hx with ⟨hx, hdy⟩
+    subst hx
+    rcases abs_eq_one_cases hdy with hd | hd
+    · have hvy : vy = uy - 1 := by omega
+      have hmin : min uy vy = vy := by omega
+      have hdom : dominoOfAdj (ux, uy) (ux, vy) = ⟨ux, vy, false⟩ := by
+        simp [dominoOfAdj, hmin]
+      rw [hdom]
+      ext
+      · simp [Domino.mateCell]
+      · simp [Domino.mateCell]
+        omega
+    · have hvy : vy = uy + 1 := by omega
+      have hmin : min uy vy = uy := by omega
+      have hdom : dominoOfAdj (ux, uy) (ux, vy) = ⟨ux, uy, false⟩ := by
+        simp [dominoOfAdj, hmin]
+      rw [hdom]
+      ext
+      · simp [Domino.mateCell]
+      · simp [Domino.mateCell]
+  · rcases hy with ⟨hy, hdx⟩
+    subst hy
+    rcases abs_eq_one_cases hdx with hd | hd
+    · have hvx : vx = ux - 1 := by omega
+      have hne : ux ≠ vx := by omega
+      have hmin : min ux vx = vx := by omega
+      have hdom : dominoOfAdj (ux, uy) (vx, uy) = ⟨vx, uy, true⟩ := by
+        simp [dominoOfAdj, hne, hmin]
+      rw [hdom]
+      ext
+      · simp [Domino.mateCell]
+      · simp [Domino.mateCell]
+    · have hvx : vx = ux + 1 := by omega
+      have hne : ux ≠ vx := by omega
+      have hmin : min ux vx = ux := by omega
+      have hdom : dominoOfAdj (ux, uy) (vx, uy) = ⟨ux, uy, true⟩ := by
+        simp [dominoOfAdj, hne, hmin]
+      rw [hdom]
+      ext
+      · simp [Domino.mateCell]
+        omega
+      · simp [Domino.mateCell]
+
+lemma dominoOfAdj_eq_self {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
+    dominoOfAdj c (d.mateCell c) = d := by
+  cases h : d.horiz
+  · simp only [Domino.cells, h, Bool.false_eq_true, ↓reduceIte] at hc
+    rw [Finset.mem_insert, Finset.mem_singleton] at hc
+    rcases hc with rfl | rfl
+    · have hm : d.mateCell (d.i, d.j) = (d.i, d.j + 1) := by
+        rw [Domino.mateCell_horiz_false d h]
+        ext <;> simp
+      rw [hm]
+      simp only [dominoOfAdj, if_pos rfl, d]
+      have hmin : min d.j (d.j + 1) = d.j := by omega
+      rw [hmin]
+    · have hm : d.mateCell (d.i, d.j + 1) = (d.i, d.j) := by
+        rw [Domino.mateCell_horiz_false d h]
+        ext <;> simp
+      rw [hm]
+      simp only [dominoOfAdj, if_pos rfl, d]
+      have hmin : min (d.j + 1) d.j = d.j := by omega
+      rw [hmin]
+  · simp only [Domino.cells, h, ↓reduceIte] at hc
+    rw [Finset.mem_insert, Finset.mem_singleton] at hc
+    rcases hc with rfl | rfl
+    · have hm : d.mateCell (d.i, d.j) = (d.i + 1, d.j) := by
+        rw [Domino.mateCell_horiz_true d h]
+        ext <;> simp
+      rw [hm]
+      have hne : d.i ≠ d.i + 1 := by omega
+      simp only [dominoOfAdj, if_neg hne, d]
+      have hmin : min d.i (d.i + 1) = d.i := by omega
+      rw [hmin]
+    · have hm : d.mateCell (d.i + 1, d.j) = (d.i, d.j) := by
+        rw [Domino.mateCell_horiz_true d h]
+        ext <;> simp
+      rw [hm]
+      have hne : d.i + 1 ≠ d.i := by omega
+      simp only [dominoOfAdj, if_neg hne, d]
+      have hmin : min (d.i + 1) d.i = d.i := by omega
+      rw [hmin]
+
 /-- White/black parity used by domino shuffling. -/
 def isWhite (n : ℕ) (p : Cell) : Prop :=
   Odd (p.1 + p.2 + (n : ℤ))
@@ -315,5 +472,218 @@ lemma slideDomino_involutive (n : ℕ) (d : Domino) :
       · have hw1 : isWhite n (i, j - 1) := by
           exact (isWhite_y_sub_one n i j).mpr hw
         simp [hw, hw1]
+
+theorem DominoTiling.ext {n : ℕ} {T U : DominoTiling n}
+    (h : T.partner = U.partner) : T = U := by
+  cases T
+  cases U
+  simp_all
+
+/-- A tiling represented by its set of dominoes, with unique coverage. -/
+structure TilingSet (n : ℕ) where
+  dominoes : Finset Domino
+  inside : ∀ d ∈ dominoes, ∀ c ∈ d.cells, c ∈ aztecCells n
+  cover : ∀ c ∈ aztecCells n, ∃! d ∈ dominoes, c ∈ d.cells
+
+theorem TilingSet.ext {n : ℕ} {S T : TilingSet n} (h : S.dominoes = T.dominoes) :
+    S = T := by
+  cases S
+  cases T
+  simp_all
+
+namespace TilingSet
+
+variable {n : ℕ}
+
+noncomputable def coveringDomino (S : TilingSet n) (c : Cell)
+    (hc : c ∈ aztecCells n) : Domino :=
+  Classical.choose (S.cover c hc)
+
+lemma coveringDomino_mem (S : TilingSet n) (c : Cell) (hc : c ∈ aztecCells n) :
+    S.coveringDomino c hc ∈ S.dominoes :=
+  (Classical.choose_spec (S.cover c hc)).1.1
+
+lemma coveringDomino_cells (S : TilingSet n) (c : Cell) (hc : c ∈ aztecCells n) :
+    c ∈ (S.coveringDomino c hc).cells :=
+  (Classical.choose_spec (S.cover c hc)).1.2
+
+lemma coveringDomino_unique (S : TilingSet n) (c : Cell) (hc : c ∈ aztecCells n)
+    {d : Domino} (hd : d ∈ S.dominoes) (hcd : c ∈ d.cells) :
+    d = S.coveringDomino c hc :=
+  (Classical.choose_spec (S.cover c hc)).2 d ⟨hd, hcd⟩
+
+noncomputable def partner (S : TilingSet n) (c : Cell) : Cell :=
+  if hc : c ∈ aztecCells n then (S.coveringDomino c hc).mateCell c else c
+
+lemma partner_of_mem (S : TilingSet n) {c : Cell} (hc : c ∈ aztecCells n) :
+    S.partner c = (S.coveringDomino c hc).mateCell c := by
+  simp only [partner, dif_pos hc]
+
+lemma partner_of_not_mem (S : TilingSet n) {c : Cell} (hc : c ∉ aztecCells n) :
+    S.partner c = c := by
+  simp only [partner, dif_neg hc]
+
+lemma partner_mem_inside (S : TilingSet n) {c : Cell} (hc : c ∈ aztecCells n) :
+    S.partner c ∈ aztecCells n := by
+  rw [S.partner_of_mem hc]
+  exact S.inside _ (S.coveringDomino_mem c hc) _
+    (Domino.mateCell_mem (S.coveringDomino_cells c hc))
+
+lemma partner_adj_inside (S : TilingSet n) {c : Cell} (hc : c ∈ aztecCells n) :
+    isGridAdj c (S.partner c) := by
+  rw [S.partner_of_mem hc]
+  exact Domino.mateCell_adj (S.coveringDomino_cells c hc)
+
+lemma partner_involutive (S : TilingSet n) (c : Cell) :
+    S.partner (S.partner c) = c := by
+  by_cases hc : c ∈ aztecCells n
+  · have hdmem := S.coveringDomino_mem c hc
+    have hdcell := S.coveringDomino_cells c hc
+    have hm := Domino.mateCell_mem hdcell
+    have hv := S.partner_mem_inside hc
+    rw [S.partner_of_mem hc]
+    rw [S.partner_of_mem hv]
+    have huniq : S.coveringDomino (S.coveringDomino c hc).mateCell c hv =
+        S.coveringDomino c hc := by
+      symm
+      exact S.coveringDomino_unique _ hv hdmem hm
+    rw [huniq]
+    exact Domino.mateCell_involutive _ _
+  · rw [S.partner_of_not_mem hc]
+
+noncomputable def toDominoTiling (S : TilingSet n) : DominoTiling n where
+  partner := S.partner
+  involutive := S.partner_involutive
+  fix_outside := fun _ hc => S.partner_of_not_mem hc
+  mem_inside := fun _ hc => S.partner_mem_inside hc
+  adj_inside := fun _ hc => S.partner_adj_inside hc
+
+noncomputable def ofTiling (T : DominoTiling n) : TilingSet n where
+  dominoes := (aztecCells n).image (fun c => dominoOfAdj c (T.partner c))
+  inside := by
+    intro d hd c hc
+    rw [Finset.mem_image] at hd
+    obtain ⟨u, hu, rfl⟩ := hd
+    have hadj := T.adj_inside u hu
+    have hcells := cells_dominoOfAdj hadj
+    rw [hcells, Finset.mem_insert, Finset.mem_singleton] at hc
+    rcases hc with rfl | rfl
+    · exact hu
+    · exact T.mem_inside u hu
+  cover := by
+    intro c hc
+    refine ⟨dominoOfAdj c (T.partner c), ?_, ?_⟩
+    · refine ⟨?_, ?_⟩
+      · exact Finset.mem_image.mpr ⟨c, hc, rfl⟩
+      · rw [cells_dominoOfAdj (T.adj_inside c hc)]
+        simp
+    · intro d hd
+      rcases hd with ⟨hdmem, hdcell⟩
+      rw [Finset.mem_image] at hdmem
+      obtain ⟨u, hu, rfl⟩ := hdmem
+      have hdu := cells_dominoOfAdj (T.adj_inside u hu)
+      rw [hdu, Finset.mem_insert, Finset.mem_singleton] at hdcell
+      rcases hdcell with rfl | rfl
+      · rfl
+      · have hpu := T.involutive u
+        rw [hpu]
+        exact (dominoOfAdj_symm (T.adj_inside u hu)).symm
+
+lemma toDominoTiling_ofTiling (T : DominoTiling n) :
+    (ofTiling T).toDominoTiling = T := by
+  apply DominoTiling.ext
+  funext u
+  change (ofTiling T).partner u = T.partner u
+  by_cases hu : u ∈ aztecCells n
+  · have hdmem : dominoOfAdj u (T.partner u) ∈ (ofTiling T).dominoes := by
+      simp only [ofTiling]
+      exact Finset.mem_image.mpr ⟨u, hu, rfl⟩
+    have hdcell : u ∈ (dominoOfAdj u (T.partner u)).cells := by
+      rw [cells_dominoOfAdj (T.adj_inside u hu)]
+      simp
+    have huniq := (ofTiling T).coveringDomino_unique u hu hdmem hdcell
+    have hcover : (ofTiling T).coveringDomino u hu = dominoOfAdj u (T.partner u) := huniq.symm
+    have hpart : (ofTiling T).partner u = (dominoOfAdj u (T.partner u)).mateCell u := by
+      rw [(ofTiling T).partner_of_mem hu, hcover]
+    rw [hpart, mateCell_dominoOfAdj (T.adj_inside u hu)]
+  · rw [(ofTiling T).partner_of_not_mem hu, T.fix_outside u hu]
+
+lemma ofTiling_toDominoTiling (S : TilingSet n) :
+    ofTiling S.toDominoTiling = S := by
+  apply TilingSet.ext
+  ext d
+  constructor
+  · intro hd
+    rw [Finset.mem_image] at hd
+    obtain ⟨c, hc, rfl⟩ := hd
+    change dominoOfAdj c (S.partner c) ∈ S.dominoes
+    rw [S.partner_of_mem hc, dominoOfAdj_eq_self (S.coveringDomino_cells c hc)]
+    exact S.coveringDomino_mem c hc
+  · intro hd
+    rw [Finset.mem_image]
+    have hne : d.cells.Nonempty := by
+      rw [← Finset.card_pos, Domino.cells_card]
+      norm_num
+    obtain ⟨c, hc⟩ := hne
+    have hcAD : c ∈ aztecCells n := S.inside d hd c hc
+    refine ⟨c, hcAD, ?_⟩
+    change dominoOfAdj c (S.partner c) = d
+    rw [S.partner_of_mem hcAD]
+    have hcover : S.coveringDomino c hcAD = d :=
+      (S.coveringDomino_unique c hcAD hd hc).symm
+    rw [hcover, dominoOfAdj_eq_self hc]
+
+end TilingSet
+
+noncomputable def DominoTilingEquivTilingSet (n : ℕ) :
+    DominoTiling n ≃ TilingSet n where
+  toFun := TilingSet.ofTiling
+  invFun := TilingSet.toDominoTiling
+  left_inv := TilingSet.toDominoTiling_ofTiling
+  right_inv := TilingSet.ofTiling_toDominoTiling
+
+noncomputable instance instFintypeDominoTiling (n : ℕ) : Fintype (DominoTiling n) := by
+  classical
+  refine Fintype.ofInjective
+    (fun T : DominoTiling n => fun c : {x // x ∈ aztecCells n} =>
+      (⟨T.partner c.1, T.mem_inside c.1 c.2⟩ : {x // x ∈ aztecCells n})) ?_
+  intro T1 T2 h
+  apply DominoTiling.ext
+  funext u
+  by_cases hu : u ∈ aztecCells n
+  · have hc := congrFun h ⟨u, hu⟩
+    exact congrArg Subtype.val hc
+  · rw [T1.fix_outside u hu, T2.fix_outside u hu]
+
+noncomputable def zeroTiling : DominoTiling 0 where
+  partner := id
+  involutive := fun _ => rfl
+  fix_outside := fun _ _ => rfl
+  mem_inside := by
+    intro u hu
+    exact (notMem_aztecCells_zero u hu).elim
+  adj_inside := by
+    intro u hu
+    exact (notMem_aztecCells_zero u hu).elim
+
+noncomputable def DominoTilingZeroEquiv : DominoTiling 0 ≃ PUnit where
+  toFun := fun _ => PUnit.unit
+  invFun := fun _ => zeroTiling
+  left_inv := by
+    intro T
+    apply DominoTiling.ext
+    funext u
+    by_cases hu : u ∈ aztecCells 0
+    · exact (notMem_aztecCells_zero u hu).elim
+    · rw [T.fix_outside u hu]
+      rfl
+  right_inv := by
+    intro p
+    cases p
+    rfl
+
+lemma card_dominoTiling_zero : Nat.card (DominoTiling 0) = 1 := by
+  rw [Nat.card_congr DominoTilingZeroEquiv]
+  simp
 
 end AztecDiamond
