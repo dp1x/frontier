@@ -72,14 +72,15 @@ theorem assoc_flex (hLeftAlt : ∀ x y : A, x * (x * y) = (x * x) * y)
 theorem assoc_cyc (hLeftAlt : ∀ x y : A, x * (x * y) = (x * x) * y)
     (hRightAlt : ∀ x y : A, (x * y) * y = x * (y * y)) (x y z : A) :
     assoc x y z = assoc y z x := by
-  calc assoc x y z = -assoc y x z := assoc_swap_12 hLeftAlt x y z
+  calc assoc x y z = -assoc y x z := assoc_swap_12 hLeftAlt x z y
     _ = assoc y z x := by rw [assoc_swap_23 hRightAlt y x z, neg_neg]
 
 /-- Skew-symmetry in slots 1 and 3. -/
 theorem assoc_swap_13 (hLeftAlt : ∀ x y : A, x * (x * y) = (x * x) * y)
     (hRightAlt : ∀ x y : A, (x * y) * y = x * (y * y)) (x y z : A) :
     assoc x y z = -assoc z y x := by
-  rw [assoc_cyc hLeftAlt hRightAlt x y z, assoc_swap_12 hLeftAlt y z x]
+  rw [assoc_cyc hLeftAlt hRightAlt x y z]
+  exact assoc_swap_12 hLeftAlt y x z
 
 /-- **Teichmüller identity**, true in every `NonAssocRing` by pure expansion. -/
 theorem teichmuller (w x y z : A) :
