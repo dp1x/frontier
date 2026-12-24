@@ -5,9 +5,9 @@ name: flagship-brauer-nesbitt
 # on ubuntu-latest, including the `lake comparator --paranoid` gate
 # (bubblewrap sandbox; bundled checkers leanchecker-paranoid, con-leche, con-ron).
 #
-# The Solution is in progress, so the gate runs with `expect: reject-sorry`:
-# the job is green only if `lake comparator --paranoid` correctly rejects the
-# sorry-stubbed solution. Flip the default to `accept` when the proof completes.
+# The Solution is complete, so the gate runs with `expect: accept`:
+# the job is green only if `lake comparator --paranoid` accepts the solution
+# across all six kernels.
 
 on:
   workflow_dispatch:
@@ -16,7 +16,7 @@ on:
         description: "Comparator expectation"
         type: choice
         options: [reject-sorry, accept]
-        default: reject-sorry
+        default: accept
   push:
     branches: [feat/math-firehose]
     paths:
@@ -34,7 +34,7 @@ jobs:
       run:
         working-directory: math-firehose/flagship/brauer-nesbitt
     env:
-      EXPECT: ${{ github.event.inputs.expect || 'reject-sorry' }}
+      EXPECT: ${{ github.event.inputs.expect || 'accept' }}
 
     steps:
       - uses: actions/checkout@v4
