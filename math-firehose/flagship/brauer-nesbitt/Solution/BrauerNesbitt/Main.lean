@@ -86,7 +86,7 @@ lemma isSimpleModule_bnFactor {A M : Type*} [Ring A] [AddCommGroup M] [Module A 
       rcases hxW with ⟨⟨y, hy⟩, hyW, hxy⟩
       have : (⟨y, hy⟩ : c i.succ) = ⟨x, hx⟩ := Subtype.ext hxy
       exact this ▸ hyW
-   exact (isSimpleModule_iff_isCoatom (R := A) (M := c i.succ) (m := T)).mpr hcoatom
+  exact (isSimpleModule_iff_isCoatom (R := A) (M := c i.succ) (m := T)).mpr hcoatom
 
 /-- Helper to cancel `cast` on `finCongr`. -/
 private lemma cast_finCongr {a b : ℕ} (h : a = b) (x : Fin b) :
