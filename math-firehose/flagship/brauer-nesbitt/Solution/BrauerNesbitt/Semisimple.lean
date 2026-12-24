@@ -37,12 +37,15 @@ lemma jacobson_quotient_jacobson_eq_bot {A : Type*} [Ring A] [IsArtinianRing A] 
   intro x hqx
   change Ideal.Quotient.mk J x = 0
   rw [Ideal.Quotient.eq_zero_iff_mem]
-  change x ∈ Ring.jacobson A
-  rw [← Ideal.jacobson_bot]
+  change x ∈ J
+  have hJidem : Ideal.jacobson J = J := by
+    simpa only [J, Ideal.jacobson_bot] using
+      (Ideal.jacobson_idem (I := (⊥ : Ideal A)))
+  rw [← hJidem]
   apply Ideal.mem_jacobson_iff.mpr
   intro a
   have hqx' : Ideal.Quotient.mk J x ∈ Ideal.jacobson (⊥ : Ideal (A ⧸ J)) := by
-    simpa only [Ideal.jacobson_bot] using hqx
+    simpa only [J, Ideal.jacobson_bot] using hqx
   obtain ⟨qy, hqy⟩ :=
     Ideal.mem_jacobson_iff.mp hqx' (Ideal.Quotient.mk J a)
   revert hqy
