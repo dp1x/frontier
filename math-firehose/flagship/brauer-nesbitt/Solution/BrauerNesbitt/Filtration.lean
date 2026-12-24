@@ -159,7 +159,7 @@ theorem charpoly_shortExact (U : Submodule A M) (a : A) :
       exact U.smul_mem a (bU j).2
     have hsym : (e.symm (f (e (bU j, 0)))).2 = 0 := by
       exact Iff.mpr (Submodule.prodEquivOfIsCompl_symm_apply_snd_eq_zero Uk W hUW) hmem
-    simp [hsym, map_zero]
+    exact (congrArg (fun x => bW.repr x i) hsym).trans (by simp [map_zero])
   have h11 : mat.toBlocks₁₁ = LinearMap.toMatrix bU bU (eU.symm.conj (Algebra.lsmul k k U a)) := by
     ext i j
     simp only [Matrix.toBlocks₁₁, Matrix.of_apply, mat,
@@ -174,9 +174,10 @@ theorem charpoly_shortExact (U : Submodule A M) (a : A) :
     have hsym1 : (e.symm (f (e (bU j, 0)))).1 = ⟨a • (bU j : M), hmem⟩ := by
       rw [congrArg e.symm hfe]
       simp [Submodule.prodEquivOfIsCompl_symm_apply_left Uk W hUW]
+      rfl
     have heq : eU.symm (Algebra.lsmul k k U a (eU (bU j))) = ⟨a • (bU j : M), hmem⟩ := by
       simp [eU, Algebra.lsmul_apply]
-    simp [hsym1, heq]
+    exact hsym1.trans heq.symm
   have h22 : mat.toBlocks₂₂ = LinearMap.toMatrix bW bW (eQ'.conj (Algebra.lsmul k k (M ⧸ U) a)) := by
     ext i j
     simp only [Matrix.toBlocks₂₂, Matrix.of_apply, mat,
@@ -190,7 +191,8 @@ theorem charpoly_shortExact (U : Submodule A M) (a : A) :
     have heq2 : eQ' (U.mkQ (f (e (0, bW j)))) = eQ' (Algebra.lsmul k k (M ⧸ U) a (eQ'.symm (bW j))) := by
       rw [hsym]
       simp [f, Algebra.lsmul_apply, he2, map_smul, eQ']
-    simp [hfe2, heq2]
+      rfl
+    exact hfe2.trans heq2
   rw [← LinearMap.charpoly_toMatrix f b]
   change mat.charpoly = _
   rw [← Matrix.fromBlocks_toBlocks mat, h21, Matrix.charpoly_fromBlocks_zero₂₁, h11, h22,
