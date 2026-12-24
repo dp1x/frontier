@@ -145,7 +145,7 @@ theorem brauer_nesbitt_charpoly
       have hzero : Algebra.lsmul k k (bnFactor c i) (bd.idem b) = 0 := by
         ext s; change bd.idem b • s = 0
         have hne : b ≠ blockOf bd (bnFactor c i) := Ne.symm hb
-        exact blockOf_idem_ne bd (bnFactor c i) hne s
+        exact blockOf_idem_ne (b := b) bd (bnFactor c i) hne s
       rw [hzero, charpoly_zero_eq, rootMultiplicity_one_X_pow]
   -- Same block ⇒ same `k`-dimension (because `A`-linear equivalence is `k`-linear via `IsScalarTower`).
   have hdim_eq : ∀ (b : Fin bd.numBlocks)
