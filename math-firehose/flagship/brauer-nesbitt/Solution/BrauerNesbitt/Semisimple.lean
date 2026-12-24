@@ -45,7 +45,9 @@ lemma jacobson_quotient_jacobson_eq_bot {A : Type*} [Ring A] [IsArtinianRing A] 
   apply Ideal.mem_jacobson_iff.mpr
   intro a
   have hqx' : Ideal.Quotient.mk J x ∈ Ideal.jacobson (⊥ : Ideal (A ⧸ J)) := by
-    simpa only [J, Ideal.jacobson_bot] using hqx
+    rw [Ideal.jacobson_bot]
+    change (⟦x⟧ : A ⧸ J) ∈ Ring.jacobson (A ⧸ J)
+    simpa only [J] using hqx
   obtain ⟨qy, hqy⟩ :=
     Ideal.mem_jacobson_iff.mp hqx' (Ideal.Quotient.mk J a)
   revert hqy
