@@ -93,6 +93,7 @@ private lemma cast_finCongr {a b : ℕ} (h : a = b) (x : Fin b) :
     (h ▸ finCongr h.symm x : Fin b) = x := by
   cases h; rfl
 
+set_option maxHeartbeats 1000000 in
 theorem brauer_nesbitt_charpoly
     {k : Type*} [Field k]
     {A : Type*} [Ring A] [Algebra k A] [FiniteDimensional k A]
