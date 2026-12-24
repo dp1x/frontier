@@ -158,7 +158,7 @@ theorem charpoly_shortExact (U : Submodule A M) (a : A) :
       rw [this]
       exact U.smul_mem a (bU j).2
     have hsym : (e.symm (f (e (bU j, 0)))).2 = 0 := by
-      exact (Submodule.prodEquivOfIsCompl_symm_apply_snd_eq_zero hUW).mpr hmem
+      exact Iff.mpr (Submodule.prodEquivOfIsCompl_symm_apply_snd_eq_zero hUW) hmem
     rw [hsym, map_zero, Finsupp.zero_apply]
   have h11 : mat.toBlocks₁₁ = LinearMap.toMatrix bU bU (eU.symm.conj (Algebra.lsmul k k U a)) := by
     ext i j
@@ -171,8 +171,13 @@ theorem charpoly_shortExact (U : Submodule A M) (a : A) :
     have he1 : e (bU j, 0) = (bU j : M) := by simp [e, Submodule.coe_prodEquivOfIsCompl']
     have hfe : f (e (bU j, 0)) = ((⟨a • (bU j : M), hmem⟩ : Uk) : M) := by
       simp [f, Algebra.lsmul_apply, he1]
-    rw [congrArg e.symm hfe, Submodule.prodEquivOfIsCompl_symm_apply_left hUW]
-    rfl
+    have hsym1 : (e.symm (f (e (bU j, 0)))).1 = ⟨a • (bU j : M), hmem⟩ := by
+      rw [congrArg e.symm hfe]
+      simp [Submodule.prodEquivOfIsCompl_symm_apply_left hUW]
+    rw [hsym1]
+    have heq : eU.symm (Algebra.lsmul k k U a (eU (bU j))) = ⟨a • (bU j : M), hmem⟩ := by
+      simp [eU, Algebra.lsmul_apply]
+    rw [heq]
   have h22 : mat.toBlocks₂₂ = LinearMap.toMatrix bW bW (eQ'.conj (Algebra.lsmul k k (M ⧸ U) a)) := by
     ext i j
     simp only [Matrix.toBlocks₂₂, Matrix.of_apply, mat,
