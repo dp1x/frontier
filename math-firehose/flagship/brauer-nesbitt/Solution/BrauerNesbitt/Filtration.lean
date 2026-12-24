@@ -132,9 +132,11 @@ lemma charpoly_shortExact {k : Type*} [Field k]
     have hact : f (e (bUk j, 0)) = ((fU (bU j) : U) : M) := by
       have hb : (bUk j : M) = (bU j : M) := rfl
       simpa [e, Submodule.coe_prodEquivOfIsCompl', f, fU, Algebra.lsmul_coe, hb]
+    have he_act : e.symm ((fU (bU j) : U) : M) = (fU (bU j), 0) :=
+      he_inl (fU (bU j))
     change (bUk.repr (e.symm (f (e (bUk j, 0)))).1) i =
       (bU.repr (fU (bU j))) i
-    rw [hact, he_inl]
+    rw [hact, he_act]
     rfl
   have h21 : ∀ i j, T (Sum.inr i) (Sum.inl j) = 0 := by
     intro i j
@@ -144,14 +146,17 @@ lemma charpoly_shortExact {k : Type*} [Field k]
     have hact : f (e (bUk j, 0)) = ((fU (bU j) : U) : M) := by
       have hb : (bUk j : M) = (bU j : M) := rfl
       simpa [e, Submodule.coe_prodEquivOfIsCompl', f, fU, Algebra.lsmul_coe, hb]
+    have he_act : e.symm ((fU (bU j) : U) : M) = (fU (bU j), 0) :=
+      he_inl (fU (bU j))
     change (bW.repr (e.symm (f (e (bUk j, 0)))).2) i = 0
-    rw [hact, he_inl, map_zero]
+    rw [hact, he_act, map_zero]
     rfl
   have h22 : ∀ i j, T (Sum.inr i) (Sum.inr j) = LinearMap.toMatrix bQ bQ fQ i j := by
     intro i j
     simp only [T, LinearMap.toMatrix_apply, bM, bQ, Module.Basis.map_apply,
       Module.Basis.map_repr, LinearEquiv.trans_apply, bProd, Module.Basis.prod_apply,
       Module.Basis.prod_repr_inr]
+    simp only [Sum.elim_inr, Function.comp_apply, LinearMap.inr_apply]
     set p := e.symm (f (e (0, bW j)))
     have hp : f (e (0, bW j)) = (p.1 : M) + (p.2 : M) := by
       have hdecomp (z : M) :
@@ -206,7 +211,7 @@ lemma charpoly_compSeries_prefix {k : Type*} [Field k]
       rw [hc0]; infer_instance
     have hzero : Algebra.lsmul k k (c ⟨0, Nat.lt_succ_of_le hm⟩) a = 0 := by
       ext x
-      exact hsub.elim _ _
+      exact congrArg Subtype.val (hsub.elim _ _)
     rw [hzero, charpoly_zero_eq, hfr, pow_zero, Fin.prod_univ_zero]
   | m + 1, hm => by
     let idxM : Fin (c.length + 1) := ⟨m, Nat.lt_succ_of_le (Nat.le_of_succ_le hm)⟩
@@ -243,10 +248,12 @@ lemma charpoly_eq_prod_factors {k : Type*} [Field k]
       (Algebra.lsmul k k (c ⟨c.length, Nat.lt_succ_self c.length⟩) a).charpoly := by
     symm
     exact charpoly_eq_of_linearEquiv eTop _ _ fun x => by
-      simp [eTop, Algebra.lsmul_coe]
+      change ((a • x : c ⟨c.length, Nat.lt_succ_self c.length⟩) : M) =
+        a • (x : M)
+      rfl
   rw [hcp, h]
-  rfl
 
+set_option maxHeartbeats 800000 in
 /-- Every finite-dimensional `A`-module has a full composition series
     (`head = ⊥`, `last = ⊤`). -/
 lemma exists_full_compositionSeries {k : Type*} [Field k]

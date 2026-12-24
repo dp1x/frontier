@@ -34,6 +34,7 @@ lemma jacobson_quotient_jacobson_eq_bot {A : Type*} [Ring A] [IsArtinianRing A] 
   intro qx hqx
   refine Quotient.inductionOn qx ?_
   intro x
+  change Ideal.Quotient.mk J x = 0
   rw [Submodule.mem_bot, Ideal.Quotient.eq_zero_iff_mem]
   rw [Ring.mem_jacobson_iff]
   intro a
@@ -79,8 +80,27 @@ noncomputable def mkBlockData (k A : Type*) [Field k] [Ring A] [Algebra k A]
   haveI : IsSemisimpleRing (A ⧸ J) :=
     (IsArtinian.isSemisimpleModule_iff_jacobson (R := A ⧸ J) (M := A ⧸ J)).mpr
       jacobson_quotient_jacobson_eq_bot
-  obtain ⟨n, D, d, hD, hne, ⟨e⟩⟩ :=
-    IsSemisimpleRing.exists_ringEquiv_pi_matrix_divisionRing (A ⧸ J)
+  let hAW := IsSemisimpleRing.exists_ringEquiv_pi_matrix_divisionRing (A ⧸ J)
+  let n : ℕ := Classical.choose hAW
+  have hAWn : ∃ D : Fin n → Type v, ∃ d : Fin n → ℕ,
+      (∀ i, DivisionRing (D i)) ∧
+        ((∀ i, NeZero (d i)) ∧
+          Nonempty ((A ⧸ J) ≃+* ∀ i : Fin n, Matrix (Fin (d i)) (Fin (d i)) (D i))) :=
+    Classical.choose_spec hAW
+  let D : Fin n → Type v := Classical.choose hAWn
+  have hAWD : ∃ d : Fin n → ℕ, (∀ i, DivisionRing (D i)) ∧
+      ((∀ i, NeZero (d i)) ∧
+        Nonempty ((A ⧸ J) ≃+* ∀ i : Fin n, Matrix (Fin (d i)) (Fin (d i)) (D i))) :=
+    Classical.choose_spec hAWn
+  let d : Fin n → ℕ := Classical.choose hAWD
+  have hAWd : (∀ i, DivisionRing (D i)) ∧
+      ((∀ i, NeZero (d i)) ∧
+        Nonempty ((A ⧸ J) ≃+* ∀ i : Fin n, Matrix (Fin (d i)) (Fin (d i)) (D i))) :=
+    Classical.choose_spec hAWD
+  have hD : ∀ b, DivisionRing (D b) := hAWd.1
+  have hne : ∀ b, NeZero (d b) := hAWd.2.1
+  let e : (A ⧸ J) ≃+* ∀ b : Fin n, Matrix (Fin (d b)) (Fin (d b)) (D b) :=
+    hAWd.2.2.some
   obtain ⟨N₀, hN₀⟩ := IsArtinianRing.isNilpotent_jacobson (R := A)
   have hN : 0 < N₀ + 1 := Nat.succ_pos N₀
   have hJN : J ^ (N₀ + 1) = ⊥ := by
@@ -157,9 +177,15 @@ lemma exists_unique_block {k A : Type*} [Field k] [Ring A] [Algebra k A]
     ∃! b : Fin bd.numBlocks,
       (∀ s : S, bd.idem b • s = s) ∧
       (∀ b' : Fin bd.numBlocks, b' ≠ b → ∀ s : S, bd.idem b' • s = 0) := by
+  letI : Nontrivial S := IsSimpleModule.nontrivial A S
   have hsum_eq : ∑ b : Fin bd.numBlocks, bd.equiv (Ideal.Quotient.mk _ (bd.idem b)) = 1 := by
     ext b i j
-    simp [bd.idem_mk, Finset.sum_apply, Pi.single_apply]
+    simp only [Finset.sum_apply, bd.idem_mk]
+    rw [Finset.sum_eq_single b]
+    · simp [Pi.single_eq_same]
+    · intro c hc hcb
+      simp [Pi.single_eq_of_ne hcb]
+    · simp
   have hsum_smul : ∀ s : S, (∑ b : Fin bd.numBlocks, bd.idem b) • s = s := by
     intro s
     have := smul_eq_of_mk_eq bd (S := S) (a₁ := ∑ b, bd.idem b) (a₂ := 1)
@@ -174,8 +200,6 @@ lemma exists_unique_block {k A : Type*} [Field k] [Ring A] [Algebra k A]
       exact Finset.sum_eq_zero fun b _ => hall b s
     exact hs this
   obtain ⟨b, s₀, hs₀⟩ := hex_ne
-  have hsub_eq_top : ∀ c : Fin bd.numBlocks,
-      (∀ a : A, bd.idem c * a • s₀ = a • (bd.idem c • s₀)) → True := fun _ _ => trivial
   have hcomm : ∀ c : Fin bd.numBlocks, ∀ a : A, ∀ s : S,
       bd.idem c • (a • s) = a • (bd.idem c • s) := by
     intro c a s
@@ -189,9 +213,15 @@ lemma exists_unique_block {k A : Type*} [Field k] [Ring A] [Algebra k A]
   have hfix : ∀ s : S, bd.idem b • s = s := by
     let U : Submodule A S :=
       { carrier := {s : S | bd.idem b • s = s}
-        add_mem' := fun hx hy => by simp [smul_add, hx, hy]
-        zero_mem' := by simp
-        smul_mem' := fun a s hs => by rw [hcomm, hs] }
+        add_mem' := fun hx hy => by
+          change bd.idem b • (hx + hy) = hx + hy
+          rw [smul_add, hx, hy]
+        zero_mem' := by
+          change bd.idem b • (0 : S) = 0
+          simp
+        smul_mem' := fun a s hs => by
+          change bd.idem b • (a • s) = a • s
+          rw [hcomm, hs] }
     have hne : U ≠ ⊥ := by
       intro hbot
       have hmem : bd.idem b • s₀ ∈ U := by
@@ -203,10 +233,12 @@ lemma exists_unique_block {k A : Type*} [Field k] [Ring A] [Algebra k A]
         by_cases h : b' = b
         · subst h; simp [Pi.single_eq_same]
         · simp [Pi.single_eq_of_ne h]
-      exact hs₀ (hbot ▸ hmem)
+      have hmem_bot : bd.idem b • s₀ ∈ (⊥ : Submodule A S) := hbot ▸ hmem
+      exact hs₀ (Submodule.mem_bot.mp hmem_bot)
     have htop : U = ⊤ := (eq_bot_or_eq_top U).resolve_left hne
     intro s
-    exact htop ▸ trivial
+    have hs : s ∈ U := htop ▸ trivial
+    exact hs
   have horth : ∀ b' : Fin bd.numBlocks, b' ≠ b → ∀ s : S, bd.idem b' • s = 0 := by
     intro b' hne s
     rw [← hfix s, ← mul_smul]
@@ -258,85 +290,148 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
     intro X
     have h := (Ideal.Quotient.mk_surjective (bd.equiv.symm (Pi.single b X))).choose_spec
     simp [liftR, h]
-  have mkMod : ∀ (S : Type*) [AddCommGroup S] [Module A S] [IsSimpleModule A S],
-      blockOf bd S = b → Module R S := by
-    intro S _ _ _ hb
-    refine
-      { smul := fun X s => liftR X • s
-        one_smul := fun s => by
-          have := smul_eq_of_mk_eq bd (S := S) (a₁ := liftR 1) (a₂ := bd.idem b)
-            (by rw [hliftR, bd.idem_mk]) s
-          change liftR 1 • s = s
-          rw [this, ← hb, blockOf_idem_self]
-        mul_smul := fun X Y s => by
-          change liftR (X * Y) • s = liftR X • (liftR Y • s)
-          rw [← mul_smul]
-          refine smul_eq_of_mk_eq bd ?_ s
-          ext b' i j
-          simp only [map_mul, hliftR, Pi.mul_apply]
-          by_cases h' : b' = b
-          · subst h'; simp [Pi.single_eq_same]
-          · simp [Pi.single_eq_of_ne h']
-        smul_zero := fun X => smul_zero (liftR X)
-        smul_add := fun X s₁ s₂ => smul_add (liftR X) s₁ s₂
-        add_smul := fun X Y s => by
-          change liftR (X + Y) • s = liftR X • s + liftR Y • s
-          rw [← add_smul]
-          refine smul_eq_of_mk_eq bd ?_ s
-          ext b' i j
-          simp only [map_add, hliftR, Pi.add_apply]
-          by_cases h' : b' = b
-          · subst h'; simp [Pi.single_eq_same]
-          · simp [Pi.single_eq_of_ne h']
-        zero_smul := fun s => by
-          change liftR 0 • s = 0
-          have := smul_eq_of_mk_eq bd (S := S) (a₁ := liftR 0) (a₂ := 0)
-            (by simp [hliftR]) s
-          simpa using this }
-  have hact_eq : ∀ (S : Type*) [AddCommGroup S] [Module A S] [IsSimpleModule A S]
-      (hb : blockOf bd S = b) (a : A) (s : S),
+  let module₁ : Module R S₁ :=
+    { smul := fun X s => liftR X • s
+      one_smul := fun s => by
+        have h := smul_eq_of_mk_eq bd (S := S₁) (a₁ := liftR 1) (a₂ := bd.idem b)
+          (by rw [hliftR, bd.idem_mk]) s
+        change liftR 1 • s = s
+        rw [h, ← h₁, blockOf_idem_self]
+      mul_smul := fun X Y s => by
+        change liftR (X * Y) • s = liftR X • (liftR Y • s)
+        rw [← mul_smul]
+        refine smul_eq_of_mk_eq bd ?_ s
+        ext b' i j
+        simp only [map_mul, hliftR, Pi.mul_apply]
+        by_cases h' : b' = b
+        · subst h'; simp [Pi.single_eq_same]
+        · simp [Pi.single_eq_of_ne h']
+      smul_zero := fun X => smul_zero (liftR X)
+      smul_add := fun X s₁ s₂ => smul_add (liftR X) s₁ s₂
+      add_smul := fun X Y s => by
+        change liftR (X + Y) • s = liftR X • s + liftR Y • s
+        rw [← add_smul]
+        refine smul_eq_of_mk_eq bd ?_ s
+        ext b' i j
+        simp only [map_add, hliftR, Pi.add_apply]
+        by_cases h' : b' = b
+        · subst h'; simp [Pi.single_eq_same]
+        · simp [Pi.single_eq_of_ne h']
+      zero_smul := fun s => by
+        change liftR 0 • s = 0
+        have h := smul_eq_of_mk_eq bd (S := S₁) (a₁ := liftR 0) (a₂ := 0)
+          (by simp [hliftR]) s
+        simpa using h }
+  let module₂ : Module R S₂ :=
+    { smul := fun X s => liftR X • s
+      one_smul := fun s => by
+        have h := smul_eq_of_mk_eq bd (S := S₂) (a₁ := liftR 1) (a₂ := bd.idem b)
+          (by rw [hliftR, bd.idem_mk]) s
+        change liftR 1 • s = s
+        rw [h, ← h₂, blockOf_idem_self]
+      mul_smul := fun X Y s => by
+        change liftR (X * Y) • s = liftR X • (liftR Y • s)
+        rw [← mul_smul]
+        refine smul_eq_of_mk_eq bd ?_ s
+        ext b' i j
+        simp only [map_mul, hliftR, Pi.mul_apply]
+        by_cases h' : b' = b
+        · subst h'; simp [Pi.single_eq_same]
+        · simp [Pi.single_eq_of_ne h']
+      smul_zero := fun X => smul_zero (liftR X)
+      smul_add := fun X s₁ s₂ => smul_add (liftR X) s₁ s₂
+      add_smul := fun X Y s => by
+        change liftR (X + Y) • s = liftR X • s + liftR Y • s
+        rw [← add_smul]
+        refine smul_eq_of_mk_eq bd ?_ s
+        ext b' i j
+        simp only [map_add, hliftR, Pi.add_apply]
+        by_cases h' : b' = b
+        · subst h'; simp [Pi.single_eq_same]
+        · simp [Pi.single_eq_of_ne h']
+      zero_smul := fun s => by
+        change liftR 0 • s = 0
+        have h := smul_eq_of_mk_eq bd (S := S₂) (a₁ := liftR 0) (a₂ := 0)
+          (by simp [hliftR]) s
+        simpa using h }
+  letI : Module R S₁ := module₁
+  letI : Module R S₂ := module₂
+  have hact₁ (a : A) (s : S₁) :
       a • s = liftR (bd.equiv (Ideal.Quotient.mk _ a) b) • s := by
-    intro S _ _ _ hb a s
-    have hfix : bd.idem b • s = s := by rw [← hb]; exact blockOf_idem_self bd S s
-    rw [← hfix, ← mul_smul]
-    refine smul_eq_of_mk_eq bd ?_ s
-    ext b' i j
-    simp only [map_mul, bd.idem_mk, hliftR, Pi.mul_apply]
-    by_cases h' : b' = b
-    · subst h'; simp [Pi.single_eq_same]
-    · simp [Pi.single_eq_of_ne h']
-  have mkSimple : ∀ (S : Type*) [AddCommGroup S] [Module A S] [IsSimpleModule A S]
-      (hb : blockOf bd S = b), @IsSimpleModule R S _ _ (mkMod S hb) := by
-    intro S _ _ _ hb
-    letI : Module R S := mkMod S hb
-    refine (isSimpleModule_iff _ _).mpr ?_
+    calc
+      a • s = a • (bd.idem b • s) := by rw [← h₁, blockOf_idem_self]
+      _ = (a * bd.idem b) • s := by rw [mul_smul]
+      _ = (liftR (bd.equiv (Ideal.Quotient.mk _ a) b) * bd.idem b) • s := by
+        refine smul_eq_of_mk_eq bd (S := S₁) (a₁ := a * bd.idem b)
+          (a₂ := liftR (bd.equiv (Ideal.Quotient.mk _ a) b) * bd.idem b) ?_ s
+        ext b' i j
+        simp only [map_mul, bd.idem_mk, hliftR, Pi.mul_apply]
+        by_cases h' : b' = b
+        · subst h'; simp [Pi.single_eq_same]
+        · simp [Pi.single_eq_of_ne h']
+      _ = liftR (bd.equiv (Ideal.Quotient.mk _ a) b) • (bd.idem b • s) := by
+        rw [mul_smul]
+      _ = liftR (bd.equiv (Ideal.Quotient.mk _ a) b) • s := by
+        rw [← h₁, blockOf_idem_self]
+  have hact₂ (a : A) (s : S₂) :
+      a • s = liftR (bd.equiv (Ideal.Quotient.mk _ a) b) • s := by
+    calc
+      a • s = a • (bd.idem b • s) := by rw [← h₂, blockOf_idem_self]
+      _ = (a * bd.idem b) • s := by rw [mul_smul]
+      _ = (liftR (bd.equiv (Ideal.Quotient.mk _ a) b) * bd.idem b) • s := by
+        refine smul_eq_of_mk_eq bd (S := S₂) (a₁ := a * bd.idem b)
+          (a₂ := liftR (bd.equiv (Ideal.Quotient.mk _ a) b) * bd.idem b) ?_ s
+        ext b' i j
+        simp only [map_mul, bd.idem_mk, hliftR, Pi.mul_apply]
+        by_cases h' : b' = b
+        · subst h'; simp [Pi.single_eq_same]
+        · simp [Pi.single_eq_of_ne h']
+      _ = liftR (bd.equiv (Ideal.Quotient.mk _ a) b) • (bd.idem b • s) := by
+        rw [mul_smul]
+      _ = liftR (bd.equiv (Ideal.Quotient.mk _ a) b) • s := by
+        rw [← h₂, blockOf_idem_self]
+  haveI : IsSimpleModule R S₁ := by
+    refine (isSimpleModule_iff R S₁).mpr ?_
     refine ⟨⟨⊥, ⊤, ?_⟩, fun U => ?_⟩
     · intro h
-      obtain ⟨s, hs⟩ := exists_ne (0 : S)
-      exact hs (h ▸ (trivial : s ∈ (⊤ : Submodule R S)))
-    · let UA : Submodule A S :=
+      obtain ⟨s, hs⟩ := exists_ne (0 : S₁)
+      exact hs (h ▸ (trivial : s ∈ (⊤ : Submodule R S₁)))
+    · let UA : Submodule A S₁ :=
         { carrier := U
           add_mem' := U.add_mem'
           zero_mem' := U.zero_mem'
           smul_mem' := fun a s hs => by
-            rw [hact_eq S hb a s]
+            change a • s ∈ U
+            rw [hact₁ a s]
             exact U.smul_mem (bd.equiv (Ideal.Quotient.mk _ a) b) hs }
       rcases eq_bot_or_eq_top UA with hbot | htop
       · left; ext s; exact congrArg (s ∈ ·) hbot
       · right; ext s; exact congrArg (s ∈ ·) htop
-  letI : Module R S₁ := mkMod S₁ h₁
-  letI : Module R S₂ := mkMod S₂ h₂
-  haveI : IsSimpleModule R S₁ := mkSimple S₁ h₁
-  haveI : IsSimpleModule R S₂ := mkSimple S₂ h₂
+  haveI : IsSimpleModule R S₂ := by
+    refine (isSimpleModule_iff R S₂).mpr ?_
+    refine ⟨⟨⊥, ⊤, ?_⟩, fun U => ?_⟩
+    · intro h
+      obtain ⟨s, hs⟩ := exists_ne (0 : S₂)
+      exact hs (h ▸ (trivial : s ∈ (⊤ : Submodule R S₂)))
+    · let UA : Submodule A S₂ :=
+        { carrier := U
+          add_mem' := U.add_mem'
+          zero_mem' := U.zero_mem'
+          smul_mem' := fun a s hs => by
+            change a • s ∈ U
+            rw [hact₂ a s]
+            exact U.smul_mem (bd.equiv (Ideal.Quotient.mk _ a) b) hs }
+      rcases eq_bot_or_eq_top UA with hbot | htop
+      · left; ext s; exact congrArg (s ∈ ·) hbot
+      · right; ext s; exact congrArg (s ∈ ·) htop
   obtain ⟨eR⟩ := IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule R S₁ S₂
   refine ⟨{ toFun := eR
             invFun := eR.symm
             left_inv := eR.left_inv
-            right_inv := eR.right_inv
-            map_add' := eR.map_add'
-            map_smul' := fun a s => by
-              simp only [RingHom.id_apply]
-              rw [hact_eq S₁ h₁ a s, hact_eq S₂ h₂ a (eR s)]
-              exact eR.map_smul (bd.equiv (Ideal.Quotient.mk _ a) b) s }⟩
+             right_inv := eR.right_inv
+             map_add' := eR.map_add'
+             map_smul' := fun a s => by
+               rw [hact₁ a s, hact₂ a (eR s)]
+               exact eR.map_smul (bd.equiv (Ideal.Quotient.mk _ a) b) s }⟩
 
 end BrauerNesbitt
