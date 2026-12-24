@@ -176,7 +176,7 @@ theorem charpoly_shortExact (U : Submodule A M) (a : A) :
       simp [Submodule.prodEquivOfIsCompl_symm_apply_left Uk W hUW]
     have heq : eU.symm (Algebra.lsmul k k U a (eU (bU j))) = ⟨a • (bU j : M), hmem⟩ := by
       simp [eU, Algebra.lsmul_apply]
-    simp [hsym1, heq.symm]
+    simp [b, Module.Basis.map_apply, hsym1, heq]
   have h22 : mat.toBlocks₂₂ = LinearMap.toMatrix bW bW (eQ'.conj (Algebra.lsmul k k (M ⧸ U) a)) := by
     ext i j
     simp only [Matrix.toBlocks₂₂, Matrix.of_apply, mat,
