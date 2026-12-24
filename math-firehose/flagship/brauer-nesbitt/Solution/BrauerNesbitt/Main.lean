@@ -198,18 +198,18 @@ theorem brauer_nesbitt_charpoly
         haveI : Nontrivial (bnFactor cM i₀) := IsSimpleModule.nontrivial A _
         exact Module.finrank_pos
       have hsumM : ∑ i ∈ fM, Module.finrank k (bnFactor cM i) = fM.card * d₀ := by
-        have hconst : ∀ i ∈ fM, Module.finrank k (bnFactor cM i) = d₀ := fun i hi =>
-          by
-            simpa [d₀] using
-              hdim_eq b (bnFactor cM i) (bnFactor cM i₀)
-                (Finset.mem_filter.mp hi).2 hi₀b
+        have hconst : ∀ i ∈ fM, Module.finrank k (bnFactor cM i) = d₀ := fun i hi => by
+          have hib : blockOf bd (bnFactor cM i) = b := by
+            simpa [blockM] using (Finset.mem_filter.mp hi).2
+          simpa [d₀] using
+            hdim_eq b (bnFactor cM i) (bnFactor cM i₀) hib hi₀b
         rw [Finset.sum_congr rfl hconst, Finset.sum_const, smul_eq_mul]
       have hsumN : ∑ j ∈ fN, Module.finrank k (bnFactor cN j) = fN.card * d₀ := by
-        have hconst : ∀ j ∈ fN, Module.finrank k (bnFactor cN j) = d₀ := fun j hj =>
-          by
-            simpa [d₀] using
-              hdim_eq b (bnFactor cN j) (bnFactor cM i₀)
-                (Finset.mem_filter.mp hj).2 hi₀b
+        have hconst : ∀ j ∈ fN, Module.finrank k (bnFactor cN j) = d₀ := fun j hj => by
+          have hjb : blockOf bd (bnFactor cN j) = b := by
+            simpa [blockN] using (Finset.mem_filter.mp hj).2
+          simpa [d₀] using
+            hdim_eq b (bnFactor cN j) (bnFactor cM i₀) hjb hi₀b
         rw [Finset.sum_congr rfl hconst, Finset.sum_const, smul_eq_mul]
       rw [hsumM, hsumN] at heq
       exact Nat.eq_of_mul_eq_mul_right hd₀pos heq
