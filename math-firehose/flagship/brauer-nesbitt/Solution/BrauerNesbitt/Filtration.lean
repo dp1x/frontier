@@ -176,8 +176,7 @@ theorem charpoly_shortExact (U : Submodule A M) (a : A) :
       simp [Submodule.prodEquivOfIsCompl_symm_apply_left Uk W hUW]
     have heq : eU.symm (Algebra.lsmul k k U a (eU (bU j))) = ⟨a • (bU j : M), hmem⟩ := by
       simp [eU, Algebra.lsmul_apply]
-    rw [hsym1, heq]
-    · simp [e, Submodule.coe_prodEquivOfIsCompl']
+    simp [hsym1, heq]
   have h22 : mat.toBlocks₂₂ = LinearMap.toMatrix bW bW (eQ'.conj (Algebra.lsmul k k (M ⧸ U) a)) := by
     ext i j
     simp only [Matrix.toBlocks₂₂, Matrix.of_apply, mat,
@@ -191,7 +190,7 @@ theorem charpoly_shortExact (U : Submodule A M) (a : A) :
     have heq2 : eQ' (U.mkQ (f (e (0, bW j)))) = eQ' (Algebra.lsmul k k (M ⧸ U) a (eQ'.symm (bW j))) := by
       rw [hsym]
       simp [f, Algebra.lsmul_apply, he2, map_smul, eQ']
-    rw [hfe2, heq2]
+    simp [hfe2, heq2]
   rw [← LinearMap.charpoly_toMatrix f b]
   change mat.charpoly = _
   rw [← Matrix.fromBlocks_toBlocks mat, h21, Matrix.charpoly_fromBlocks_zero₂₁, h11, h22,
