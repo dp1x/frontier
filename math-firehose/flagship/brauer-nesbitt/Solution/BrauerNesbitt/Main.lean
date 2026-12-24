@@ -11,6 +11,8 @@ namespace BrauerNesbitt
 
 open Polynomial
 
+universe u v w
+
 /-- `rootMultiplicity` converts finite products of nonzero polynomials into sums. -/
 lemma rootMultiplicity_finset_prod {ι k : Type*} [Field k]
     (s : Finset ι) (f : ι → Polynomial k) (hf : ∀ i ∈ s, f i ≠ 0) (r : k) :
@@ -93,6 +95,39 @@ private lemma cast_finCongr {a b : ℕ} (h : a = b) (x : Fin b) :
     (h ▸ finCongr h.symm x : Fin b) = x := by
   cases h; rfl
 
+lemma rootMultiplicity_block_of_series
+    {k : Type u} [Field k]
+    {A : Type v} [Ring A] [Algebra k A] [FiniteDimensional k A]
+    {X : Type w} [AddCommGroup X] [Module A X] [Module k X]
+    [IsScalarTower k A X] [FiniteDimensional k X]
+    (bd : BlockData k A) (c : CompositionSeries (Submodule A X))
+    (hh : c.head = ⊥) (hl : c.last = ⊤) (b : Fin bd.numBlocks) :
+    ((Algebra.lsmul k k X (bd.idem b)).charpoly).rootMultiplicity 1 =
+      ∑ i ∈ Finset.univ.filter
+        (fun i : Fin c.length => blockOf bd (bnFactor c i) = b),
+        Module.finrank k (bnFactor c i) := by
+  letI : ∀ i : Fin c.length, IsSimpleModule A (bnFactor c i) :=
+    isSimpleModule_bnFactor c
+  rw [charpoly_eq_prod_factors c hh hl (bd.idem b)]
+  rw [rootMultiplicity_finset_prod _ _ (fun i _ => (LinearMap.charpoly_monic _).ne_zero)]
+  rw [Finset.sum_filter]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  letI : IsSimpleModule A (bnFactor c i) := isSimpleModule_bnFactor c i
+  by_cases hb : blockOf bd (bnFactor c i) = b
+  · rw [if_pos hb]
+    have hid : Algebra.lsmul k k (bnFactor c i) (bd.idem b) = LinearMap.id := by
+      refine LinearMap.ext fun s => ?_
+      change bd.idem b • s = s
+      simpa only [hb] using (blockOf_idem_self bd (bnFactor c i) s)
+    rw [hid, charpoly_id_eq, rootMultiplicity_one_X_sub_one_pow]
+  · rw [if_neg hb]
+    have hzero : Algebra.lsmul k k (bnFactor c i) (bd.idem b) = 0 := by
+      refine LinearMap.ext fun s => ?_
+      change bd.idem b • s = 0
+      have hne : b ≠ blockOf bd (bnFactor c i) := Ne.symm hb
+      exact blockOf_idem_ne (b := b) bd (bnFactor c i) hne s
+    rw [hzero, charpoly_zero_eq, rootMultiplicity_one_X_pow]
+
 set_option maxHeartbeats 1000000 in
 theorem brauer_nesbitt_charpoly
     {k : Type*} [Field k]
@@ -119,36 +154,8 @@ theorem brauer_nesbitt_charpoly
     fun i => blockOf bd (bnFactor cM i)
   let blockN : Fin cN.length → Fin bd.numBlocks :=
     fun j => blockOf bd (bnFactor cN j)
-  -- For any finite-dim `A`-module `X` and full series `c`, compute `rootMultiplicity 1` at `bd.idem b`.
-  have hmult : ∀ (X : Type _) [AddCommGroup X] [Module A X] [Module k X]
-      [IsScalarTower k A X] [FiniteDimensional k X]
-      (c : CompositionSeries (Submodule A X)) (hh : c.head = ⊥) (hl : c.last = ⊤)
-      (b : Fin bd.numBlocks),
-      letI : ∀ i : Fin c.length, IsSimpleModule A (bnFactor c i) := isSimpleModule_bnFactor c
-      ((Algebra.lsmul k k X (bd.idem b)).charpoly).rootMultiplicity 1 =
-        ∑ i ∈ Finset.univ.filter (fun i : Fin c.length => blockOf bd (bnFactor c i) = b),
-          Module.finrank k (bnFactor c i) := by
-    intro X _ _ _ _ _ c hh hl b
-    letI : ∀ i : Fin c.length, IsSimpleModule A (bnFactor c i) := isSimpleModule_bnFactor c
-    rw [charpoly_eq_prod_factors c hh hl (bd.idem b)]
-    rw [rootMultiplicity_finset_prod _ _ (fun i _ => (LinearMap.charpoly_monic _).ne_zero)]
-    rw [Finset.sum_filter]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    letI : IsSimpleModule A (bnFactor c i) := isSimpleModule_bnFactor c i
-    by_cases hb : blockOf bd (bnFactor c i) = b
-    · rw [if_pos hb]
-      have hid : Algebra.lsmul k k (bnFactor c i) (bd.idem b) = LinearMap.id := by
-        refine LinearMap.ext fun s => ?_
-        change bd.idem b • s = s
-        simpa only [hb] using (blockOf_idem_self bd (bnFactor c i) s)
-      rw [hid, charpoly_id_eq, rootMultiplicity_one_X_sub_one_pow]
-    · rw [if_neg hb]
-      have hzero : Algebra.lsmul k k (bnFactor c i) (bd.idem b) = 0 := by
-        refine LinearMap.ext fun s => ?_
-        change bd.idem b • s = 0
-        have hne : b ≠ blockOf bd (bnFactor c i) := Ne.symm hb
-        exact blockOf_idem_ne (b := b) bd (bnFactor c i) hne s
-      rw [hzero, charpoly_zero_eq, rootMultiplicity_one_X_pow]
+  have hmultM := rootMultiplicity_block_of_series bd cM hHeadM hLastM
+  have hmultN := rootMultiplicity_block_of_series bd cN hHeadN hLastN
   -- Same block ⇒ same `k`-dimension (because `A`-linear equivalence is `k`-linear via `IsScalarTower`).
   have hdim_eq : ∀ (b : Fin bd.numBlocks)
       (S₁ S₂ : Type _) [AddCommGroup S₁] [Module A S₁] [Module k S₁]
@@ -166,7 +173,7 @@ theorem brauer_nesbitt_charpoly
       (Finset.univ.filter (fun j : Fin cN.length => blockN j = b)).card := by
     intro b
     have heq := congrArg (fun p : Polynomial k => p.rootMultiplicity 1) (hChar (bd.idem b))
-    rw [hmult M cM hHeadM hLastM b, hmult N cN hHeadN hLastN b] at heq
+    rw [hmultM b, hmultN b] at heq
     set fM := Finset.univ.filter (fun i : Fin cM.length => blockM i = b)
     set fN := Finset.univ.filter (fun j : Fin cN.length => blockN j = b)
     by_cases hMempty : fM = ∅
