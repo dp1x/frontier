@@ -81,9 +81,9 @@ lemma isSimpleModule_bnFactor {A M : Type*} [Ring A] [AddCommGroup M] [Module A 
         eq_of_le_of_not_lt hmap_le (fun hlt => hcov.2 hmap_gt hlt)
       rw [eq_top_iff]
       intro ⟨x, hx⟩ _
-       have hxW : x ∈ W.map (c i.succ).subtype := by
-         simpa only [hmap_eq] using hx
-       rcases hxW with ⟨⟨y, hy⟩, hyW, hxy⟩
+      have hxW : x ∈ W.map (c i.succ).subtype := by
+        simpa only [hmap_eq] using hx
+      rcases hxW with ⟨⟨y, hy⟩, hyW, hxy⟩
       have : (⟨y, hy⟩ : c i.succ) = ⟨x, hx⟩ := Subtype.ext hxy
       exact this ▸ hyW
    exact (isSimpleModule_iff_isCoatom (R := A) (M := c i.succ) (m := T)).mpr hcoatom
