@@ -136,14 +136,16 @@ theorem brauer_nesbitt_charpoly
     refine Finset.sum_congr rfl fun i _ => ?_
     letI : IsSimpleModule A (bnFactor c i) := isSimpleModule_bnFactor c i
     by_cases hb : blockOf bd (bnFactor c i) = b
-    · rw [if_pos hb]
+      · rw [if_pos hb]
       have hid : Algebra.lsmul k k (bnFactor c i) (bd.idem b) = LinearMap.id := by
-        ext s; change bd.idem b • s = s
+        refine LinearMap.ext fun s => ?_
+        change bd.idem b • s = s
         simpa only [hb] using (blockOf_idem_self bd (bnFactor c i) s)
       rw [hid, charpoly_id_eq, rootMultiplicity_one_X_sub_one_pow]
     · rw [if_neg hb]
       have hzero : Algebra.lsmul k k (bnFactor c i) (bd.idem b) = 0 := by
-        ext s; change bd.idem b • s = 0
+        refine LinearMap.ext fun s => ?_
+        change bd.idem b • s = 0
         have hne : b ≠ blockOf bd (bnFactor c i) := Ne.symm hb
         exact blockOf_idem_ne (b := b) bd (bnFactor c i) hne s
       rw [hzero, charpoly_zero_eq, rootMultiplicity_one_X_pow]
