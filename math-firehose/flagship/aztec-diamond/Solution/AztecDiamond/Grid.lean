@@ -41,23 +41,26 @@ lemma mem_aztecCells_iff (n : ℕ) (p : Cell) :
       omega
     have hx' := abs_le.mp hx
     have hy' := abs_le.mp hy
-    refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, h⟩
-    · omega
-    · omega
-    · omega
-    · omega
+    refine Finset.mem_filter.mpr ?_
+    refine ⟨Finset.mem_product.mpr ⟨?_, ?_⟩, h⟩
+    · refine Finset.mem_Icc.mpr ⟨?_, ?_⟩ <;> omega
+    · refine Finset.mem_Icc.mpr ⟨?_, ?_⟩ <;> omega
 
 lemma aztecCells_zero : aztecCells 0 = ∅ := by
   ext p
-  simp only [Finset.mem_empty, iff_false]
+  change (p ∈ aztecCells 0) ↔ False
   rw [mem_aztecCells_iff]
-  have hx : (1 : ℤ) ≤ |2 * p.1 + 1| := by
-    have hpos : 0 < |2 * p.1 + 1| := abs_pos.mpr (by omega)
+  constructor
+  · intro h
+    have hx : (1 : ℤ) ≤ |2 * p.1 + 1| := by
+      have hpos : 0 < |2 * p.1 + 1| := abs_pos.mpr (by omega)
+      omega
+    have hy : (1 : ℤ) ≤ |2 * p.2 + 1| := by
+      have hpos : 0 < |2 * p.2 + 1| := abs_pos.mpr (by omega)
+      omega
     omega
-  have hy : (1 : ℤ) ≤ |2 * p.2 + 1| := by
-    have hpos : 0 < |2 * p.2 + 1| := abs_pos.mpr (by omega)
-    omega
-  omega
+  · intro h
+    exact h.elim
 
 lemma isGridAdj_iff (u v : Cell) :
     isGridAdj u v ↔
@@ -80,7 +83,7 @@ lemma isGridAdj_iff (u v : Cell) :
   · rintro (⟨hx, hy⟩ | ⟨hy, hx⟩)
     · rw [hx, sub_self, abs_zero, zero_add]
       exact hy
-    · rw [hy, sub_self, abs_zero, zero_add]
+    · rw [hy, sub_self, abs_zero, add_zero]
       exact hx
 
 lemma abs_eq_one_cases {a : ℤ} (h : |a| = 1) : a = 1 ∨ a = -1 := by
@@ -125,104 +128,113 @@ def mateCell (d : Domino) (c : Cell) : Cell :=
   if d.horiz then (2 * d.i + 1 - c.1, c.2)
   else (c.1, 2 * d.j + 1 - c.2)
 
+lemma mem_cells_iff (d : Domino) (c : Cell) :
+    c ∈ d.cells ↔
+      (d.horiz = true ∧ (c = (d.i, d.j) ∨ c = (d.i + 1, d.j))) ∨
+      (d.horiz = false ∧ (c = (d.i, d.j) ∨ c = (d.i, d.j + 1))) := by
+  rcases c with ⟨x, y⟩
+  cases h : d.horiz <;> simp [cells, h]
+
+lemma mateCell_horiz_true (d : Domino) (h : d.horiz = true) (x y : ℤ) :
+    d.mateCell (x, y) = (2 * d.i + 1 - x, y) := by
+  simp [mateCell, h]
+
+lemma mateCell_horiz_false (d : Domino) (h : d.horiz = false) (x y : ℤ) :
+    d.mateCell (x, y) = (x, 2 * d.j + 1 - y) := by
+  simp [mateCell, h]
+
 lemma mateCell_involutive (d : Domino) (c : Cell) :
     d.mateCell (d.mateCell c) = c := by
   rcases c with ⟨x, y⟩
-  cases h : d.horiz <;> simp [mateCell, h] <;> omega
+  cases h : d.horiz
+  · rw [mateCell_horiz_false d h, mateCell_horiz_false d h]
+    ext <;> simp <;> omega
+  · rw [mateCell_horiz_true d h, mateCell_horiz_true d h]
+    ext <;> simp <;> omega
 
 lemma mateCell_mem {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
     d.mateCell c ∈ d.cells := by
   rcases c with ⟨x, y⟩
-  cases h : d.horiz
-  · simp only [cells, h, Bool.false_eq_true, ↓reduceIte, Finset.mem_insert,
-      Finset.mem_singleton] at hc ⊢
-    rcases hc with hc | hc
-    · left; simp only [mateCell, h, Bool.false_eq_true, ↓reduceIte]
-      rw [← hc]; simp
-    · right; simp only [mateCell, h, Bool.false_eq_true, ↓reduceIte]
-      rw [← hc]; simp
-  · simp only [cells, h, ↓reduceIte, Finset.mem_insert,
-      Finset.mem_singleton] at hc ⊢
-    rcases hc with hc | hc
-    · left; simp only [mateCell, h, ↓reduceIte]
-      rw [← hc]; simp
-    · right; simp only [mateCell, h, ↓reduceIte]
-      rw [← hc]; simp
-
-lemma mateCell_ne {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
-    d.mateCell c ≠ c := by
-  rcases c with ⟨x, y⟩
-  cases h : d.horiz
-  · simp only [cells, h, Bool.false_eq_true, ↓reduceIte, Finset.mem_insert,
-      Finset.mem_singleton] at hc
-    rcases hc with hc | hc
-    · intro he; simp only [mateCell, h, Bool.false_eq_true, ↓reduceIte] at he
-      have := congrArg Prod.snd he
-      rw [hc] at this
-      omega
-    · intro he; simp only [mateCell, h, Bool.false_eq_true, ↓reduceIte] at he
-      have := congrArg Prod.snd he
-      rw [hc] at this
-      omega
-  · simp only [cells, h, ↓reduceIte, Finset.mem_insert,
-      Finset.mem_singleton] at hc
-    rcases hc with hc | hc
-    · intro he; simp only [mateCell, h, ↓reduceIte] at he
-      have := congrArg Prod.fst he
-      rw [hc] at this
-      omega
-    · intro he; simp only [mateCell, h, ↓reduceIte] at he
-      have := congrArg Prod.fst he
-      rw [hc] at this
-      omega
+  rw [mem_cells_iff] at hc ⊢
+  rcases hc with (hh | hcx) | (hh | hcx)
+  · rcases hcx with hcx | hcx
+    · subst hcx
+      left
+      refine ⟨hh, Or.inr ?_⟩
+      rw [mateCell_horiz_true d hh]
+      ext <;> simp
+    · subst hcx
+      left
+      refine ⟨hh, Or.inl ?_⟩
+      rw [mateCell_horiz_true d hh]
+      ext <;> simp
+  · rcases hcx with hcx | hcx
+    · subst hcx
+      right
+      refine ⟨hh, Or.inr ?_⟩
+      rw [mateCell_horiz_false d hh]
+      ext <;> simp
+    · subst hcx
+      right
+      refine ⟨hh, Or.inl ?_⟩
+      rw [mateCell_horiz_false d hh]
+      ext <;> simp
 
 lemma mateCell_adj {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
     isGridAdj c (d.mateCell c) := by
   rcases c with ⟨x, y⟩
-  cases h : d.horiz
-  · simp only [cells, h, Bool.false_eq_true, ↓reduceIte, Finset.mem_insert,
-      Finset.mem_singleton] at hc
-    rcases hc with hc | hc
-    · rw [isGridAdj_iff]
+  rw [mem_cells_iff] at hc
+  rcases hc with (hh | hcx) | (hh | hcx)
+  · rcases hcx with hcx | hcx
+    · subst hcx
+      rw [isGridAdj_iff]
       right
-      constructor
-      · rw [hc]; simp only [mateCell, h, Bool.false_eq_true, ↓reduceIte]
+      refine ⟨?_, ?_⟩
+      · rw [mateCell_horiz_true d hh]
         simp
-      · rw [hc]; simp only [mateCell, h, Bool.false_eq_true, ↓reduceIte]
-        simp
-    · rw [isGridAdj_iff]
+      · rw [mateCell_horiz_true d hh]
+        have : d.i - (2 * d.i + 1 - d.i) = -1 := by omega
+        rw [this]
+        norm_num
+    · subst hcx
+      rw [isGridAdj_iff]
       right
-      constructor
-      · rw [hc]; simp only [mateCell, h, Bool.false_eq_true, ↓reduceIte]
+      refine ⟨?_, ?_⟩
+      · rw [mateCell_horiz_true d hh]
         simp
-      · rw [hc]; simp only [mateCell, h, Bool.false_eq_true, ↓reduceIte]
-        have h2 : y - (2 * d.j + 1 - y) = 2 * (y - d.j - 1) := by omega
-        have hy : y = d.j + 1 := by
-          have := congrArg Prod.snd hc
-          simpa using this
-        rw [hy]
+      · rw [mateCell_horiz_true d hh]
+        have : d.i + 1 - (2 * d.i + 1 - (d.i + 1)) = 1 := by omega
+        rw [this]
         norm_num
-  · simp only [cells, h, ↓reduceIte, Finset.mem_insert,
-      Finset.mem_singleton] at hc
-    rcases hc with hc | hc
-    · rw [isGridAdj_iff]
+  · rcases hcx with hcx | hcx
+    · subst hcx
+      rw [isGridAdj_iff]
       left
-      constructor
-      · rw [hc]; simp only [mateCell, h, ↓reduceIte]
+      refine ⟨?_, ?_⟩
+      · rw [mateCell_horiz_false d hh]
         simp
-      · rw [hc]; simp only [mateCell, h, ↓reduceIte]
-        simp
-    · rw [isGridAdj_iff]
-      left
-      constructor
-      · rw [hc]; simp only [mateCell, h, ↓reduceIte]
-        simp
-      · rw [hc]; simp only [mateCell, h, ↓reduceIte]
-        have hx : x = d.i + 1 := by
-          have := congrArg Prod.fst hc
-          simpa using this
-        rw [hx]
+      · rw [mateCell_horiz_false d hh]
+        have : d.j - (2 * d.j + 1 - d.j) = -1 := by omega
+        rw [this]
         norm_num
+    · subst hcx
+      rw [isGridAdj_iff]
+      left
+      refine ⟨?_, ?_⟩
+      · rw [mateCell_horiz_false d hh]
+        simp
+      · rw [mateCell_horiz_false d hh]
+        have : d.j + 1 - (2 * d.j + 1 - (d.j + 1)) = 1 := by omega
+        rw [this]
+        norm_num
+
+lemma mateCell_ne {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
+    d.mateCell c ≠ c := by
+  intro he
+  have h := mateCell_adj hc
+  rw [← he] at h
+  unfold isGridAdj at h
+  simp at h
 
 end Domino
 
@@ -250,7 +262,7 @@ lemma isWhite_x_add_one (n : ℕ) (x y : ℤ) :
   constructor
   · intro h hz; exact hEven1 (h.mp hz)
   · intro hz
-    exact ⟨fun hz' => (hz hz').elim, fun hE => hEven1 hE⟩
+    exact ⟨fun hz' => (hz hz').elim, fun hE => (hEven1 hE).elim⟩
 
 lemma isWhite_x_sub_one (n : ℕ) (x y : ℤ) :
     isWhite n (x - 1, y) ↔ ¬ isWhite n (x, y) := by
@@ -261,7 +273,7 @@ lemma isWhite_x_sub_one (n : ℕ) (x y : ℤ) :
   constructor
   · intro h hz; exact hEven1 (h.mp hz)
   · intro hz
-    exact ⟨fun hz' => (hz hz').elim, fun hE => hEven1 hE⟩
+    exact ⟨fun hz' => (hz hz').elim, fun hE => (hEven1 hE).elim⟩
 
 lemma isWhite_y_add_one (n : ℕ) (x y : ℤ) :
     isWhite n (x, y + 1) ↔ ¬ isWhite n (x, y) := by
@@ -272,7 +284,7 @@ lemma isWhite_y_add_one (n : ℕ) (x y : ℤ) :
   constructor
   · intro h hz; exact hEven1 (h.mp hz)
   · intro hz
-    exact ⟨fun hz' => (hz hz').elim, fun hE => hEven1 hE⟩
+    exact ⟨fun hz' => (hz hz').elim, fun hE => (hEven1 hE).elim⟩
 
 lemma isWhite_y_sub_one (n : ℕ) (x y : ℤ) :
     isWhite n (x, y - 1) ↔ ¬ isWhite n (x, y) := by
@@ -283,7 +295,7 @@ lemma isWhite_y_sub_one (n : ℕ) (x y : ℤ) :
   constructor
   · intro h hz; exact hEven1 (h.mp hz)
   · intro hz
-    exact ⟨fun hz' => (hz hz').elim, fun hE => hEven1 hE⟩
+    exact ⟨fun hz' => (hz hz').elim, fun hE => (hEven1 hE).elim⟩
 
 lemma slideDomino_involutive (n : ℕ) (d : Domino) :
     slideDomino n (slideDomino n d) = d := by
