@@ -48,7 +48,12 @@ lemma jacobson_quotient_jacobson_eq_bot {A : Type*} [Ring A] [IsArtinianRing A] 
   intro y
   refine ⟨y, ?_⟩
   rw [← Ideal.Quotient.eq_zero_iff_mem]
-  have hqy0 := Submodule.mem_bot.mp hqy
+  change (Ideal.Quotient.mk J y) * Ideal.Quotient.mk J a * Ideal.Quotient.mk J x +
+      Ideal.Quotient.mk J y - 1 ∈ (⊥ : Ideal (A ⧸ J)) at hqy
+  have hqy0 :
+      (Ideal.Quotient.mk J y) * Ideal.Quotient.mk J a * Ideal.Quotient.mk J x +
+        Ideal.Quotient.mk J y - 1 = 0 := by
+    simpa using hqy
   simpa [map_sub, map_add, map_mul] using hqy0
 
 /-- Package of Wedderburn–Artin block data and lifted idempotents for a finite-dim `k`-algebra. -/
@@ -100,20 +105,20 @@ noncomputable def mkBlockData (k A : Type*) [Field k] [Ring A] [Algebra k A]
   have hlift : ∀ b : Fin n, ∃ eb : A,
       e (Ideal.Quotient.mk J eb) = Pi.single b 1 := by
     intro b
-    let x : A := (Ideal.Quotient.mk_surjective (e.symm (Pi.single b 1))).choose
-    have hx_mk : Ideal.Quotient.mk J x = e.symm (Pi.single b 1) :=
-      (Ideal.Quotient.mk_surjective (e.symm (Pi.single b 1))).choose_spec
+    let π : ∀ c : Fin n, Matrix (Fin (d c)) (Fin (d c)) (D c) :=
+      Pi.single b (1 : Matrix (Fin (d b)) (Fin (d b)) (D b))
+    let x : A := (Ideal.Quotient.mk_surjective (e.symm π)).choose
+    have hx_mk : Ideal.Quotient.mk J x = e.symm π :=
+      (Ideal.Quotient.mk_surjective (e.symm π)).choose_spec
     have hπ_idem :
-        (Pi.single b (1 : Matrix (Fin (d b)) (Fin (d b)) (D b))) *
-            (Pi.single b (1 : Matrix (Fin (d b)) (Fin (d b)) (D b))) =
-          Pi.single b (1 : Matrix (Fin (d b)) (Fin (d b)) (D b)) := by
+        π * π = π := by
       ext b' i j
       by_cases hb : b' = b
       · subst hb; simp [Pi.single_eq_same]
       · simp [Pi.single_eq_of_ne hb]
     have hx_mem : x * x - x ∈ J := by
       rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_mul, hx_mk]
-      have : e.symm (Pi.single b 1) * e.symm (Pi.single b 1) = e.symm (Pi.single b 1) := by
+      have : e.symm π * e.symm π = e.symm π := by
         rw [← map_mul, hπ_idem]
       rw [this, sub_self]
     have hx_pow : (x * x - x) ^ (N₀ + 1) = 0 := by
@@ -124,6 +129,7 @@ noncomputable def mkBlockData (k A : Type*) [Field k] [Ring A] [Algebra k A]
     refine ⟨eb, ?_⟩
     have hq0 : Ideal.Quotient.mk J (x * x - x) = 0 :=
       Ideal.Quotient.eq_zero_iff_mem.mpr hx_mem
+    change e (Ideal.Quotient.mk J eb) = π
     rw [heb_q (Ideal.Quotient.mk J) hq0, hx_mk, e.apply_symm_apply]
   choose eb heb using hlift
   exact
@@ -308,7 +314,9 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
         ext b' i j
         simp only [map_add, hliftR, Pi.add_apply]
         by_cases h' : b' = b
-        · subst h'; simp [Pi.single_eq_same, Matrix.add_apply]
+        · subst h'
+          simp only [Pi.single_eq_same]
+          exact Matrix.add_apply X Y i j
         · simp [Pi.single_eq_of_ne h', Matrix.add_apply]
       zero_smul := fun s => by
         change liftR 0 • s = 0
@@ -340,7 +348,9 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
         ext b' i j
         simp only [map_add, hliftR, Pi.add_apply]
         by_cases h' : b' = b
-        · subst h'; simp [Pi.single_eq_same, Matrix.add_apply]
+        · subst h'
+          simp only [Pi.single_eq_same]
+          exact Matrix.add_apply X Y i j
         · simp [Pi.single_eq_of_ne h', Matrix.add_apply]
       zero_smul := fun s => by
         change liftR 0 • s = 0
@@ -395,7 +405,9 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
       ⟨⟨⊥, ⊤, by
         intro h
         obtain ⟨s, hs⟩ := exists_ne (0 : S₁)
-        exact hs (h ▸ (trivial : s ∈ (⊤ : Submodule R S₁)))⟩⟩
+        have hsbot : s ∈ (⊥ : Submodule R S₁) :=
+          h ▸ (trivial : s ∈ (⊤ : Submodule R S₁))
+        exact hs (by simpa using hsbot)⟩⟩
     refine (isSimpleModule_iff R S₁).mpr ?_
     intro U
     let UA : Submodule A S₁ :=
@@ -415,7 +427,9 @@ lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
       ⟨⟨⊥, ⊤, by
         intro h
         obtain ⟨s, hs⟩ := exists_ne (0 : S₂)
-        exact hs (h ▸ (trivial : s ∈ (⊤ : Submodule R S₂)))⟩⟩
+        have hsbot : s ∈ (⊥ : Submodule R S₂) :=
+          h ▸ (trivial : s ∈ (⊤ : Submodule R S₂))
+        exact hs (by simpa using hsbot)⟩⟩
     refine (isSimpleModule_iff R S₂).mpr ?_
     intro U
     let UA : Submodule A S₂ :=
