@@ -188,7 +188,8 @@ theorem brauer_nesbitt_charpoly
         exact Module.finrank_pos
       rw [hMempty, Finset.sum_empty] at heq
       have hge : Module.finrank k (bnFactor cN j₀) ≤ ∑ j ∈ fN, Module.finrank k (bnFactor cN j) :=
-        Finset.single_le_sum (fun _ _ => Nat.zero_le _) hj₀
+        Finset.single_le_sum
+          (fun j _ => Nat.zero_le (Module.finrank k (bnFactor cN j))) hj₀
       omega
     · obtain ⟨i₀, hi₀⟩ := Finset.nonempty_iff_ne_empty.mpr hMempty
       have hi₀b : blockM i₀ = b := (Finset.mem_filter.mp hi₀).2
@@ -198,11 +199,17 @@ theorem brauer_nesbitt_charpoly
         exact Module.finrank_pos
       have hsumM : ∑ i ∈ fM, Module.finrank k (bnFactor cM i) = fM.card * d₀ := by
         have hconst : ∀ i ∈ fM, Module.finrank k (bnFactor cM i) = d₀ := fun i hi =>
-          hdim_eq b _ _ (Finset.mem_filter.mp hi).2 hi₀b
+          by
+            simpa [d₀] using
+              hdim_eq b (bnFactor cM i) (bnFactor cM i₀)
+                (Finset.mem_filter.mp hi).2 hi₀b
         rw [Finset.sum_congr rfl hconst, Finset.sum_const, smul_eq_mul]
       have hsumN : ∑ j ∈ fN, Module.finrank k (bnFactor cN j) = fN.card * d₀ := by
         have hconst : ∀ j ∈ fN, Module.finrank k (bnFactor cN j) = d₀ := fun j hj =>
-          hdim_eq b _ _ (Finset.mem_filter.mp hj).2 hi₀b
+          by
+            simpa [d₀] using
+              hdim_eq b (bnFactor cN j) (bnFactor cM i₀)
+                (Finset.mem_filter.mp hj).2 hi₀b
         rw [Finset.sum_congr rfl hconst, Finset.sum_const, smul_eq_mul]
       rw [hsumM, hsumN] at heq
       exact Nat.eq_of_mul_eq_mul_right hd₀pos heq
@@ -211,7 +218,10 @@ theorem brauer_nesbitt_charpoly
       Nonempty ({i : Fin cM.length // blockM i = b} ≃
                 {j : Fin cN.length // blockN j = b}) :=
     fun b => ⟨Fintype.equivOfCardEq (by simpa [Fintype.card_subtype] using hcard_eq b)⟩
-  choose fEquiv using hfiber
+  let fEquiv : ∀ b : Fin bd.numBlocks,
+      {i : Fin cM.length // blockM i = b} ≃
+        {j : Fin cN.length // blockN j = b} :=
+    fun b => Classical.choice (hfiber b)
   let eTotal : Fin cM.length ≃ Fin cN.length :=
     (Equiv.sigmaFiberEquiv blockM).symm.trans
       ((Equiv.sigmaCongrRight fEquiv).trans (Equiv.sigmaFiberEquiv blockN))
