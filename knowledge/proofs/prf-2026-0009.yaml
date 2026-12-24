@@ -1,0 +1,119 @@
+id: prf-2026-0009
+type: proof
+status: verified
+created_at: "2026-12-24T21:11:46Z"
+updated_at: "2026-12-24T21:11:46Z"
+summary: >
+  Lean 4 / Mathlib v4.36.0 kernel-checked proof of the Artin–Zorn theorem
+  (target Q2558669): every finite nontrivial NonAssocRing with NoZeroDivisors
+  and left/right alternativity is associative and commutative, in every
+  characteristic including char 2. The proof derives the Moufang identities
+  characteristic-free from Mathlib's associator and Teichmüller cocycle, proves
+  Artin's two-generator theorem by Schafer's word-length induction plus a
+  unital-closure wrapper, promotes the finite associative two-generated subring
+  to a field via Wedderburn's little theorem, uses cyclicity of its unit group
+  to apply Artin again to an arbitrary third element, and finally obtains
+  commutativity from Mathlib's littleWedderburn. The Solution has no sorries or
+  introduced axioms; the paranoid comparator accepted it on all six configured
+  kernels. This is a CI receipt only and does not promote any independent
+  mathematical finding.
+epistemic_status: verified_conclusion
+provenance:
+  created_by:
+    kind: model-agent
+    role: orchestrator
+    model: DeepSeek V4.1 Flash
+    tool: OpenCode
+  sources:
+    - "https://github.com/dp1x/frontier/actions/runs/51666987406"
+    - "commit 3eaacc2 on feat/math-firehose (dp1x/frontier)"
+    - math-firehose/flagship/artin-zorn/Challenge.lean
+    - math-firehose/flagship/artin-zorn/Solution.lean
+    - math-firehose/flagship/artin-zorn/Solution/ArtinZorn/Assoc.lean
+    - math-firehose/flagship/artin-zorn/Solution/ArtinZorn/Artin.lean
+    - math-firehose/flagship/artin-zorn/Solution/ArtinZorn/Main.lean
+    - math-firehose/flagship/artin-zorn/README.md
+    - math-firehose/flagship/artin-zorn/MATHLIB_PR_FACTS.md
+    - "https://github.com/LeanPool/lean-pool (Apache-2.0 proof reference, Mathlib v4.36.0)"
+    - "https://github.com/TauCetiProject/TauCeti (Apache-2.0 proof reference)"
+    - "leanprover/lean4:v4.36.0 (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9)"
+    - "Mathlib v4.36.0 (commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842)"
+  parent: null
+links:
+  targets: []
+title: "Q2558669 - Artin–Zorn theorem (Lean 4 kernel-verified)"
+theorem_statements:
+  T1_artin_zorn:
+    - >
+      theorem artin_zorn
+      {A : Type*} [NonAssocRing A] [Finite A] [Nontrivial A] [NoZeroDivisors A]
+      (hLeftAlt : forall x y : A, x * (x * y) = (x * x) * y)
+      (hRightAlt : forall x y : A, (x * y) * y = x * (y * y)) :
+      (forall x y z : A, (x * y) * z = x * (y * z)) /\
+      (forall x y : A, x * y = y * x)
+kernel_check:
+  toolchain: leanprover/lean4:v4.36.0
+  toolchain_commit: 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+  build_command: >
+    gh workflow run flagship-artin-zorn.yml --ref feat/math-firehose
+    -f expect=accept; the job runs lake update, lake exe cache get, lake build,
+    and lake comparator --config comparator.json --paranoid on GitHub Actions
+    ubuntu-latest. Local lake build is prohibited in this workspace.
+  build_log: "https://github.com/dp1x/frontier/actions/runs/51666987406"
+  build_status: "success - comparator exit 0; all six kernels accept"
+  build_output_tail: >
+    Running Lean paranoid kernel on solution
+    Lean paranoid kernel accepts the solution
+    Running lean4lean kernel on solution
+    checked 28768 declarations
+    lean4lean kernel accepts the solution
+    Running nanoda kernel on solution
+    nanoda kernel accepts the solution
+    Running con-leche kernel on solution
+    con-leche: accepted 28767 declarations (--verified)
+    con-leche kernel accepts the solution
+    Running con-ron kernel on solution
+    con-ron: accepted 28767 declarations (--verified)
+    con-ron kernel accepts the solution
+    Running Lean default kernel on solution
+    Lean default kernel accepts the solution
+    Your solution is okay!
+  sorries: 0
+  axioms_introduced: 0
+  total_axioms_used: [propext, Classical.choice, Quot.sound]
+  warnings: 14
+  warning_detail: >
+    The combined build/comparator log has 14 warning lines: four module-system
+    notices for umbrella Mathlib imports (Challenge twice and Assoc twice), the
+    intentional Challenge.lean sorry warning, four letI-style linter warnings
+    (three in Assoc and one in Main), four unused-section-variable warnings in
+    Artin, and one class-reducibility warning for Main.fieldOfFiniteOfAssoc.
+    The accepted Solution proof introduces no sorries or axioms.
+spec_citations:
+  - "Q2558669 in mathlib4 docs/1000.yaml: title only, no decl/decls/url (checked 2026-12-24)."
+  - "Mathlib/RingTheory/LittleWedderburn.lean TODO: Artin-Zorn awaits an alternativity API."
+  - "Statement audited in Challenge.lean: finite nontrivial NonAssocRing with NoZeroDivisors and left/right alternativity is associative and commutative, including characteristic 2."
+scope_disclosure: >
+  The theorem is the exact Challenge.lean statement for finite alternative
+  division rings; it does not claim a Mathlib upstream API, does not assume
+  associativity or commutativity, and makes no characteristic assumption. The
+  proof is classical; its exported axioms are exactly propext,
+  Classical.choice, and Quot.sound. Code in this standalone flagship project
+  adapts public Apache-2.0 proof structure from LeanPool and TauCeti as recorded
+  in provenance and MATHLIB_PR_FACTS.md.
+reproducer: >
+  gh workflow run flagship-artin-zorn.yml --ref feat/math-firehose
+  -f expect=accept (GitHub Actions ubuntu-latest). The comparator verdict is in
+  the run's artin-zorn-comparator-log artifact.
+follow_up:
+  - "Human-written Mathlib PR text and Zulip thread; add the LLM-generated label and disclose AI assistance and public proof references if an upstream proposal is made."
+  - "Clean the cosmetic linter warnings (module-system notices, letI, unused section variables, reducibility) before upstream submission."
+  - "Import minimization (lake exe shake) before any upstream proposal."
+  - "Independent human review before any promotion beyond this CI receipt."
+disclosure: public
+limitations: >
+  Kernel acceptance verifies the Lean proof of the locked Challenge statement;
+  it is not an independent human review of the mathematics, and no
+  non-synthesizer review artifact exists for this proof record. Verification was
+  CI-only under the repository policy. The proof uses LeanPool/TauCeti public
+  proof references adapted for this project; no upstream PR has been opened.
