@@ -174,6 +174,7 @@ theorem charpoly_shortExact (U : Submodule A M) (a : A) :
     have hsym1 : (e.symm (f (e (bU j, 0)))).1 = ⟨a • (bU j : M), hmem⟩ := by
       rw [congrArg e.symm hfe]
       simp [Submodule.prodEquivOfIsCompl_symm_apply_left Uk W hUW]
+      rfl
     have heq : eU.symm (Algebra.lsmul k k U a (eU (bU j))) = ⟨a • (bU j : M), hmem⟩ := by
       simp [eU, Algebra.lsmul_apply]
     exact hsym1.trans heq.symm
