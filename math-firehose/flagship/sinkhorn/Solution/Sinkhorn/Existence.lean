@@ -208,7 +208,8 @@ lemma trap {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) {m : ℝ}
     rw [hU1def]
     linarith
   have hψle : m * Real.exp (u i + v j) - (u i + v j) / (n : ℝ) ≤ U1 := by
-    have hmul := mul_le_mul_of_nonneg_right (hmle i j) (Real.exp_pos _).le
+    have hmul : m * Real.exp (u i + v j) ≤ A i j * Real.exp (u i + v j) :=
+      mul_le_mul_of_nonneg_right (hmle i j) (Real.exp_pos _).le
     have hτij : τ (i, j)
         = A i j * Real.exp (u i + v j) - (u i + v j) / (n : ℝ) := hτ_apply (i, j)
     rw [hτij] at hτle
