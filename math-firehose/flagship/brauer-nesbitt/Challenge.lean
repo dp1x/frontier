@@ -2,7 +2,7 @@ import Mathlib
 
 /-- The `i`-th composition factor of a composition series of `A`-submodules of `M`,
 as an `A`-module: the successive quotient `s(i+1) / s(i)`. -/
-def bnFactor {A M : Type*} [Ring A] [AddCommGroup M] [Module A M]
+@[reducible] def bnFactor {A M : Type*} [Ring A] [AddCommGroup M] [Module A M]
     (s : CompositionSeries (Submodule A M)) (i : Fin s.length) :=
   (s.toFun i.succ : Submodule A M) ⧸ (s.toFun i.castSucc).comap (s.toFun i.succ).subtype
 
