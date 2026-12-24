@@ -311,8 +311,12 @@ lemma exists_full_compositionSeries {k : Type*} [Field k]
         have hVU_k : V.restrictScalars k ≤ U.restrictScalars k := by
           intro x hx
           exact hVU.le hx
+        have hVeq_k : Module.finrank k (V.restrictScalars k) =
+            Module.finrank k (U.restrictScalars k) := by
+          simpa using hVeq
         have hEqk : V.restrictScalars k = U.restrictScalars k :=
-          Submodule.eq_of_le_of_finrank_eq (K := k) (V := N) hVU_k hVeq
+          Submodule.eq_of_le_of_finrank_eq (K := k) (V := N)
+            (hle := hVU_k) (hd := hVeq_k)
          exact hVU.ne (Submodule.ext fun x => (SetLike.ext_iff.mp hEqk x))
       have hqlt : Module.finrank k (N ⧸ U) < n := by
         have hadd := Submodule.finrank_quotient_add_finrank (U.restrictScalars k)
