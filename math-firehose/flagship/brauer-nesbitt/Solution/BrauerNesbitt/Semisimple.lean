@@ -132,13 +132,13 @@ theorem exists_block_idempotents_for_series
   have hπ_idem : ∀ b, π b * π b = π b := by
     intro b
     ext b'
-    by_cases h : b' = b <;> simp [π, h]
+    simp [π]
+    by_cases h : b' = b <;> simp [h]
   have hπ_orth : ∀ b b', b ≠ b' → π b * π b' = 0 := by
     intro b b' hne
     ext b''
-    by_cases h1 : b'' = b
-    · subst h1; simp [π, hne]
-    · simp [π, h1]
+    simp [π]
+    by_cases h1 : b'' = b <;> by_cases h2 : b'' = b' <;> simp [h1, h2, hne]
   have hπ_sum : (∑ b : Fin n, π b) = 1 := by
     ext b
     simp [π]
@@ -230,9 +230,8 @@ theorem exists_block_idempotents_for_series
       intro S _ _ _ hb_id a ha s
       have hmem : a * e b ∈ J := by
         apply hker_σ
-        ext b'
-        change σ (a * e b) b' = 0
-        rw [map_mul, he_σ b]
+        ext b' i j
+        simp [map_mul, he_σ b]
         by_cases h : b' = b
         · subst h
           simpa [σb, π] using ha
@@ -246,16 +245,28 @@ theorem exists_block_idempotents_for_series
     haveI : IsSimpleRing (Matrix (Fin (d b)) (Fin (d b)) (D b)) := inferInstance
     haveI : IsArtinianRing (Matrix (Fin (d b)) (Fin (d b)) (D b)) := inferInstance
     exact nonempty_linearEquiv_of_surjective_ker_le σb hσb_surj
-      (hker_kill h₁) (hker_kill h₂)
+      (@hker_kill S₁ _ _ _ h₁) (@hker_kill S₂ _ _ _ h₂)
   -- Assign block indices to every composition factor of `cM` and `cN`.
   haveI hsimpleM : ∀ i : Fin cM.length, IsSimpleModule A (bnFactor cM i) :=
     isSimpleModule_bnFactor cM
   haveI hsimpleN : ∀ j : Fin cN.length, IsSimpleModule A (bnFactor cN j) :=
     isSimpleModule_bnFactor cN
-  choose bM hbM_id hbM_zero using fun i : Fin cM.length =>
-    @hblock_exists (bnFactor cM i) _ _ (hsimpleM i)
-  choose bN hbN_id hbN_zero using fun j : Fin cN.length =>
-    @hblock_exists (bnFactor cN j) _ _ (hsimpleN j)
+  let bM : Fin cM.length → Fin n := fun i =>
+    Classical.choose (@hblock_exists (bnFactor (A := A) (M := M) cM i) _ _ (hsimpleM i))
+  have hbM_id : ∀ i : Fin cM.length, ∀ s : bnFactor cM i, e (bM i) • s = s := by
+    intro i s
+    exact (Classical.choose_spec (@hblock_exists (bnFactor (A := A) (M := M) cM i) _ _ (hsimpleM i))).1 s
+  have hbM_zero : ∀ i : Fin cM.length, ∀ b : Fin n, b ≠ bM i → ∀ s : bnFactor cM i, e b • s = 0 := by
+    intro i b hne s
+    exact (Classical.choose_spec (@hblock_exists (bnFactor (A := A) (M := M) cM i) _ _ (hsimpleM i))).2 b hne s
+  let bN : Fin cN.length → Fin n := fun j =>
+    Classical.choose (@hblock_exists (bnFactor (A := A) (M := N) cN j) _ _ (hsimpleN j))
+  have hbN_id : ∀ j : Fin cN.length, ∀ s : bnFactor cN j, e (bN j) • s = s := by
+    intro j s
+    exact (Classical.choose_spec (@hblock_exists (bnFactor (A := A) (M := N) cN j) _ _ (hsimpleN j))).1 s
+  have hbN_zero : ∀ j : Fin cN.length, ∀ b : Fin n, b ≠ bN j → ∀ s : bnFactor cN j, e b • s = 0 := by
+    intro j b hne s
+    exact (Classical.choose_spec (@hblock_exists (bnFactor (A := A) (M := N) cN j) _ _ (hsimpleN j))).2 b hne s
   refine ⟨n, e, bM, bN, ?_, ?_, ?_, ?_, ?_⟩
   · intro i b
     exact ⟨fun h => h ▸ hbM_id i, fun h => hbM_zero i b h⟩
