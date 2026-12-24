@@ -1,0 +1,112 @@
+name: flagship-aztec-diamond
+
+# Verifies the standalone flagship Lean project under
+# math-firehose/flagship/sinkhorn with Lean 4.36.0 / Mathlib v4.36.0
+# on ubuntu-latest, including the `lake comparator --paranoid` gate
+# (bubblewrap sandbox; bundled checkers leanchecker-paranoid, con-leche, con-ron).
+#
+# The Solution is in progress, so the gate runs with `expect: reject-sorry`:
+# the job is green only if `lake comparator --paranoid` correctly rejects the
+# sorry-stubbed solution. Flip the default to `accept` when the proof completes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      expect:
+        description: "Comparator expectation"
+        type: choice
+        options: [reject-sorry, accept]
+        default: reject-sorry
+  push:
+    branches: [feat/math-firehose]
+    paths:
+      - 'math-firehose/flagship/sinkhorn/**'
+      - '.github/workflows/flagship-aztec-diamond.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        working-directory: math-firehose/flagship/sinkhorn
+    env:
+      EXPECT: ${{ github.event.inputs.expect || 'reject-sorry' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        working-directory: .
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install bubblewrap
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+
+      - name: Cache Lake workspace
+        uses: actions/cache@v4
+        with:
+          path: math-firehose/flagship/sinkhorn/.lake
+          key: flagship-aztec-diamond-lake-${{ runner.os }}-${{ hashFiles('math-firehose/flagship/sinkhorn/lean-toolchain', 'math-firehose/flagship/sinkhorn/lakefile.toml') }}
+          restore-keys: |
+            flagship-aztec-diamond-lake-${{ runner.os }}-
+            flagship-lake-${{ runner.os }}-
+
+      - name: Resolve dependencies
+        run: lake update
+
+      - name: Download Mathlib cache
+        run: lake exe cache get
+
+      - name: Build
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee build.log
+
+      - name: Comparator gate
+        run: |
+          set +e
+          lake comparator --config comparator.json --paranoid 2>&1 | tee comparator.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "comparator exit code: $rc"
+          if [ "$EXPECT" = "accept" ]; then
+            if [ "$rc" -ne 0 ]; then
+              echo "::error::comparator rejected a solution expected to be accepted"
+              exit 1
+            fi
+          else
+            if [ "$rc" -eq 0 ]; then
+              echo "::error::comparator accepted the sorry-stubbed solution"
+              exit 1
+            fi
+            if ! grep -qiE 'sorry|axiom|rejected|not permitted' comparator.log; then
+              echo "::error::comparator failed for an unexpected reason"
+              exit 1
+            fi
+            echo "Comparator correctly rejected the sorry-stubbed solution."
+          fi
+
+      - name: Upload comparator log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aztec-diamond-comparator-log
+          path: math-firehose/flagship/sinkhorn/comparator.log
+          if-no-files-found: ignore
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aztec-diamond-build-log
+          path: math-firehose/flagship/sinkhorn/build.log
+          if-no-files-found: ignore

@@ -1,0 +1,1 @@
+import Solution.AztecDiamond.Main
