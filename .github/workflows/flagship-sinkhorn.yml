@@ -5,9 +5,8 @@ name: flagship-sinkhorn
 # on ubuntu-latest, including the `lake comparator --paranoid` gate
 # (bubblewrap sandbox; bundled checkers leanchecker-paranoid, con-leche, con-ron).
 #
-# While the Solution is a sorry stub the gate runs with `expect: reject-sorry`;
-# once the proof is complete it runs with `expect: accept`: the job is green only
-# if `lake comparator --paranoid` accepts the solution.
+# The Solution is complete, so the gate runs with `expect: accept`: the job is
+# green only if `lake comparator --paranoid` accepts the solution.
 
 on:
   workflow_dispatch:
@@ -34,7 +33,7 @@ jobs:
       run:
         working-directory: math-firehose/flagship/sinkhorn
     env:
-      EXPECT: ${{ github.event.inputs.expect || 'reject-sorry' }}
+      EXPECT: ${{ github.event.inputs.expect || 'accept' }}
 
     steps:
       - uses: actions/checkout@v4
