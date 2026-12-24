@@ -15,7 +15,8 @@ lemma continuous_finset_sum' {X ι : Type*} [TopologicalSpace X] (s : Finset ι)
   | @insert a s ha ih =>
       have h := (hf a (Finset.mem_insert_self a s)).add
         (ih (fun i hi => hf i (Finset.mem_insert_of_mem hi)))
-      simpa [Finset.sum_insert ha] using h
+      have h' : Continuous (fun x => f a x + ∑ i ∈ s, f i x) := h
+      simpa only [Finset.sum_insert ha] using h'
 
 /-- The log-sum-exp cost function whose minimizer gives the Sinkhorn scaling. -/
 noncomputable def cost {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
@@ -24,17 +25,21 @@ noncomputable def cost {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
 
 lemma cost_continuous {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
     Continuous (cost A) := by
-  unfold cost
-  apply Continuous.sub
-  · apply Continuous.sub
-    · refine continuous_finset_sum' _ (fun i _ => ?_)
-      refine continuous_finset_sum' _ (fun j _ => ?_)
-      exact continuous_const.mul
-        (Real.continuous_exp.comp
-          (((continuous_apply i).comp continuous_fst).add
-            ((continuous_apply j).comp continuous_snd)))
-    · exact continuous_finset_sum' _ (fun i _ => (continuous_apply i).comp continuous_fst)
-  · exact continuous_finset_sum' _ (fun j _ => (continuous_apply j).comp continuous_snd)
+  have h : Continuous (fun p : (Fin n → ℝ) × (Fin n → ℝ) =>
+      (∑ i, ∑ j, A i j * Real.exp (p.1 i + p.2 j)) - (∑ i, p.1 i) - (∑ j, p.2 j)) := by
+    apply Continuous.sub
+    · apply Continuous.sub
+      · refine continuous_finset_sum' Finset.univ (fun i _ => ?_)
+        refine continuous_finset_sum' Finset.univ (fun j _ => ?_)
+        exact continuous_const.mul
+          (Real.continuous_exp.comp
+            (((continuous_apply i).comp continuous_fst).add
+              ((continuous_apply j).comp continuous_snd)))
+      · exact continuous_finset_sum' Finset.univ
+          (fun i _ => (continuous_apply i).comp continuous_fst)
+    · exact continuous_finset_sum' Finset.univ
+        (fun j _ => (continuous_apply j).comp continuous_snd)
+  exact h
 
 /-- Translation invariance of the cost along the gauge direction. -/
 lemma cost_translation {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
@@ -68,13 +73,13 @@ lemma psi_lower {m N : ℝ} (hm : 0 < m) (hN : 0 < N) (t : ℝ) :
   have hN0 : N ≠ 0 := ne_of_gt hN
   rcases le_total t 0 with ht | ht
   · have hc0 : -1 / (m * N ^ 2) ≤ 0 := by
-      rw [← neg_div]
+      rw [neg_div]
       exact (neg_lt_zero.mpr (by positivity)).le
     have h1 : 0 ≤ m * Real.exp t := mul_nonneg hm.le (Real.exp_pos t).le
     have h2 : 0 ≤ -t / N := div_nonneg (by linarith) hN.le
     calc -1 / (m * N ^ 2) ≤ 0 := hc0
       _ ≤ m * Real.exp t - t / N := by
-          rw [sub_eq_add_neg, neg_div]
+          rw [sub_eq_add_neg, ← neg_div]
           exact add_nonneg h1 h2
   · have hexp : (t / 2) ^ 2 ≤ Real.exp t := exp_ge_sq_half ht
     have hsq : (0 : ℝ) ≤ m * (t / 2 - 1 / (m * N)) ^ 2 :=
@@ -135,7 +140,7 @@ lemma trap {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) {m : ℝ}
   set c0 : ℝ := -1 / (m * (n : ℝ) ^ 2) with hc0def
   set U1 : ℝ := S0 - ((n : ℝ) * (n : ℝ) - 1) * c0 with hU1def
   have hc0neg : c0 < 0 := by
-    rw [hc0def, ← neg_div]
+    rw [hc0def, neg_div]
     exact neg_lt_zero.mpr (by positivity)
   have hU1ge : S0 ≤ U1 := by
     rw [hU1def]
@@ -221,7 +226,7 @@ lemma trap {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) {m : ℝ}
   · rcases le_total w 0 with hw | hw
     · have h1 : 0 ≤ m * Real.exp w := mul_nonneg hmpos.le (Real.exp_pos w).le
       have h2 : -(w / (n : ℝ)) ≤ U1 := by linarith
-      rw [neg_div] at h2
+      rw [← neg_div] at h2
       have h3 : -w ≤ (n : ℝ) * U1 := by
         have h := (div_le_iff₀ hN).mp h2
         linarith
@@ -295,11 +300,20 @@ lemma exists_minimizer {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ)
         · rw [Set.mem_univ_pi]
           intro i
           have e : q.1 i - q.1 i0 = (q.1 i + q.2 i0) - (q.1 i0 + q.2 i0) := by ring
-          have habs := abs_add (q.1 i + q.2 i0) (-(q.1 i0 + q.2 i0))
-          rw [abs_neg] at habs
-          have e2 : (q.1 i + q.2 i0) + (-(q.1 i0 + q.2 i0))
-              = (q.1 i + q.2 i0) - (q.1 i0 + q.2 i0) := by ring
-          rw [e2] at habs
+          have habs : |(q.1 i + q.2 i0) - (q.1 i0 + q.2 i0)|
+              ≤ |q.1 i + q.2 i0| + |q.1 i0 + q.2 i0| := by
+            apply abs_le.mpr
+            constructor
+            · have h1 := neg_abs_le (q.1 i + q.2 i0)
+              have h2 := le_abs_self (q.1 i + q.2 i0)
+              have h3 := neg_abs_le (q.1 i0 + q.2 i0)
+              have h4 := le_abs_self (q.1 i0 + q.2 i0)
+              linarith
+            · have h1 := neg_abs_le (q.1 i + q.2 i0)
+              have h2 := le_abs_self (q.1 i + q.2 i0)
+              have h3 := neg_abs_le (q.1 i0 + q.2 i0)
+              have h4 := le_abs_self (q.1 i0 + q.2 i0)
+              linarith
           have hbound : |q.1 i - q.1 i0| ≤ 2 * R := by
             rw [e]
             have h1 := htrap q.1 q.2 hc i i0
@@ -349,7 +363,7 @@ lemma first_order_row {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
           = ∑ i' ∈ Finset.univ.erase i,
             ∑ j, A i' j * Real.exp (pstar.1 i' + pstar.2 j) :=
         Finset.sum_congr rfl fun i' hi' => Finset.sum_congr rfl fun j _ => by
-          rw [Function.update_noteq (Finset.ne_of_mem_erase hi')]
+          simp [Function.update, Finset.ne_of_mem_erase hi']
       rw [← Finset.add_sum_erase Finset.univ
         (fun i' => ∑ j, A i' j * Real.exp
           (Function.update pstar.1 i (pstar.1 i + t) i' + pstar.2 j)) (Finset.mem_univ i),
@@ -360,7 +374,7 @@ lemma first_order_row {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
             Function.update pstar.1 i (pstar.1 i + t) i')
           = ∑ i' ∈ Finset.univ.erase i, pstar.1 i' :=
         Finset.sum_congr rfl fun i' hi' => by
-          rw [Function.update_noteq (Finset.ne_of_mem_erase hi')]
+          simp [Function.update, Finset.ne_of_mem_erase hi']
       rw [← Finset.add_sum_erase Finset.univ
         (fun i' => Function.update pstar.1 i (pstar.1 i + t) i') (Finset.mem_univ i),
         Function.update_self, e2]
@@ -382,25 +396,30 @@ lemma first_order_row {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   have hsum : HasDerivAt (fun t : ℝ => ∑ j, A i j * Real.exp (pstar.1 i + t + pstar.2 j))
       (∑ j, A i j * Real.exp (pstar.1 i + pstar.2 j)) 0 := by
     have h := HasDerivAt.sum hterm
-    simpa [Finset.sum_apply] using h
+    refine h.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq ?_)
+    funext t
+    simp [Finset.sum_apply]
   have hlinD : HasDerivAt (fun t : ℝ => pstar.1 i + t) 1 0 := by
-    simpa using (hasDerivAt_const (0 : ℝ) (pstar.1 i)).add (hasDerivAt_id' (0 : ℝ))
+    have h := (hasDerivAt_const (0 : ℝ) (pstar.1 i)).add (hasDerivAt_id' (0 : ℝ))
+    refine h.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq ?_)
+    funext t
+    simp [Pi.add_apply]
   have hderiv : HasDerivAt
       (fun t => cost A (Function.update pstar.1 i (pstar.1 i + t), pstar.2))
       ((∑ j, A i j * Real.exp (pstar.1 i + pstar.2 j)) - 1) 0 := by
     have h3 := (hsum.sub hlinD).add_const C
     exact h3.congr_of_eventuallyEq
-      (Filter.EventuallyEq.of_eq (funext hfun)) (hfun 0)
+      (Filter.EventuallyEq.of_eq (funext hfun))
   have hmin : IsLocalMin
       (fun t => cost A (Function.update pstar.1 i (pstar.1 i + t), pstar.2)) 0 := by
-    refine Filter.eventually_of_forall fun t => ?_
+    refine Filter.Eventually.of_forall fun t => ?_
     have h0 : Function.update pstar.1 i (pstar.1 i + (0 : ℝ)) = pstar.1 := by
       funext k
       by_cases hk : k = i
       · subst hk
         rw [Function.update_self]
         simp
-      · rw [Function.update_noteq hk]
+      · simp [Function.update, hk]
     show cost A (Function.update pstar.1 i (pstar.1 i + (0 : ℝ)), pstar.2)
       ≤ cost A (Function.update pstar.1 i (pstar.1 i + t), pstar.2)
     rw [h0]
@@ -436,7 +455,7 @@ lemma first_order_col {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
           = ∑ j' ∈ Finset.univ.erase j,
             ∑ i, A i j' * Real.exp (pstar.1 i + pstar.2 j') :=
         Finset.sum_congr rfl fun j' hj' => Finset.sum_congr rfl fun i _ => by
-          rw [Function.update_noteq (Finset.ne_of_mem_erase hj')]
+          simp [Function.update, Finset.ne_of_mem_erase hj']
       rw [Finset.sum_comm, ← Finset.add_sum_erase Finset.univ
         (fun j' => ∑ i, A i j' * Real.exp
           (pstar.1 i + Function.update pstar.2 j (pstar.2 j + t) j'))
@@ -447,7 +466,7 @@ lemma first_order_col {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
             Function.update pstar.2 j (pstar.2 j + t) j')
           = ∑ j' ∈ Finset.univ.erase j, pstar.2 j' :=
         Finset.sum_congr rfl fun j' hj' => by
-          rw [Function.update_noteq (Finset.ne_of_mem_erase hj')]
+          simp [Function.update, Finset.ne_of_mem_erase hj']
       rw [← Finset.add_sum_erase Finset.univ
         (fun j' => Function.update pstar.2 j (pstar.2 j + t) j') (Finset.mem_univ j),
         Function.update_self, e2]
@@ -462,33 +481,41 @@ lemma first_order_col {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
         (A i j * Real.exp (pstar.1 i + pstar.2 j)) 0 := by
     intro i _
     have h1 : HasDerivAt (fun t : ℝ => pstar.1 i + (pstar.2 j + t)) 1 0 := by
-      simpa using (hasDerivAt_const (0 : ℝ) (pstar.1 i)).add
+      have h := (hasDerivAt_const (0 : ℝ) (pstar.1 i)).add
         ((hasDerivAt_const (0 : ℝ) (pstar.2 j)).add (hasDerivAt_id' (0 : ℝ)))
+      refine h.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq ?_)
+      funext t
+      simp [Pi.add_apply]
     have h2 := (h1.exp).const_mul (A i j)
     simpa using h2
   have hsum : HasDerivAt
       (fun t : ℝ => ∑ i, A i j * Real.exp (pstar.1 i + (pstar.2 j + t)))
       (∑ i, A i j * Real.exp (pstar.1 i + pstar.2 j)) 0 := by
     have h := HasDerivAt.sum hterm
-    simpa [Finset.sum_apply] using h
+    refine h.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq ?_)
+    funext t
+    simp [Finset.sum_apply]
   have hlinD : HasDerivAt (fun t : ℝ => pstar.2 j + t) 1 0 := by
-    simpa using (hasDerivAt_const (0 : ℝ) (pstar.2 j)).add (hasDerivAt_id' (0 : ℝ))
+    have h := (hasDerivAt_const (0 : ℝ) (pstar.2 j)).add (hasDerivAt_id' (0 : ℝ))
+    refine h.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq ?_)
+    funext t
+    simp [Pi.add_apply]
   have hderiv : HasDerivAt
       (fun t => cost A (pstar.1, Function.update pstar.2 j (pstar.2 j + t)))
       ((∑ i, A i j * Real.exp (pstar.1 i + pstar.2 j)) - 1) 0 := by
     have h3 := (hsum.sub hlinD).add_const C'
     exact h3.congr_of_eventuallyEq
-      (Filter.EventuallyEq.of_eq (funext hfun)) (hfun 0)
+      (Filter.EventuallyEq.of_eq (funext hfun))
   have hmin : IsLocalMin
       (fun t => cost A (pstar.1, Function.update pstar.2 j (pstar.2 j + t))) 0 := by
-    refine Filter.eventually_of_forall fun t => ?_
+    refine Filter.Eventually.of_forall fun t => ?_
     have h0 : Function.update pstar.2 j (pstar.2 j + (0 : ℝ)) = pstar.2 := by
       funext k
       by_cases hk : k = j
       · subst hk
         rw [Function.update_self]
         simp
-      · rw [Function.update_noteq hk]
+      · simp [Function.update, hk]
     show cost A (pstar.1, Function.update pstar.2 j (pstar.2 j + (0 : ℝ)))
       ≤ cost A (pstar.1, Function.update pstar.2 j (pstar.2 j + t))
     rw [h0]
