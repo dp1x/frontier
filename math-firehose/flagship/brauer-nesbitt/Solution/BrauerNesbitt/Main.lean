@@ -136,7 +136,7 @@ theorem brauer_nesbitt_charpoly
     refine Finset.sum_congr rfl fun i _ => ?_
     letI : IsSimpleModule A (bnFactor c i) := isSimpleModule_bnFactor c i
     by_cases hb : blockOf bd (bnFactor c i) = b
-      · rw [if_pos hb]
+    · rw [if_pos hb]
       have hid : Algebra.lsmul k k (bnFactor c i) (bd.idem b) = LinearMap.id := by
         refine LinearMap.ext fun s => ?_
         change bd.idem b • s = s
