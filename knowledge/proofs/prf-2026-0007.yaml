@@ -1,0 +1,81 @@
+id: prf-2026-0007
+type: proof
+status: verified
+created_at: "2026-12-24T10:50:25Z"
+updated_at: "2026-12-24T10:50:25Z"
+summary: >
+  Lean 4 / Mathlib v4.36.0 kernel-checked proof of Sinkhorn's matrix-scaling theorem
+  (target Q7524563): for every square real matrix A with strictly positive entries
+  (n >= 1), there exist positive diagonal scalings r, s with diagonal r * A * diagonal s
+  doubly stochastic, unique up to (r, s) |-> (c * r, c-inverse * s). Existence is by
+  minimizing the log-sum-exp cost (explicit one-dimensional coercivity trap, gauge-fixed
+  compact slice, first-order optimality); uniqueness is an elementary max/min argument.
+  Zero sorries and zero file-introduced axioms in the Solution; the comparator accepted it
+  on all six kernels (Lean paranoid, lean4lean, nanoda, con-leche, con-ron, Lean default)
+  with axioms exactly {propext, Classical.choice, Quot.sound}. This record is the CI
+  receipt only; it does not promote any finding.
+epistemic_status: verified_conclusion
+provenance:
+  created_by:
+    kind: model-agent
+    role: orchestrator
+    model: muse-ember-1.1-free
+    tool: OpenCode
+  sources:
+    - "https://github.com/dp1x/frontier/actions/runs/51568451800"
+    - "commit 796fb72 on feat/math-firehose (dp1x/frontier)"
+    - math-firehose/flagship/sinkhorn/Challenge.lean
+    - math-firehose/flagship/sinkhorn/Solution/Sinkhorn/Uniqueness.lean
+    - math-firehose/flagship/sinkhorn/Solution/Sinkhorn/Existence.lean
+    - math-firehose/flagship/sinkhorn/Solution/Sinkhorn/Main.lean
+    - math-firehose/flagship/sinkhorn/README.md
+    - math-firehose/flagship/sinkhorn/MATHLIB_PR_FACTS.md
+    - "leanprover/lean4:v4.36.0 (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9)"
+    - "Mathlib v4.36.0 (commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842)"
+  parent: null
+  generation: 0
+links:
+  targets: []
+title: "Q7524563 - Sinkhorn's theorem (Lean 4 kernel-verified)"
+theorem_statements:
+  T1_sinkhorn:
+    - "theorem sinkhorn {n : Nat} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) Real) (hA : forall i j, 0 < A i j) : exists (r s : Fin n -> Real), (forall i, 0 < r i) and (forall j, 0 < s j) and (Matrix.diagonal r * A * Matrix.diagonal s in doublyStochastic Real (Fin n)) and (forall r' s', (forall i, 0 < r' i) -> (forall j, 0 < s' j) -> Matrix.diagonal r' * A * Matrix.diagonal s' in doublyStochastic Real (Fin n) -> exists c : Real, 0 < c and (forall i, r' i = c * r i) and (forall j, s' j = c-inverse * s j))"
+kernel_check:
+  toolchain: leanprover/lean4:v4.36.0
+  toolchain_commit: 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+  build_command: "gh workflow run flagship-sinkhorn.yml --ref feat/math-firehose -f expect=accept ; the job runs `lake update`, `lake exe cache get`, `lake build`, `lake comparator --config comparator.json --paranoid` on GitHub Actions ubuntu-latest (local lake build is prohibited in this workspace)"
+  build_log: "https://github.com/dp1x/frontier/actions/runs/51568451800"
+  build_status: "success - comparator exit 0, all six kernels accept"
+  build_output_tail: "Running Lean default kernel on solution\nLean default kernel accepts the solution\nYour solution is okay!"
+  sorries: 0
+  axioms_introduced: 0
+  total_axioms_used: [propext, Classical.choice, Quot.sound]
+  warnings: 5
+  warning_detail: >
+    4 module-system notices for the umbrella `import Mathlib` (Challenge.lean and
+    Solution/Sinkhorn/Basic.lean, each built twice) and 1 intentional `declaration
+    uses sorry` in Challenge.lean. Zero warnings from the remaining Solution files.
+spec_citations:
+  - "Q7524563 in mathlib4 docs/1000.yaml: title only, no decl/decls/url (checked 2026-12-24)."
+  - "Sinkhorn, R. (1964), A relationship between autocorrelation and the eigenvalues of a symmetric matrix, Ann. Math. Statist. 35, 876-879 (matrix scaling)."
+  - "Statement audited in Challenge.lean: strictly positive square real matrix, n >= 1, positive diagonal scalings to doublyStochastic Real (Fin n), uniqueness up to (c * r, c-inverse * s)."
+scope_disclosure: >
+  The theorem covers square matrices over Real with all entries strictly positive and
+  n >= 1. It does not cover nonnegative matrices with zero patterns (total support /
+  support conditions), rectangular matrices, or complex scalings. CI acceptance at run
+  51568451800 applies to commit 796fb72 exactly; the documentation commit that follows
+  changes no proof code.
+reproducer: "gh workflow run flagship-sinkhorn.yml --ref feat/math-firehose -f expect=accept (GitHub Actions ubuntu-latest). Local `lake build` is prohibited in this workspace; the comparator verdict is in the run's comparator-log artifact."
+follow_up:
+  - "Human-written Mathlib PR text and Zulip thread; add the LLM-generated label and disclose the AI tools (facts collected in MATHLIB_PR_FACTS.md)."
+  - "Import minimization (`lake exe shake`) before any upstream proposal."
+  - "Independent human review of the proof before any promotion beyond the kernel-checked claim."
+disclosure: public
+limitations: >
+  - Kernel acceptance verifies the Lean proof of the Challenge statement; it is not an
+    independent human review of the mathematics, and no non-synthesizer review artifact
+    exists for this proof record.
+  - Verification was CI-only (GitHub Actions); no local Lean run was possible in this
+    workspace by policy.
+  - The proof is classical (choice is used); the axiom set is exactly the permitted
+    {propext, Classical.choice, Quot.sound}.

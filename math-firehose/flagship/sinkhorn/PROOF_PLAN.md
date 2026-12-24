@@ -1,8 +1,12 @@
 # Flagship proof plan: Sinkhorn's theorem
 
-Status: **in progress.** Phase 26. Branch `feat/math-firehose`; location
+Status: **complete.** Phase 26. Branch `feat/math-firehose`; location
 `math-firehose/flagship/sinkhorn/`. This is a staging directory inside
 `dp1x/frontier`; no standalone GitHub repository is created.
+
+Result: `lake comparator --config comparator.json --paranoid` exits 0 on all six kernels
+(run <https://github.com/dp1x/frontier/actions/runs/51568451800>, commit `796fb72`), axioms
+exactly `{propext, Classical.choice, Quot.sound}`.  The Solution is `sorry`-free.
 
 ## 1. Target theorem
 
