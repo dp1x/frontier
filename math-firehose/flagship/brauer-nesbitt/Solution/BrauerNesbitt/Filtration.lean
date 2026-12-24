@@ -1,300 +1,334 @@
 import Mathlib
+import Solution.BrauerNesbitt.Basic
 
-open Polynomial
+/-!
+# Composition series existence and characteristic-polynomial multiplicativity
 
-/-- The `i`-th composition factor of a composition series of `A`-submodules of `M`,
-as an `A`-module: the successive quotient `s(i+1) / s(i)`.
-(Identical copy of the definition in `Challenge.lean`.) -/
-@[reducible] def bnFactor {A M : Type*} [Ring A] [AddCommGroup M] [Module A M]
-    (s : CompositionSeries (Submodule A M)) (i : Fin s.length) :=
-  (s.toFun i.succ : Submodule A M) Γº╕ (s.toFun i.castSucc).comap (s.toFun i.succ).subtype
+Note: `bnFactor` is assumed to be the `@[reducible]` definition in `Basic.lean`:
+  `((c i.succ : Submodule A M) ⧸ (c i.castSucc).comap (c i.succ).subtype)`
+(matching `Challenge.lean` verbatim).
+-/
 
 namespace BrauerNesbitt
 
-section Instances
+open Polynomial
 
-variable {k A M : Type*} [Field k] [Ring A] [Algebra k A]
-  [AddCommGroup M] [Module A M] [Module k M] [IsScalarTower k A M]
+/-- Characteristic polynomial of a block upper-triangular matrix. -/
+lemma charpoly_fromBlocks_zero₂₁' {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
+    [DecidableEq ι₁] [DecidableEq ι₂] {R : Type*} [CommRing R]
+    (M₁₁ : Matrix ι₁ ι₁ R) (M₁₂ : Matrix ι₁ ι₂ R) (M₂₂ : Matrix ι₂ ι₂ R) :
+    (Matrix.fromBlocks M₁₁ M₁₂ 0 M₂₂).charpoly = M₁₁.charpoly * M₂₂.charpoly := by
+  unfold Matrix.charpoly
+  have h : Matrix.charmatrix (Matrix.fromBlocks M₁₁ M₁₂ 0 M₂₂) =
+      Matrix.fromBlocks (Matrix.charmatrix M₁₁) (-M₁₂.map Polynomial.C) 0
+        (Matrix.charmatrix M₂₂) := by
+    ext (i | i) (j | j) <;>
+      simp [Matrix.charmatrix, Matrix.scalar_apply, Matrix.diagonal_apply,
+        Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂,
+        Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂]
+  rw [h, Matrix.det_fromBlocks_zero₂₁]
 
-/-- An `A`-submodule of a finite-dimensional `k`-space is finite-dimensional over `k`. -/
-instance finite_submodule_over_k [FiniteDimensional k M] (U : Submodule A M) :
-    Module.Finite k U :=
-  Module.Finite.equiv
-    { toFun := fun x : U.restrictScalars k => Γƒ¿x.1, x.2Γƒ⌐
-      invFun := fun x : U => Γƒ¿x.1, x.2Γƒ⌐
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
+/-- Characteristic polynomial is invariant under linear equivalence. -/
+lemma charpoly_eq_of_linearEquiv {k : Type*} [Field k]
+    {M₁ M₂ : Type*} [AddCommGroup M₁] [Module k M₁] [FiniteDimensional k M₁]
+    [AddCommGroup M₂] [Module k M₂] [FiniteDimensional k M₂]
+    (e : M₁ ≃ₗ[k] M₂) (f₁ : M₁ →ₗ[k] M₁) (f₂ : M₂ →ₗ[k] M₂)
+    (hcomm : ∀ x, e (f₁ x) = f₂ (e x)) :
+    f₁.charpoly = f₂.charpoly := by
+  have heq : f₂ = e.conj f₁ := by
+    ext y
+    have := hcomm (e.symm y)
+    simpa [LinearEquiv.conj_apply] using this.symm
+  rw [heq, LinearEquiv.charpoly_conj]
 
-/-- A quotient by an `A`-submodule of a finite-dimensional `k`-space is finite-dimensional over `k`. -/
-instance finite_quotient_over_k [FiniteDimensional k M] (U : Submodule A M) :
-    Module.Finite k (M Γº╕ U) :=
-  Module.Finite.of_surjective (U.mkQ.restrictScalars k) (Submodule.mkQ_surjective U)
+/-- Characteristic polynomial of the identity endomorphism. -/
+lemma charpoly_id_eq {k : Type*} [Field k]
+    {M : Type*} [AddCommGroup M] [Module k M] [FiniteDimensional k M] :
+    (LinearMap.id : M →ₗ[k] M).charpoly = (X - 1 : Polynomial k) ^ Module.finrank k M := by
+  let b := Module.finBasis k M
+  rw [← LinearMap.charpoly_toMatrix (LinearMap.id : M →ₗ[k] M) b,
+      LinearMap.toMatrix_id]
+  unfold Matrix.charpoly
+  rw [Matrix.charmatrix_one, Matrix.det_diagonal]
+  simp [Finset.prod_const]
 
-end Instances
+/-- Characteristic polynomial of the zero endomorphism. -/
+lemma charpoly_zero_eq {k : Type*} [Field k]
+    {M : Type*} [AddCommGroup M] [Module k M] [FiniteDimensional k M] :
+    (0 : M →ₗ[k] M).charpoly = (X : Polynomial k) ^ Module.finrank k M := by
+  let b := Module.finBasis k M
+  rw [← LinearMap.charpoly_toMatrix (0 : M →ₗ[k] M) b, map_zero]
+  unfold Matrix.charpoly
+  have h : Matrix.charmatrix (0 : Matrix (Fin (Module.finrank k M))
+      (Fin (Module.finrank k M)) k) =
+      Matrix.diagonal (fun _ => (X : Polynomial k)) := by
+    ext i j
+    simp [Matrix.charmatrix, Matrix.scalar_apply, Matrix.diagonal_apply]
+  rw [h, Matrix.det_diagonal]
+  simp [Finset.prod_const]
 
-section Filtration
-
-variable {k A M : Type*} [Field k] [Ring A] [Algebra k A]
-  [AddCommGroup M] [Module A M] [Module k M] [IsScalarTower k A M]
-  [FiniteDimensional k M]
-
-/-- Every finite-dimensional `A`-module has a composition series from `ΓèÑ` to `Γèñ`. -/
-theorem exists_compositionSeries (k : Type*) [Field k] [Algebra k A]
-    [Module k M] [IsScalarTower k A M] [FiniteDimensional k M] :
-    Γêâ s : CompositionSeries (Submodule A M), s.head = ΓèÑ Γêº s.last = Γèñ := by
-  have : IsNoetherian A M := isNoetherian_of_tower k inferInstance
-  have : IsArtinian A M := isArtinian_of_tower k inferInstance
-  exact exists_compositionSeries_of_isNoetherian_isArtinian A M
-
-/-- Composition factors of a composition series are simple `A`-modules. -/
-theorem isSimpleModule_bnFactor (s : CompositionSeries (Submodule A M)) (i : Fin s.length) :
-    IsSimpleModule A (bnFactor s i) :=
-  (covBy_iff_quot_is_simple (s.step i).le).mp (s.step i)
-
-/-- Characteristic polynomials of `Algebra.lsmul` are invariant under `A`-linear isomorphism. -/
-theorem charpoly_lsmul_congr {S T : Type*} [AddCommGroup S] [Module A S] [Module k S]
-    [IsScalarTower k A S] [FiniteDimensional k S]
-    [AddCommGroup T] [Module A T] [Module k T] [IsScalarTower k A T]
-    [FiniteDimensional k T]
-    (e : S ΓëâΓéù[A] T) (a : A) :
-    (Algebra.lsmul k k S a).charpoly = (Algebra.lsmul k k T a).charpoly := by
-  have hconj : (e.restrictScalars k).conj (Algebra.lsmul k k S a)
-      = Algebra.lsmul k k T a := by
-    ext t
-    simp [LinearEquiv.conj_apply, Algebra.lsmul_apply, e.symm.map_smul]
-  rw [ΓåÉ hconj, LinearEquiv.charpoly_conj]
-
-/-- Characteristic polynomial of `lsmul a` on a subsingleton module is `1`. -/
-theorem charpoly_lsmul_of_subsingleton {S : Type*} [AddCommGroup S] [Module A S] [Module k S]
-    [IsScalarTower k A S] [FiniteDimensional k S] [Subsingleton S] (a : A) :
-    (Algebra.lsmul k k S a).charpoly = 1 := by
-  have hb : Module.finrank k S = 0 := Module.finrank_zero_of_subsingleton
-  let b : Module.Basis (Fin 0) k S := Module.finBasisOfFinrankEq k S hb
-  rw [ΓåÉ LinearMap.charpoly_toMatrix _ b, Matrix.charpoly_isEmpty]
-
-/-- Characteristic polynomial of `Algebra.lsmul k k S a` when `a` acts as the identity. -/
-theorem charpoly_lsmul_eq_id {S : Type*} [AddCommGroup S] [Module A S] [Module k S]
-    [IsScalarTower k A S] [FiniteDimensional k S] {a : A}
-    (ha : ΓêÇ s : S, a ΓÇó s = s) :
-    (Algebra.lsmul k k S a).charpoly = (X - 1 : Polynomial k) ^ Module.finrank k S := by
-  have hid : Algebra.lsmul k k S a = LinearMap.id := by
-    ext s
-    exact ha s
-  let b := Module.finBasis k S
-  rw [hid, ΓåÉ LinearMap.charpoly_toMatrix _ b, LinearMap.toMatrix_id, Matrix.charpoly_one,
-    Fintype.card_fin]
-
-/-- Characteristic polynomial of `Algebra.lsmul k k S a` when `a` acts as zero. -/
-theorem charpoly_lsmul_eq_zero {S : Type*} [AddCommGroup S] [Module A S] [Module k S]
-    [IsScalarTower k A S] [FiniteDimensional k S] {a : A}
-    (ha : ΓêÇ s : S, a ΓÇó s = 0) :
-    (Algebra.lsmul k k S a).charpoly = (X : Polynomial k) ^ Module.finrank k S := by
-  have hz : Algebra.lsmul k k S a = 0 := by
-    ext s
-    exact ha s
-  let b := Module.finBasis k S
-  rw [hz, ΓåÉ LinearMap.charpoly_toMatrix _ b, map_zero, Matrix.charpoly_zero, Fintype.card_fin]
-
-/-- Multiplicativity of characteristic polynomials in a short exact sequence
-`U Γå¬ M Γåá M Γº╕ U` for the action of `a : A`. -/
-theorem charpoly_shortExact (U : Submodule A M) (a : A) :
-    (Algebra.lsmul k k M a).charpoly
-      = (Algebra.lsmul k k U a).charpoly * (Algebra.lsmul k k (M Γº╕ U) a).charpoly := by
+/-- Short-exact multiplicativity of `charpoly` for an `A`-submodule `U ≤ M`. -/
+lemma charpoly_shortExact {k : Type*} [Field k]
+    {A : Type*} [Ring A] [Algebra k A]
+    {M : Type*} [AddCommGroup M] [Module A M] [Module k M]
+    [IsScalarTower k A M] [FiniteDimensional k M]
+    (U : Submodule A M) (a : A) :
+    (Algebra.lsmul k k M a).charpoly =
+      (Algebra.lsmul k k U a).charpoly *
+        (Algebra.lsmul k k (M ⧸ U) a).charpoly := by
+  let f : M →ₗ[k] M := Algebra.lsmul k k M a
+  let fU : U →ₗ[k] U := Algebra.lsmul k k U a
+  let fQ : (M ⧸ U) →ₗ[k] (M ⧸ U) := Algebra.lsmul k k (M ⧸ U) a
   let Uk : Submodule k M := U.restrictScalars k
-  obtain Γƒ¿W, hUWΓƒ⌐ := Submodule.exists_isCompl Uk
-  let e : (Uk ├ù W) ΓëâΓéù[k] M := Submodule.prodEquivOfIsCompl Uk W hUW
-  let eU : Uk ΓëâΓéù[k] U :=
-    { toFun := fun x => Γƒ¿x.1, x.2Γƒ⌐
-      invFun := fun x => Γƒ¿x.1, x.2Γƒ⌐
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-  let qId : (M Γº╕ U) ΓëâΓéù[k] (M Γº╕ Uk) :=
-    { toFun := Quotient.lift (fun m => Uk.mkQ m) fun x y hxy => by
-        change Uk.mkQ x = Uk.mkQ y
-        rw [ΓåÉ sub_eq_zero, ΓåÉ map_sub, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-        exact (QuotientAddGroup.leftRel_apply.mp hxy : -x + y Γêê U) |> fun h => by
-          simpa [sub_eq_add_neg, add_comm] using Uk.neg_mem h
-      invFun := Quotient.lift (fun m => U.mkQ m) fun x y hxy => by
-        change U.mkQ x = U.mkQ y
-        rw [ΓåÉ sub_eq_zero, ΓåÉ map_sub, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-        exact (QuotientAddGroup.leftRel_apply.mp hxy : -x + y Γêê Uk) |> fun h => by
-          simpa [sub_eq_add_neg, add_comm] using U.neg_mem h
-      left_inv := fun x => Quotient.inductionOn x fun _ => rfl
-      right_inv := fun x => Quotient.inductionOn x fun _ => rfl
-      map_add' := fun x y => Quotient.inductionOnΓéé x y fun _ _ => rfl
-      map_smul' := fun c x => Quotient.inductionOn x fun _ => rfl }
-  let eQ : (M Γº╕ Uk) ΓëâΓéù[k] W := Uk.quotientEquivOfIsCompl W hUW
-  let eQ' : (M Γº╕ U) ΓëâΓéù[k] W := qId.trans eQ
-  have he_snd : ΓêÇ m : M, (e.symm m).2 = eQ' (U.mkQ m) := by
-    intro m
-    have hm : ((e.symm m).1 : M) + ((e.symm m).2 : M) = m := by
-      simpa [e, Submodule.coe_prodEquivOfIsCompl'] using e.apply_symm_apply m
-    change (e.symm m).2 = eQ (Uk.mkQ m)
-    have hq : Uk.mkQ m = Uk.mkQ ((e.symm m).1 : M) + Uk.mkQ ((e.symm m).2 : M) := by
-      rw [ΓåÉ map_add, hm]
-    rw [hq]
-    have hzero : Uk.mkQ ((e.symm m).1 : M) = 0 := by
-      rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-      exact (e.symm m).1.2
-    rw [hzero, zero_add, Submodule.mkQ_apply]
-    exact (Submodule.quotientEquivOfIsCompl_apply_mk_right hUW (e.symm m).2).symm
-  let bU := Module.finBasis k Uk
+  obtain ⟨W, hUW⟩ := Submodule.exists_isCompl Uk
+  let e : (Uk × W) ≃ₗ[k] M := Submodule.prodEquivOfIsCompl Uk W hUW
+  have he_inl : ∀ u : Uk, e.symm (u : M) = (u, 0) := fun u =>
+    e.symm_apply_eq.mpr (by simp [e, Submodule.prodEquivOfIsCompl_apply])
+  have he_inr : ∀ w : W, e.symm (w : M) = (0, w) := fun w =>
+    e.symm_apply_eq.mpr (by simp [e, Submodule.prodEquivOfIsCompl_apply])
+  let qMap : W →ₗ[k] (M ⧸ U) := (U.mkQ.restrictScalars k).comp W.subtype
+  have hq_inj : Function.Injective qMap := by
+    intro w₁ w₂ h
+    have hsub : qMap (w₁ - w₂) = 0 := by rw [map_sub, h, sub_self]
+    have hmemU : ((w₁ - w₂ : W) : M) ∈ Uk := by
+      change ((w₁ - w₂ : W) : M) ∈ U
+      exact (Submodule.Quotient.mk_eq_zero U).mp hsub
+    have hmemW : ((w₁ - w₂ : W) : M) ∈ W := (w₁ - w₂).2
+    have hzero : ((w₁ - w₂ : W) : M) = 0 := by
+      have : ((w₁ - w₂ : W) : M) ∈ Uk ⊓ W := ⟨hmemU, hmemW⟩
+      rw [hUW.inf_eq_bot] at this
+      exact this
+    exact sub_eq_zero.mp (Subtype.ext hzero)
+  have hq_surj : Function.Surjective qMap := by
+    intro q
+    induction q using Submodule.Quotient.induction_on with
+    | H m =>
+      refine ⟨(e.symm m).2, ?_⟩
+      have hm : m = ((e.symm m).1 : M) + ((e.symm m).2 : M) := by
+        simpa [e, Submodule.prodEquivOfIsCompl_apply] using (e.apply_symm_apply m).symm
+      change U.mkQ ((e.symm m).2 : M) = U.mkQ m
+      rw [hm, map_add, (Submodule.Quotient.mk_eq_zero U).mpr (e.symm m).1.2, zero_add]
+  let qEquiv : W ≃ₗ[k] (M ⧸ U) := LinearEquiv.ofBijective qMap ⟨hq_inj, hq_surj⟩
+  let bUk := Module.finBasis k Uk
+  let bU : Module.Basis (Fin (Module.finrank k Uk)) k U := bUk
   let bW := Module.finBasis k W
-  let b := (bU.prod bW).map e
-  let f := Algebra.lsmul k k M a
-  let mat := LinearMap.toMatrix b b f
-  have h21 : mat.toBlocksΓééΓéü = 0 := by
-    ext i j
-    simp only [Matrix.toBlocksΓééΓéü, Matrix.of_apply, Matrix.zero_apply, mat,
-      LinearMap.toMatrix_apply, b, Module.Basis.map_apply, Module.Basis.map_repr,
-      LinearEquiv.trans_apply, Module.Basis.prod_apply, LinearEquiv.symm_apply_apply,
+  let bProd := bUk.prod bW
+  let bM := bProd.map e
+  let bQ := bW.map qEquiv
+  let T := LinearMap.toMatrix bM bM f
+  have h11 : ∀ i j, T (Sum.inl i) (Sum.inl j) = LinearMap.toMatrix bU bU fU i j := by
+    intro i j
+    simp only [T, LinearMap.toMatrix_apply, bM, Module.Basis.map_apply,
+      Module.Basis.map_repr, LinearEquiv.trans_apply, bProd, Module.Basis.prod_apply,
+      Module.Basis.prod_repr_inl, Sum.inl_eq_inl]
+    have hact : f (e (bUk j, 0)) = ((fU (bU j) : U) : M) := by
+      simp [e, Submodule.prodEquivOfIsCompl_apply, f, fU, Algebra.lsmul_coe]
+    rw [hact, he_inl]
+    rfl
+  have h21 : ∀ i j, T (Sum.inr i) (Sum.inl j) = 0 := by
+    intro i j
+    simp only [T, LinearMap.toMatrix_apply, bM, Module.Basis.map_apply,
+      Module.Basis.map_repr, LinearEquiv.trans_apply, bProd, Module.Basis.prod_apply,
       Module.Basis.prod_repr_inr]
-    have hmem : f (e (bU j, 0)) Γêê Uk := by
-      have : e (bU j, 0) = (bU j : M) := by simp [e, Submodule.coe_prodEquivOfIsCompl']
-      rw [this]
-      exact U.smul_mem a (bU j).2
-    have hsym : (e.symm (f (e (bU j, 0)))).2 = 0 := by
-      exact Iff.mpr (Submodule.prodEquivOfIsCompl_symm_apply_snd_eq_zero Uk W hUW) hmem
-    exact (congrArg (fun x => bW.repr x i) hsym).trans (by simp [map_zero])
-  have h11 : mat.toBlocksΓéüΓéü = LinearMap.toMatrix bU bU (eU.symm.conj (Algebra.lsmul k k U a)) := by
-    ext i j
-    simp only [Matrix.toBlocksΓéüΓéü, Matrix.of_apply, mat,
-      LinearMap.toMatrix_apply, b, Module.Basis.map_apply, Module.Basis.map_repr,
-      LinearEquiv.trans_apply, Module.Basis.prod_apply, LinearEquiv.symm_apply_apply,
-      Module.Basis.prod_repr_inl]
-    congr 2
-    have hmem : a ΓÇó (bU j : M) Γêê Uk := U.smul_mem a (bU j).2
-    have he1 : e (bU j, 0) = (bU j : M) := by simp [e, Submodule.coe_prodEquivOfIsCompl']
-    have hfe : f (e (bU j, 0)) = ((Γƒ¿a ΓÇó (bU j : M), hmemΓƒ⌐ : Uk) : M) := by
-      simp [f, Algebra.lsmul_apply, he1]
-    have hsym1 : (e.symm (f (e (bU j, 0)))).1 = Γƒ¿a ΓÇó (bU j : M), hmemΓƒ⌐ := by
-      rw [congrArg e.symm hfe]
-      simp [Submodule.prodEquivOfIsCompl_symm_apply_left Uk W hUW]
-    have heq : eU.symm (Algebra.lsmul k k U a (eU (bU j))) = Γƒ¿a ΓÇó (bU j : M), hmemΓƒ⌐ := by
-      simp [eU, Algebra.lsmul_apply]
-    convert hsym1.trans heq.symm
-  have h22 : mat.toBlocksΓééΓéé = LinearMap.toMatrix bW bW (eQ'.conj (Algebra.lsmul k k (M Γº╕ U) a)) := by
-    ext i j
-    simp only [Matrix.toBlocksΓééΓéé, Matrix.of_apply, mat,
-      LinearMap.toMatrix_apply, b, Module.Basis.map_apply, Module.Basis.map_repr,
-      LinearEquiv.trans_apply, Module.Basis.prod_apply, LinearEquiv.symm_apply_apply,
+    have hact : f (e (bUk j, 0)) = ((fU (bU j) : U) : M) := by
+      simp [e, Submodule.prodEquivOfIsCompl_apply, f, fU, Algebra.lsmul_coe]
+    rw [hact, he_inl, map_zero]
+    rfl
+  have h22 : ∀ i j, T (Sum.inr i) (Sum.inr j) = LinearMap.toMatrix bQ bQ fQ i j := by
+    intro i j
+    simp only [T, LinearMap.toMatrix_apply, bM, bQ, Module.Basis.map_apply,
+      Module.Basis.map_repr, LinearEquiv.trans_apply, bProd, Module.Basis.prod_apply,
       Module.Basis.prod_repr_inr]
-    congr 2
-    have he2 : e (0, bW j) = (bW j : M) := by simp [e, Submodule.coe_prodEquivOfIsCompl']
-    have hfe2 : (e.symm (f (e (0, bW j)))).2 = eQ' (U.mkQ (f (e (0, bW j)))) := he_snd _
-    have hsym : eQ'.symm (bW j) = U.mkQ (bW j : M) := rfl
-    have heq2 : eQ' (U.mkQ (f (e (0, bW j)))) = eQ' (Algebra.lsmul k k (M Γº╕ U) a (eQ'.symm (bW j))) := by
-      rw [hsym]
-      simp [f, Algebra.lsmul_apply, he2, map_smul, eQ']
-    exact hfe2.trans heq2
-  rw [ΓåÉ LinearMap.charpoly_toMatrix f b]
-  change mat.charpoly = _
-  rw [ΓåÉ Matrix.fromBlocks_toBlocks mat, h21, Matrix.charpoly_fromBlocks_zeroΓééΓéü, h11, h22,
-    LinearMap.charpoly_toMatrix, LinearMap.charpoly_toMatrix,
-    LinearEquiv.charpoly_conj, LinearEquiv.charpoly_conj]
+    set p := e.symm (f (e (0, bW j)))
+    have hp : f (e (0, bW j)) = (p.1 : M) + (p.2 : M) := by
+      simpa [e, Submodule.prodEquivOfIsCompl_apply] using
+        (e.apply_symm_apply (f (e (0, bW j)))).symm
+    have hfq : fQ (qEquiv (bW j)) = qEquiv p.2 := by
+      change fQ (U.mkQ (bW j : M)) = U.mkQ (p.2 : M)
+      have hcomm : fQ (U.mkQ (bW j : M)) = U.mkQ (f (bW j : M)) := by
+        simp [fQ, f, Algebra.lsmul_coe]
+      rw [hcomm]
+      have he0 : e (0, bW j) = (bW j : M) := by
+        simp [e, Submodule.prodEquivOfIsCompl_apply]
+      rw [← he0, hp, map_add, (Submodule.Quotient.mk_eq_zero U).mpr p.1.2, zero_add]
+    rw [hfq, qEquiv.symm_apply_apply]
+  have hT : T = Matrix.fromBlocks (LinearMap.toMatrix bU bU fU)
+      (fun i j => T (Sum.inl i) (Sum.inr j)) 0
+      (LinearMap.toMatrix bQ bQ fQ) := by
+    ext (i | i) (j | j)
+    · exact h11 i j
+    · rfl
+    · exact h21 i j
+    · exact h22 i j
+  rw [← LinearMap.charpoly_toMatrix f bM,
+      ← LinearMap.charpoly_toMatrix fU bU,
+      ← LinearMap.charpoly_toMatrix fQ bQ]
+  change T.charpoly = (LinearMap.toMatrix bU bU fU).charpoly *
+    (LinearMap.toMatrix bQ bQ fQ).charpoly
+  rw [hT, charpoly_fromBlocks_zero₂₁']
 
-/-- Product formula for the characteristic polynomial on `s.last` along a composition
-series `s` starting at `ΓèÑ`. -/
-theorem charpoly_last_eq_prod (a : A) :
-    ΓêÇ (n : Γäò) (s : CompositionSeries (Submodule A M)), s.length = n ΓåÆ s.head = ΓèÑ ΓåÆ
-      (Algebra.lsmul k k s.last a).charpoly
-        = ΓêÅ i : Fin s.length, (Algebra.lsmul k k (bnFactor s i) a).charpoly
-  | 0, s, hn, hs0 => by
-    have hbot : s.last = ΓèÑ := by
-      change s.toFun (Fin.last s.length) = ΓèÑ
-      have hidx : Fin.last s.length = (0 : Fin (s.length + 1)) := Fin.ext (by simp [hn])
-      rw [hidx]
-      exact hs0
-    have : Subsingleton s.last := by
-      rw [hbot]
-      infer_instance
-    rw [charpoly_lsmul_of_subsingleton a]
+/-- Prefix product along a composition series starting at `⊥`. -/
+lemma charpoly_compSeries_prefix {k : Type*} [Field k]
+    {A : Type*} [Ring A] [Algebra k A]
+    {M : Type*} [AddCommGroup M] [Module A M] [Module k M]
+    [IsScalarTower k A M] [FiniteDimensional k M]
+    (c : CompositionSeries (Submodule A M)) (hhead : c.head = ⊥) (a : A) :
+    ∀ (m : ℕ) (hm : m ≤ c.length),
+      (Algebra.lsmul k k (c ⟨m, Nat.lt_succ_of_le hm⟩) a).charpoly =
+        ∏ i : Fin m, (Algebra.lsmul k k (bnFactor c ⟨i.val, lt_of_lt_of_le i.isLt hm⟩) a).charpoly
+  | 0, hm => by
+    have hc0 : c ⟨0, Nat.lt_succ_of_le hm⟩ = ⊥ := hhead
+    have hfr : Module.finrank k (c ⟨0, Nat.lt_succ_of_le hm⟩) = 0 := by
+      rw [hc0]; exact finrank_bot k M
+    have hsub : Subsingleton (c ⟨0, Nat.lt_succ_of_le hm⟩) := by
+      rw [hc0]; infer_instance
+    have hzero : Algebra.lsmul k k (c ⟨0, Nat.lt_succ_of_le hm⟩) a = 0 := by
+      ext x; exact Subsingleton.elim _ _
+    rw [hzero, charpoly_zero_eq, hfr, pow_zero, Fin.prod_univ_zero]
+  | m + 1, hm => by
+    let idxM : Fin (c.length + 1) := ⟨m, Nat.lt_succ_of_le (Nat.le_of_succ_le hm)⟩
+    let idxS : Fin (c.length + 1) := ⟨m + 1, Nat.lt_succ_of_le hm⟩
+    let idxStep : Fin c.length := ⟨m, lt_of_lt_of_le (Nat.lt_succ_self m) hm⟩
+    have hle : c idxM ≤ c idxS := (c.step idxStep).le
+    let S := c idxS
+    let T : Submodule A S := (c idxM).comap S.subtype
+    rw [charpoly_shortExact (k := k) (A := A) T a]
+    have eT : T ≃ₗ[A] c idxM := Submodule.comapSubtypeEquivOfLe hle
+    have hT_cp : (Algebra.lsmul k k T a).charpoly = (Algebra.lsmul k k (c idxM) a).charpoly :=
+      charpoly_eq_of_linearEquiv (eT.restrictScalars k) _ _ fun x => by
+        simp [Algebra.lsmul_coe]
+    rw [hT_cp, charpoly_compSeries_prefix c hhead a m (Nat.le_of_succ_le hm)]
+    rw [Fin.prod_univ_castSucc]
+    rfl
+
+/-- Characteristic polynomial of `M` equals the product over the factors of any
+    full composition series (`head = ⊥`, `last = ⊤`). -/
+lemma charpoly_eq_prod_factors {k : Type*} [Field k]
+    {A : Type*} [Ring A] [Algebra k A]
+    {M : Type*} [AddCommGroup M] [Module A M] [Module k M]
+    [IsScalarTower k A M] [FiniteDimensional k M]
+    (c : CompositionSeries (Submodule A M)) (hhead : c.head = ⊥) (hlast : c.last = ⊤)
+    (a : A) :
+    (Algebra.lsmul k k M a).charpoly =
+      ∏ i : Fin c.length, (Algebra.lsmul k k (bnFactor c i) a).charpoly := by
+  have h := charpoly_compSeries_prefix c hhead a c.length le_rfl
+  have htop : c ⟨c.length, Nat.lt_succ_self c.length⟩ = ⊤ := hlast
+  have eTop : (c ⟨c.length, Nat.lt_succ_self c.length⟩) ≃ₗ[k] M :=
+    (LinearEquiv.ofEq _ _ htop).trans Submodule.topEquiv |>.restrictScalars k
+  have hcp : (Algebra.lsmul k k M a).charpoly =
+      (Algebra.lsmul k k (c ⟨c.length, Nat.lt_succ_self c.length⟩) a).charpoly := by
     symm
-    apply Finset.prod_eq_one
-    intro i _
-    exact Fin.elim0 (hn Γû╕ i)
-  | m + 1, s, hn, hs0 => by
-    have hpos : 0 < s.length := by omega
-    let s' := s.eraseLast
-    have hs'_len : s'.length = m := by
-      change s.length - 1 = m
-      omega
-    have hs'_head : s'.head = ΓèÑ := by
-      change s.toFun Γƒ¿0, by omegaΓƒ⌐ = ΓèÑ
-      exact hs0
-    have ih := charpoly_last_eq_prod a m s' hs'_len hs'_head
-    have hle : s'.last Γëñ s.last := CompositionSeries.last_eraseLast_le s
-    let U : Submodule A s.last := s'.last.comap s.last.subtype
-    rw [charpoly_shortExact U a]
-    let eU : U ΓëâΓéù[A] s'.last :=
-      (U.equivMapOfInjective s.last.subtype (Submodule.injective_subtype _)).trans
-        (LinearEquiv.ofEq _ _ (by rw [Submodule.map_comap_subtype, inf_eq_right.mpr hle]))
-    rw [charpoly_lsmul_congr eU a, ih]
-    let lastIdx : Fin s.length := Γƒ¿m, by omegaΓƒ⌐
-    have hlast_succ : s.toFun lastIdx.succ = s.last :=
-      congrArg s.toFun (Fin.ext (by simp [lastIdx, hn]))
-    have hlast_cast : s.toFun lastIdx.castSucc = s'.last := by
-      change s.toFun Γƒ¿m, by omegaΓƒ⌐ = s.toFun Γƒ¿s.length - 1, by omegaΓƒ⌐
-      exact congrArg s.toFun (Fin.ext (by change m = s.length - 1; omega))
-    let eLast : (s.last Γº╕ U) ΓëâΓéù[A] bnFactor s lastIdx :=
-      Submodule.Quotient.equiv U _ (LinearEquiv.ofEq _ _ hlast_succ.symm) <| by
+    exact charpoly_eq_of_linearEquiv eTop _ _ fun x => by
+      simp [eTop, Algebra.lsmul_coe]
+  rw [hcp, h]
+  rfl
+
+/-- Every finite-dimensional `A`-module has a full composition series
+    (`head = ⊥`, `last = ⊤`). -/
+lemma exists_full_compositionSeries {k : Type*} [Field k]
+    {A : Type*} [Ring A] [Algebra k A]
+    {M : Type*} [AddCommGroup M] [Module A M] [Module k M]
+    [IsScalarTower k A M] [FiniteDimensional k M] :
+    ∃ c : CompositionSeries (Submodule A M), c.head = ⊥ ∧ c.last = ⊤ := by
+  suffices ∀ n : ℕ, ∀ (N : Type _) [AddCommGroup N] [Module A N] [Module k N]
+      [IsScalarTower k A N] [FiniteDimensional k N],
+      Module.finrank k N = n →
+      ∃ c : CompositionSeries (Submodule A N), c.head = ⊥ ∧ c.last = ⊤ by
+    exact this (Module.finrank k M) M rfl
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    intro N _ _ _ _ _ hn
+    by_cases h0 : n = 0
+    · subst h0
+      have hsub : Subsingleton N := Module.finrank_zero_iff.mp hn
+      refine ⟨{ length := 0
+                toFun := fun _ => ⊥
+                step := fun i => Fin.elim0 i }, rfl, ?_⟩
+      change (⊥ : Submodule A N) = ⊤
+      ext x
+      simp [Subsingleton.elim x 0]
+    · have hpos : 0 < Module.finrank k N := by omega
+      have hex : ∃ d : ℕ, ∃ U : Submodule A N, U ≠ ⊥ ∧ Module.finrank k U = d := by
+        refine ⟨Module.finrank k N, ⊤, ?_, ?_⟩
+        · intro htop
+          have : Module.finrank k (⊤ : Submodule k N) = 0 := by
+            have h' : (⊤ : Submodule k N) = ⊥ := by
+              ext x; simpa using congrArg (x ∈ ·) htop
+            rw [h', finrank_bot]
+          rw [finrank_top] at this
+          omega
+        · exact finrank_top k N
+      classical
+      let d₀ := Nat.find hex
+      obtain ⟨U, hUne, hUfr⟩ := Nat.find_spec hex
+      have hUpos : 0 < Module.finrank k U := by
+        by_contra hle
+        have hz : Module.finrank k U = 0 := by omega
+        have hsub : Subsingleton U := Module.finrank_zero_iff.mp hz
+        apply hUne
         ext x
-        simp only [Submodule.mem_map, Submodule.mem_comap, LinearEquiv.coe_coe, U]
-        constructor
-        ┬╖ rintro Γƒ¿y, hy, rflΓƒ⌐
-          change (y : M) Γêê s.toFun lastIdx.castSucc
-          rw [hlast_cast]
-          exact hy
-        ┬╖ intro hx
-          refine Γƒ¿Γƒ¿x.1, by rw [ΓåÉ hlast_succ]; exact x.2Γƒ⌐, ?_, rflΓƒ⌐
-          change x.1 Γêê s'.last
-          rw [ΓåÉ hlast_cast]
-          exact hx
-    rw [charpoly_lsmul_congr eLast a]
-    let eFin : Fin (m + 1) Γëâ Fin s.length := finCongr hn.symm
-    let eFin' : Fin m Γëâ Fin s'.length := finCongr hs'_len.symm
-    rw [ΓåÉ Equiv.prod_comp eFin, Fin.prod_univ_castSucc]
-    congr 1
-    ┬╖ rw [ΓåÉ Equiv.prod_comp eFin']
-      apply Finset.prod_congr rfl
-      intro i _
-      let j1 : Fin s'.length := eFin' i
-      let j2 : Fin s.length := eFin i.castSucc
-      have hs_succ : s'.toFun j1.succ = s.toFun j2.succ := by
-        change s.toFun Γƒ¿i.1 + 1, by omegaΓƒ⌐ = s.toFun Γƒ¿i.1 + 1, by omegaΓƒ⌐
-        rfl
-      have hs_cast : s'.toFun j1.castSucc = s.toFun j2.castSucc := by
-        change s.toFun Γƒ¿i.1, by omegaΓƒ⌐ = s.toFun Γƒ¿i.1, by omegaΓƒ⌐
-        rfl
-      let eFac : bnFactor s' j1 ΓëâΓéù[A] bnFactor s j2 :=
-        Submodule.Quotient.equiv _ _ (LinearEquiv.ofEq _ _ hs_succ) <| by
-          ext x
-          simp only [Submodule.mem_map, Submodule.mem_comap, LinearEquiv.coe_coe]
-          constructor
-          ┬╖ rintro Γƒ¿y, hy, rflΓƒ⌐
-            change (y : M) Γêê s.toFun j2.castSucc
-            rw [ΓåÉ hs_cast]
-            exact hy
-          ┬╖ intro hx
-            refine Γƒ¿Γƒ¿x.1, by rw [hs_succ]; exact x.2Γƒ⌐, ?_, rflΓƒ⌐
-            change x.1 Γêê s'.toFun j1.castSucc
-            rw [hs_cast]
-            exact hx
-      exact charpoly_lsmul_congr eFac a
-
-/-- Product formula over a composition series from `ΓèÑ` to `Γèñ`. -/
-theorem charpoly_eq_prod (a : A) (s : CompositionSeries (Submodule A M))
-    (hs0 : s.head = ΓèÑ) (hs1 : s.last = Γèñ) :
-    (Algebra.lsmul k k M a).charpoly
-      = ΓêÅ i : Fin s.length, (Algebra.lsmul k k (bnFactor s i) a).charpoly := by
-  rw [ΓåÉ charpoly_last_eq_prod a s.length s rfl hs0]
-  let eTop : s.last ΓëâΓéù[A] M := (LinearEquiv.ofEq _ _ hs1).trans Submodule.topEquiv
-  exact (charpoly_lsmul_congr eTop a).symm
-
-end Filtration
+        simp only [Submodule.mem_bot]
+        exact ⟨fun hx => congrArg Subtype.val (Subsingleton.elim (⟨x, hx⟩ : U) 0),
+               fun hx => hx ▸ U.zero_mem⟩
+      have hUcov : (⊥ : Submodule A N) ⋖ U := by
+        refine ⟨bot_lt_iff_ne_bot.mpr hUne, fun V hbotV hVU => ?_⟩
+        have hVne : V ≠ ⊥ := ne_of_gt hbotV
+        have hVle : Module.finrank k V ≤ Module.finrank k U :=
+          Submodule.finrank_mono (show V.restrictScalars k ≤ U.restrictScalars k from hVU.le)
+        have hVge : d₀ ≤ Module.finrank k V := Nat.find_min' hex ⟨V, hVne, rfl⟩
+        have hVeq : Module.finrank k V = Module.finrank k U := by omega
+        have hEqk : V.restrictScalars k = U.restrictScalars k :=
+          Submodule.eq_of_le_of_finrank_eq hVU.le hVeq
+        exact hVU.ne (by ext x; exact congrArg (x ∈ ·) hEqk)
+      have hqlt : Module.finrank k (N ⧸ U) < n := by
+        have hadd := Submodule.finrank_quotient_add_finrank (U.restrictScalars k)
+        change Module.finrank k (N ⧸ U) + Module.finrank k U = Module.finrank k N at hadd
+        omega
+      obtain ⟨c', hc'h, hc'l⟩ := ih _ hqlt (N ⧸ U) rfl
+      let c : CompositionSeries (Submodule A N) :=
+        { length := c'.length + 1
+          toFun := Fin.cases ⊥ (fun j => (c' j).comap U.mkQ)
+          step := fun i => by
+            refine Fin.cases ?_ ?_ i
+            · change (⊥ : Submodule A N) ⋖ (c' 0).comap U.mkQ
+              have h0' : c' 0 = ⊥ := hc'h
+              rw [h0', Submodule.comap_bot, Submodule.ker_mkQ]
+              exact hUcov
+            · intro j
+              change (c' j.castSucc).comap U.mkQ ⋖ (c' j.succ).comap U.mkQ
+              have hst : c' j.castSucc ⋖ c' j.succ := c'.step j
+              have hle' : (c' j.castSucc).comap U.mkQ ≤ (c' j.succ).comap U.mkQ :=
+                Submodule.comap_mono hst.le
+              refine ⟨lt_of_le_of_ne hle' ?_, fun W h1 h2 => ?_⟩
+              · intro heq
+                have := congrArg (Submodule.map U.mkQ) heq
+                simp only [Submodule.map_comap_eq_of_surjective U.mkQ_surjective] at this
+                exact hst.ne this
+              · have hUle : U ≤ W := by
+                  calc U = (⊥ : Submodule A (N ⧸ U)).comap U.mkQ := by
+                          rw [Submodule.comap_bot, Submodule.ker_mkQ]
+                    _ ≤ (c' j.castSucc).comap U.mkQ := Submodule.comap_mono bot_le
+                    _ ≤ W := h1.le
+                have hWmap1 : c' j.castSucc < W.map U.mkQ := by
+                  refine lt_of_le_of_ne ?_ ?_
+                  · have := Submodule.map_mono (f := U.mkQ) h1.le
+                    rwa [Submodule.map_comap_eq_of_surjective U.mkQ_surjective] at this
+                  · intro heq
+                    have := congrArg (Submodule.comap U.mkQ) heq
+                    rw [Submodule.comap_map_eq, Submodule.ker_mkQ, sup_eq_left.mpr hUle] at this
+                    exact h1.ne this
+                have hWmap2 : W.map U.mkQ < c' j.succ := by
+                  refine lt_of_le_of_ne ?_ ?_
+                  · have := Submodule.map_mono (f := U.mkQ) h2.le
+                    rwa [Submodule.map_comap_eq_of_surjective U.mkQ_surjective] at this
+                  · intro heq
+                    have := congrArg (Submodule.comap U.mkQ) heq
+                    rw [Submodule.comap_map_eq, Submodule.ker_mkQ, sup_eq_left.mpr hUle] at this
+                    exact h2.ne this
+                exact hst.2 hWmap1 hWmap2 }
+      refine ⟨c, rfl, ?_⟩
+      change (c' (Fin.last c'.length)).comap U.mkQ = ⊤
+      rw [hc'l, Submodule.comap_top]
 
 end BrauerNesbitt

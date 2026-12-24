@@ -1,285 +1,366 @@
-import Mathlib
-import Solution.BrauerNesbitt.IdempotentLift
-import Solution.BrauerNesbitt.Filtration
-
-namespace BrauerNesbitt
-
-/-- If `f : R ΓåÆ+* S` is a surjective ring homomorphism onto a simple Artinian ring `S`,
-and `MΓéü, MΓéé` are simple `R`-modules (in possibly different universes) annihilated by `ker f`,
-then `MΓéü` and `MΓéé` are `R`-linearly isomorphic. -/
-theorem nonempty_linearEquiv_of_surjective_ker_le
-    {R S MΓéü MΓéé : Type*} [Ring R] [Ring S] [IsSimpleRing S] [IsArtinianRing S]
-    [AddCommGroup MΓéü] [Module R MΓéü] [IsSimpleModule R MΓéü]
-    [AddCommGroup MΓéé] [Module R MΓéé] [IsSimpleModule R MΓéé]
-    (f : R ΓåÆ+* S) (hf : Function.Surjective f)
-    (hΓéü : ΓêÇ r, f r = 0 ΓåÆ ΓêÇ m : MΓéü, r ΓÇó m = 0)
-    (hΓéé : ΓêÇ r, f r = 0 ΓåÆ ΓêÇ m : MΓéé, r ΓÇó m = 0) :
-    Nonempty (MΓéü ΓëâΓéù[R] MΓéé) := by
-  letI smulΓéü : SMul S MΓéü := Γƒ¿fun s m => (hf s).choose ΓÇó mΓƒ⌐
-  have hsmulΓéü : ΓêÇ r (m : MΓéü), f r ΓÇó m = r ΓÇó m := by
-    intro r m
-    change (hf (f r)).choose ΓÇó m = r ΓÇó m
-    have hdiff : f ((hf (f r)).choose - r) = 0 := by
-      rw [map_sub, (hf (f r)).choose_spec, sub_self]
-    have h0 := hΓéü _ hdiff m
-    rwa [sub_smul, sub_eq_zero] at h0
-  letI modΓéü : Module S MΓéü := hf.moduleLeft f hsmulΓéü
-  have hSimpleΓéü : IsSimpleModule S MΓéü := by
-    rw [isSimpleModule_iff]
-    let eSub : Submodule R MΓéü Γëâo Submodule S MΓéü :=
-      { toFun := fun U =>
-          { carrier := U
-            add_mem' := U.add_mem'
-            zero_mem' := U.zero_mem'
-            smul_mem' := fun s x hx => by
-              obtain Γƒ¿r, rflΓƒ⌐ := hf s
-              rw [hsmulΓéü]
-              exact U.smul_mem r hx }
-        invFun := fun V =>
-          { carrier := V
-            add_mem' := V.add_mem'
-            zero_mem' := V.zero_mem'
-            smul_mem' := fun r x hx => by
-              rw [ΓåÉ hsmulΓéü]
-              exact V.smul_mem (f r) hx }
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl
-        map_rel_iff' := Iff.rfl }
-    exact eSub.isSimpleOrder_iff.mp ((isSimpleModule_iff R MΓéü).mp inferInstance)
-  letI smulΓéé : SMul S MΓéé := Γƒ¿fun s m => (hf s).choose ΓÇó mΓƒ⌐
-  have hsmulΓéé : ΓêÇ r (m : MΓéé), f r ΓÇó m = r ΓÇó m := by
-    intro r m
-    change (hf (f r)).choose ΓÇó m = r ΓÇó m
-    have hdiff : f ((hf (f r)).choose - r) = 0 := by
-      rw [map_sub, (hf (f r)).choose_spec, sub_self]
-    have h0 := hΓéé _ hdiff m
-    rwa [sub_smul, sub_eq_zero] at h0
-  letI modΓéé : Module S MΓéé := hf.moduleLeft f hsmulΓéé
-  have hSimpleΓéé : IsSimpleModule S MΓéé := by
-    rw [isSimpleModule_iff]
-    let eSub : Submodule R MΓéé Γëâo Submodule S MΓéé :=
-      { toFun := fun U =>
-          { carrier := U
-            add_mem' := U.add_mem'
-            zero_mem' := U.zero_mem'
-            smul_mem' := fun s x hx => by
-              obtain Γƒ¿r, rflΓƒ⌐ := hf s
-              rw [hsmulΓéé]
-              exact U.smul_mem r hx }
-        invFun := fun V =>
-          { carrier := V
-            add_mem' := V.add_mem'
-            zero_mem' := V.zero_mem'
-            smul_mem' := fun r x hx => by
-              rw [ΓåÉ hsmulΓéé]
-              exact V.smul_mem (f r) hx }
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl
-        map_rel_iff' := Iff.rfl }
-    exact eSub.isSimpleOrder_iff.mp ((isSimpleModule_iff R MΓéé).mp inferInstance)
-  obtain Γƒ¿eΓƒ⌐ := IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule S MΓéü MΓéé
-  exact Γƒ¿{
-    toFun := e
-    invFun := e.symm
-    left_inv := e.left_inv
-    right_inv := e.right_inv
-    map_add' := e.map_add'
-    map_smul' := fun r m => by
-      simp only [RingHom.id_apply, ΓåÉ hsmulΓéü r m, ΓåÉ hsmulΓéé r (e m)]
-      exact e.map_smul (f r) m }Γƒ⌐
-
-/-- Every simple module over `A` is annihilated by `Ring.jacobson A`. -/
-theorem jacobson_smul_eq_zero {A S : Type*} [Ring A] [AddCommGroup S] [Module A S]
-    [IsSimpleModule A S] {j : A} (hj : j Γêê Ring.jacobson A) (s : S) : j ΓÇó s = 0 :=
-  Module.mem_annihilator.mp (IsSemisimpleModule.jacobson_le_annihilator A S hj) s
-
-/-- Block decomposition of composition factors of two finite-dimensional `A`-modules
-via characteristic-free lifts of central idempotents of `A Γº╕ J(A)`. -/
-theorem exists_block_idempotents_for_series
-    {k A M N : Type*} [Field k] [Ring A] [Algebra k A] [FiniteDimensional k A]
-    [AddCommGroup M] [Module A M] [Module k M] [IsScalarTower k A M] [FiniteDimensional k M]
-    [AddCommGroup N] [Module A N] [Module k N] [IsScalarTower k A N] [FiniteDimensional k N]
-    (cM : CompositionSeries (Submodule A M)) (cN : CompositionSeries (Submodule A N)) :
-    Γêâ (n : Γäò) (e : Fin n ΓåÆ A) (bM : Fin cM.length ΓåÆ Fin n) (bN : Fin cN.length ΓåÆ Fin n),
-      (ΓêÇ i b, (b = bM i ΓåÆ ΓêÇ s : bnFactor cM i, e b ΓÇó s = s) Γêº
-              (b Γëá bM i ΓåÆ ΓêÇ s : bnFactor cM i, e b ΓÇó s = 0)) Γêº
-      (ΓêÇ j b, (b = bN j ΓåÆ ΓêÇ s : bnFactor cN j, e b ΓÇó s = s) Γêº
-              (b Γëá bN j ΓåÆ ΓêÇ s : bnFactor cN j, e b ΓÇó s = 0)) Γêº
-      (ΓêÇ iΓéü iΓéé, bM iΓéü = bM iΓéé ΓåÆ Nonempty (bnFactor cM iΓéü ΓëâΓéù[A] bnFactor cM iΓéé)) Γêº
-      (ΓêÇ jΓéü jΓéé, bN jΓéü = bN jΓéé ΓåÆ Nonempty (bnFactor cN jΓéü ΓëâΓéù[A] bnFactor cN jΓéé)) Γêº
-      (ΓêÇ i j, bM i = bN j ΓåÆ Nonempty (bnFactor cM i ΓëâΓéù[A] bnFactor cN j)) := by
-  classical
-  haveI : IsArtinianRing A := IsArtinianRing.of_finite k A
-  let J : Ideal A := Ring.jacobson A
-  obtain Γƒ¿NΓéÇ, hNΓéÇΓƒ⌐ := IsArtinianRing.isNilpotent_jacobson A
-  have hJN : J ^ max NΓéÇ 1 = ΓèÑ := by
-    apply le_bot_iff.mp
-    exact (Ideal.pow_le_pow_right (le_max_left NΓéÇ 1)).trans (le_of_eq hNΓéÇ)
-  have hN1 : 1 Γëñ max NΓéÇ 1 := le_max_right NΓéÇ 1
-  -- ArtinΓÇôWedderburn on `A Γº╕ J`.
-  obtain Γƒ¿n, D, d, hD, hd, Γƒ¿╧åΓƒ⌐Γƒ⌐ :=
-    IsSemisimpleRing.exists_ringEquiv_pi_matrix_divisionRing (A Γº╕ J)
-  let ╧â : A ΓåÆ+* ΓêÇ b : Fin n, Matrix (Fin (d b)) (Fin (d b)) (D b) :=
-    ╧å.toRingHom.comp (Ideal.Quotient.mk J)
-  have h╧â_surj : Function.Surjective ╧â :=
-    ╧å.surjective.comp Ideal.Quotient.mk_surjective
-  have hker_╧â : ΓêÇ a : A, ╧â a = 0 ΓåÆ a Γêê J := by
-    intro a ha
-    have : Ideal.Quotient.mk J a = 0 := ╧å.injective (by simpa [╧â] using ha)
-    exact Ideal.Quotient.eq_zero_iff_mem.mp this
-  let ╧Ç : Fin n ΓåÆ ΓêÇ b : Fin n, Matrix (Fin (d b)) (Fin (d b)) (D b) :=
-    fun b => Pi.single b 1
-  have h╧Ç_idem : ΓêÇ b, ╧Ç b * ╧Ç b = ╧Ç b := by
-    intro b
-    ext b'
-    simp [╧Ç]
-    by_cases h : b' = b <;> simp [h]
-  have h╧Ç_orth : ΓêÇ b b', b Γëá b' ΓåÆ ╧Ç b * ╧Ç b' = 0 := by
-    intro b b' hne
-    ext b''
-    simp [╧Ç]
-    by_cases h1 : b'' = b <;> by_cases h2 : b'' = b' <;> simp [h1, h2, hne]
-  have h╧Ç_sum : (Γêæ b : Fin n, ╧Ç b) = 1 := by
-    ext b
-    simp [╧Ç]
-  have h╧Ç_comm : ΓêÇ (b : Fin n) (r : ΓêÇ c, Matrix (Fin (d c)) (Fin (d c)) (D c)),
-      r * ╧Ç b = ╧Ç b * r := by
-    intro b r
-    ext b'
-    by_cases h : b' = b
-    ┬╖ subst h; simp [╧Ç]
-    ┬╖ simp [╧Ç, h]
-  -- Lift each central idempotent `╧Ç b` to an idempotent `e b : A`.
-  have hlift : ΓêÇ b : Fin n, Γêâ eb : A, eb * eb = eb Γêº ╧â eb = ╧Ç b := by
-    intro b
-    obtain Γƒ¿x, hxΓƒ⌐ := h╧â_surj (╧Ç b)
-    have hxx : x * x - x Γêê J := by
-      apply hker_╧â
-      rw [map_sub, map_mul, hx, h╧Ç_idem b, sub_self]
-    obtain Γƒ¿eb, heb, hmodΓƒ⌐ := idempotentLift_mod_pow_eq_bot hN1 hJN hxx
-    refine Γƒ¿eb, heb, ?_Γƒ⌐
-    change ╧å (Ideal.Quotient.mk J eb) = ╧Ç b
-    rw [hmod]
-    exact hx
-  choose e he_idem he_╧â using hlift
-  -- For any simple `A`-module `S`, there is a unique block `b` where `e b` acts as `id`.
-  have hblock_exists : ΓêÇ {S : Type*} [AddCommGroup S] [Module A S] [IsSimpleModule A S],
-      Γêâ b : Fin n, (ΓêÇ s : S, e b ΓÇó s = s) Γêº (ΓêÇ b', b' Γëá b ΓåÆ ΓêÇ s : S, e b' ΓÇó s = 0) := by
-    intro S _ _ _
-    have hdich : ΓêÇ b : Fin n, (ΓêÇ s : S, e b ΓÇó s = s) Γê¿ (ΓêÇ s : S, e b ΓÇó s = 0) := by
-      intro b
-      let ╬╝ : S ΓåÆΓéù[A] S :=
-        { toFun := fun s => e b ΓÇó s
-          map_add' := fun sΓéü sΓéé => smul_add (e b) sΓéü sΓéé
-          map_smul' := fun a s => by
-            simp only [RingHom.id_apply]
-            have hcomm : e b * a - a * e b Γêê J := by
-              apply hker_╧â
-              rw [map_sub, map_mul, map_mul, he_╧â b, h╧Ç_comm b (╧â a), sub_self]
-            have h0 := jacobson_smul_eq_zero hcomm s
-            rw [sub_smul, sub_eq_zero, mul_smul, mul_smul] at h0
-            exact h0 }
-      rcases LinearMap.bijective_or_eq_zero ╬╝ with hbij | hzero
-      ┬╖ left
-        intro s
-        have hsq : ╬╝ (╬╝ s) = ╬╝ s := by
-          change e b ΓÇó (e b ΓÇó s) = e b ΓÇó s
-          rw [ΓåÉ mul_smul, he_idem b]
-        exact hbij.1 hsq
-      ┬╖ right
-        intro s
-        exact congrArg (fun g : S ΓåÆΓéù[A] S => g s) hzero
-    have hsum_id : ΓêÇ s : S, (Γêæ b : Fin n, e b ΓÇó s) = s := by
-      intro s
-      have hmem : (1 - Γêæ b : Fin n, e b) Γêê J := by
-        apply hker_╧â
-        rw [map_sub, map_one, map_sum]
-        simp_rw [he_╧â]
-        rw [h╧Ç_sum, sub_self]
-      have h0 := jacobson_smul_eq_zero hmem s
-      rw [sub_smul, one_smul, Finset.sum_smul, sub_eq_zero] at h0
-      exact h0.symm
-    obtain Γƒ¿sΓéÇ, sΓéü, hs01Γƒ⌐ := (IsSimpleModule.nontrivial A S).exists_pair_ne
-    have hne : sΓéü - sΓéÇ Γëá 0 := sub_ne_zero.mpr hs01.symm
-    have hex : Γêâ b : Fin n, ┬¼ (ΓêÇ s : S, e b ΓÇó s = 0) := by
-      by_contra hall
-      push_neg at hall
-      have h := hsum_id (sΓéü - sΓéÇ)
-      simp_rw [hall, Finset.sum_const_zero] at h
-      exact hne h.symm
-    obtain Γƒ¿b, hbΓƒ⌐ := hex
-    have hbid : ΓêÇ s : S, e b ΓÇó s = s := (hdich b).resolve_right hb
-    refine Γƒ¿b, hbid, fun b' hne' s => ?_Γƒ⌐
-    have hmul : e b' * e b Γêê J := by
-      apply hker_╧â
-      rw [map_mul, he_╧â b', he_╧â b, h╧Ç_orth b' b hne']
-    have h0 := jacobson_smul_eq_zero hmul s
-    rw [mul_smul, hbid s] at h0
-    exact h0
-  -- Any two simple `A`-modules in the same block `b` are `A`-linearly isomorphic.
-  have hsame : ΓêÇ {SΓéü SΓéé : Type*} [AddCommGroup SΓéü] [Module A SΓéü] [IsSimpleModule A SΓéü]
-      [AddCommGroup SΓéé] [Module A SΓéé] [IsSimpleModule A SΓéé] (b : Fin n),
-      (ΓêÇ s : SΓéü, e b ΓÇó s = s) ΓåÆ (ΓêÇ s : SΓéé, e b ΓÇó s = s) ΓåÆ Nonempty (SΓéü ΓëâΓéù[A] SΓéé) := by
-    intro SΓéü SΓéé _ _ _ _ _ _ b hΓéü hΓéé
-    let ╧âb : A ΓåÆ+* Matrix (Fin (d b)) (Fin (d b)) (D b) :=
-      (Pi.evalRingHom _ b).comp ╧â
-    have h╧âb_surj : Function.Surjective ╧âb :=
-      (Function.surjective_eval b).comp h╧â_surj
-    have hker_kill : ΓêÇ {S : Type*} [AddCommGroup S] [Module A S] [IsSimpleModule A S],
-        (ΓêÇ s : S, e b ΓÇó s = s) ΓåÆ ΓêÇ a : A, ╧âb a = 0 ΓåÆ ΓêÇ s : S, a ΓÇó s = 0 := by
-      intro S _ _ _ hb_id a ha s
-      have hmem : a * e b Γêê J := by
-        apply hker_╧â
-        ext b' i j
-        simp [map_mul, he_╧â b]
-        by_cases h : b' = b
-        ┬╖ subst h
-          simpa [╧âb, ╧Ç] using ha
-        ┬╖ simp [╧Ç, h]
-      have h0 := jacobson_smul_eq_zero hmem s
-      rw [mul_smul, hb_id s] at h0
-      exact h0
-    haveI : NeZero (d b) := hd b
-    haveI : Nonempty (Fin (d b)) := Γƒ¿Γƒ¿0, NeZero.pos (d b)Γƒ⌐Γƒ⌐
-    haveI : DivisionRing (D b) := hD b
-    haveI : IsSimpleRing (Matrix (Fin (d b)) (Fin (d b)) (D b)) := inferInstance
-    haveI : IsArtinianRing (Matrix (Fin (d b)) (Fin (d b)) (D b)) := inferInstance
-    exact nonempty_linearEquiv_of_surjective_ker_le ╧âb h╧âb_surj
-      (@hker_kill SΓéü _ _ _ hΓéü) (@hker_kill SΓéé _ _ _ hΓéé)
-  -- Assign block indices to every composition factor of `cM` and `cN`.
-  haveI hsimpleM : ΓêÇ i : Fin cM.length, IsSimpleModule A (bnFactor cM i) :=
-    isSimpleModule_bnFactor cM
-  haveI hsimpleN : ΓêÇ j : Fin cN.length, IsSimpleModule A (bnFactor cN j) :=
-    isSimpleModule_bnFactor cN
-  let bM : Fin cM.length ΓåÆ Fin n := fun i =>
-    Classical.choose (@hblock_exists (bnFactor (A := A) (M := M) cM i) _ _ (hsimpleM i))
-  have hbM_id : ΓêÇ i : Fin cM.length, ΓêÇ s : bnFactor cM i, e (bM i) ΓÇó s = s := by
-    intro i s
-    exact (Classical.choose_spec (@hblock_exists (bnFactor (A := A) (M := M) cM i) _ _ (hsimpleM i))).1 s
-  have hbM_zero : ΓêÇ i : Fin cM.length, ΓêÇ b : Fin n, b Γëá bM i ΓåÆ ΓêÇ s : bnFactor cM i, e b ΓÇó s = 0 := by
-    intro i b hne s
-    exact (Classical.choose_spec (@hblock_exists (bnFactor (A := A) (M := M) cM i) _ _ (hsimpleM i))).2 b hne s
-  let bN : Fin cN.length ΓåÆ Fin n := fun j =>
-    Classical.choose (@hblock_exists (bnFactor (A := A) (M := N) cN j) _ _ (hsimpleN j))
-  have hbN_id : ΓêÇ j : Fin cN.length, ΓêÇ s : bnFactor cN j, e (bN j) ΓÇó s = s := by
-    intro j s
-    exact (Classical.choose_spec (@hblock_exists (bnFactor (A := A) (M := N) cN j) _ _ (hsimpleN j))).1 s
-  have hbN_zero : ΓêÇ j : Fin cN.length, ΓêÇ b : Fin n, b Γëá bN j ΓåÆ ΓêÇ s : bnFactor cN j, e b ΓÇó s = 0 := by
-    intro j b hne s
-    exact (Classical.choose_spec (@hblock_exists (bnFactor (A := A) (M := N) cN j) _ _ (hsimpleN j))).2 b hne s
-  refine Γƒ¿n, e, bM, bN, ?_, ?_, ?_, ?_, ?_Γƒ⌐
-  ┬╖ intro i b
-    exact Γƒ¿fun h => h Γû╕ hbM_id i, fun h => hbM_zero i b hΓƒ⌐
-  ┬╖ intro j b
-    exact Γƒ¿fun h => h Γû╕ hbN_id j, fun h => hbN_zero j b hΓƒ⌐
-  ┬╖ intro iΓéü iΓéé heq
-    exact @hsame (bnFactor cM iΓéü) (bnFactor cM iΓéé) _ _ (hsimpleM iΓéü) _ _ (hsimpleM iΓéé)
-      (bM iΓéü) (hbM_id iΓéü) (heq Γû╕ hbM_id iΓéé)
-  ┬╖ intro jΓéü jΓéé heq
-    exact @hsame (bnFactor cN jΓéü) (bnFactor cN jΓéé) _ _ (hsimpleN jΓéü) _ _ (hsimpleN jΓéé)
-      (bN jΓéü) (hbN_id jΓéü) (heq Γû╕ hbN_id jΓéé)
-  ┬╖ intro i j heq
-    exact @hsame (bnFactor cM i) (bnFactor cN j) _ _ (hsimpleM i) _ _ (hsimpleN j)
-      (bM i) (hbM_id i) (heq Γû╕ hbN_id j)
-
-end BrauerNesbitt
+import Mathlib
+import Solution.BrauerNesbitt.IdempotentLift
+
+/-!
+# Wedderburn–Artin block decomposition and lifted idempotents
+
+For a finite-dimensional `k`-algebra `A`:
+1. `A` is Artinian (`isArtinian_of_tower k A A`), so `J := Ring.jacobson A` is nilpotent.
+2. `A ⧸ J` is Artinian with zero Jacobson radical, hence semisimple.
+3. By Artin–Wedderburn, `A ⧸ J ≃+* ∀ b : Fin numBlocks, Matrix (Fin (d b)) (Fin (d b)) (D b)`.
+4. Lift each block central idempotent `π b` to an idempotent `e b : A`.
+5. Every simple `A`-module belongs to a unique block `b` (where `e b` acts as `id` and
+   `e b'` acts as `0` for `b' ≠ b`), and any two simples in the same block are `A`-linearly
+   isomorphic (via `IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule`).
+-/
+
+namespace BrauerNesbitt
+
+/-- Left multiplication by a nilpotent element `t` makes `1 - t` a left unit. -/
+private lemma exists_left_inv_one_sub_of_pow_zero {A : Type*} [Ring A]
+    {t : A} {N : ℕ} (ht : t ^ N = 0) : ∃ s : A, s * (1 - t) = 1 := by
+  refine ⟨∑ i ∈ Finset.range N, t ^ i, ?_⟩
+  have h := geom_sum_mul_neg t N
+  rw [ht, zero_sub] at h
+  -- `(∑ i ∈ range N, t^i) * (t - 1) = t^N - 1 = -1`
+  have h' : (∑ i ∈ Finset.range N, t ^ i) * (t - 1) = -1 := by
+    simpa [sub_eq_add_neg, mul_neg] using h
+  calc (∑ i ∈ Finset.range N, t ^ i) * (1 - t)
+      = -((∑ i ∈ Finset.range N, t ^ i) * (t - 1)) := by rw [← mul_neg, neg_sub]
+    _ = -(-1) := by rw [h']
+    _ = 1 := neg_neg 1
+
+/-- The quotient of an Artinian ring by its Jacobson radical has trivial Jacobson radical. -/
+lemma jacobson_quotient_jacobson_eq_bot {A : Type*} [Ring A] [IsArtinianRing A] :
+    Ring.jacobson (A ⧸ Ring.jacobson A) = ⊥ := by
+  set J := Ring.jacobson A
+  obtain ⟨N, hN⟩ := IsArtinianRing.isNilpotent_jacobson (R := A)
+  rw [eq_bot_iff]
+  intro qx hqx
+  induction qx using Ideal.Quotient.inductionOn with
+  | _ x =>
+    rw [Submodule.mem_bot, Ideal.Quotient.eq_zero_iff_mem]
+    rw [Ring.mem_jacobson_iff]
+    intro a
+    have hqx' := (Ring.mem_jacobson_iff.mp hqx) (Ideal.Quotient.mk J a)
+    rcases hqx' with ⟨qy, hqy⟩
+    induction qy using Ideal.Quotient.inductionOn with
+    | _ y =>
+      have ht_mem : 1 - y * (1 + x * a) ∈ J := by
+        rw [← Ideal.Quotient.eq_zero_iff_mem]
+        simpa [map_sub, map_one, map_mul, map_add] using sub_eq_zero.mpr hqy.symm
+      have ht_pow : (1 - y * (1 + x * a)) ^ N = 0 := by
+        have hmem : (1 - y * (1 + x * a)) ^ N ∈ J ^ N := Ideal.pow_mem_pow ht_mem N
+        rw [hN] at hmem
+        exact hmem
+      obtain ⟨s, hs⟩ := exists_left_inv_one_sub_of_pow_zero ht_pow
+      refine ⟨s * y, ?_⟩
+      calc s * y * (1 + x * a)
+          = s * (1 - (1 - y * (1 + x * a))) := by noncomm_ring
+        _ = 1 := hs
+
+/-- Package of Wedderburn–Artin block data and lifted idempotents for a finite-dim `k`-algebra. -/
+structure BlockData (k A : Type*) [Field k] [Ring A] [Algebra k A]
+    [FiniteDimensional k A] where
+  numBlocks : ℕ
+  d : Fin numBlocks → ℕ
+  neZero_d : ∀ b, NeZero (d b)
+  D : Fin numBlocks → Type _
+  divRing_D : ∀ b, DivisionRing (D b)
+  equiv : (A ⧸ Ring.jacobson A) ≃+*
+    ∀ b : Fin numBlocks, Matrix (Fin (d b)) (Fin (d b)) (D b)
+  idem : Fin numBlocks → A
+  idem_mk : ∀ b, equiv (Ideal.Quotient.mk (Ring.jacobson A) (idem b)) =
+    Pi.single b 1
+
+attribute [instance] BlockData.neZero_d BlockData.divRing_D
+
+/-- Construct `BlockData k A` from `IsArtinianRing` + Artin–Wedderburn + `lift_idempotent`. -/
+noncomputable def mkBlockData (k A : Type*) [Field k] [Ring A] [Algebra k A]
+    [FiniteDimensional k A] : BlockData k A := by
+  haveI : IsArtinianRing A := isArtinian_of_tower k (inferInstance : IsArtinian k A)
+  set J := Ring.jacobson A
+  haveI : IsArtinianRing (A ⧸ J) :=
+    isArtinian_of_surjective (Ideal.Quotient.mk J).toLinearMap Ideal.Quotient.mk_surjective
+  haveI : IsSemisimpleRing (A ⧸ J) :=
+    (IsArtinian.isSemisimpleModule_iff_jacobson (R := A ⧸ J) (M := A ⧸ J)).mpr
+      jacobson_quotient_jacobson_eq_bot
+  obtain ⟨n, d, hne, D, hD, ⟨e⟩⟩ :=
+    IsSemisimpleRing.exists_ringEquiv_pi_matrix_divisionRing (A ⧸ J)
+  obtain ⟨N₀, hN₀⟩ := IsArtinianRing.isNilpotent_jacobson (R := A)
+  have hN : 0 < N₀ + 1 := Nat.succ_pos N₀
+  have hJN : J ^ (N₀ + 1) = ⊥ := by
+    apply le_bot_iff.mp
+    calc J ^ (N₀ + 1) ≤ J ^ N₀ := Ideal.pow_le_pow_right (Nat.le_succ N₀)
+      _ = ⊥ := hN₀
+  have hlift : ∀ b : Fin n, ∃ eb : A,
+      e (Ideal.Quotient.mk J eb) = Pi.single b 1 := by
+    intro b
+    let x : A := (Ideal.Quotient.mk_surjective (e.symm (Pi.single b 1))).choose
+    have hx_mk : Ideal.Quotient.mk J x = e.symm (Pi.single b 1) :=
+      (Ideal.Quotient.mk_surjective (e.symm (Pi.single b 1))).choose_spec
+    have hπ_idem : (Pi.single b (1 : Matrix (Fin (d b)) (Fin (d b)) (D b))) *
+        Pi.single b 1 = Pi.single b 1 := by
+      ext b' i j
+      by_cases hb : b' = b
+      · subst hb; simp [Pi.single_eq_same]
+      · simp [Pi.single_eq_of_ne hb]
+    have hx_mem : x * x - x ∈ J := by
+      rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_mul, hx_mk]
+      have : e.symm (Pi.single b 1) * e.symm (Pi.single b 1) = e.symm (Pi.single b 1) := by
+        rw [← map_mul, hπ_idem]
+      rw [this, sub_self]
+    have hx_pow : (x * x - x) ^ (N₀ + 1) = 0 := by
+      have hm := Ideal.pow_mem_pow hx_mem (N₀ + 1)
+      rw [hJN] at hm
+      exact hm
+    obtain ⟨eb, _, heb_q⟩ := lift_idempotent hN x hx_pow
+    refine ⟨eb, ?_⟩
+    have hq0 : Ideal.Quotient.mk J (x * x - x) = 0 :=
+      Ideal.Quotient.eq_zero_iff_mem.mpr hx_mem
+    rw [heb_q (Ideal.Quotient.mk J) hq0, hx_mk, e.apply_symm_apply]
+  choose eb heb using hlift
+  exact
+    { numBlocks := n
+      d := d
+      neZero_d := hne
+      D := D
+      divRing_D := hD
+      equiv := e
+      idem := eb
+      idem_mk := heb }
+
+/-- The Jacobson radical annihilates every simple `A`-module (by Nakayama). -/
+lemma jacobson_smul_eq_zero {A : Type*} [Ring A] [IsArtinianRing A]
+    {S : Type*} [AddCommGroup S] [Module A S] [IsSimpleModule A S]
+    {j : A} (hj : j ∈ Ring.jacobson A) (s : S) : j • s = 0 := by
+  haveI : Module.Finite A S := by
+    obtain ⟨x, hx⟩ := exists_ne (0 : S)
+    refine ⟨⟨{x}, ?_⟩⟩
+    rw [eq_top_iff]
+    intro y _
+    have hne : Submodule.span A ({x} : Set S) ≠ ⊥ := by
+      intro hbot
+      have : x ∈ (⊥ : Submodule A S) := hbot ▸ Submodule.subset_span (Set.mem_singleton x)
+      exact hx this
+    have htop : Submodule.span A ({x} : Set S) = ⊤ :=
+      (IsSimpleModule.eq_bot_or_eq_top _).resolve_left hne
+    exact htop ▸ trivial
+  have hle : Ring.jacobson A • (⊤ : Submodule A S) ≤ ⊥ := by
+    by_contra hnot
+    have htop : Ring.jacobson A • (⊤ : Submodule A S) = ⊤ :=
+      (IsSimpleModule.eq_bot_or_eq_top _).resolve_left (fun h => hnot (le_of_eq h))
+    have hbot : (⊤ : Submodule A S) = ⊥ :=
+      Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ (Submodule.fg_top.mpr inferInstance)
+        (le_of_eq htop.symm) le_rfl
+    exact bot_ne_top (hbot.symm)
+  exact hle (Submodule.smul_mem_smul hj trivial)
+
+/-- Action of `a : A` on a simple `A`-module depends only on `e (mk a)`. -/
+lemma smul_eq_of_mk_eq {k A : Type*} [Field k] [Ring A] [Algebra k A]
+    [FiniteDimensional k A] (bd : BlockData k A)
+    {S : Type*} [AddCommGroup S] [Module A S] [IsSimpleModule A S]
+    {a₁ a₂ : A}
+    (h : bd.equiv (Ideal.Quotient.mk (Ring.jacobson A) a₁) =
+         bd.equiv (Ideal.Quotient.mk (Ring.jacobson A) a₂)) (s : S) :
+    a₁ • s = a₂ • s := by
+  haveI : IsArtinianRing A := isArtinian_of_tower k (inferInstance : IsArtinian k A)
+  have hq : Ideal.Quotient.mk (Ring.jacobson A) (a₁ - a₂) = 0 := by
+    apply bd.equiv.injective
+    simp [map_sub, h]
+  have hmem : a₁ - a₂ ∈ Ring.jacobson A := Ideal.Quotient.eq_zero_iff_mem.mp hq
+  have hz : (a₁ - a₂) • s = 0 := jacobson_smul_eq_zero hmem s
+  rw [sub_smul] at hz
+  exact sub_eq_zero.mp hz
+
+/-- Every simple `A`-module has a unique block `b` where `bd.idem b` acts as `id`
+    and `bd.idem b'` acts as `0` for `b' ≠ b`. -/
+lemma exists_unique_block {k A : Type*} [Field k] [Ring A] [Algebra k A]
+    [FiniteDimensional k A] (bd : BlockData k A)
+    (S : Type*) [AddCommGroup S] [Module A S] [IsSimpleModule A S] :
+    ∃! b : Fin bd.numBlocks,
+      (∀ s : S, bd.idem b • s = s) ∧
+      (∀ b' : Fin bd.numBlocks, b' ≠ b → ∀ s : S, bd.idem b' • s = 0) := by
+  have hsum_eq : ∑ b : Fin bd.numBlocks, bd.equiv (Ideal.Quotient.mk _ (bd.idem b)) = 1 := by
+    ext b i j
+    simp [bd.idem_mk, Finset.sum_apply, Pi.single_apply]
+  have hsum_smul : ∀ s : S, (∑ b : Fin bd.numBlocks, bd.idem b) • s = s := by
+    intro s
+    have := smul_eq_of_mk_eq bd (S := S) (a₁ := ∑ b, bd.idem b) (a₂ := 1)
+      (by simpa [map_sum, map_one] using hsum_eq) s
+    simpa using this
+  have hex_ne : ∃ b : Fin bd.numBlocks, ∃ s : S, bd.idem b • s ≠ 0 := by
+    obtain ⟨s, hs⟩ := exists_ne (0 : S)
+    by_contra hall
+    push_neg at hall
+    have : s = 0 := by
+      rw [← hsum_smul s, Finset.sum_smul]
+      exact Finset.sum_eq_zero fun b _ => hall b s
+    exact hs this
+  obtain ⟨b, s₀, hs₀⟩ := hex_ne
+  have hsub_eq_top : ∀ c : Fin bd.numBlocks,
+      (∀ a : A, bd.idem c * a • s₀ = a • (bd.idem c • s₀)) → True := fun _ _ => trivial
+  have hcomm : ∀ c : Fin bd.numBlocks, ∀ a : A, ∀ s : S,
+      bd.idem c • (a • s) = a • (bd.idem c • s) := by
+    intro c a s
+    rw [← mul_smul, ← mul_smul]
+    refine smul_eq_of_mk_eq bd ?_ s
+    ext b' i j
+    simp only [map_mul, bd.idem_mk, Pi.mul_apply]
+    by_cases h : b' = c
+    · subst h; simp [Pi.single_eq_same]
+    · simp [Pi.single_eq_of_ne h]
+  have hfix : ∀ s : S, bd.idem b • s = s := by
+    let U : Submodule A S :=
+      { carrier := {s : S | bd.idem b • s = s}
+        add_mem' := fun hx hy => by simp [smul_add, hx, hy]
+        zero_mem' := by simp
+        smul_mem' := fun a s hs => by rw [hcomm, hs] }
+    have hne : U ≠ ⊥ := by
+      intro hbot
+      have hmem : bd.idem b • s₀ ∈ U := by
+        change bd.idem b • (bd.idem b • s₀) = bd.idem b • s₀
+        rw [← mul_smul]
+        refine smul_eq_of_mk_eq bd ?_ s₀
+        ext b' i j
+        simp only [map_mul, bd.idem_mk, Pi.mul_apply]
+        by_cases h : b' = b
+        · subst h; simp [Pi.single_eq_same]
+        · simp [Pi.single_eq_of_ne h]
+      exact hs₀ (hbot ▸ hmem)
+    have htop : U = ⊤ := (IsSimpleModule.eq_bot_or_eq_top U).resolve_left hne
+    intro s
+    exact htop ▸ trivial
+  have horth : ∀ b' : Fin bd.numBlocks, b' ≠ b → ∀ s : S, bd.idem b' • s = 0 := by
+    intro b' hne s
+    rw [← hfix s, ← mul_smul]
+    have := smul_eq_of_mk_eq bd (S := S) (a₁ := bd.idem b' * bd.idem b) (a₂ := 0) (by
+      ext b'' i j
+      simp only [map_mul, map_zero, bd.idem_mk, Pi.mul_apply, Pi.zero_apply]
+      by_cases h1 : b'' = b'
+      · subst h1; simp [Pi.single_eq_of_ne hne]
+      · simp [Pi.single_eq_of_ne h1]) s
+    simpa using this
+  refine ⟨b, ⟨hfix, horth⟩, ?_⟩
+  intro b' ⟨hfix', _⟩
+  by_contra hne
+  obtain ⟨s, hs⟩ := exists_ne (0 : S)
+  exact hs ((hfix' s).symm.trans (horth b' hne s))
+
+/-- The unique block index of a simple `A`-module. -/
+noncomputable def blockOf {k A : Type*} [Field k] [Ring A] [Algebra k A]
+    [FiniteDimensional k A] (bd : BlockData k A)
+    (S : Type*) [AddCommGroup S] [Module A S] [IsSimpleModule A S] :
+    Fin bd.numBlocks :=
+  (exists_unique_block bd S).choose
+
+lemma blockOf_idem_self {k A : Type*} [Field k] [Ring A] [Algebra k A]
+    [FiniteDimensional k A] (bd : BlockData k A)
+    (S : Type*) [AddCommGroup S] [Module A S] [IsSimpleModule A S] (s : S) :
+    bd.idem (blockOf bd S) • s = s :=
+  (exists_unique_block bd S).choose_spec.1.1 s
+
+lemma blockOf_idem_ne {k A : Type*} [Field k] [Ring A] [Algebra k A]
+    [FiniteDimensional k A] (bd : BlockData k A)
+    (S : Type*) [AddCommGroup S] [Module A S] [IsSimpleModule A S]
+    {b : Fin bd.numBlocks} (hb : b ≠ blockOf bd S) (s : S) :
+    bd.idem b • s = 0 :=
+  (exists_unique_block bd S).choose_spec.1.2 b hb s
+
+/-- Any two simple `A`-modules in the same block are `A`-linearly isomorphic. -/
+lemma same_block_equiv {k A : Type*} [Field k] [Ring A] [Algebra k A]
+    [FiniteDimensional k A] (bd : BlockData k A)
+    (b : Fin bd.numBlocks)
+    (S₁ S₂ : Type*) [AddCommGroup S₁] [Module A S₁] [IsSimpleModule A S₁]
+    [AddCommGroup S₂] [Module A S₂] [IsSimpleModule A S₂]
+    (h₁ : blockOf bd S₁ = b) (h₂ : blockOf bd S₂ = b) :
+    Nonempty (S₁ ≃ₗ[A] S₂) := by
+  let R := Matrix (Fin (bd.d b)) (Fin (bd.d b)) (bd.D b)
+  let liftR : R → A := fun X =>
+    (Ideal.Quotient.mk_surjective (bd.equiv.symm (Pi.single b X))).choose
+  have hliftR : ∀ X : R, bd.equiv (Ideal.Quotient.mk _ (liftR X)) = Pi.single b X := by
+    intro X
+    have h := (Ideal.Quotient.mk_surjective (bd.equiv.symm (Pi.single b X))).choose_spec
+    simp [liftR, h]
+  have mkMod : ∀ (S : Type*) [AddCommGroup S] [Module A S] [IsSimpleModule A S],
+      blockOf bd S = b → Module R S := by
+    intro S _ _ _ hb
+    refine
+      { smul := fun X s => liftR X • s
+        one_smul := fun s => by
+          have := smul_eq_of_mk_eq bd (S := S) (a₁ := liftR 1) (a₂ := bd.idem b)
+            (by rw [hliftR, bd.idem_mk]) s
+          change liftR 1 • s = s
+          rw [this, ← hb, blockOf_idem_self]
+        mul_smul := fun X Y s => by
+          change liftR (X * Y) • s = liftR X • (liftR Y • s)
+          rw [← mul_smul]
+          refine smul_eq_of_mk_eq bd ?_ s
+          ext b' i j
+          simp only [map_mul, hliftR, Pi.mul_apply]
+          by_cases h' : b' = b
+          · subst h'; simp [Pi.single_eq_same]
+          · simp [Pi.single_eq_of_ne h']
+        smul_zero := fun X => smul_zero (liftR X)
+        smul_add := fun X s₁ s₂ => smul_add (liftR X) s₁ s₂
+        add_smul := fun X Y s => by
+          change liftR (X + Y) • s = liftR X • s + liftR Y • s
+          rw [← add_smul]
+          refine smul_eq_of_mk_eq bd ?_ s
+          ext b' i j
+          simp only [map_add, hliftR, Pi.add_apply]
+          by_cases h' : b' = b
+          · subst h'; simp [Pi.single_eq_same]
+          · simp [Pi.single_eq_of_ne h']
+        zero_smul := fun s => by
+          change liftR 0 • s = 0
+          have := smul_eq_of_mk_eq bd (S := S) (a₁ := liftR 0) (a₂ := 0)
+            (by simp [hliftR]) s
+          simpa using this }
+  have hact_eq : ∀ (S : Type*) [AddCommGroup S] [Module A S] [IsSimpleModule A S]
+      (hb : blockOf bd S = b) (a : A) (s : S),
+      a • s = liftR (bd.equiv (Ideal.Quotient.mk _ a) b) • s := by
+    intro S _ _ _ hb a s
+    have hfix : bd.idem b • s = s := by rw [← hb]; exact blockOf_idem_self bd S s
+    rw [← hfix, ← mul_smul]
+    refine smul_eq_of_mk_eq bd ?_ s
+    ext b' i j
+    simp only [map_mul, bd.idem_mk, hliftR, Pi.mul_apply]
+    by_cases h' : b' = b
+    · subst h'; simp [Pi.single_eq_same]
+    · simp [Pi.single_eq_of_ne h']
+  have mkSimple : ∀ (S : Type*) [AddCommGroup S] [Module A S] [IsSimpleModule A S]
+      (hb : blockOf bd S = b), @IsSimpleModule R S _ _ (mkMod S hb) := by
+    intro S _ _ _ hb
+    letI : Module R S := mkMod S hb
+    refine (isSimpleModule_iff _ _).mpr ?_
+    refine ⟨⟨⊥, ⊤, ?_⟩, fun U => ?_⟩
+    · intro h
+      obtain ⟨s, hs⟩ := exists_ne (0 : S)
+      exact hs (h ▸ (trivial : s ∈ (⊤ : Submodule R S)))
+    · let UA : Submodule A S :=
+        { carrier := U
+          add_mem' := U.add_mem'
+          zero_mem' := U.zero_mem'
+          smul_mem' := fun a s hs => by
+            rw [hact_eq S hb a s]
+            exact U.smul_mem (bd.equiv (Ideal.Quotient.mk _ a) b) hs }
+      rcases IsSimpleModule.eq_bot_or_eq_top UA with hbot | htop
+      · left; ext s; exact congrArg (s ∈ ·) hbot
+      · right; ext s; exact congrArg (s ∈ ·) htop
+  letI : Module R S₁ := mkMod S₁ h₁
+  letI : Module R S₂ := mkMod S₂ h₂
+  haveI : IsSimpleModule R S₁ := mkSimple S₁ h₁
+  haveI : IsSimpleModule R S₂ := mkSimple S₂ h₂
+  obtain ⟨eR⟩ := IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule R S₁ S₂
+  refine ⟨{ toFun := eR
+            invFun := eR.symm
+            left_inv := eR.left_inv
+            right_inv := eR.right_inv
+            map_add' := eR.map_add'
+            map_smul' := fun a s => by
+              simp only [RingHom.id_apply]
+              rw [hact_eq S₁ h₁ a s, hact_eq S₂ h₂ a (eR s)]
+              exact eR.map_smul (bd.equiv (Ideal.Quotient.mk _ a) b) s }⟩
+
+end BrauerNesbitt

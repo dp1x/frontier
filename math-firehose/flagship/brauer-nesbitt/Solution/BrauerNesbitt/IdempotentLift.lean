@@ -1,135 +1,105 @@
 import Mathlib
 
-open Polynomial Finset
+/-!
+# Characteristic-free idempotent lifting
+
+Given any ring `A`, `N > 0`, and `x : A` with `(x * x - x) ^ N = 0`,
+there exists an idempotent `e : A` (`e * e = e`) that maps to `q x` under
+every ring homomorphism `q : A →+* Q` killing `x * x - x`.
+Works in every characteristic (including char = 2).
+-/
 
 namespace BrauerNesbitt
 
-variable {A : Type*} [Ring A]
+open Polynomial
 
-/-- Characteristic-free idempotent lifting modulo a nilpotent two-sided ideal.
+private lemma pow_eq_self_of_idem {R : Type*} [Ring R] {y : R} (hy : y * y = y) :
+    ∀ m : ℕ, 0 < m → y ^ m = y
+  | 0, hm => absurd hm (lt_irrefl 0)
+  | 1, _ => pow_one y
+  | m + 2, _ => by
+    rw [pow_succ, pow_eq_self_of_idem hy (m + 1) (Nat.succ_pos m), hy]
 
-Given a two-sided ideal `J` with `J ^ N = ⊥` and `x * x - x ∈ J`, the element
-`e = u(x)` where `u = ∑ j ∈ Ico N (2N), X^j (1-X)^(2N-1-j) * ↑(choose (2N-1) j)`
-in `Polynomial ℤ` satisfies `e * e = e` and `e ≡ x (mod J)`. No division by
-anything is used, so this is valid in every characteristic, including `2`. -/
-theorem idempotentLift_mod_pow_eq_bot {J : Ideal A} [J.IsTwoSided] {N : ℕ} (hN : 1 ≤ N)
-    (hJN : J ^ N = ⊥) {x : A} (hx : x * x - x ∈ J) :
-    ∃ e : A, e * e = e ∧ Ideal.Quotient.mk J e = Ideal.Quotient.mk J x := by
-  classical
-  set m := 2 * N - 1 with hm
-  have hm1 : 1 ≤ m := by omega
-  have hm2 : m + 1 = 2 * N := by omega
-  let f : ℕ → Polynomial ℤ := fun j => X ^ j * (1 - X) ^ (m - j) * (m.choose j : Polynomial ℤ)
-  have hf : ∀ j, f j = X ^ j * (1 - X) ^ (m - j) * (m.choose j : Polynomial ℤ) := fun _ => rfl
-  let u : Polynomial ℤ := ∑ j ∈ Finset.Ico N (2 * N), f j
-  let v : Polynomial ℤ := ∑ j ∈ Finset.range N, f j
-  have hu_def : u = ∑ j ∈ Finset.Ico N (2 * N), f j := rfl
-  have hv_def : v = ∑ j ∈ Finset.range N, f j := rfl
-  have huv : u + v = 1 := by
-    have hsum : (∑ j ∈ Finset.range (2 * N), f j) = 1 := by
-      rw [← hm2, ← add_pow X (1 - X) m]
-      simp
-    have hsplit := Finset.sum_range_add_sum_Ico f (show N ≤ 2 * N by omega)
-    rw [hu_def, hv_def, add_comm, ← hsum]
-    exact hsplit
-  have hu_dvd : (X : Polynomial ℤ) ^ N ∣ u := by
-    rw [hu_def]
-    apply Finset.dvd_sum
-    intro j hj
-    rw [Finset.mem_Ico] at hj
-    obtain ⟨k, rfl⟩ : ∃ k, j = N + k := ⟨j - N, by omega⟩
-    refine ⟨X ^ k * (1 - X) ^ (m - (N + k)) * ((m.choose (N + k) : ℕ) : Polynomial ℤ), ?_⟩
-    rw [hf, pow_add]
+private lemma aeval_eq_of_ringHom {A Q : Type*} [Ring A] [Ring Q]
+    (q : A →+* Q) (x : A) (p : Polynomial ℤ) :
+    q (Polynomial.aeval x p) = Polynomial.aeval (q x) p := by
+  change q (p.eval₂ (Int.castRingHom A) x) = p.eval₂ (Int.castRingHom Q) (q x)
+  rw [Polynomial.hom_eval₂]
+  have hcomp : q.comp (Int.castRingHom A) = Int.castRingHom Q := RingHom.ext_int _ _
+  rw [hcomp]
+
+lemma lift_idempotent {A : Type*} [Ring A] {N : ℕ} (hN : 0 < N)
+    (x : A) (hx : (x * x - x) ^ N = 0) :
+    ∃ e : A, e * e = e ∧
+      ∀ {Q : Type*} [Ring Q] (q : A →+* Q), q (x * x - x) = 0 → q e = q x := by
+  let term : ℕ → Polynomial ℤ := fun j =>
+    C ((2 * N - 1).choose j : ℤ) * X ^ j * (1 - X) ^ (2 * N - 1 - j)
+  let u : Polynomial ℤ := ∑ j ∈ Finset.Ico N (2 * N), term j
+  let v : Polynomial ℤ := ∑ j ∈ Finset.range N, term j
+  have hsum : v + u = 1 := by
+    dsimp only [v, u, term]
+    rw [Finset.sum_range_add_sum_Ico _ (by omega : N ≤ 2 * N)]
+    have h2N : 2 * N = (2 * N - 1) + 1 := by omega
+    rw [h2N]
+    have hpow := add_pow (X : Polynomial ℤ) (1 - X) (2 * N - 1)
+    have h1 : (X : Polynomial ℤ) + (1 - X) = 1 := by ring
+    rw [h1, one_pow] at hpow
+    rw [hpow]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    simp [C_eq_natCast]
     ring
-  have hv_dvd : (1 - X : Polynomial ℤ) ^ N ∣ v := by
-    rw [hv_def]
-    apply Finset.dvd_sum
-    intro j hj
-    rw [Finset.mem_range] at hj
-    obtain ⟨k, hk⟩ : ∃ k, m - j = N + k := ⟨m - j - N, by omega⟩
-    refine ⟨X ^ j * (1 - X) ^ k * ((m.choose j : ℕ) : Polynomial ℤ), ?_⟩
-    rw [hf, hk, pow_add]
-    ring
-  obtain ⟨u', hu'⟩ := hu_dvd
-  obtain ⟨v', hv'⟩ := hv_dvd
-  have huv_mul : u * v = (X * (1 - X)) ^ N * (u' * v') := by
-    rw [hu', hv', mul_pow]
-    ring
-  let evalX : Polynomial ℤ →+* A := (Polynomial.aeval (R := ℤ) x).toRingHom
-  set e : A := evalX u with he_def
-  have hev : evalX v = 1 - e := by
-    have h := congrArg evalX huv
-    simp only [map_add, map_one] at h
-    rw [← he_def] at h
-    rw [← h]
-    abel
-  have hy : x * (1 - x) ∈ J := by
-    have h := J.neg_mem hx
-    convert h using 1
-    noncomm_ring
-  have key : e * (1 - e) = 0 := by
-    have h := congrArg evalX huv_mul
-    have hX : evalX X = x := by simp [evalX]
-    simp only [map_mul, map_pow, map_sub, map_one, hX] at h
-    rw [← he_def, hev] at h
-    have hmem : (x * (1 - x)) ^ N * (evalX u' * evalX v') ∈ J ^ N :=
-      (J ^ N).mul_mem_right _ (Ideal.pow_mem_pow hy N)
-    rw [hJN, Submodule.mem_bot] at hmem
-    rw [h, hmem]
-  have hee : e * e = e := by
-    have h := key
-    rw [mul_sub, mul_one, sub_eq_zero] at h
-    exact h.symm
-  refine ⟨e, hee, ?_⟩
-  set q : A →+* A ⧸ J := Ideal.Quotient.mk J
-  have hqx : q x * q x = q x := by
-    have h0 : q (x * x - x) = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hx
-    rw [map_sub, map_mul, sub_eq_zero] at h0
-    exact h0
-  have hpow : ∀ k, (q x) ^ (k + 1) = q x := by
-    intro k
-    induction k with
-    | zero => rw [pow_one]
-    | succ k ih => rw [pow_succ, ih, hqx]
-  have h1x : (1 - q x) * (1 - q x) = 1 - q x := by
-    have h : (1 - q x) * (1 - q x) = 1 - q x - q x + q x * q x := by noncomm_ring
-    rw [h, hqx]
-    abel
-  have hpow1 : ∀ k, (1 - q x) ^ (k + 1) = 1 - q x := by
-    intro k
-    induction k with
-    | zero => rw [pow_one]
-    | succ k ih => rw [pow_succ, ih, h1x]
-  have hmk0 : q x * (1 - q x) = 0 := by
-    rw [mul_sub, mul_one, hqx, sub_self]
-  let evalQX : Polynomial ℤ →+* A ⧸ J := (Polynomial.aeval (R := ℤ) (q x)).toRingHom
-  have hqcomp : q.comp evalX = evalQX := by
-    apply Polynomial.ringHom_ext
-    · intro a
-      simp [evalX, evalQX]
-    · simp [evalX, evalQX]
-  have haeval : ∀ p : Polynomial ℤ, q (evalX p) = evalQX p :=
-    fun p => DFunLike.congr_fun hqcomp p
-  have hqe : q e = q x := by
-    rw [he_def, haeval, hu_def, map_sum, ← hm2,
-      Finset.sum_Ico_succ_top (show N ≤ m by omega)]
-    have hqX : evalQX X = q x := by simp [evalQX]
-    have hzero : (∑ j ∈ Finset.Ico N m, evalQX (f j)) = 0 := by
-      apply Finset.sum_eq_zero
-      intro j hj
-      rw [Finset.mem_Ico] at hj
-      have hexp : evalQX (f j)
-          = (q x) ^ j * (1 - q x) ^ (m - j) * evalQX (m.choose j : Polynomial ℤ) := by
-        rw [hf]
-        simp only [map_mul, map_pow, map_sub, map_one, hqX]
-      rw [hexp]
-      obtain ⟨a, rfl⟩ : ∃ a, j = a + 1 := ⟨j - 1, by omega⟩
-      obtain ⟨b, hb⟩ : ∃ b, m - (a + 1) = b + 1 := ⟨m - (a + 1) - 1, by omega⟩
-      rw [hb, hpow a, hpow1 b, hmk0]
-      simp
-    rw [hzero, zero_add, hf]
-    simp only [Nat.sub_self, pow_zero, Nat.choose_self, Nat.cast_one, mul_one]
-    rw [map_pow, hqX, show m = (m - 1) + 1 by omega, hpow]
-  exact hqe
+  have hv_eq : v = 1 - u := eq_sub_of_add_eq hsum
+  have hdu : X ^ N ∣ u := by
+    refine Finset.dvd_sum fun j hj => ?_
+    have hle : N ≤ j := (Finset.mem_Ico.mp hj).1
+    dsimp only [term]
+    exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (pow_dvd_pow X hle) _) _
+  have hdv : (1 - X) ^ N ∣ v := by
+    refine Finset.dvd_sum fun j hj => ?_
+    have hlt : j < N := Finset.mem_range.mp hj
+    dsimp only [term]
+    exact dvd_mul_of_dvd_right (pow_dvd_pow (1 - X) (by omega)) _
+  have hprod_dvd : (X * (1 - X)) ^ N ∣ u * (1 - u) := by
+    rw [← hv_eq, mul_pow]
+    exact mul_dvd_mul hdu hdv
+  rcases hprod_dvd with ⟨p, hp⟩
+  refine ⟨Polynomial.aeval x u, ?_, ?_⟩
+  · have hmul : Polynomial.aeval x u * (1 - Polynomial.aeval x u) = 0 := by
+      have heq : Polynomial.aeval x u * (1 - Polynomial.aeval x u) =
+          Polynomial.aeval x (u * (1 - u)) := by
+        simp [map_mul, map_sub, map_one]
+      rw [heq, hp, map_mul, map_pow, map_mul, map_sub, map_one, Polynomial.aeval_X]
+      have hxx : x * (1 - x) = -(x * x - x) := by noncomm_ring
+      rw [hxx, neg_pow, hx, mul_zero, zero_mul]
+    have hsub : Polynomial.aeval x u - Polynomial.aeval x u * Polynomial.aeval x u = 0 := by
+      simpa [mul_sub, mul_one] using hmul
+    exact (sub_eq_zero.mp hsub).symm
+  · intro Q _ q hq
+    rw [aeval_eq_of_ringHom q x u]
+    set y : Q := q x
+    have hy : y * y = y := by
+      have hq' : y * y - y = 0 := by
+        simpa [y, map_sub, map_mul] using hq
+      exact sub_eq_zero.mp hq'
+    have hy1 : y * (1 - y) = 0 := by rw [mul_sub, mul_one, hy, sub_self]
+    have hy_comp : (1 - y) * (1 - y) = 1 - y := by
+      rw [mul_sub, sub_mul, one_mul, mul_one, hy]; abel
+    have htop : 2 * N = (2 * N - 1) + 1 := by omega
+    dsimp only [u]
+    rw [map_sum, htop, Finset.sum_Ico_succ_top (by omega : N ≤ 2 * N - 1)]
+    have hzero : ∑ j ∈ Finset.Ico N (2 * N - 1), Polynomial.aeval y (term j) = 0 := by
+      refine Finset.sum_eq_zero fun j hj => ?_
+      have hj1 : 0 < j := by have := (Finset.mem_Ico.mp hj).1; omega
+      have hj2 : 0 < 2 * N - 1 - j := by have := (Finset.mem_Ico.mp hj).2; omega
+      dsimp only [term]
+      simp only [map_mul, map_pow, map_sub, map_one, Polynomial.aeval_X,
+        pow_eq_self_of_idem hy j hj1,
+        pow_eq_self_of_idem hy_comp (2 * N - 1 - j) hj2]
+      rw [mul_assoc, hy1, mul_zero]
+    rw [hzero, zero_add]
+    dsimp only [term]
+    simp only [Nat.choose_self, Nat.sub_self, pow_zero, mul_one,
+      Nat.cast_one, map_one, one_mul, map_pow, Polynomial.aeval_X]
+    exact pow_eq_self_of_idem hy (2 * N - 1) (by omega)
 
 end BrauerNesbitt
