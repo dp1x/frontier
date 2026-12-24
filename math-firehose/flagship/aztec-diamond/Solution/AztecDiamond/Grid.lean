@@ -28,8 +28,8 @@ abbrev Cell := ℤ × ℤ
 lemma mem_aztecCells_iff (n : ℕ) (p : Cell) :
     p ∈ aztecCells n ↔ |2 * p.1 + 1| + |2 * p.2 + 1| ≤ 2 * (n : ℤ) := by
   classical
-  rw [aztecCells]
-  simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
+  unfold aztecCells
+  rw [Finset.mem_filter, Finset.mem_product]
   constructor
   · intro h
     exact h.2
@@ -42,9 +42,12 @@ lemma mem_aztecCells_iff (n : ℕ) (p : Cell) :
       omega
     have hx' := abs_le.mp hx
     have hy' := abs_le.mp hy
-    refine ⟨⟨?_, ?_⟩, h⟩
-    · exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-    · exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+    refine ⟨?_, h⟩
+    constructor
+    · rw [Finset.mem_Icc]
+      omega
+    · rw [Finset.mem_Icc]
+      omega
 
 lemma notMem_aztecCells_zero (p : Cell) : p ∉ aztecCells 0 := by
   intro hp
@@ -160,20 +163,20 @@ lemma mateCell_mem {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
     rcases hc with hc | hc
     · right
       rw [hc, mateCell_horiz_false d h]
-      ext <;> simp
+      ext <;> omega
     · left
       rw [hc, mateCell_horiz_false d h]
-      ext <;> simp
+      ext <;> omega
   · simp only [cells, h, ↓reduceIte] at hc ⊢
     rw [Finset.mem_insert, Finset.mem_singleton] at hc
     rw [Finset.mem_insert, Finset.mem_singleton]
     rcases hc with hc | hc
     · right
       rw [hc, mateCell_horiz_true d h]
-      ext <;> simp
+      ext <;> omega
     · left
       rw [hc, mateCell_horiz_true d h]
-      ext <;> simp
+      ext <;> omega
 
 lemma mateCell_adj {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
     isGridAdj c (d.mateCell c) := by
@@ -185,8 +188,7 @@ lemma mateCell_adj {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
       rw [isGridAdj_iff]
       left
       refine ⟨?_, ?_⟩
-      · rw [mateCell_horiz_false d h]
-        simp
+      · simp [mateCell_horiz_false d h]
       · rw [mateCell_horiz_false d h]
         have : d.j - (2 * d.j + 1 - d.j) = -1 := by omega
         rw [this]
@@ -195,8 +197,7 @@ lemma mateCell_adj {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
       rw [isGridAdj_iff]
       left
       refine ⟨?_, ?_⟩
-      · rw [mateCell_horiz_false d h]
-        simp
+      · simp [mateCell_horiz_false d h]
       · rw [mateCell_horiz_false d h]
         have : d.j + 1 - (2 * d.j + 1 - (d.j + 1)) = 1 := by omega
         rw [this]
@@ -208,8 +209,7 @@ lemma mateCell_adj {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
       rw [isGridAdj_iff]
       right
       refine ⟨?_, ?_⟩
-      · rw [mateCell_horiz_true d h]
-        simp
+      · simp [mateCell_horiz_true d h]
       · rw [mateCell_horiz_true d h]
         have : d.i - (2 * d.i + 1 - d.i) = -1 := by omega
         rw [this]
@@ -218,8 +218,7 @@ lemma mateCell_adj {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
       rw [isGridAdj_iff]
       right
       refine ⟨?_, ?_⟩
-      · rw [mateCell_horiz_true d h]
-        simp
+      · simp [mateCell_horiz_true d h]
       · rw [mateCell_horiz_true d h]
         have : d.i + 1 - (2 * d.i + 1 - (d.i + 1)) = 1 := by omega
         rw [this]
@@ -229,7 +228,7 @@ lemma mateCell_ne {d : Domino} {c : Cell} (hc : c ∈ d.cells) :
     d.mateCell c ≠ c := by
   intro he
   have h := mateCell_adj hc
-  rw [← he] at h
+  rw [he] at h
   unfold isGridAdj at h
   rw [sub_self, sub_self] at h
   norm_num at h
