@@ -1,0 +1,127 @@
+id: prf-2026-0011
+type: proof
+status: verified
+created_at: "2026-12-25T12:35:00Z"
+updated_at: "2026-12-25T12:35:00Z"
+summary: >
+  Lean 4 / Mathlib v4.36.0 kernel-checked proof of Muirhead's inequality in
+  its full equivalence and equality form: for every n : Nat and every real
+  exponent vectors q p : Fin n -> Real, the symmetric-mean inequality
+  symmMean z q <= symmMean z p holds for all strictly positive z iff q is
+  majorized by p (decreasing rearrangement prefix sums with equal totals);
+  and under majorization equality holds iff q is a permutation of p or all
+  coordinates of z are equal. The proof uses self-contained T-transforms
+  with exact rpow pair factorization, a descent step decreasing the number
+  of differing coordinates, strong induction for sufficiency, and step
+  vectors for necessity. The Solution has no sorries or introduced axioms;
+  the paranoid comparator accepted it on all six configured kernels. This
+  is a CI receipt only and does not promote any independent mathematical
+  finding.
+epistemic_status: verified_conclusion
+provenance:
+  created_by:
+    kind: model-agent
+    role: orchestrator
+    model: DeepSeek V4.1 Flash
+    tool: OpenCode
+  sources:
+    - "https://github.com/dp1x/frontier/actions/runs/51785335182"
+    - "commit 81c7f7c2f79410b51a70e07f9fd7fbca93e5ad03 on feat/math-firehose (dp1x/frontier)"
+    - math-firehose/flagship/muirhead/Challenge.lean
+    - math-firehose/flagship/muirhead/Solution.lean
+    - math-firehose/flagship/muirhead/Solution/Muirhead/Majorize.lean
+    - math-firehose/flagship/muirhead/Solution/Muirhead/TTransform.lean
+    - math-firehose/flagship/muirhead/Solution/Muirhead/TermPair.lean
+    - math-firehose/flagship/muirhead/Solution/Muirhead/DescentBase.lean
+    - math-firehose/flagship/muirhead/Solution/Muirhead/DescentSetup.lean
+    - math-firehose/flagship/muirhead/Solution/Muirhead/Descent.lean
+    - math-firehose/flagship/muirhead/Solution/Muirhead/Necessity.lean
+    - math-firehose/flagship/muirhead/Solution/Muirhead/Main.lean
+    - math-firehose/flagship/muirhead/README.md
+    - math-firehose/flagship/muirhead/MATHLIB_PR_FACTS.md
+    - "R. F. Muirhead, Some methods applicable to identities and inequalities of symmetric algebraic functions of n letters, Proc. Edinburgh Math. Soc. 21 (1903), 144-157"
+    - "G. H. Hardy, J. E. Littlewood, G. Polya, Inequalities, Theorem 45"
+    - "leanprover/lean4:v4.36.0 (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9)"
+    - "Mathlib v4.36.0 (commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842)"
+  parent: null
+links:
+  targets: []
+title: "Muirhead's inequality (1903) full IFF and equality case (Lean 4 kernel-verified)"
+theorem_statements:
+  T1_muirhead_full:
+    - >
+      theorem muirhead_full {n : Nat} (q p : Fin n -> Real) :
+      ((forall z : Fin n -> Real, (forall i, 0 < z i) -> symmMean z q <= symmMean z p) <-> Majorizes q p) /\
+      (Majorizes q p -> forall z : Fin n -> Real, (forall i, 0 < z i) ->
+      (symmMean z q = symmMean z p <-> PermEq q p \/ forall i j, z i = z j))
+kernel_check:
+  toolchain: leanprover/lean4:v4.36.0
+  toolchain_commit: 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+  build_command: >
+    gh workflow run flagship-muirhead.yml --ref feat/math-firehose
+    -f expect=accept; the job runs lake update, lake exe cache get, lake build,
+    and lake comparator --config comparator.json --paranoid on GitHub Actions
+    ubuntu-latest (bubblewrap sandbox). Local lake build is prohibited in this
+    workspace.
+  build_log: "https://github.com/dp1x/frontier/actions/runs/51785335182"
+  build_status: "success - comparator exit 0; all six kernels accept"
+  build_output_tail: >
+    Running Lean paranoid kernel on solution
+    Lean paranoid kernel accepts the solution
+    Running lean4lean kernel on solution
+    checked 17352 declarations
+    lean4lean kernel accepts the solution
+    Running nanoda kernel on solution
+    nanoda kernel accepts the solution
+    Running con-leche kernel on solution
+    con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+    con-leche: accepted 17351 declarations (--verified)
+    con-leche kernel accepts the solution
+    Running con-ron kernel on solution
+    con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+    con-ron: accepted 17351 declarations (--verified)
+    con-ron kernel accepts the solution
+    Running Lean default kernel on solution
+    Lean default kernel accepts the solution
+    Your solution is okay!
+  sorries: 0
+  axioms_introduced: 0
+  total_axioms_used: [propext, Classical.choice, Quot.sound]
+  warnings: 19
+  warning_detail: >
+    The combined build/comparator log has 19 warning lines: 18 module-system
+    notices for umbrella Mathlib imports (two each for Challenge.lean and the
+    eight Solution modules) and the intentional Challenge.lean sorry warning.
+    The accepted Solution proof introduces no sorries, axioms, or proof-logic
+    warnings.
+spec_citations:
+  - "mathlib4 docs/1000.yaml at v4.36.0: no Muirhead entry (case-insensitive; checked 2026-12-25)."
+  - "mathlib4 code search `Muirhead`: 0 hits; open PR search: 0; issue search: 0 (checked 2026-12-25)."
+  - "LTS proofs index lefttosolve2/open-math-agents proofs/: 0 muirhead hits in 60,410 paths (tree truncated at 100k entries; checked 2026-12-25)."
+  - "peakpoint/muirhead is Lean 3 only (leanpkg.toml toolchain leanprover-community/lean:3.50.2)."
+  - "External Lean 4 related proofs disclosed in MATHLIB_PR_FACTS.md: TauCeti/Analysis/Convex/Muirhead.lean (inequality + inequality converse, no equality case); LeanPool/SumOfSquares/Toolkit/Inequalities/Muirhead.lean (natural-exponent sum-of-squares inequality)."
+  - "Statement audited in Challenge.lean: all n, all real q p, all strictly positive z, full IFF with Majorizes and equality iff PermEq or constant z."
+scope_disclosure: >
+  The theorem is the exact Challenge.lean statement: arbitrary finite n and
+  real exponent vectors q p, strictly positive real z, unnormalized symmetric
+  means, decreasing-rearrangement majorization with equal sums, and equality
+  iff q is a permutation of p or z is constant. It makes no assumption that
+  exponents are natural or nonnegative. The proof is classical; its exported
+  axioms are exactly propext, Classical.choice, and Quot.sound.
+reproducer: >
+  gh workflow run flagship-muirhead.yml --ref feat/math-firehose
+  -f expect=accept (GitHub Actions ubuntu-latest). The comparator verdict is
+  in the run's muirhead-comparator-log artifact.
+follow_up:
+  - "Human-written Mathlib PR text and Zulip thread; disclose AI assistance and external related Lean 4 formalizations if an upstream proposal is made."
+  - "Import minimization (lake exe shake) before any upstream proposal."
+  - "Independent human review before any promotion beyond this CI receipt."
+disclosure: public
+limitations: >
+  Kernel acceptance verifies the Lean proof of the locked Challenge statement;
+  it is not an independent human review of the mathematics, and no
+  non-synthesizer review artifact exists for this proof record. Verification
+  was CI-only under repository policy. The proof is classical; its exported
+  axioms are exactly propext, Classical.choice, and Quot.sound. Related
+  external Lean 4 proofs exist (TauCeti, LeanPool) and are disclosed in
+  MATHLIB_PR_FACTS.md; no Mathlib PR has been opened.
