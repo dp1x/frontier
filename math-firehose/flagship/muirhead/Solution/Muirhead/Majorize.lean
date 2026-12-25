@@ -48,6 +48,7 @@ lemma prefixSum_succ {n : ℕ} (u : Fin n → ℝ) {m : ℕ} (hm : m < n) :
       · exact Or.inr h
       · left
         apply Fin.ext
+        change i.val = m
         omega
     · rintro (h | h)
       · subst h
@@ -131,7 +132,6 @@ lemma symmMean_const {n : ℕ} (p : Fin n → ℝ) {c : ℝ} (hc : 0 < c) :
         c ^ (∑ i : Fin n, p (σ i)) := by
     intro σ
     rw [Real.rpow_sum_of_pos hc (fun i : Fin n => p (σ i)) Finset.univ]
-    rfl
   have hterm2 : ∀ σ : Equiv.Perm (Fin n),
       (∏ i : Fin n, (fun _ : Fin n => c) i ^ p (σ i)) =
         c ^ (∑ i : Fin n, p i) := by
@@ -170,7 +170,7 @@ lemma majorizes_comp_left {n : ℕ} {q p : Fin n → ℝ} (h : Majorizes q p)
   refine ⟨σp, τ.symm * σq, hp, ?_, ?_, ?_⟩
   · have hcomp : (q ∘ τ) ∘ (τ.symm * σq) = q ∘ σq := by
       funext i
-      simp [Function.comp_apply, Equiv.Perm.mul_apply]
+      simp [Function.comp_apply]
     rwa [hcomp]
   · intro k
     have hsum_eq : (∑ i ∈ Finset.univ.filter (fun i : Fin n => i.val < k),
@@ -192,7 +192,7 @@ lemma majorizes_comp_right {n : ℕ} {q p : Fin n → ℝ} (h : Majorizes q p)
   refine ⟨τ.symm * σp, σq, ?_, hq, ?_, ?_⟩
   · have hcomp : (p ∘ τ) ∘ (τ.symm * σp) = p ∘ σp := by
       funext i
-      simp [Function.comp_apply, Equiv.Perm.mul_apply]
+      simp [Function.comp_apply]
     rwa [hcomp]
   · intro k
     have hsum_eq : (∑ i ∈ Finset.univ.filter (fun i : Fin n => i.val < k),
@@ -227,17 +227,17 @@ lemma permEq_comp_iff {n : ℕ} (q p : Fin n → ℝ)
     PermEq (q ∘ σq) (p ∘ σp) ↔ PermEq q p := by
   constructor
   · rintro ⟨τ, hτ⟩
-    refine ⟨σp * τ * σq⁻¹, ?_⟩
+    refine ⟨σp * τ * σq.symm, ?_⟩
     calc
-      q = (q ∘ σq) ∘ σq⁻¹ := by
+      q = (q ∘ σq) ∘ σq.symm := by
             funext i
             simp [Function.comp_apply]
-      _ = ((p ∘ σp) ∘ τ) ∘ σq⁻¹ := by rw [hτ]
-      _ = p ∘ (σp * τ * σq⁻¹) := by
+      _ = ((p ∘ σp) ∘ τ) ∘ σq.symm := by rw [hτ]
+      _ = p ∘ (σp * τ * σq.symm) := by
             funext i
             simp [Function.comp_apply, Equiv.Perm.mul_apply]
   · rintro ⟨τ, hτ⟩
-    refine ⟨σp⁻¹ * τ * σq, ?_⟩
+    refine ⟨σp.symm * τ * σq, ?_⟩
     rw [hτ]
     funext i
     simp [Function.comp_apply, Equiv.Perm.mul_apply]
