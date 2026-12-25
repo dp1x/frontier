@@ -11,9 +11,13 @@ lemma orderEmb_apply_val_ge {K n : ℕ} (e : Fin K ↪o Fin n) (j : Fin K) :
   induction j using Fin.induction with
   | zero => exact Nat.zero_le _
   | succ j ih =>
-      have hlt : (e (Fin.castSucc j)).val < (e j.succ).val :=
-        e.strictMono (Fin.castSucc_lt_succ j)
-      simp only [Fin.val_succ] at hlt ⊢
+      have hlt_fin : j.castSucc < j.succ := by
+        rw [Fin.lt_def]
+        change j.val < j.val + 1
+        omega
+      have hlt : (e j.castSucc).val < (e j.succ).val := e.strictMono hlt_fin
+      have ih' : j.val ≤ (e j.castSucc).val := ih
+      change j.val + 1 ≤ (e j.succ).val
       omega
 
 lemma card_filter_val_lt {n K : ℕ} (hK : K ≤ n) :
@@ -75,15 +79,16 @@ lemma card_preimage_filter_lt {n : ℕ} (σ : Equiv.Perm (Fin n)) {K : ℕ} (hK 
   let T : Finset (Fin n) := Finset.univ.filter (fun i : Fin n => (σ i).val < K)
   have hTimg : T.image σ = P := by
     ext j
+    simp only [Finset.mem_image]
     constructor
     · rintro ⟨i, hi, rfl⟩
-      have hi' : i ∈ T := hi
-      have hiv : (σ i).val < K := (Finset.mem_filter.mp hi').2
+      have hiv : (σ i).val < K := (Finset.mem_filter.mp hi).2
       simp [P, hiv]
     · intro hj
       have hjv : j.val < K := (Finset.mem_filter.mp hj).2
       refine ⟨σ.symm j, ?_, by simp⟩
-      simp [T, hjv]
+      simp only [T, Finset.mem_filter, Finset.mem_univ, true_and]
+      simpa using hjv
   have hPcard : P.card = K := by
     dsimp [P]
     exact card_filter_val_lt hK
@@ -144,7 +149,8 @@ lemma exists_tTrans_descent {n : ℕ} {q p : Fin n → ℝ}
     have hzero : (∑ i ∈ S, (p i - q i)) = 0 := by
       apply (Finset.sum_eq_zero_iff_of_nonneg hnonneg).mpr
       intro i hi
-      exact le_of_not_gt (fun hpos => hno ⟨i, hi, hpos⟩)
+      have hle0 : p i - q i ≤ 0 := le_of_not_gt (fun hpos => hno ⟨i, hi, hpos⟩)
+      exact le_antisymm hle0 (hnonneg i hi)
     have hD0 : prefixSum p K - prefixSum q K = 0 := by rw [hDsum, hzero]
     linarith
   let T : Finset (Fin n) :=
@@ -259,7 +265,8 @@ lemma exists_tTrans_descent {n : ℕ} {q p : Fin n → ℝ}
     intro i hji hik
     have hij : i ≠ j := ne_of_gt hji
     have hik' : i ≠ k := ne_of_lt hik
-    rw [hp'_other i hij hik', hinter i hji hik, hp'j]
+    rw [hp'_other i hij hik', hp'j]
+    rw [← hinter i hji hik]
     have hqi_le_qj : q i ≤ q j := hq (le_of_lt hji)
     dsimp [a] at hε_le_a
     linarith
@@ -267,7 +274,8 @@ lemma exists_tTrans_descent {n : ℕ} {q p : Fin n → ℝ}
     intro i hji hik
     have hij : i ≠ j := ne_of_gt hji
     have hik' : i ≠ k := ne_of_lt hik
-    rw [hp'_other i hij hik', hinter i hji hik, hp'k]
+    rw [hp'_other i hij hik', hp'k]
+    rw [← hinter i hji hik]
     have hqk_le_qi : q k ≤ q i := hq (le_of_lt hik)
     dsimp [b] at hε_le_b
     linarith
@@ -279,7 +287,7 @@ lemma exists_tTrans_descent {n : ℕ} {q p : Fin n → ℝ}
     have hne_k : i ≠ k := ne_of_gt hki
     have hne_j : i ≠ j := by
       have hji : j < i := lt_trans hjk_fin hki
-      exact (ne_of_gt hji).symm
+      exact ne_of_gt hji
     rw [hp'_other i hne_j hne_k, hp'k]
     have hpi_le_pk : p i ≤ p k := hp (le_of_lt hki)
     linarith
@@ -341,10 +349,10 @@ lemma exists_tTrans_descent {n : ℕ} {q p : Fin n → ℝ}
           · have hka : k < a := lt_of_le_of_ne (le_of_not_gt ha_before) (Ne.symm haeq)
             have hne_a_j : a ≠ j := by
               have hja : j < a := lt_trans hjk_fin hka
-              exact (ne_of_gt hja).symm
+              exact ne_of_gt hja
             have hne_b_j : b ≠ j := by
               have hjb' : j < b := lt_trans hjk_fin hkb
-              exact (ne_of_gt hjb').symm
+              exact ne_of_gt hjb'
             have hne_a_k : a ≠ k := ne_of_gt hka
             have hne_b_k : b ≠ k := ne_of_gt hkb
             rw [hp'_other a hne_a_j hne_a_k, hp'_other b hne_b_j hne_b_k]
@@ -375,9 +383,6 @@ lemma exists_tTrans_descent {n : ℕ} {q p : Fin n → ℝ}
     have hjS : j ∈ S := by
       simp only [S, Finset.mem_filter, Finset.mem_univ, true_and]
       exact hjm
-    have hkS : k ∈ S := by
-      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact hmk
     have hsum_erase : (∑ i ∈ S.erase j, p' i) = ∑ i ∈ S.erase j, p i := by
       refine Finset.sum_congr rfl ?_
       intro i hi
@@ -404,7 +409,8 @@ lemma exists_tTrans_descent {n : ℕ} {q p : Fin n → ℝ}
           0 ≤ p i - q i := by
         intro i hi
         have hiv : i.val < m := (Finset.mem_filter.mp hi).2
-        have hiK : i.val < K := by omega
+        have hmk' : m ≤ K := hmk
+        have hiK : i.val < K := lt_of_lt_of_le hiv hmk'
         exact sub_nonneg.mpr (hk_min i hiK)
       have hjmem : j ∈ Finset.univ.filter (fun i : Fin n => i.val < m) := by
         simp only [Finset.mem_filter, Finset.mem_univ, true_and]
@@ -463,7 +469,7 @@ lemma exists_tTrans_descent {n : ℕ} {q p : Fin n → ℝ}
       intro i hi
       rw [mem_diffSet] at hi ⊢
       by_contra hnot
-      have hqi_pi : q i = p i := not_not.mp hnot
+      have hqi_pi : q i = p i := hnot
       rw [hqi_pi] at hi
       by_cases hij : i = j
       · subst hij
