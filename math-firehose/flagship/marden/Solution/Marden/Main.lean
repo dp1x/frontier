@@ -23,7 +23,7 @@ lemma noncol_div {z₁ z₂ z₃ : ℂ}
   have hcyc := area_cyclic z₁ z₂ z₃
   have hcyc2 := area_cyclic z₂ z₃ z₁
   have hB : (z₃ - z₂).im * (z₁ - z₂).re - (z₃ - z₂).re * (z₁ - z₂).im ≠ 0 := by
-    rw [hcyc2.1, hcyc.2]
+    rw [← hcyc2.1, hcyc.2]
     exact hA
   exact im_div_ne_of_area_ne hB
 
@@ -62,9 +62,18 @@ lemma focal_distance_lt {a b c f1 f2 : ℂ}
         rw [norm_mul, norm_neg, Complex.norm_real, Real.norm_of_nonneg hk.le]
   have hdiff : (‖u‖ + ‖v‖) ^ 2 - ‖u - v‖ ^ 2 =
       2 * (‖u‖ * ‖v‖ + (u * (starRingEnd ℂ) v).re) := by
-    simp only [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
-      Complex.mul_re, Complex.mul_im, Complex.star_def, Complex.conj_re, Complex.conj_im]
-    ring
+    have hsub : ‖u - v‖ ^ 2 = Complex.normSq u + Complex.normSq v -
+        2 * (u * (starRingEnd ℂ) v).re := by
+      rw [Complex.sq_norm, Complex.normSq_sub]
+    have hu2 : ‖u‖ ^ 2 = Complex.normSq u := Complex.sq_norm u
+    have hv2 : ‖v‖ ^ 2 = Complex.normSq v := Complex.sq_norm v
+    calc
+      (‖u‖ + ‖v‖) ^ 2 - ‖u - v‖ ^ 2 =
+          (‖u‖ ^ 2 + 2 * ‖u‖ * ‖v‖ + ‖v‖ ^ 2) - ‖u - v‖ ^ 2 := by ring
+      _ = (Complex.normSq u + 2 * ‖u‖ * ‖v‖ + Complex.normSq v) -
+            (Complex.normSq u + Complex.normSq v -
+              2 * (u * (starRingEnd ℂ) v).re) := by rw [hu2, hv2, hsub]
+      _ = 2 * (‖u‖ * ‖v‖ + (u * (starRingEnd ℂ) v).re) := by ring
   have hre : (u * (starRingEnd ℂ) v).re = -k * (u.re ^ 2 - u.im ^ 2) := by
     rw [hconj]
     simp only [Complex.mul_re, Complex.mul_im, Complex.neg_re, Complex.neg_im,
@@ -161,8 +170,7 @@ theorem marden_theorem (z₁ z₂ z₃ : ℂ)
       · simpa [L, a, b, c] using hmids.2.symm
       · intro t ht
         have h := strict_side hdiv hsum hprod (-t) (neg_ne_zero.mpr ht)
-        have harg : ((-t : ℝ) : ℂ) * (b - a) = (t : ℂ) * (a - b) := by
-          push_cast
+        have harg : -((t : ℂ) * (b - a)) = (t : ℂ) * (a - b) := by
           ring
         have h' : L < ‖(a + b) / 2 + (t : ℂ) * (a - b) - f1‖ +
             ‖(a + b) / 2 + (t : ℂ) * (a - b) - f2‖ := by
@@ -170,8 +178,7 @@ theorem marden_theorem (z₁ z₂ z₃ : ℂ)
         simpa [a, b, c, Complex.real_smul] using h'
       · intro t ht
         have h := strict_side hcyc.1 hsum_bc hprod_bc (-t) (neg_ne_zero.mpr ht)
-        have harg : ((-t : ℝ) : ℂ) * (c - b) = (t : ℂ) * (b - c) := by
-          push_cast
+        have harg : -((t : ℂ) * (c - b)) = (t : ℂ) * (b - c) := by
           ring
         have h' : L < ‖(b + c) / 2 + (t : ℂ) * (b - c) - f1‖ +
             ‖(b + c) / 2 + (t : ℂ) * (b - c) - f2‖ := by
@@ -179,8 +186,7 @@ theorem marden_theorem (z₁ z₂ z₃ : ℂ)
         simpa [a, b, c, Complex.real_smul] using h'
       · intro t ht
         have h := strict_side hcyc.2 hsum_ca hprod_ca (-t) (neg_ne_zero.mpr ht)
-        have harg : ((-t : ℝ) : ℂ) * (a - c) = (t : ℂ) * (c - a) := by
-          push_cast
+        have harg : -((t : ℂ) * (a - c)) = (t : ℂ) * (c - a) := by
           ring
         have h' : L < ‖(c + a) / 2 + (t : ℂ) * (c - a) - f1‖ +
             ‖(c + a) / 2 + (t : ℂ) * (c - a) - f2‖ := by
