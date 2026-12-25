@@ -135,7 +135,7 @@ lemma critical_points_factor (a b c : ℂ) :
     rw [hprod]
     ring
   rw [derivative_poly, hsum', hprod']
-  simp only [map_mul, map_add, map_neg, map_ofNat]
+  simp only [map_mul, map_add, map_ofNat]
   ring
 
 lemma midpoint_data {a b c f1 f2 : ℂ}

@@ -23,7 +23,7 @@ lemma noncol_div {z₁ z₂ z₃ : ℂ}
   have hcyc := area_cyclic z₁ z₂ z₃
   have hcyc2 := area_cyclic z₂ z₃ z₁
   have hB : (z₃ - z₂).im * (z₁ - z₂).re - (z₃ - z₂).re * (z₁ - z₂).im ≠ 0 := by
-    rw [← hcyc2.1, ← hcyc.2]
+    rw [hcyc2.1, hcyc.2]
     exact hA
   exact im_div_ne_of_area_ne hB
 
@@ -46,8 +46,7 @@ lemma focal_distance_lt {a b c f1 f2 : ℂ}
     exact focus_off_line h hsum hprod
   have hu_ne : u ≠ 0 := by
     intro hu
-    subst u
-    simp at huim
+    exact huim (by rw [hu]; simp)
   let k : ℝ := 1 / (12 * Complex.normSq u)
   have hnormSq : 0 < Complex.normSq u := Complex.normSq_pos.mpr hu_ne
   have hk : 0 < k := by
@@ -64,7 +63,7 @@ lemma focal_distance_lt {a b c f1 f2 : ℂ}
   have hdiff : (‖u‖ + ‖v‖) ^ 2 - ‖u - v‖ ^ 2 =
       2 * (‖u‖ * ‖v‖ + (u * (starRingEnd ℂ) v).re) := by
     simp only [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
-      Complex.mul_re, Complex.mul_im]
+      Complex.mul_re, Complex.mul_im, Complex.star_def, Complex.conj_re, Complex.conj_im]
     ring
   have hre : (u * (starRingEnd ℂ) v).re = -k * (u.re ^ 2 - u.im ^ 2) := by
     rw [hconj]
@@ -75,7 +74,9 @@ lemma focal_distance_lt {a b c f1 f2 : ℂ}
     rw [Complex.sq_norm, Complex.normSq_apply]
     ring
   have hpos : 0 < ‖u‖ * ‖v‖ + (u * (starRingEnd ℂ) v).re := by
-    rw [hvnorm, hre, hu_norm_sq]
+    rw [hvnorm, hre]
+    have hnorm_expand : ‖u‖ * (k * ‖u‖) = k * ‖u‖ ^ 2 := by ring
+    rw [hnorm_expand, hu_norm_sq]
     have himsq : 0 < u.im ^ 2 := sq_pos_of_ne_zero huim
     nlinarith
   have hsq_lt : ‖u - v‖ ^ 2 < (‖u‖ + ‖v‖) ^ 2 := by linarith
@@ -90,8 +91,14 @@ lemma focal_distance_lt {a b c f1 f2 : ℂ}
     dsimp [v]
     field_simp [hd]
   have hfoc_eq : f1 - f2 = (b - a) * (v - u) := by
-    have h1 : f1 = m - (b - a) * u := by rw [← hu_eq]; ring
-    have h2 : f2 = m - (b - a) * v := by rw [← hv_eq]; ring
+    have h1 : f1 = m - (b - a) * u := by
+      calc
+        f1 = m - (m - f1) := by ring
+        _ = m - (b - a) * u := by rw [← hu_eq]
+    have h2 : f2 = m - (b - a) * v := by
+      calc
+        f2 = m - (m - f2) := by ring
+        _ = m - (b - a) * v := by rw [← hv_eq]
     rw [h1, h2]
     ring
   calc
@@ -104,7 +111,6 @@ lemma focal_distance_lt {a b c f1 f2 : ℂ}
     _ = ‖(b - a) * u‖ + ‖(b - a) * v‖ := by rw [norm_mul, norm_mul]; ring
     _ = ‖(a + b) / 2 - f1‖ + ‖(a + b) / 2 - f2‖ := by
       rw [hu_eq, hv_eq]
-      rfl
 
 theorem marden_theorem (z₁ z₂ z₃ : ℂ)
     (hNonCol : ((z₂ - z₁) * star (z₃ - z₁)).im ≠ 0) :
@@ -151,17 +157,34 @@ theorem marden_theorem (z₁ z₂ z₃ : ℂ)
     · dsimp only
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
       · dsimp [L, a, b, c]
-        rfl
       · simpa [L, a, b, c] using hmids.1.symm
       · simpa [L, a, b, c] using hmids.2.symm
       · intro t ht
         have h := strict_side hdiv hsum hprod (-t) (neg_ne_zero.mpr ht)
-        simpa [L, a, b, c, Complex.real_smul] using h
+        have harg : ((-t : ℝ) : ℂ) * (b - a) = (t : ℂ) * (a - b) := by
+          push_cast
+          ring
+        have h' : L < ‖(a + b) / 2 + (t : ℂ) * (a - b) - f1‖ +
+            ‖(a + b) / 2 + (t : ℂ) * (a - b) - f2‖ := by
+          simpa [L, harg] using h
+        simpa [a, b, c, Complex.real_smul] using h'
       · intro t ht
         have h := strict_side hcyc.1 hsum_bc hprod_bc (-t) (neg_ne_zero.mpr ht)
-        simpa [L, a, b, c, Complex.real_smul] using h
+        have harg : ((-t : ℝ) : ℂ) * (c - b) = (t : ℂ) * (b - c) := by
+          push_cast
+          ring
+        have h' : L < ‖(b + c) / 2 + (t : ℂ) * (b - c) - f1‖ +
+            ‖(b + c) / 2 + (t : ℂ) * (b - c) - f2‖ := by
+          simpa [L, hmids.1, harg] using h
+        simpa [a, b, c, Complex.real_smul] using h'
       · intro t ht
         have h := strict_side hcyc.2 hsum_ca hprod_ca (-t) (neg_ne_zero.mpr ht)
-        simpa [L, a, b, c, Complex.real_smul] using h
+        have harg : ((-t : ℝ) : ℂ) * (a - c) = (t : ℂ) * (c - a) := by
+          push_cast
+          ring
+        have h' : L < ‖(c + a) / 2 + (t : ℂ) * (c - a) - f1‖ +
+            ‖(c + a) / 2 + (t : ℂ) * (c - a) - f2‖ := by
+          simpa [L, hmids.2, harg] using h
+        simpa [a, b, c, Complex.real_smul] using h'
 
 end Marden
