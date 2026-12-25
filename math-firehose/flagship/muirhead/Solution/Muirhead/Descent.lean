@@ -1,102 +1,9 @@
 import Mathlib
 import Solution.Muirhead.Majorize
 import Solution.Muirhead.TTransform
-
+import Solution.Muirhead.DescentBase
+import Solution.Muirhead.DescentSetup
 open scoped BigOperators
-
-lemma orderEmb_apply_val_ge {K n : ℕ} (e : Fin K ↪o Fin n) (j : Fin K) :
-    j.val ≤ (e j).val := by
-  rcases K with _ | K
-  · exact Fin.elim0 j
-  induction j using Fin.induction with
-  | zero => exact Nat.zero_le _
-  | succ j ih =>
-      have hlt_fin : j.castSucc < j.succ := by
-        rw [Fin.lt_def]
-        change j.val < j.val + 1
-        omega
-      have hlt : (e j.castSucc).val < (e j.succ).val := e.strictMono hlt_fin
-      have ih' : j.val ≤ (e j.castSucc).val := ih
-      change j.val + 1 ≤ (e j.succ).val
-      omega
-
-lemma card_filter_val_lt {n K : ℕ} (hK : K ≤ n) :
-    (Finset.univ.filter (fun i : Fin n => i.val < K)).card = K := by
-  classical
-  have hPmap : Finset.univ.map (Fin.castLEOrderEmb hK).toEmbedding =
-      Finset.univ.filter (fun i : Fin n => i.val < K) := by
-    ext i
-    simp only [Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_filter]
-    constructor
-    · rintro ⟨j, rfl⟩
-      exact j.isLt
-    · intro hi
-      exact ⟨⟨i.val, hi⟩, Fin.ext rfl⟩
-  rw [← hPmap, Finset.card_map, Finset.card_univ, Fintype.card_fin]
-
-lemma prefixSum_eq_sum_fin {n : ℕ} (u : Fin n → ℝ) {K : ℕ} (hK : K ≤ n) :
-    prefixSum u K = ∑ j : Fin K, u (Fin.castLE hK j) := by
-  classical
-  let P : Finset (Fin n) := Finset.univ.filter (fun i : Fin n => i.val < K)
-  have hPmap : Finset.univ.map (Fin.castLEOrderEmb hK).toEmbedding = P := by
-    ext i
-    simp only [P, Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_filter]
-    constructor
-    · rintro ⟨j, rfl⟩
-      exact j.isLt
-    · intro hi
-      exact ⟨⟨i.val, hi⟩, Fin.ext rfl⟩
-  unfold prefixSum
-  change (∑ i ∈ P, u i) = ∑ j : Fin K, u (Fin.castLE hK j)
-  rw [← hPmap, Finset.sum_map]
-  rfl
-
-lemma sum_le_prefix_of_card {n : ℕ} {q : Fin n → ℝ} (hq : Antitone q)
-    (T : Finset (Fin n)) {K : ℕ} (hTK : T.card = K) (hK : K ≤ n) :
-    (∑ i ∈ T, q i) ≤ prefixSum q K := by
-  classical
-  rcases Nat.eq_zero_or_pos K with hK0 | hKpos
-  · subst hK0
-    have hT : T = ∅ := Finset.card_eq_zero.mp hTK
-    rw [hT, prefixSum_zero]
-    simp
-  let eT : Fin K ↪o Fin n := T.orderEmbOfFin hTK
-  have hsumT : (∑ i ∈ T, q i) = ∑ j : Fin K, q (eT j) := by
-    have hmap : Finset.univ.map eT.toEmbedding = T :=
-      Finset.map_orderEmbOfFin_univ T hTK
-    rw [← hmap, Finset.sum_map]
-    rfl
-  rw [hsumT, prefixSum_eq_sum_fin q hK]
-  refine Finset.sum_le_sum ?_
-  intro j _
-  apply hq
-  exact Fin.le_def.mpr (orderEmb_apply_val_ge eT j)
-
-lemma card_preimage_filter_lt {n : ℕ} (σ : Equiv.Perm (Fin n)) {K : ℕ} (hK : K ≤ n) :
-    (Finset.univ.filter (fun i : Fin n => (σ i).val < K)).card = K := by
-  classical
-  let P : Finset (Fin n) := Finset.univ.filter (fun j : Fin n => j.val < K)
-  let T : Finset (Fin n) := Finset.univ.filter (fun i : Fin n => (σ i).val < K)
-  have hTimg : T.image σ = P := by
-    ext j
-    simp only [Finset.mem_image]
-    constructor
-    · rintro ⟨i, hi, rfl⟩
-      have hiv : (σ i).val < K := (Finset.mem_filter.mp hi).2
-      simp [P, hiv]
-    · intro hj
-      have hjv : j.val < K := (Finset.mem_filter.mp hj).2
-      refine ⟨σ.symm j, ?_, by simp⟩
-      simp only [T, Finset.mem_filter, Finset.mem_univ, true_and]
-      simpa using hjv
-  have hPcard : P.card = K := by
-    dsimp [P]
-    exact card_filter_val_lt hK
-  have hTcard : T.card = P.card := by
-    rw [← hTimg]
-    exact (Finset.card_image_of_injective T σ.injective).symm
-  exact hTcard.trans hPcard
-
 lemma exists_tTrans_descent {n : ℕ} {q p : Fin n → ℝ}
     (hq : Antitone q) (hp : Antitone p)
     (hpre : ∀ m : ℕ, prefixSum q m ≤ prefixSum p m)
@@ -113,147 +20,33 @@ lemma exists_tTrans_descent {n : ℕ} {q p : Fin n → ℝ}
       q j ≤ p' j ∧ p' k ≤ q k ∧
       (p' j = q j ∨ p' k = q k) := by
   classical
-  have hex : ∃ m : ℕ, ∃ hm : m < n, p ⟨m, hm⟩ < q ⟨m, hm⟩ := by
-    by_contra hno
-    have hle : ∀ i : Fin n, q i ≤ p i := by
-      intro i
-      by_contra hnot
-      exact hno ⟨i.val, i.isLt, lt_of_not_ge hnot⟩
-    exact hqp (eq_of_forall_le_of_sum_eq hle hsum)
-  let K := Nat.find hex
-  obtain ⟨hKn, hpk'⟩ := Nat.find_spec hex
-  let k : Fin n := ⟨K, hKn⟩
-  have hpk : p k < q k := hpk'
-  have hk_min : ∀ i : Fin n, i.val < K → q i ≤ p i := by
-    intro i hi
-    by_contra hnot
-    exact (Nat.find_min hex hi) ⟨i.isLt, lt_of_not_ge hnot⟩
-  have hpreK : prefixSum q K ≤ prefixSum p K := hpre K
-  have hpreK1 : prefixSum q (K + 1) ≤ prefixSum p (K + 1) := hpre (K + 1)
-  rw [prefixSum_succ q hKn, prefixSum_succ p hKn] at hpreK1
-  have hDpos : 0 < prefixSum p K - prefixSum q K := by
-    have hqpk : 0 < q k - p k := sub_pos.mpr hpk
-    have : q k - p k ≤ prefixSum p K - prefixSum q K := by linarith
-    linarith
-  let S : Finset (Fin n) := Finset.univ.filter (fun i : Fin n => i.val < K)
-  have hDsum : prefixSum p K - prefixSum q K = ∑ i ∈ S, (p i - q i) := by
-    unfold prefixSum
-    change (∑ i ∈ S, p i) - (∑ i ∈ S, q i) = ∑ i ∈ S, (p i - q i)
-    rw [← Finset.sum_sub_distrib]
-  have hnonneg : ∀ i ∈ S, 0 ≤ p i - q i := by
-    intro i hi
-    have hiK : i.val < K := (Finset.mem_filter.mp hi).2
-    exact sub_nonneg.mpr (hk_min i hiK)
-  have hex_pos : ∃ i ∈ S, 0 < p i - q i := by
-    by_contra hno
-    have hzero : (∑ i ∈ S, (p i - q i)) = 0 := by
-      apply (Finset.sum_eq_zero_iff_of_nonneg hnonneg).mpr
-      intro i hi
-      have hle0 : p i - q i ≤ 0 := le_of_not_gt (fun hpos => hno ⟨i, hi, hpos⟩)
-      exact le_antisymm hle0 (hnonneg i hi)
-    have hD0 : prefixSum p K - prefixSum q K = 0 := by rw [hDsum, hzero]
-    linarith
-  let T : Finset (Fin n) :=
-    Finset.univ.filter (fun i : Fin n => i.val < K ∧ q i < p i)
-  have hTne : T.Nonempty := by
-    obtain ⟨i, hiS, hpos⟩ := hex_pos
-    refine ⟨i, ?_⟩
-    have hiS' : i ∈ S := hiS
-    have hivK : i.val < K := (Finset.mem_filter.mp hiS').2
-    have hqi : q i < p i := sub_pos.mp hpos
-    simp only [T, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨hivK, hqi⟩
-  let j : Fin n := T.max' hTne
-  have hjT : j ∈ T := Finset.max'_mem T hTne
-  have hjT' : j ∈ T := hjT
-  have hj_lt_K : j.val < K := (Finset.mem_filter.mp hjT').2.1
-  have hqj_lt_pj : q j < p j := (Finset.mem_filter.mp hjT').2.2
-  have hjk_fin : j < k := hj_lt_K
-  have hj_max : ∀ i : Fin n, j < i → i.val < K → ¬ q i < p i := by
-    intro i hji hiK hlt
-    have hiT : i ∈ T := by
-      simp only [T, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨hiK, hlt⟩
-    have hle : i ≤ j := Finset.le_max' T i hiT
-    exact (not_lt_of_ge hle) hji
-  have hinter : ∀ i : Fin n, j < i → i < k → q i = p i := by
-    intro i hji hik
-    have hiK : i.val < K := hik
-    have hnot := hj_max i hji hiK
-    have hqi_le : q i ≤ p i := hk_min i hiK
-    have hpi_le : p i ≤ q i := le_of_not_gt hnot
-    exact le_antisymm hqi_le hpi_le
-  have hqk_le_qj : q k ≤ q j := hq (le_of_lt hjk_fin)
-  have hpj_gt_pk : p k < p j := by linarith
-  let a := p j - q j
-  let b := q k - p k
-  have ha_pos : 0 < a := sub_pos.mpr hqj_lt_pj
-  have hb_pos : 0 < b := sub_pos.mpr hpk
-  let ε := min a b
-  have hε_pos : 0 < ε := lt_min ha_pos hb_pos
-  have hε_le_a : ε ≤ a := min_le_left _ _
-  have hε_le_b : ε ≤ b := min_le_right _ _
-  have h2ε : 2 * ε ≤ p j - p k := by
-    have hmin_half : 2 * ε ≤ a + b := by
-      rcases le_total a b with hab | hba
-      · have hεa : ε = a := min_eq_left hab
-        rw [hεa]
-        linarith
-      · have hεb : ε = b := min_eq_right hba
-        rw [hεb]
-        linarith
-    have hab_le : a + b ≤ p j - p k := by
-      dsimp [a, b]
-      linarith
-    linarith
-  have hden_pos : 0 < p j - p k := sub_pos.mpr hpj_gt_pk
-  let t := ε / (p j - p k)
-  have ht0 : 0 < t := div_pos hε_pos hden_pos
-  have ht1 : t < 1 := by
-    change ε / (p j - p k) < 1
-    rw [div_lt_one hden_pos]
-    have h1 : a < p j - p k := by
-      dsimp [a]
-      have hqj_gt_pk : p k < q j := lt_of_lt_of_le hpk hqk_le_qj
-      linarith
-    exact lt_of_le_of_lt hε_le_a h1
+  obtain ⟨D⟩ := exists_descent_setup hq hp hpre hsum hqp
+  let j := D.j
+  let k := D.k
+  let t := D.t
+  let ε := D.ε
   let p' := tTrans p j k t
-  have hmul : t * (p j - p k) = ε := by
-    dsimp [t]
-    exact div_mul_cancel₀ ε (ne_of_gt hden_pos)
-  have hp'j : p' j = p j - ε := by
-    change tTrans p j k t j = p j - ε
-    rw [tTrans_apply_j p (ne_of_lt hjk_fin) t]
-    nlinarith [hmul]
-  have hp'k : p' k = p k + ε := by
-    change tTrans p j k t k = p k + ε
-    rw [tTrans_apply_k p (ne_of_lt hjk_fin) t]
-    nlinarith [hmul]
+  have hjk_fin : j < k := D.hjk
+  have hpj_gt_pk : p k < p j := D.hpk_gt
+  have ht0 : 0 < t := D.ht0
+  have ht1 : t < 1 := D.ht1
+  have hp'j : p' j = p j - ε := D.hpj
+  have hp'k : p' k = p k + ε := D.hpk_eq
   have hp'_other : ∀ i : Fin n, i ≠ j → i ≠ k → p' i = p i := by
     intro i hij hik
     change tTrans p j k t i = p i
     exact tTrans_apply_of_ne p t hij hik
-  have hqj_le_p'j : q j ≤ p' j := by
-    rw [hp'j]
-    dsimp [a] at hε_le_a
-    linarith
-  have hp'k_le_qk : p' k ≤ q k := by
-    rw [hp'k]
-    dsimp [b] at hε_le_b
-    linarith
-  have hdisj : p' j = q j ∨ p' k = q k := by
-    by_cases hab : a ≤ b
-    · left
-      have hεa : ε = a := min_eq_left hab
-      rw [hp'j, hεa]
-      dsimp [a]
-      ring
-    · right
-      have hba : b < a := lt_of_not_ge hab
-      have hεb : ε = b := min_eq_right (le_of_lt hba)
-      rw [hp'k, hεb]
-      dsimp [b]
-      ring
+  have hinter : ∀ i : Fin n, j < i → i < k → q i = p i := D.hinter
+  have hqj_le_p'j : q j ≤ p' j := D.hqj_le
+  have hp'k_le_qk : p' k ≤ q k := D.hpk_le
+  have hdisj : p' j = q j ∨ p' k = q k := D.hdisj
+  have hk_min : ∀ i : Fin n, i.val < k.val → q i ≤ p i := D.hk_min
+  have hqj_lt_pj : q j < p j := D.hqj_lt
+  have hpk : p k < q k := D.hpk_lt
+  have hqk_le_qj : q k ≤ q j := hq (le_of_lt hjk_fin)
+  have hε_le_a : ε ≤ p j - q j := by linarith [hqj_le_p'j, hp'j]
+  have hε_le_b : ε ≤ q k - p k := by linarith [hp'k_le_qk, hp'k]
+  have h2ε : 2 * ε ≤ p j - p k := by linarith
   have hleft : ∀ i : Fin n, i < j → p' j ≤ p' i := by
     intro i hij
     have hik : i ≠ k := ne_of_lt (lt_trans hij hjk_fin)
@@ -480,28 +273,21 @@ lemma exists_tTrans_descent {n : ℕ} {q p : Fin n → ℝ}
         · rw [hp'_other i hij hik] at hi
           exact hi rfl
     have hstrict : ∃ x ∈ diffSet q p, x ∉ diffSet q p' := by
-      by_cases hab : a ≤ b
-      · have hεa : ε = a := min_eq_left hab
-        refine ⟨j, ?_, ?_⟩
+      rcases hdisj with hjeq | hkeq
+      · refine ⟨j, ?_, ?_⟩
         · rw [mem_diffSet]
           exact ne_of_lt hqj_lt_pj
         · rw [mem_diffSet]
           intro h
           apply h
-          rw [hp'j, hεa]
-          dsimp [a]
-          ring
-      · have hba : b < a := lt_of_not_ge hab
-        have hεb : ε = b := min_eq_right (le_of_lt hba)
-        refine ⟨k, ?_, ?_⟩
+          exact hjeq.symm
+      · refine ⟨k, ?_, ?_⟩
         · rw [mem_diffSet]
           exact (ne_of_lt hpk).symm
         · rw [mem_diffSet]
           intro h
           apply h
-          rw [hp'k, hεb]
-          dsimp [b]
-          ring
+          exact hkeq.symm
     obtain ⟨x, hxold, hxnew⟩ := hstrict
     have hsub_erase : diffSet q p' ⊆ (diffSet q p).erase x := by
       intro y hy

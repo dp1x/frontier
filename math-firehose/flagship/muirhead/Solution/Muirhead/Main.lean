@@ -1,6 +1,7 @@
 import Mathlib
 import Solution.Muirhead.Majorize
 import Solution.Muirhead.TTransform
+import Solution.Muirhead.TermPair
 import Solution.Muirhead.Descent
 import Solution.Muirhead.Necessity
 
