@@ -29,7 +29,7 @@ lemma sorted_muirhead_le {n : ℕ} (q p z : Fin n → ℝ)
       diffCount q p = d → symmMean z q ≤ symmMean z p := by
     intro d
     induction d using Nat.strong_induction_on with
-    | h d ih =>
+    | ind d ih =>
         intro q p hq hp hpre hsum hdiff
         by_cases hqp : q = p
         · subst hqp
