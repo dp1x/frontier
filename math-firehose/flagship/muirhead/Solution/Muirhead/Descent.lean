@@ -26,19 +26,16 @@ lemma exists_tTrans_descent {n : ℕ} {q p : Fin n → ℝ}
   let t := D.t
   let ε := D.ε
   let p' := tTrans p j k t
-  have hjk_fin : j < k := D.hjk
-  have hpj_gt_pk : p k < p j := D.hpk_gt
-  have ht0 : 0 < t := D.ht0
-  have ht1 : t < 1 := D.ht1
-  have hp'j : p' j = p j - ε := D.hpj
+  have hjk_fin : j < k := D.hjk; have hpj_gt_pk : p k < p j := D.hpk_gt
+  have ht0 : 0 < t := D.ht0; have ht1 : t < 1 := D.ht1
+  have hε_pos : 0 < ε := D.hε_pos; have hp'j : p' j = p j - ε := D.hpj
   have hp'k : p' k = p k + ε := D.hpk_eq
   have hp'_other : ∀ i : Fin n, i ≠ j → i ≠ k → p' i = p i := by
     intro i hij hik
     change tTrans p j k t i = p i
     exact tTrans_apply_of_ne p t hij hik
   have hinter : ∀ i : Fin n, j < i → i < k → q i = p i := D.hinter
-  have hqj_le_p'j : q j ≤ p' j := D.hqj_le
-  have hp'k_le_qk : p' k ≤ q k := D.hpk_le
+  have hqj_le_p'j : q j ≤ p' j := D.hqj_le; have hp'k_le_qk : p' k ≤ q k := D.hpk_le
   have hdisj : p' j = q j ∨ p' k = q k := D.hdisj
   have hk_min : ∀ i : Fin n, i.val < k.val → q i ≤ p i := D.hk_min
   have hqj_lt_pj : q j < p j := D.hqj_lt
@@ -61,7 +58,6 @@ lemma exists_tTrans_descent {n : ℕ} {q p : Fin n → ℝ}
     rw [hp'_other i hij hik', hp'j]
     rw [← hinter i hji hik]
     have hqi_le_qj : q i ≤ q j := hq (le_of_lt hji)
-    dsimp [a] at hε_le_a
     linarith
   have hmid_k : ∀ i : Fin n, j < i → i < k → p' k ≤ p' i := by
     intro i hji hik
@@ -70,7 +66,6 @@ lemma exists_tTrans_descent {n : ℕ} {q p : Fin n → ℝ}
     rw [hp'_other i hij hik', hp'k]
     rw [← hinter i hji hik]
     have hqk_le_qi : q k ≤ q i := hq (le_of_lt hik)
-    dsimp [b] at hε_le_b
     linarith
   have hjk_order : p' k ≤ p' j := by
     rw [hp'j, hp'k]
@@ -202,8 +197,7 @@ lemma exists_tTrans_descent {n : ℕ} {q p : Fin n → ℝ}
           0 ≤ p i - q i := by
         intro i hi
         have hiv : i.val < m := (Finset.mem_filter.mp hi).2
-        have hmk' : m ≤ K := hmk
-        have hiK : i.val < K := lt_of_lt_of_le hiv hmk'
+        have hiK : i.val < k.val := lt_of_lt_of_le hiv hmk
         exact sub_nonneg.mpr (hk_min i hiK)
       have hjmem : j ∈ Finset.univ.filter (fun i : Fin n => i.val < m) := by
         simp only [Finset.mem_filter, Finset.mem_univ, true_and]

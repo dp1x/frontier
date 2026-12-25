@@ -14,6 +14,7 @@ structure DescentSetup {n : ℕ} (q p : Fin n → ℝ) where
   hpk_gt : p k < p j
   ht0 : 0 < t
   ht1 : t < 1
+  hε_pos : 0 < ε
   hpj : tTrans p j k t j = p j - ε
   hpk_eq : tTrans p j k t k = p k + ε
   hinter : ∀ i : Fin n, j < i → i < k → q i = p i
@@ -171,5 +172,5 @@ lemma exists_descent_setup {n : ℕ} {q p : Fin n → ℝ}
       rw [hp'k, hεb]
       dsimp [b]
       ring
-  refine ⟨⟨j, k, t, ε, hjk_fin, hpj_gt_pk, ht0, ht1, hp'j, hp'k, hinter,
+  refine ⟨⟨j, k, t, ε, hjk_fin, hpj_gt_pk, ht0, ht1, hε_pos, hp'j, hp'k, hinter,
     hqj_le_p'j, hp'k_le_qk, hdisj, hk_min, hqj_lt_pj, hpk⟩⟩
