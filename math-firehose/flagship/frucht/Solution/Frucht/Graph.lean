@@ -6,6 +6,10 @@ universe u
 
 namespace Frucht
 
+noncomputable instance neighborSetFintype {V : Type*} [Fintype V]
+    (G : SimpleGraph V) (v : V) : Fintype (G.neighborSet v) :=
+  Fintype.ofFinite _
+
 /-- Adjacency of the 1939 Frucht graph on `G ⊕ (G × Fin N)`: the left copy of `G`
     is a complete graph; each right fibre `{g} × Fin N` is a clique; and `(g, j)`
     is adjacent to the left vertex `x` iff `e (g⁻¹ * x) ≤ j`. -/

@@ -92,6 +92,7 @@ noncomputable def fruchtHom (N : ℕ) {G : Type u} [Group G] [DecidableEq G] [Fi
 lemma fruchtAut_maps_inl (N : ℕ) {G : Type u} [Group G] [DecidableEq G] [Fintype G]
     (e : G ≃ Fin N) (hN : 2 ≤ N) (σ : fruchtGraph N e ≃g fruchtGraph N e) (x : G) :
     ∃ y : G, σ (.inl x) = .inl y := by
+  classical
   cases hσ : σ (.inl x : G ⊕ (G × Fin N)) with
   | inl y => exact ⟨y, rfl⟩
   | inr p =>
@@ -107,6 +108,7 @@ lemma fruchtAut_maps_inr (N : ℕ) {G : Type u} [Group G] [DecidableEq G] [Finty
     (e : G ≃ Fin N) (hN : 2 ≤ N) (σ : fruchtGraph N e ≃g fruchtGraph N e)
     (g : G) (j : Fin N) :
     ∃ h : G, σ (.inr (g, j)) = .inr (h, j) := by
+  classical
   cases hσ : σ (.inr (g, j) : G ⊕ (G × Fin N)) with
   | inl y =>
     exfalso
