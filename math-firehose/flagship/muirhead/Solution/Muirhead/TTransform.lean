@@ -12,7 +12,7 @@ lemma tTrans_apply_j {n : ℕ} (p : Fin n → ℝ) {j k : Fin n} (hjk : j ≠ k)
   unfold tTrans
   rw [Function.update_of_ne hjk, Function.update_self]
 
-lemma tTrans_apply_k {n : ℕ} (p : Fin n → ℝ) {j k : Fin n} (hjk : j ≠ k) (t : ℝ) :
+lemma tTrans_apply_k {n : ℕ} (p : Fin n → ℝ) {j k : Fin n} (_hjk : j ≠ k) (t : ℝ) :
     tTrans p j k t k = t * p j + (1 - t) * p k := by
   unfold tTrans
   rw [Function.update_self]
@@ -87,31 +87,25 @@ lemma pair_tTransform_diff {x y pj pk t : ℝ} (hx : 0 < x) (hy : 0 < y)
   have hx_pj : x ^ pj = x ^ pk * u := by
     have hpj : pj = pk + d := by dsimp [d]; ring
     rw [hpj, Real.rpow_add hx]
-    rfl
   have hy_pj : y ^ pj = y ^ pk * v := by
     have hpj : pj = pk + d := by dsimp [d]; ring
     rw [hpj, Real.rpow_add hy]
-    rfl
   have hx_pj' : x ^ ((1 - t) * pj + t * pk) = x ^ pk * u ^ (1 - t) := by
     have hexp : (1 - t) * pj + t * pk = pk + d * (1 - t) := by
       dsimp [d]; ring
     rw [hexp, Real.rpow_add hx, Real.rpow_mul hx.le]
-    rfl
   have hy_pk' : y ^ (t * pj + (1 - t) * pk) = y ^ pk * v ^ t := by
     have hexp : t * pj + (1 - t) * pk = pk + d * t := by
       dsimp [d]; ring
     rw [hexp, Real.rpow_add hy, Real.rpow_mul hy.le]
-    rfl
   have hx_pk' : x ^ (t * pj + (1 - t) * pk) = x ^ pk * u ^ t := by
     have hexp : t * pj + (1 - t) * pk = pk + d * t := by
       dsimp [d]; ring
     rw [hexp, Real.rpow_add hx, Real.rpow_mul hx.le]
-    rfl
   have hy_pj' : y ^ ((1 - t) * pj + t * pk) = y ^ pk * v ^ (1 - t) := by
     have hexp : (1 - t) * pj + t * pk = pk + d * (1 - t) := by
       dsimp [d]; ring
     rw [hexp, Real.rpow_add hy, Real.rpow_mul hy.le]
-    rfl
   have hpair_p : x ^ pj * y ^ pk + x ^ pk * y ^ pj =
       (x ^ pk * y ^ pk) * (u + v) := by
     rw [hx_pj, hy_pj]
@@ -158,7 +152,6 @@ lemma pair_tTransform_ge {x y pj pk t : ℝ} (hx : 0 < x) (hy : 0 < y)
   change x ^ ((1 - t) * pj + t * pk) * y ^ (t * pj + (1 - t) * pk) +
       x ^ (t * pj + (1 - t) * pk) * y ^ ((1 - t) * pj + t * pk)
     ≤ x ^ pj * y ^ pk + x ^ pk * y ^ pj
-  dsimp [d] at hdiff
   rw [hdiff]
   linarith
 
@@ -185,7 +178,6 @@ lemma pair_tTransform_lt {x y pj pk t : ℝ} (hx : 0 < x) (hy : 0 < y)
   have hpos : 0 < (x ^ pk * y ^ pk) *
       (((x ^ d) ^ (1 - t) - (y ^ d) ^ (1 - t)) *
         ((x ^ d) ^ t - (y ^ d) ^ t)) := mul_pos hB hprod
-  dsimp [d] at hdiff
   rw [hdiff] at hpos
   linarith
 
@@ -205,9 +197,9 @@ lemma term_pair_le {n : ℕ} (z p : Fin n → ℝ) {j k : Fin n} (hjk : j ≠ k)
   have hRpos : 0 < R :=
     Finset.prod_pos (fun i _ => Real.rpow_pos_of_pos (hz (σ i)) _)
   have hσj : (σ * Equiv.swap j k) j = σ k := by
-    simp [Equiv.Perm.mul_apply, Equiv.swap_apply_def]
+    simp [Equiv.Perm.mul_apply]
   have hσk : (σ * Equiv.swap j k) k = σ j := by
-    simp [Equiv.Perm.mul_apply, Equiv.swap_apply_def]
+    simp [Equiv.Perm.mul_apply]
   have hσi : ∀ i : Fin n, i ≠ j → i ≠ k → (σ * Equiv.swap j k) i = σ i := by
     intro i hij hik
     simp [Equiv.Perm.mul_apply, Equiv.swap_apply_def, hij, hik]
@@ -217,7 +209,6 @@ lemma term_pair_le {n : ℕ} (z p : Fin n → ℝ) {j k : Fin n} (hjk : j ≠ k)
     tTrans_apply_k p hjk t
   have h1 : (∏ i : Fin n, z (σ i) ^ p i) = R * x ^ p j * y ^ p k := by
     rw [prod_split_two (fun i : Fin n => z (σ i) ^ p i) hjk]
-    rfl
   have h2 : (∏ i : Fin n, z ((σ * Equiv.swap j k) i) ^ p i) =
       R * x ^ p k * y ^ p j := by
     rw [prod_split_two (fun i : Fin n => z ((σ * Equiv.swap j k) i) ^ p i) hjk]
@@ -242,8 +233,6 @@ lemma term_pair_le {n : ℕ} (z p : Fin n → ℝ) {j k : Fin n} (hjk : j ≠ k)
       have hij : i ≠ j := (Finset.mem_erase.mp (Finset.mem_erase.mp hi).2).1
       rw [tTrans_apply_of_ne p t hij hik]
     rw [hR, hp'j, hp'k]
-    simp only [x, y]
-    ring
   have h4 : (∏ i : Fin n, z ((σ * Equiv.swap j k) i) ^ tTrans p j k t i) =
       R * x ^ (t * p j + (1 - t) * p k) * y ^ ((1 - t) * p j + t * p k) := by
     rw [prod_split_two
@@ -287,9 +276,9 @@ lemma term_pair_lt {n : ℕ} (z p : Fin n → ℝ) {j k : Fin n} (hjk : j ≠ k)
   have hRpos : 0 < R :=
     Finset.prod_pos (fun i _ => Real.rpow_pos_of_pos (hz (σ i)) _)
   have hσj : (σ * Equiv.swap j k) j = σ k := by
-    simp [Equiv.Perm.mul_apply, Equiv.swap_apply_def]
+    simp [Equiv.Perm.mul_apply]
   have hσk : (σ * Equiv.swap j k) k = σ j := by
-    simp [Equiv.Perm.mul_apply, Equiv.swap_apply_def]
+    simp [Equiv.Perm.mul_apply]
   have hσi : ∀ i : Fin n, i ≠ j → i ≠ k → (σ * Equiv.swap j k) i = σ i := by
     intro i hij hik
     simp [Equiv.Perm.mul_apply, Equiv.swap_apply_def, hij, hik]
@@ -299,7 +288,6 @@ lemma term_pair_lt {n : ℕ} (z p : Fin n → ℝ) {j k : Fin n} (hjk : j ≠ k)
     tTrans_apply_k p hjk t
   have h1 : (∏ i : Fin n, z (σ i) ^ p i) = R * x ^ p j * y ^ p k := by
     rw [prod_split_two (fun i : Fin n => z (σ i) ^ p i) hjk]
-    rfl
   have h2 : (∏ i : Fin n, z ((σ * Equiv.swap j k) i) ^ p i) =
       R * x ^ p k * y ^ p j := by
     rw [prod_split_two (fun i : Fin n => z ((σ * Equiv.swap j k) i) ^ p i) hjk]
@@ -324,8 +312,6 @@ lemma term_pair_lt {n : ℕ} (z p : Fin n → ℝ) {j k : Fin n} (hjk : j ≠ k)
       have hij : i ≠ j := (Finset.mem_erase.mp (Finset.mem_erase.mp hi).2).1
       rw [tTrans_apply_of_ne p t hij hik]
     rw [hR, hp'j, hp'k]
-    simp only [x, y]
-    ring
   have h4 : (∏ i : Fin n, z ((σ * Equiv.swap j k) i) ^ tTrans p j k t i) =
       R * x ^ (t * p j + (1 - t) * p k) * y ^ ((1 - t) * p j + t * p k) := by
     rw [prod_split_two
@@ -375,7 +361,7 @@ lemma symmMean_tTrans_le {n : ℕ} (z p : Fin n → ℝ) {j k : Fin n} (hjk : j 
       f' σ + f' (σ * Equiv.swap j k) ≤ f σ + f (σ * Equiv.swap j k) := by
     intro σ
     exact term_pair_le z p hjk hpk ht0 ht1 hz σ
-  have hsum := Finset.sum_le_sum (fun σ _ => hpair σ)
+  have hsum := Finset.sum_le_sum (s := Finset.univ) (fun σ _ => hpair σ)
   rw [sum_add_comp_mulRight f' (Equiv.swap j k),
     sum_add_comp_mulRight f (Equiv.swap j k)] at hsum
   linarith
@@ -390,13 +376,16 @@ lemma exists_perm_apply_ne {n : ℕ} {z : Fin n → ℝ} {j k : Fin n} (hjk : j 
     exact hzi rfl
   let σ₁ : Equiv.Perm (Fin n) := Equiv.swap j i₁
   have hσ₁j : σ₁ j = i₁ := by
-    simp [σ₁, Equiv.swap_apply_def]
+    simp [σ₁]
   have hσ₁k_ne : σ₁ k ≠ i₁ := by
     intro h
-    have hk : k = j := by
-      have hc := congrArg σ₁ h
-      simpa [σ₁, Equiv.swap_apply_def, Equiv.swap_apply_self] using hc
-    exact hjk hk.symm
+    have hc : σ₁ (σ₁ k) = σ₁ i₁ := congrArg σ₁ h
+    have hck : σ₁ (σ₁ k) = k := by
+      simpa [σ₁] using Equiv.swap_apply_self j i₁ k
+    have hci : σ₁ i₁ = j := by
+      simpa [σ₁] using Equiv.swap_apply_right j i₁
+    rw [hck, hci] at hc
+    exact hjk hc.symm
   let τ : Equiv.Perm (Fin n) := Equiv.swap (σ₁ k) i₂
   let σ₀ : Equiv.Perm (Fin n) := τ * σ₁
   have hσ₀j : σ₀ j = i₁ := by
