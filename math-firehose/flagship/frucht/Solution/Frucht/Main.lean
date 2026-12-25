@@ -3,8 +3,6 @@ import Solution.Frucht.Aut
 
 open scoped BigOperators
 
-universe u
-
 namespace Frucht
 
 theorem frucht_theorem.{u} (G : Type u) [Group G] [Finite G] :
