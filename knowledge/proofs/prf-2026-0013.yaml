@@ -1,0 +1,129 @@
+id: prf-2026-0013
+type: proof
+status: verified
+created_at: "2026-12-25T13:10:27Z"
+updated_at: "2026-12-25T13:10:27Z"
+summary: >
+  Lean 4 / Mathlib v4.36.0 kernel-checked proof of Frucht's theorem (1939):
+  every finite group G is isomorphic to the graph automorphism group of some
+  finite simple graph in the same universe. The proof constructs
+  fruchtGraph on G ⊕ (G × Fin N), where the left copy of G is complete,
+  right fibres are cliques, and cross adjacency is the initial-segment colour
+  condition e (g⁻¹ * x) ≤ j. Degree separation (right degree N + j.val,
+  left degree at least 2N for N ≥ 2) forces automorphisms to preserve parts
+  and fibre indices; uniform fibre action plus cross-adjacency implies every
+  automorphism is a left translation, yielding a MulEquiv. N = 1 is handled
+  separately via the empty graph on a subsingleton. The Solution has no
+  sorries or introduced axioms; the paranoid comparator accepted it on all
+  six configured kernels. This is a CI receipt only and does not promote any
+  independent mathematical finding. Scope is the 1939 unrestricted
+  simple-graph theorem, not the 1949 cubic strengthening. An external TauCeti
+  Lean 4 proof of the same theorem exists and is disclosed.
+epistemic_status: verified_conclusion
+provenance:
+  created_by:
+    kind: model-agent
+    role: orchestrator
+    model: DeepSeek V4.1 Flash
+    tool: OpenCode
+  sources:
+    - "https://github.com/dp1x/frontier/actions/runs/51789430008"
+    - "commit 7ead17ba6b48534a8287cded557e78624e604531 on feat/math-firehose (dp1x/frontier)"
+    - math-firehose/flagship/frucht/Challenge.lean
+    - math-firehose/flagship/frucht/Solution.lean
+    - math-firehose/flagship/frucht/Solution/Frucht/Graph.lean
+    - math-firehose/flagship/frucht/Solution/Frucht/Aut.lean
+    - math-firehose/flagship/frucht/Solution/Frucht/Main.lean
+    - math-firehose/flagship/frucht/README.md
+    - math-firehose/flagship/frucht/MATHLIB_PR_FACTS.md
+    - "Public proof reference: math-proof/lemma Def/Combinatorics/SimpleGraph/Frucht.lean (49 lines; header cites facebookresearch/atlas-lean MathlibExt/Combinatorics/SimpleGraph/Frucht.lean; authors Adam Kiezun, Muse Spark 1.3)"
+    - "External duplicate disclosed: TauCetiProject/TauCeti TauCeti/Combinatorics/SimpleGraph/Frucht.lean (theorem exists_aut_mulEquiv and cubic exists_cubic_aut_mulEquiv)"
+    - "leanprover/lean4:v4.36.0 (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9)"
+    - "Mathlib v4.36.0 (commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842)"
+  parent: null
+links:
+  targets: []
+title: "Q1424481 - Frucht's theorem (Lean 4 kernel-verified)"
+theorem_statements:
+  T1_frucht_theorem:
+    - >
+      theorem frucht_theorem.{u} (G : Type u) [Group G] [Finite G] :
+      exists (V : Type u) (_ : Fintype V) (Gamma : SimpleGraph V),
+      Nonempty (G ≃* (Gamma ≃g Gamma))
+kernel_check:
+  toolchain: leanprover/lean4:v4.36.0
+  toolchain_commit: 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+  build_command: >
+    gh workflow run flagship-frucht.yml --ref feat/math-firehose
+    -f expect=accept; the job runs lake update, lake exe cache get, lake build,
+    and lake comparator --config comparator.json --paranoid on GitHub Actions
+    ubuntu-latest (bubblewrap sandbox). Local lake build is prohibited in this
+    workspace.
+  build_log: "https://github.com/dp1x/frontier/actions/runs/51789430008"
+  build_status: "success - comparator exit 0; all six kernels accept"
+  build_output_tail: >
+    Running Lean paranoid kernel on solution
+    Lean paranoid kernel accepts the solution
+    Running lean4lean kernel on solution
+    checked 5415 declarations
+    lean4lean kernel accepts the solution
+    Running nanoda kernel on solution
+    nanoda kernel accepts the solution
+    Running con-leche kernel on solution
+    con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+    con-leche: accepted 5414 declarations (--verified)
+    con-leche kernel accepts the solution
+    Running con-ron kernel on solution
+    con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+    con-ron: accepted 5414 declarations (--verified)
+    con-ron kernel accepts the solution
+    Running Lean default kernel on solution
+    Lean default kernel accepts the solution
+    Your solution is okay!
+  sorries: 0
+  axioms_introduced: 0
+  total_axioms_used: [propext, Classical.choice, Quot.sound]
+  warnings: 9
+  warning_detail: >
+    The combined build/comparator log has 9 warning lines: 8 module-system
+    notices for umbrella Mathlib imports (two each for Challenge.lean and the
+    three Solution modules) and the intentional Challenge.lean sorry warning.
+    The accepted Solution proof introduces no sorries, axioms, or proof-logic
+    warnings.
+spec_citations:
+  - "mathlib4 docs/1000.yaml at v4.36.0: Q1424481 'Frucht's theorem' has title only, no decl/decls/url (checked 2026-12-25)."
+  - "mathlib4 code search `Frucht`: 1 hit docs/1000.yaml; search/issues PR count 0; issue count 1, issue 6091 'My 100 theorems' only (checked 2026-12-25)."
+  - "LTS lefttosolve2/open-math-agents recursive tree at main: truncated at 62,892 paths (60,285 under proofs/), 0 Frucht hits (checked 2026-12-25)."
+  - "TauCetiProject/TauCeti tree (truncated at 61,791 paths) has 1 Frucht path: TauCeti/Combinatorics/SimpleGraph/Frucht.lean (2,196 lines, 0 banned tokens), proving exists_cubic_aut_mulEquiv and exists_aut_mulEquiv; disclosed as external duplicate."
+  - "LeanPool/lean-pool recursive tree (truncated at 58,577 paths): 0 Frucht hits (checked 2026-12-25)."
+  - "math-proof/lemma recursive tree (truncated at 64,417 paths): 11 Frucht paths; Def/Combinatorics/SimpleGraph/Frucht.lean (49 lines, 0 banned tokens) defines fruchtAdj/fruchtGraph and header cites facebookresearch/atlas-lean MathlibExt/Combinatorics/SimpleGraph/Frucht.lean (authors Adam Kiezun, Muse Spark 1.3)."
+  - "Statement audited in Challenge.lean: finite group G, existence of V : Type u with Fintype V and SimpleGraph V and Nonempty (G ≃* (Gamma ≃g Gamma)); 1939 simple-graph scope, not 1949 3-regular."
+scope_disclosure: >
+  The theorem is the exact Challenge.lean statement for finite groups in the
+  same universe u, with V : Type u, Fintype V, and SimpleGraph V. It is the
+  1939 unrestricted finite simple-graph theorem; it does not assert the 1949
+  strengthening to 3-regular graphs. It does not claim a Mathlib upstream
+  API. The proof is classical; its exported axioms are exactly propext,
+  Classical.choice, and Quot.sound. The fruchtAdj/fruchtGraph construction
+  and proof organization were adapted from the public math-proof/lemma
+  formalization (derived from facebookresearch/atlas-lean) as disclosed in
+  provenance and MATHLIB_PR_FACTS.md; the N = 1 branch and single-universe
+  packaging are added here. TauCeti contains an external Lean 4 proof of the
+  same simple-graph theorem (and of the cubic version), which is disclosed.
+reproducer: >
+  gh workflow run flagship-frucht.yml --ref feat/math-firehose
+  -f expect=accept (GitHub Actions ubuntu-latest). The comparator verdict is
+  in the run's frucht-comparator-log artifact.
+follow_up:
+  - "Human-written Mathlib PR text and Zulip thread; disclose AI assistance, the math-proof/lemma and atlas-lean proof reference, and the TauCeti external duplicate if an upstream proposal is made."
+  - "Import minimization (lake exe shake) before any upstream proposal."
+  - "Independent human review before any promotion beyond this CI receipt."
+disclosure: public
+limitations: >
+  Kernel acceptance verifies the Lean proof of the locked Challenge statement;
+  it is not an independent human review of the mathematics, and no
+  non-synthesizer review artifact exists for this proof record. Verification
+  was CI-only under repository policy. The proof is classical; its exported
+  axioms are exactly propext, Classical.choice, and Quot.sound. A genuine
+  external Lean 4 proof of the same theorem exists in TauCeti and is disclosed
+  in MATHLIB_PR_FACTS.md; no Mathlib PR has been opened.
