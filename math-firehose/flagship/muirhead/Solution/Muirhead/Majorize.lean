@@ -235,12 +235,12 @@ lemma permEq_comp_iff {n : ℕ} (q p : Fin n → ℝ)
       _ = ((p ∘ σp) ∘ τ) ∘ σq.symm := by rw [hτ]
       _ = p ∘ (σp * τ * σq.symm) := by
             funext i
-            simp [Function.comp_apply, Equiv.Perm.mul_apply]
+            simp [Function.comp_apply]
   · rintro ⟨τ, hτ⟩
     refine ⟨σp.symm * τ * σq, ?_⟩
     rw [hτ]
     funext i
-    simp [Function.comp_apply, Equiv.Perm.mul_apply]
+    simp [Function.comp_apply]
 
 lemma eq_of_forall_le_of_sum_eq {n : ℕ} {q p : Fin n → ℝ}
     (hle : ∀ i, q i ≤ p i) (hsum : ∑ i, q i = ∑ i, p i) : q = p := by

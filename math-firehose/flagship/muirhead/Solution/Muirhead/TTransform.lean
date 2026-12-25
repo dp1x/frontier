@@ -74,7 +74,7 @@ lemma rpow_diff_product_pos {u v t : ℝ} (hu : 0 < u) (hv : 0 < v)
     exact mul_pos (sub_pos.mpr h1) (sub_pos.mpr h2)
 
 lemma pair_tTransform_diff {x y pj pk t : ℝ} (hx : 0 < x) (hy : 0 < y)
-    (hpk : pk < pj) (ht0 : 0 < t) (ht1 : t < 1) :
+    (_hpk : pk < pj) (_ht0 : 0 < t) (_ht1 : t < 1) :
     (x ^ pj * y ^ pk + x ^ pk * y ^ pj) -
       (x ^ ((1 - t) * pj + t * pk) * y ^ (t * pj + (1 - t) * pk) +
        x ^ (t * pj + (1 - t) * pk) * y ^ ((1 - t) * pj + t * pk))
@@ -146,13 +146,14 @@ lemma pair_tTransform_ge {x y pj pk t : ℝ} (hx : 0 < x) (hy : 0 < y)
   have hprod := rpow_diff_product_nonneg hu hv ht0 ht1
   have hB : 0 < x ^ pk * y ^ pk :=
     mul_pos (Real.rpow_pos_of_pos hx pk) (Real.rpow_pos_of_pos hy pk)
-  have hnonneg : 0 ≤ (x ^ pk * y ^ pk) *
-      (((x ^ d) ^ (1 - t) - (y ^ d) ^ (1 - t)) *
-        ((x ^ d) ^ t - (y ^ d) ^ t)) := mul_nonneg hB.le hprod
-  change x ^ ((1 - t) * pj + t * pk) * y ^ (t * pj + (1 - t) * pk) +
-      x ^ (t * pj + (1 - t) * pk) * y ^ ((1 - t) * pj + t * pk)
-    ≤ x ^ pj * y ^ pk + x ^ pk * y ^ pj
-  rw [hdiff]
+  have hprod' : 0 ≤ ((x ^ (pj - pk)) ^ (1 - t) - (y ^ (pj - pk)) ^ (1 - t)) *
+      ((x ^ (pj - pk)) ^ t - (y ^ (pj - pk)) ^ t) := by
+    simpa [d] using hprod
+  have hnonneg : 0 ≤ (x ^ pj * y ^ pk + x ^ pk * y ^ pj) -
+      (x ^ ((1 - t) * pj + t * pk) * y ^ (t * pj + (1 - t) * pk) +
+        x ^ (t * pj + (1 - t) * pk) * y ^ ((1 - t) * pj + t * pk)) := by
+    rw [hdiff]
+    exact mul_nonneg hB.le hprod'
   linarith
 
 lemma pair_tTransform_lt {x y pj pk t : ℝ} (hx : 0 < x) (hy : 0 < y)
@@ -175,10 +176,14 @@ lemma pair_tTransform_lt {x y pj pk t : ℝ} (hx : 0 < x) (hy : 0 < y)
   have hprod := rpow_diff_product_pos hu hv ht0 ht1 huv
   have hB : 0 < x ^ pk * y ^ pk :=
     mul_pos (Real.rpow_pos_of_pos hx pk) (Real.rpow_pos_of_pos hy pk)
-  have hpos : 0 < (x ^ pk * y ^ pk) *
-      (((x ^ d) ^ (1 - t) - (y ^ d) ^ (1 - t)) *
-        ((x ^ d) ^ t - (y ^ d) ^ t)) := mul_pos hB hprod
-  rw [hdiff] at hpos
+  have hprod' : 0 < ((x ^ (pj - pk)) ^ (1 - t) - (y ^ (pj - pk)) ^ (1 - t)) *
+      ((x ^ (pj - pk)) ^ t - (y ^ (pj - pk)) ^ t) := by
+    simpa [d] using hprod
+  have hpos : 0 < (x ^ pj * y ^ pk + x ^ pk * y ^ pj) -
+      (x ^ ((1 - t) * pj + t * pk) * y ^ (t * pj + (1 - t) * pk) +
+        x ^ (t * pj + (1 - t) * pk) * y ^ ((1 - t) * pj + t * pk)) := by
+    rw [hdiff]
+    exact mul_pos hB hprod'
   linarith
 
 lemma term_pair_le {n : ℕ} (z p : Fin n → ℝ) {j k : Fin n} (hjk : j ≠ k)
@@ -381,9 +386,9 @@ lemma exists_perm_apply_ne {n : ℕ} {z : Fin n → ℝ} {j k : Fin n} (hjk : j 
     intro h
     have hc : σ₁ (σ₁ k) = σ₁ i₁ := congrArg σ₁ h
     have hck : σ₁ (σ₁ k) = k := by
-      simpa [σ₁] using Equiv.swap_apply_self j i₁ k
+      simp [σ₁]
     have hci : σ₁ i₁ = j := by
-      simpa [σ₁] using Equiv.swap_apply_right j i₁
+      simp [σ₁]
     rw [hck, hci] at hc
     exact hjk hc.symm
   let τ : Equiv.Perm (Fin n) := Equiv.swap (σ₁ k) i₂
