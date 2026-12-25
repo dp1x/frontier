@@ -18,11 +18,17 @@ lemma sum_eq_of_symmMean_le {n : ℕ} {q p : Fin n → ℝ}
     symmMean_const p (by norm_num : (0 : ℝ) < 2)] at h2
   rw [symmMean_const q (by norm_num : (0 : ℝ) < 1 / 2),
     symmMean_const p (by norm_num : (0 : ℝ) < 1 / 2)] at hhalf
-  have hpow2 : (2 : ℝ) ^ (∑ i : Fin n, q i) ≤ (2 : ℝ) ^ (∑ i : Fin n, p i) :=
-    (mul_le_mul_iff_left₀ hfac).mp h2
+  have hpow2 : (2 : ℝ) ^ (∑ i : Fin n, q i) ≤ (2 : ℝ) ^ (∑ i : Fin n, p i) := by
+    have h2' : (2 : ℝ) ^ (∑ i : Fin n, q i) * (Nat.factorial n : ℝ) ≤
+        (2 : ℝ) ^ (∑ i : Fin n, p i) * (Nat.factorial n : ℝ) := by
+      simpa [mul_comm] using h2
+    exact (mul_le_mul_iff_left₀ hfac).mp h2'
   have hpowhalf : ((1 / 2 : ℝ) ^ (∑ i : Fin n, q i)) ≤
-      (1 / 2 : ℝ) ^ (∑ i : Fin n, p i) :=
-    (mul_le_mul_iff_left₀ hfac).mp hhalf
+      (1 / 2 : ℝ) ^ (∑ i : Fin n, p i) := by
+    have hhalf' : (1 / 2 : ℝ) ^ (∑ i : Fin n, q i) * (Nat.factorial n : ℝ) ≤
+        (1 / 2 : ℝ) ^ (∑ i : Fin n, p i) * (Nat.factorial n : ℝ) := by
+      simpa [mul_comm] using hhalf
+    exact (mul_le_mul_iff_left₀ hfac).mp hhalf'
   have hle1 : (∑ i : Fin n, q i) ≤ ∑ i : Fin n, p i :=
     (Real.rpow_le_rpow_left_iff (by norm_num : (1 : ℝ) < 2)).mp hpow2
   have hle2 : (∑ i : Fin n, p i) ≤ ∑ i : Fin n, q i :=
@@ -110,7 +116,7 @@ lemma step_term_le_symmMean {n : ℕ} {q : Fin n → ℝ} {K : ℕ} {t : ℝ} (h
   exact hle
 
 lemma prefix_le_of_symmMean_le {n : ℕ} {q p : Fin n → ℝ}
-    (hq : Antitone q) (hp : Antitone p)
+    (_hq : Antitone q) (hp : Antitone p)
     (h : ∀ z : Fin n → ℝ, (∀ i, 0 < z i) → symmMean z q ≤ symmMean z p)
     (hsum : ∑ i : Fin n, q i = ∑ i : Fin n, p i) :
     ∀ K : ℕ, prefixSum q K ≤ prefixSum p K := by
