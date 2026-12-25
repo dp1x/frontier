@@ -95,6 +95,7 @@ lemma fruchtGraph_degree_inr_aux (N : ℕ) {G : Type u} [Group G] [DecidableEq G
     (fruchtGraph N e).neighborFinset (.inr (g, j)) =
       (Finset.univ.filter (fun x => e (g⁻¹ * x) ≤ j)).image Sum.inl ∪
       (Finset.univ.erase j).image (fun i => (Sum.inr (g, i) : G ⊕ (G × Fin N))) := by
+  classical
   apply Finset.ext
   intro w
   cases w with
@@ -143,6 +144,7 @@ lemma fruchtGraph_degree_inr_aux (N : ℕ) {G : Type u} [Group G] [DecidableEq G
 lemma fruchtGraph_degree_inr (N : ℕ) {G : Type u} [Group G] [DecidableEq G] [Fintype G]
     (e : G ≃ Fin N) (g : G) (j : Fin N) :
     (fruchtGraph N e).degree (.inr (g, j)) = N + j.val := by
+  classical
   have hcard : (fruchtGraph N e).degree (.inr (g, j)) =
       ((fruchtGraph N e).neighborFinset (.inr (g, j))).card :=
     (SimpleGraph.card_neighborFinset_eq_degree _ _).symm
@@ -176,6 +178,7 @@ lemma fruchtGraph_degree_inr (N : ℕ) {G : Type u} [Group G] [DecidableEq G] [F
 lemma fruchtGraph_degree_inl_ge (N : ℕ) {G : Type u} [Group G] [DecidableEq G] [Fintype G]
     (e : G ≃ Fin N) (hN : 2 ≤ N) (x : G) :
     2 * N ≤ (fruchtGraph N e).degree (.inl x) := by
+  classical
   have hN1 : 1 ≤ N := by omega
   have hcardG : Fintype.card G = N := by
     rw [Fintype.card_congr e, Fintype.card_fin]
