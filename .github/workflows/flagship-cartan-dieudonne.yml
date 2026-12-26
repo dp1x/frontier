@@ -1,0 +1,30 @@
+name: flagship-cartan-dieudonne
+
+# Thin caller for the reusable flagship certification workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      expect:
+        description: "Comparator expectation"
+        type: choice
+        options: [reject-sorry, accept]
+        default: accept
+  push:
+    branches: [feat/math-firehose]
+    paths:
+      - 'math-firehose/flagship/cartan-dieudonne/**/*.lean'
+      - 'math-firehose/flagship/cartan-dieudonne/lakefile.toml'
+      - 'math-firehose/flagship/cartan-dieudonne/comparator.json'
+      - 'math-firehose/flagship/cartan-dieudonne/lean-toolchain'
+      - '.github/workflows/flagship-cartan-dieudonne.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/flagship-reusable.yml
+    with:
+      slug: cartan-dieudonne
+      expect: ${{ github.event.inputs.expect || 'accept' }}

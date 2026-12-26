@@ -37,7 +37,7 @@ All Solution modules are below 300 lines:
   `u, v` with `u v = -1/12`, the non-collinearity (`SameRay`) lemma,
   strict triangle inequality after normalizing by the side vector
   `b-a`, and the resulting strict tangent-side inequality for one side.
-- `Solution/Marden/Main.lean` (167 lines): converts the hypothesis
+- `Solution/Marden/Main.lean` (196 lines): converts the hypothesis
   `((z₂-z₁) * star (z₃-z₁)).im ≠ 0` into the ordered side condition; proves
   the focal length is strictly smaller than the midpoint distance sum via the
   exact norm identity
