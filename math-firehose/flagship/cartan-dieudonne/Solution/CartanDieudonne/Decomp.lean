@@ -45,8 +45,9 @@ theorem orthRefl_restrict_apply (B : LinearMap.BilinForm K V) (U : Submodule K V
     (u y : U) :
     (orthRefl (B.restrict U) u y : V) = orthRefl B (u : V) (y : V) := by
   rw [orthRefl_apply, orthRefl_apply]
-  simp only [LinearMap.BilinForm.restrict_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-    Submodule.coe_sub, Submodule.coe_smul, smul_eq_mul]
+  simp only [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply,
+    LinearMap.sub_apply, LinearMap.smul_apply, Submodule.coe_sub, Submodule.coe_smul,
+    smul_eq_mul]
 
 theorem reflProd_map_restrict_apply (B : LinearMap.BilinForm K V) (U : Submodule K V)
     (l : List U) (y : U) :
@@ -171,7 +172,7 @@ theorem exists_restrict_isometry {B : LinearMap.BilinForm K V} (hSymm : B.IsSymm
   let gU : U ≃ₗ[K] U := LinearEquiv.ofBijective gUlin ⟨hinj, hsurj⟩
   refine ⟨gU, ?_, ?_⟩
   · intro y
-    simp [gU, gUlin]
+    rfl
   · intro x y
     simp only [LinearMap.BilinForm.restrict_apply]
     exact hIso x y
@@ -218,7 +219,9 @@ theorem det_eq_det_restrict_of_fixes {B : LinearMap.BilinForm K V} [FiniteDimens
 
 /-- If `(g - id)^2 = 0`, then `det g = 1`. -/
 theorem det_eq_one_of_isNilpotent_sub [FiniteDimensional K V] (g : V →ₗ[K] V)
-    (hg2 : ∀ x : V, (g - LinearMap.id) ((g - LinearMap.id) x) = 0) :
+    (hg2 : ∀ x : V,
+      (g - (LinearMap.id : V →ₗ[K] V))
+        ((g - (LinearMap.id : V →ₗ[K] V)) x) = 0) :
     LinearMap.det g = 1 := by
   classical
   let N : V →ₗ[K] V := g - LinearMap.id
@@ -250,7 +253,8 @@ theorem det_eq_one_of_isNilpotent_sub [FiniteDimensional K V] (g : V →ₗ[K] V
     rw [show e (x + f y, y) = ((x + f y : F) : V) + (y : V) from
       Submodule.coe_prodEquivOfIsCompl' F Q hcompl (x + f y, y)]
     rw [map_add, hx]
-    simp only [Submodule.coe_add, f, N, LinearMap.sub_apply, LinearMap.id_apply]
+    have hfy : ((f y : F) : V) = g (y : V) - (y : V) := rfl
+    simp only [Submodule.coe_add, hfy]
     abel
   let b := (Module.finBasis K F).prod (Module.finBasis K Q)
   let C : Matrix (Fin (Module.finrank K F)) (Fin (Module.finrank K Q)) K :=

@@ -268,7 +268,9 @@ theorem det_eq_one_of_no_anisotropic_cases [FiniteDimensional K V] [NeZero (2 : 
   have hn_even : Even (Module.finrank K V) := by
     refine ⟨Module.finrank K Fix, ?_⟩
     omega
-  have hg2 : ∀ x : V, (g.toLinearMap - LinearMap.id) ((g.toLinearMap - LinearMap.id) x) = 0 := by
+  have hg2 : ∀ x : V,
+      (g.toLinearMap - (LinearMap.id : V →ₗ[K] V))
+        ((g.toLinearMap - (LinearMap.id : V →ₗ[K] V)) x) = 0 := by
     intro x
     have hx : Nlin x ∈ Fix := hIm_le_Fix ⟨x, rfl⟩
     simpa [Nlin] using hx
