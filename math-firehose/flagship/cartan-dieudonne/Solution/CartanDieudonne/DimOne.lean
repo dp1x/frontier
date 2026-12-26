@@ -47,16 +47,14 @@ theorem cartan_dieudonne_dim_one [FiniteDimensional K V] [NeZero (2 : K)]
         _ = 0 - 1 := by rw [h]
         _ = -1 := by ring
   rcases hc1 with h1 | hneg
-  · left
-    refine ⟨[], by simp, by simp, ?_⟩
+  · refine ⟨[], by simp, by simp, ?_⟩
     intro x
     obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp (hmem x)
     simp only [List.foldr_nil]
     calc g (a • v) = a • g v := by rw [map_smul]
       _ = a • (c • v) := by rw [hc]
       _ = a • v := by rw [h1]; simp
-  · right
-    refine ⟨[v], by simp, ?_, ?_⟩
+  · refine ⟨[v], by simp, ?_, ?_⟩
     · intro u hu
       rw [List.mem_singleton.mp hu]
       exact hv

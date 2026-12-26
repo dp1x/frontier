@@ -77,19 +77,19 @@ theorem diff_isotropic_of_anisotropic_zero [FiniteDimensional K V] [NeZero (2 : 
       obtain ⟨a, z, hz, hvz⟩ := hvW'
       rw [Submodule.mem_span_singleton] at hz
       obtain ⟨b, rfl⟩ := hz
+      subst v
       have hxv : B x (a • y + b • x) = 0 :=
         (LinearMap.BilinForm.mem_orthogonal_iff.mp hvU2) x hxW
       have hyv : B y (a • y + b • x) = 0 :=
         (LinearMap.BilinForm.mem_orthogonal_iff.mp hvU2) y hyW
       have ha : a = 0 := by
-        simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
-          hxy, hxx, mul_zero, add_zero] at hxv
-        exact hxv
+        simp only [map_add, map_smul, smul_eq_mul, hxy, hxx, mul_zero, add_zero] at hxv
+        rwa [mul_one] at hxv
       have hb : b = 0 := by
-        simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
-          hyx, hyy, mul_zero, add_zero] at hyv
-        exact hyv
-      simp [ha, hb]
+        simp only [map_add, map_smul, smul_eq_mul, hyx, hyy, mul_zero, zero_add] at hyv
+        rwa [mul_one] at hyv
+      rw [ha, hb]
+      simp
     have hU2ND : (B.restrict U2).Nondegenerate := by
       have horth : B.orthogonal U2 = W :=
         LinearMap.BilinForm.orthogonal_orthogonal hND hSymm.isRefl W
@@ -100,7 +100,7 @@ theorem diff_isotropic_of_anisotropic_zero [FiniteDimensional K V] [NeZero (2 : 
     obtain ⟨z, hz⟩ := exists_anisotropic (B := B.restrict U2) (hSymm.restrict U2) hU2ND hposU2
     let zV : V := (z : V)
     have hzV : B zV zV ≠ 0 := by
-      simpa only [zV, LinearMap.BilinForm.restrict_apply] using hz
+      simpa only [zV, LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply] using hz
     have hzW : ∀ w ∈ W, B w zV = 0 :=
       LinearMap.BilinForm.mem_orthogonal_iff.mp z.2
     have hBxz : B x zV = 0 := hzW x hxW
@@ -208,7 +208,9 @@ theorem det_eq_one_of_no_anisotropic_cases [FiniteDimensional K V] [NeZero (2 : 
     have hgx : g x = x := (hFix_mem x).mp hx
     change B x (g y - y) = 0
     have h : B x (g y) = B x y := by
-      rw [← hgx, hIso x y]
+      have h1 := hIso x y
+      rw [hgx] at h1
+      exact h1
     rw [map_sub, h, sub_self]
   have hIm_rank : Module.finrank K (LinearMap.range Nlin) =
       Module.finrank K V - Module.finrank K Fix := by
@@ -273,7 +275,7 @@ theorem det_eq_one_of_no_anisotropic_cases [FiniteDimensional K V] [NeZero (2 : 
         ((g.toLinearMap - (LinearMap.id : V →ₗ[K] V)) x) = 0 := by
     intro x
     have hx : Nlin x ∈ Fix := hIm_le_Fix ⟨x, rfl⟩
-    simpa [Nlin] using hx
+    simpa [Nlin, Fix] using hx
   have hdetg : LinearMap.det g.toLinearMap = 1 :=
     det_eq_one_of_isNilpotent_sub g.toLinearMap hg2
   exact ⟨hdetg, hn_even⟩
