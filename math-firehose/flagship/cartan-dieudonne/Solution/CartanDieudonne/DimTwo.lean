@@ -49,11 +49,12 @@ theorem cartan_dieudonne_dim_two [FiniteDimensional K V] [NeZero (2 : K)]
       intro u hu
       obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hu
       have := hanisoU x hx
-      rwa [LinearMap.BilinForm.restrict_apply] at this
+      rwa [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply] at this
     have hfixed : h.toLinearMap = reflProd B lV := by
       apply reflProd_lift_eq (B := B) hv
       · exact hhv
       · intro y
+        change h (y : V) = (reflProd (B.restrict U) lU y : V)
         have h1 : h (y : V) = (hU y : V) := (hUco y).symm
         have h2 : hU y = reflProd (B.restrict U) lU y := by
           rw [reflProd_apply]
@@ -61,7 +62,8 @@ theorem cartan_dieudonne_dim_two [FiniteDimensional K V] [NeZero (2 : K)]
         rw [h1, h2]
     refine ⟨lV, hlenV, hmemV, hanisoV, ?_⟩
     intro x
-    have hx' : h.toLinearMap x = reflProd B lV x := congrFun (congrArg LinearMap.toFun hfixed) x
+    have hx' : h x = reflProd B lV x := by
+      simpa using congrFun (congrArg (fun f : V →ₗ[K] V => ⇑f) hfixed) x
     rwa [reflProd_apply] at hx'
   by_cases hgv : g v = v
   · obtain ⟨l, hlen, hmem, haniso, hrepr⟩ := hfix_case g hIso hgv
@@ -195,8 +197,10 @@ theorem cartan_dieudonne_dim_two [FiniteDimensional K V] [NeZero (2 : K)]
             have := hk_eq x
             rwa [k_apply, h_apply] at this
           have h1 : orthRefl B u1 (g x) = orthRefl B v (orthRefl B e x) := by
-            have := congrArg (orthRefl B v) hx
-            simpa only [orthRefl_involutive hv] using this
+            calc orthRefl B u1 (g x)
+                = orthRefl B v (orthRefl B v (orthRefl B u1 (g x))) :=
+                    (orthRefl_involutive hv _).symm
+              _ = orthRefl B v (orthRefl B e x) := congrArg (orthRefl B v) hx
           calc g x = orthRefl B u1 (orthRefl B u1 (g x)) := (orthRefl_involutive hu1 (g x)).symm
             _ = orthRefl B u1 (orthRefl B v (orthRefl B e x)) := by rw [h1]
         let U1 : Submodule K V := B.orthogonal (K ∙ u1)
@@ -214,7 +218,7 @@ theorem cartan_dieudonne_dim_two [FiniteDimensional K V] [NeZero (2 : K)]
           (hSymm.restrict U1) hNDU1 hposU1
         let w : V := (wU : V)
         have hw_aniso : B w w ≠ 0 := by
-          simpa only [LinearMap.BilinForm.restrict_apply] using hwU
+          simpa only [w, LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply] using hwU
         have hwU1 : w ∈ U1 := wU.2
         have hBu1w : B u1 w = 0 :=
           (LinearMap.BilinForm.mem_orthogonal_iff.mp hwU1) u1

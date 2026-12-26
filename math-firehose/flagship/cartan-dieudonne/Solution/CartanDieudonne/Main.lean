@@ -66,7 +66,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
               intro u hu
               obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hu
               have := hanisoU x hx
-              rwa [LinearMap.BilinForm.restrict_apply] at this
+              rwa [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply] at this
             have hprod : g.toLinearMap = reflProd B lV := by
               apply reflProd_lift_eq (B := B) hv
               · exact hgv
@@ -79,7 +79,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
             refine ⟨lV, hlenV, hanisoV, ?_⟩
             intro x
             have hx' : g.toLinearMap x = reflProd B lV x :=
-              congrFun (congrArg LinearMap.toFun hprod) x
+              congrFun (congrArg (fun f : V →ₗ[K] V => ⇑f) hprod) x
             rwa [reflProd_apply] at hx'
           · by_cases hB : ∃ v : V, B v v ≠ 0 ∧ B (g v - v) (g v - v) ≠ 0
             · obtain ⟨v, hv, hu⟩ := hB
@@ -108,7 +108,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
                 intro w hw
                 obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hw
                 have := hanisoU x hx
-                rwa [LinearMap.BilinForm.restrict_apply] at this
+                rwa [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply] at this
               have hprod : h.toLinearMap = reflProd B lV := by
                 apply reflProd_lift_eq (B := B) hv
                 · exact hv_h
@@ -127,7 +127,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
                 · exact hanisoV w hw
               · intro x
                 have hPx : h x = lV.foldr (fun a y => orthRefl B a y) x := by
-                  have := congrFun (congrArg LinearMap.toFun hprod) x
+                  have := congrFun (congrArg (fun f : V →ₗ[K] V => ⇑f) hprod) x
                   rwa [reflProd_apply] at this
                 rw [List.foldr_cons, ← hPx, h_apply]
                 exact (orthRefl_involutive huu (g x)).symm
@@ -175,7 +175,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
                   intro w hw
                   obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hw
                   have := hanisoU x hx
-                  rwa [LinearMap.BilinForm.restrict_apply] at this
+                  rwa [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply] at this
                 have hprod : h.toLinearMap = reflProd B lV := by
                   apply reflProd_lift_eq (B := B) hv
                   · exact hhv
@@ -194,7 +194,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
                   · exact hanisoV w hw
                 · intro x
                   have hPx : h x = lV.foldr (fun a y => orthRefl B a y) x := by
-                    have := congrFun (congrArg LinearMap.toFun hprod) x
+                    have := congrFun (congrArg (fun f : V →ₗ[K] V => ⇑f) hprod) x
                     rwa [reflProd_apply] at this
                   rw [List.foldr_cons, ← hPx, h_apply]
                   exact (orthRefl_involutive hu (g x)).symm
@@ -268,7 +268,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
                   intro w hw
                   obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hw
                   have := hanisoU x hx
-                  rwa [LinearMap.BilinForm.restrict_apply] at this
+                  rwa [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply] at this
                 have hprod : h'.toLinearMap = reflProd B lV := by
                   apply reflProd_lift_eq (B := B) hv
                   · exact h'_v
@@ -289,7 +289,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
                     · exact hanisoV w hw
                 · intro x
                   have hPx : h' x = lV.foldr (fun a y => orthRefl B a y) x := by
-                    have := congrFun (congrArg LinearMap.toFun hprod) x
+                    have := congrFun (congrArg (fun f : V →ₗ[K] V => ⇑f) hprod) x
                     rwa [reflProd_apply] at this
                   have hhx : h x = orthRefl B u' (h' x) := by
                     rw [h'_apply]
