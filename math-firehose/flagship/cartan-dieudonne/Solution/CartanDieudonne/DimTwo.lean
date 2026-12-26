@@ -131,7 +131,7 @@ theorem cartan_dieudonne_dim_two [FiniteDimensional K V] [NeZero (2 : K)]
         calc g x = orthRefl B u1 (orthRefl B u1 (g x)) := (orthRefl_involutive hu1 (g x)).symm
           _ = orthRefl B u1 (orthRefl B v (k x)) := by
                 rw [h2, orthRefl_involutive hv]
-      rcases List.length_le_one.mp hlenK with hnil | ⟨e, rfl⟩
+      rcases list_length_le_one hlenK with hnil | ⟨e, rfl⟩
       · -- `k = id`: `g = τ_{u1} ∘ τ_v`
         rw [hnil] at hreprK
         have hk_id : ∀ x : V, k x = x := by
@@ -148,7 +148,7 @@ theorem cartan_dieudonne_dim_two [FiniteDimensional K V] [NeZero (2 : K)]
           have hkx : orthRefl B v (orthRefl B u1 (g x)) = x := by
             have := hk_id x
             rw [k_apply, h_apply] at this
-            exact this.symm
+            exact this
           calc g x = orthRefl B u1 (orthRefl B v (orthRefl B v (orthRefl B u1 (g x)))) := by
                 rw [orthRefl_involutive hv, orthRefl_involutive hu1]
             _ = orthRefl B u1 (orthRefl B v x) := by rw [hkx]

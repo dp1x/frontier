@@ -106,6 +106,16 @@ theorem det_reflProd {B : LinearMap.BilinForm K V} (hSymm : B.IsSymm) [FiniteDim
       rw [List.length_cons, pow_succ]
       ring
 
+/-- A list of length at most one is empty or a singleton. -/
+theorem list_length_le_one {α : Type*} {l : List α} (h : l.length ≤ 1) :
+    l = [] ∨ ∃ a, l = [a] := by
+  cases l with
+  | nil => left; rfl
+  | cons a l =>
+      cases l with
+      | nil => right; exact ⟨a, rfl⟩
+      | cons b l => simp at h
+
 /-- The restriction to the orthogonal complement of an anisotropic vector is symmetric,
 nondegenerate, and has dimension one less. -/
 theorem orthogonal_complement_data {B : LinearMap.BilinForm K V} (hSymm : B.IsSymm)
