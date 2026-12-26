@@ -65,7 +65,9 @@ theorem cartan_dieudonne_dim_one [FiniteDimensional K V] [NeZero (2 : K)]
         calc g (a • v) = a • g v := by rw [map_smul]
           _ = a • (c • v) := by rw [hc]
           _ = -(a • v) := by
-                rw [← smul_smul, hneg, mul_neg_one, neg_smul]
+                rw [hneg]
+                have hnegv : ((-1 : K) • v) = -v := by rw [neg_smul, one_smul]
+                rw [hnegv, smul_neg]
       have hR : orthRefl B v (a • v) = -(a • v) := by
         rw [map_smul, orthRefl_self hv, smul_neg]
       rw [hL, hR]
