@@ -1,5 +1,6 @@
 import Solution.CartanDieudonne.DimTwo
 import Solution.CartanDieudonne.NoFixed
+universe u v
 /-!
 # Cartan–Dieudonné theorem
 Strong induction on the dimension, combining the one- and two-dimensional
@@ -8,8 +9,8 @@ cases with orthogonal-complement restriction and the exceptional case.
 namespace CartanDieudonne
 open LinearMap
 theorem cartan_dieudonne_aux (N : ℕ) :
-    ∀ {K : Type*} [Field K] [NeZero (2 : K)]
-      {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V],
+    ∀ {K : Type u} [Field K] [NeZero (2 : K)]
+      {V : Type v} [AddCommGroup V] [Module K V] [FiniteDimensional K V],
       Module.finrank K V = N →
       ∀ (B : LinearMap.BilinForm K V), B.IsSymm → B.Nondegenerate →
         ∀ g : V ≃ₗ[K] V, (∀ x y : V, B (g x) (g y) = B x y) →
@@ -19,7 +20,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
   induction N using Nat.strong_induction_on with
   | ind N ih =>
     intro K _ _ V _ _ _ hfin B hSymm hND g hIso
-    have ihK : ∀ {W : Type*} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
+    have ihK : ∀ {W : Type v} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
         (B' : LinearMap.BilinForm K W), B'.IsSymm → B'.Nondegenerate →
         Module.finrank K W < N →
         ∀ g' : W ≃ₗ[K] W, (∀ x y : W, B' (g' x) (g' y) = B' x y) →
