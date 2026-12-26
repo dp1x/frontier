@@ -1,19 +1,13 @@
 import Solution.CartanDieudonne.DimTwo
 import Solution.CartanDieudonne.NoFixed
-
 /-!
 # Cartan–Dieudonné theorem
-
 Strong induction on the dimension, combining the one- and two-dimensional
 cases with orthogonal-complement restriction and the exceptional case.
 -/
-
 namespace CartanDieudonne
-
 open LinearMap
-
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
-
 theorem cartan_dieudonne_aux (N : ℕ) :
     ∀ {K : Type*} [Field K] [NeZero (2 : K)]
       {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V],
@@ -34,7 +28,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
           (∀ u ∈ l, B' u u ≠ 0) ∧
           ∀ x : W, g' x = l.foldr (fun u y => orthRefl B' u y) x := by
       intro W _ _ _ B' hS hN hlt g' hI
-      exact ih (Module.finrank K W) hlt rfl B' hS hN g' hI
+      exact @ih (Module.finrank K W) hlt K _ _ W _ _ _ rfl B' hS hN g' hI
     have hn_eq : Module.finrank K V = N := hfin
     by_cases h0 : Module.finrank K V = 0
     · refine ⟨[], by simp, by simp, ?_⟩
@@ -54,6 +48,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
           · obtain ⟨v, hv, hgv⟩ := hA
             let U : Submodule K V := B.orthogonal (K ∙ v)
             obtain ⟨hSymmU, hNDU, hUrank⟩ := orthogonal_complement_data hSymm hND hv
+            have hUrankU : Module.finrank K U = Module.finrank K V - 1 := hUrank
             have hUlt : Module.finrank K U < N := by omega
             obtain ⟨gU, hUco, hUIso⟩ := exists_restrict_isometry hSymm g hIso hgv
             obtain ⟨lU, hlenU, hanisoU, hreprU⟩ :=
@@ -96,6 +91,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
                 exact orthRefl_sub_apply (B := B) (v := v) (w := g v) hSymm (hIso v v).symm hu
               let U : Submodule K V := B.orthogonal (K ∙ v)
               obtain ⟨hSymmU, hNDU, hUrank⟩ := orthogonal_complement_data hSymm hND hv
+              have hUrankU : Module.finrank K U = Module.finrank K V - 1 := hUrank
               have hUlt : Module.finrank K U < N := by omega
               obtain ⟨hU, hUco, hUIso⟩ := exists_restrict_isometry hSymm h hIso_h hv_h
               obtain ⟨lU, hlenU, hanisoU, hreprU⟩ :=
@@ -163,6 +159,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
               · obtain ⟨v, hv, hhv⟩ := hA'
                 let U : Submodule K V := B.orthogonal (K ∙ v)
                 obtain ⟨hSymmU, hNDU, hUrank⟩ := orthogonal_complement_data hSymm hND hv
+                have hUrankU : Module.finrank K U = Module.finrank K V - 1 := hUrank
                 have hUlt : Module.finrank K U < N := by omega
                 obtain ⟨hU, hUco, hUIso⟩ := exists_restrict_isometry hSymm h hIso_h hhv
                 obtain ⟨lU, hlenU, hanisoU, hreprU⟩ :=
@@ -231,13 +228,14 @@ theorem cartan_dieudonne_aux (N : ℕ) :
                   ring
                 let U : Submodule K V := B.orthogonal (K ∙ v)
                 obtain ⟨hSymmU, hNDU, hUrank⟩ := orthogonal_complement_data hSymm hND hv
+                have hUrankU : Module.finrank K U = Module.finrank K V - 1 := hUrank
                 have hUlt : Module.finrank K U < N := by omega
                 obtain ⟨h'U, h'Uco, h'UIso⟩ := exists_restrict_isometry hSymm h' hIso_h' h'_v
                 obtain ⟨lU, hlenU, hanisoU, hreprU⟩ :=
                   ihK (B.restrict U) hSymmU hNDU hUlt h'U h'UIso
                 let lV : List V := lU.map (fun x : U => (x : V))
                 have hlenU' : lU.length ≤ Module.finrank K V - 1 := by
-                  rw [← hUrank]
+                  rw [← hUrankU]
                   exact hlenU
                 have hdet_restrict : LinearMap.det h'.toLinearMap =
                     LinearMap.det h'U.toLinearMap :=

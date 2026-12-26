@@ -279,3 +279,5 @@ theorem det_eq_one_of_no_anisotropic_cases [FiniteDimensional K V] [NeZero (2 : 
   have hdetg : LinearMap.det g.toLinearMap = 1 :=
     det_eq_one_of_isNilpotent_sub g.toLinearMap hg2
   exact ⟨hdetg, hn_even⟩
+
+end
