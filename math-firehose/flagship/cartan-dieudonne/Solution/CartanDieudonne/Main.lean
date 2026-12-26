@@ -29,7 +29,6 @@ theorem cartan_dieudonne_aux (N : ℕ) :
           ∀ x : W, g' x = l.foldr (fun u y => orthRefl B' u y) x := by
       intro W _ _ _ B' hS hN hlt g' hI
       exact @ih (Module.finrank K W) hlt K _ _ W _ _ _ rfl B' hS hN g' hI
-    have hn_eq : Module.finrank K V = N := hfin
     by_cases h0 : Module.finrank K V = 0
     · refine ⟨[], by simp, by simp, ?_⟩
       intro x
@@ -66,6 +65,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
               apply reflProd_lift_eq (B := B) hv
               · exact hgv
               · intro y
+                change g (y : V) = (reflProd (B.restrict U) lU y : V)
                 have h1 : g (y : V) = (gU y : V) := (hUco y).symm
                 have h2 : gU y = reflProd (B.restrict U) lU y := by
                   rw [reflProd_apply]
@@ -109,6 +109,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
                 apply reflProd_lift_eq (B := B) hv
                 · exact hv_h
                 · intro y
+                  change h (y : V) = (reflProd (B.restrict U) lU y : V)
                   have h1 : h (y : V) = (hU y : V) := (hUco y).symm
                   have h2 : hU y = reflProd (B.restrict U) lU y := by
                     rw [reflProd_apply]
@@ -177,6 +178,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
                   apply reflProd_lift_eq (B := B) hv
                   · exact hhv
                   · intro y
+                    change h (y : V) = (reflProd (B.restrict U) lU y : V)
                     have h1 : h (y : V) = (hU y : V) := (hUco y).symm
                     have h2 : hU y = reflProd (B.restrict U) lU y := by
                       rw [reflProd_apply]
@@ -244,9 +246,8 @@ theorem cartan_dieudonne_aux (N : ℕ) :
                   rw [← hdet_restrict]
                   exact hdet_h'
                 have hprodU : h'U.toLinearMap = reflProd (B.restrict U) lU := by
-                  ext y
-                  rw [reflProd_apply]
-                  exact hreprU y
+                  apply LinearMap.ext; intro y
+                  exact (hreprU y).trans (reflProd_apply (B.restrict U) lU y).symm
                 have hdet_reflU : LinearMap.det (reflProd (B.restrict U) lU) = 1 := by
                   rw [← hprodU]
                   exact hdet_h'U
@@ -271,6 +272,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
                   apply reflProd_lift_eq (B := B) hv
                   · exact h'_v
                   · intro y
+                    change h' (y : V) = (reflProd (B.restrict U) lU y : V)
                     have h1 : h' (y : V) = (h'U y : V) := (h'Uco y).symm
                     have h2 : h'U y = reflProd (B.restrict U) lU y := by
                       rw [reflProd_apply]
