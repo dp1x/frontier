@@ -51,7 +51,7 @@ theorem orthRefl_orth_self {B : LinearMap.BilinForm K V} {u x : V} (hu : B u u �
 theorem orthRefl_involutive {B : LinearMap.BilinForm K V} {u : V} (hu : B u u ≠ 0) :
     Function.Involutive (orthRefl B u) := by
   intro x
-  rw [orthRefl_apply, orthRefl_apply, orthRefl_orth_self hu]
+  rw [orthRefl_apply, orthRefl_orth_self hu, orthRefl_apply]
   have hcoeff : (2 / B u u) * -(B x u) = -((2 / B u u) * B x u) := by ring
   rw [hcoeff]
   simp only [neg_smul]
@@ -91,13 +91,13 @@ theorem orthRefl_of_mem_orthogonal {B : LinearMap.BilinForm K V} (hSymm : B.IsSy
   exact (LinearMap.BilinForm.mem_orthogonal_iff.mp hx) u
     (Submodule.subset_span (Set.mem_singleton u))
 
-/-- Reflecting one endpoint of a difference of vectors in an equal-norm pair. -/
+/-- Reflecting one endpoint of a difference of vectors of equal norm. -/
 theorem orthRefl_sub_apply {B : LinearMap.BilinForm K V} (hSymm : B.IsSymm) {v w : V}
-    (h : B (w - v) (w - v) ≠ 0) : orthRefl B (w - v) w = v := by
+    (hnorm : B v v = B w w) (h : B (w - v) (w - v) ≠ 0) : orthRefl B (w - v) w = v := by
   have h2 : (2 : K) * B w (w - v) = B (w - v) (w - v) := by
     have hsym : B v w = B w v := hSymm.eq v w
     simp only [map_sub, LinearMap.sub_apply]
-    rw [hsym]
+    rw [hsym, ← hnorm]
     ring
   rw [orthRefl_apply]
   have hcoeff : (2 / B (w - v) (w - v)) * B w (w - v) = 1 := by
@@ -131,7 +131,7 @@ theorem exists_anisotropic [FiniteDimensional K V] [NeZero (2 : K)]
       rw [two_mul]
       exact h0
     exact (mul_eq_zero.mp h2).resolve_left two_ne_zero
-  haveI : Nontrivial V := nontrivial_of_finrank_pos hpos
+  haveI : Nontrivial V := Module.finrank_pos_iff.mp hpos
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
   exact hv (hND.1 v (fun y => hBzero v y))
 
@@ -147,8 +147,8 @@ theorem exists_hyperbolic_partner {B : LinearMap.BilinForm K V} (hSymm : B.IsSym
       exact h ⟨y, hy⟩
     exact hx (hND.1 x h0)
   obtain ⟨y₀, hy₀⟩ := hexi
-  let d : K := B x y₀
-  have hd : d ≠ 0 := hy₀
+  set d : K := B x y₀ with hd_def
+  have hd : d ≠ 0 := by rw [hd_def]; exact hy₀
   let y : V := d⁻¹ • y₀ - (d⁻¹ * d⁻¹ * B y₀ y₀ / 2) • x
   refine ⟨y, ?_, ?_⟩
   · have hxy : B x y = d⁻¹ * d := by
@@ -172,8 +172,8 @@ theorem det_orthRefl {B : LinearMap.BilinForm K V} (hSymm : B.IsSymm)
   let U : Submodule K V := B.orthogonal p
   have hcompl : IsCompl p U :=
     LinearMap.BilinForm.isCompl_span_singleton_orthogonal (B := B) hu
-  let e : p × U ≃ₗ[K] V := Submodule.prodEquivOfIsCompl p U hcompl
-  let h : p × U →ₗ[K] p × U :=
+  let e : (p × U) ≃ₗ[K] V := Submodule.prodEquivOfIsCompl p U hcompl
+  let h : (p × U) →ₗ[K] (p × U) :=
     (e.symm : V →ₗ[K] p × U) ∘ₗ orthRefl B u ∘ₗ (e : p × U →ₗ[K] V)
   have hval : ∀ (x : p) (y : U), h (x, y) = (-x, y) := by
     intro x y

@@ -276,7 +276,7 @@ theorem cartan_dieudonne_dim_two [FiniteDimensional K V] [NeZero (2 : K)]
         rw [h_apply, h_apply, orthRefl_isometry hSymm hww, hIso]
       have hv_eq : h v = v := by
         rw [h_apply]
-        exact orthRefl_sub_apply hSymm hww
+        exact orthRefl_sub_apply (B := B) (v := v) (w := g v) hSymm (hIso v v).symm hww
       obtain ⟨lH, hlenH, hmemH, hanisoH, hreprH⟩ := hfix_case h hIso_h hv_eq
       have hg_eq : ∀ x : V, g x = orthRefl B w (h x) := by
         intro x

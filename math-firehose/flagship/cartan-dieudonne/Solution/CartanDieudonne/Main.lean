@@ -93,7 +93,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
                 rw [h_apply, h_apply, orthRefl_isometry hSymm huu, hIso]
               have hv_h : h v = v := by
                 rw [h_apply]
-                exact orthRefl_sub_apply hSymm hu
+                exact orthRefl_sub_apply (B := B) (v := v) (w := g v) hSymm (hIso v v).symm hu
               let U : Submodule K V := B.orthogonal (K ∙ v)
               obtain ⟨hSymmU, hNDU, hUrank⟩ := orthogonal_complement_data hSymm hND hv
               have hUlt : Module.finrank K U < N := by omega
@@ -222,7 +222,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
                   rw [h'_apply, h'_apply, orthRefl_isometry hSymm hu', hIso_h]
                 have h'_v : h' v = v := by
                   rw [h'_apply]
-                  exact orthRefl_sub_apply hSymm hu'ne
+                  exact orthRefl_sub_apply (B := B) (v := v) (w := h v) hSymm (hIso_h v v).symm hu'ne
                 have hdet_h' : LinearMap.det h'.toLinearMap = 1 := by
                   have hcomp : h'.toLinearMap = (orthRefl B u').comp h.toLinearMap := by
                     ext x

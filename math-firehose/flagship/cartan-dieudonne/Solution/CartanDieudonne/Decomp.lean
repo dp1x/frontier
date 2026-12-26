@@ -188,8 +188,8 @@ theorem det_eq_det_restrict_of_fixes {B : LinearMap.BilinForm K V} [FiniteDimens
   let U : Submodule K V := B.orthogonal p
   have hcompl : IsCompl p U :=
     LinearMap.BilinForm.isCompl_span_singleton_orthogonal (B := B) hv
-  let e : p × U ≃ₗ[K] V := Submodule.prodEquivOfIsCompl p U hcompl
-  let h : p × U →ₗ[K] p × U :=
+  let e : (p × U) ≃ₗ[K] V := Submodule.prodEquivOfIsCompl p U hcompl
+  let h : (p × U) →ₗ[K] (p × U) :=
     (e.symm : V →ₗ[K] p × U) ∘ₗ f.toLinearMap ∘ₗ (e : p × U →ₗ[K] V)
   have hfixp : ∀ x : p, f (x : V) = (x : V) := by
     intro x
@@ -224,7 +224,7 @@ theorem det_eq_one_of_isNilpotent_sub [FiniteDimensional K V] (g : V →ₗ[K] V
   let N : V →ₗ[K] V := g - LinearMap.id
   let F : Submodule K V := LinearMap.ker N
   obtain ⟨Q, hcompl⟩ := F.exists_isCompl
-  let e : F × Q ≃ₗ[K] V := Submodule.prodEquivOfIsCompl F Q hcompl
+  let e : (F × Q) ≃ₗ[K] V := Submodule.prodEquivOfIsCompl F Q hcompl
   let f : Q →ₗ[K] F :=
     { toFun := fun y => ⟨N (y : V), by
         change N (N (y : V)) = 0
@@ -235,7 +235,7 @@ theorem det_eq_one_of_isNilpotent_sub [FiniteDimensional K V] (g : V →ₗ[K] V
       map_smul' := fun a y => by
         ext
         simp [N, map_smul] }
-  let h : F × Q →ₗ[K] F × Q :=
+  let h : (F × Q) →ₗ[K] (F × Q) :=
     (e.symm : V →ₗ[K] F × Q) ∘ₗ g ∘ₗ (e : F × Q →ₗ[K] V)
   have hval : ∀ (x : F) (y : Q), h (x, y) = (x + f y, y) := by
     intro x y
