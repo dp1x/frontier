@@ -7,7 +7,6 @@ cases with orthogonal-complement restriction and the exceptional case.
 -/
 namespace CartanDieudonne
 open LinearMap
-variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
 theorem cartan_dieudonne_aux (N : ℕ) :
     ∀ {K : Type*} [Field K] [NeZero (2 : K)]
       {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V],
