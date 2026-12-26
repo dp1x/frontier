@@ -137,7 +137,7 @@ theorem exists_anisotropic [FiniteDimensional K V] [NeZero (2 : K)]
 
 /-- Every nonzero isotropic vector in a nondegenerate symmetric space has a hyperbolic partner. -/
 theorem exists_hyperbolic_partner {B : LinearMap.BilinForm K V} (hSymm : B.IsSymm)
-    (hND : B.Nondegenerate) {x : V} (hx : x ≠ 0) (hxx : B x x = 0) :
+    (hND : B.Nondegenerate) [NeZero (2 : K)] {x : V} (hx : x ≠ 0) (hxx : B x x = 0) :
     ∃ y : V, B x y = 1 ∧ B y y = 0 := by
   have hexi : ∃ y₀ : V, B x y₀ ≠ 0 := by
     by_contra h
@@ -154,12 +154,15 @@ theorem exists_hyperbolic_partner {B : LinearMap.BilinForm K V} (hSymm : B.IsSym
   · have hxy : B x y = d⁻¹ * d := by
       simp only [y, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul,
         hxx, mul_zero, sub_zero]
+      rw [← hd_def]
     rw [hxy]
     exact inv_mul_cancel₀ hd
   · have hsym : B y₀ x = d := hSymm.eq y₀ x
     simp only [y, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul,
       hxx, mul_zero, zero_mul, sub_zero, add_zero, hsym]
-    field_simp [hd]
+    rw [← hd_def]
+    have htwo : (2 : K) ≠ 0 := two_ne_zero
+    field_simp [hd, htwo]
     ring
 
 /-- The determinant of an orthogonal reflection is `-1`. -/
@@ -186,21 +189,22 @@ theorem det_orthRefl {B : LinearMap.BilinForm K V} (hSymm : B.IsSymm)
     change e (e.symm (orthRefl B u (e (x, y)))) = e (-x, y)
     rw [e.apply_symm_apply]
     have he : e (x, y) = (x : V) + (y : V) :=
-      Submodule.coe_prodEquivOfIsCompl' hcompl (x, y)
+      Submodule.coe_prodEquivOfIsCompl' p U hcompl (x, y)
     have he' : e (-x, y) = -(x : V) + (y : V) := by
-      rw [Submodule.coe_prodEquivOfIsCompl' hcompl (-x, y)]
+      rw [Submodule.coe_prodEquivOfIsCompl' p U hcompl (-x, y)]
       simp
     rw [he, he', map_add, hx, hy]
   have hprod : h = LinearMap.prodMap (-LinearMap.id : p →ₗ[K] p) (LinearMap.id : U →ₗ[K] U) := by
-    ext z
-    rcases z with ⟨x, y⟩
+    apply LinearMap.ext
+    rintro ⟨x, y⟩
     rw [hval x y]
     simp
   have hdet : LinearMap.det h = (-1 : K) := by
     rw [hprod, LinearMap.det_prodMap]
     have hp1 : Module.finrank K p = 1 := finrank_span_singleton hu0
     have h1 : LinearMap.det (-LinearMap.id : p →ₗ[K] p) = (-1 : K) := by
-      rw [show (-LinearMap.id : p →ₗ[K] p) = (-1 : K) • LinearMap.id from by simp]
+      rw [show (-LinearMap.id : p →ₗ[K] p) = (-1 : K) • LinearMap.id from by
+        ext x; simp]
       rw [LinearMap.det_smul, LinearMap.det_id, mul_one, hp1, pow_one]
     have h2 : LinearMap.det (LinearMap.id : U →ₗ[K] U) = 1 := LinearMap.det_id
     rw [h1, h2, mul_one]

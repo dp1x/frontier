@@ -203,13 +203,13 @@ theorem det_eq_det_restrict_of_fixes {B : LinearMap.BilinForm K V} [FiniteDimens
     change e (e.symm (f (e (x, y)))) = e (x, fU y)
     rw [e.apply_symm_apply]
     rw [show e (x, y) = (x : V) + (y : V) from
-      Submodule.coe_prodEquivOfIsCompl' hcompl (x, y)]
+      Submodule.coe_prodEquivOfIsCompl' p U hcompl (x, y)]
     rw [show e (x, fU y) = (x : V) + ((fU y : U) : V) from
-      Submodule.coe_prodEquivOfIsCompl' hcompl (x, fU y)]
+      Submodule.coe_prodEquivOfIsCompl' p U hcompl (x, fU y)]
     rw [map_add, hfixp x, hfU y]
   have hprod : h = LinearMap.prodMap (LinearMap.id : p →ₗ[K] p) fU.toLinearMap := by
-    ext z
-    rcases z with ⟨x, y⟩
+    apply LinearMap.ext
+    rintro ⟨x, y⟩
     rw [hval x y]
     simp
   have hconj : LinearMap.det f.toLinearMap = LinearMap.det h := by
@@ -246,9 +246,9 @@ theorem det_eq_one_of_isNilpotent_sub [FiniteDimensional K V] (g : V →ₗ[K] V
       have h0 : N (x : V) = 0 := x.2
       exact sub_eq_zero.mp h0
     rw [show e (x, y) = (x : V) + (y : V) from
-      Submodule.coe_prodEquivOfIsCompl' hcompl (x, y)]
+      Submodule.coe_prodEquivOfIsCompl' F Q hcompl (x, y)]
     rw [show e (x + f y, y) = ((x + f y : F) : V) + (y : V) from
-      Submodule.coe_prodEquivOfIsCompl' hcompl (x + f y, y)]
+      Submodule.coe_prodEquivOfIsCompl' F Q hcompl (x + f y, y)]
     rw [map_add, hx]
     simp only [Submodule.coe_add, f, N, LinearMap.sub_apply, LinearMap.id_apply]
     abel
