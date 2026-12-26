@@ -292,7 +292,9 @@ theorem cartan_dieudonne_aux (N : ℕ) :
                     have := congrFun (congrArg LinearMap.toFun hprod) x
                     rwa [reflProd_apply] at this
                   have hhx : h x = orthRefl B u' (h' x) := by
-                    rw [h'_apply, orthRefl_involutive hu']
+                    rw [h'_apply]
+                    exact (orthRefl_involutive hu' (h x)).symm
                   have hgx : g x = orthRefl B u (h x) := by
-                    rw [h_apply, orthRefl_involutive hu]
+                    rw [h_apply]
+                    exact (orthRefl_involutive hu (g x)).symm
                   rw [List.foldr_cons, List.foldr_cons, ← hPx, hgx, hhx]

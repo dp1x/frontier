@@ -86,13 +86,13 @@ theorem cartan_dieudonne_dim_two [FiniteDimensional K V] [NeZero (2 : K)]
         have hsym : B v (g v) = B (g v) v := hSymm.eq v (g v)
         simp only [u1, map_add, LinearMap.add_apply, hgw, hcross, hsym]
         ring
+      have h4 : (4 : K) ≠ 0 := by
+        have h2 : (2 : K) ≠ 0 := two_ne_zero
+        have hfour : (4 : K) = 2 * 2 := by norm_num
+        rw [hfour]
+        exact mul_ne_zero h2 h2
       have hu1 : B u1 u1 ≠ 0 := by
         rw [hu1exp]
-        have h4 : (4 : K) ≠ 0 := by
-          have h2 : (2 : K) ≠ 0 := two_ne_zero
-          have hfour : (4 : K) = 2 * 2 := by norm_num
-          rw [hfour]
-          exact mul_ne_zero h2 h2
         exact mul_ne_zero h4 hv
       have hu1_gv : orthRefl B u1 (g v) = -v := by
         rw [orthRefl_apply]
@@ -100,10 +100,10 @@ theorem cartan_dieudonne_dim_two [FiniteDimensional K V] [NeZero (2 : K)]
           simp only [u1, map_add, LinearMap.add_apply, hgw, hcross]
           ring
         have hcoeff : (2 / B u1 u1) * B (g v) u1 = 1 := by
-          rw [hu1exp, hnum]
-          have hv' : B v v ≠ 0 := hv
-          field_simp [hv']
-          ring
+          rw [hu1exp, hnum, div_mul_eq_mul_div]
+          have hq : B v v ≠ 0 := hv
+          rw [show 2 * (2 * B v v) = 4 * B v v by ring]
+          exact div_self (mul_ne_zero h4 hq)
         rw [hcoeff, one_smul]
         simp only [u1]
         abel
@@ -122,15 +122,6 @@ theorem cartan_dieudonne_dim_two [FiniteDimensional K V] [NeZero (2 : K)]
       have kv : k v = v := by
         rw [k_apply, hv_eq, map_neg, orthRefl_self hv, neg_neg]
       obtain ⟨lK, hlenK, hmemK, hanisoK, hreprK⟩ := hfix_case k hIso_k kv
-      have hk_eq_g : ∀ x : V, g x = orthRefl B u1 (orthRefl B v (k x)) := by
-        intro x
-        have h1 : k x = orthRefl B v (orthRefl B u1 (g x)) := by
-          rw [k_apply, h_apply]
-        have h2 : orthRefl B v (k x) = orthRefl B v (orthRefl B v (orthRefl B u1 (g x))) := by
-          rw [h1]
-        calc g x = orthRefl B u1 (orthRefl B u1 (g x)) := (orthRefl_involutive hu1 (g x)).symm
-          _ = orthRefl B u1 (orthRefl B v (k x)) := by
-                rw [h2, orthRefl_involutive hv]
       rcases list_length_le_one hlenK with hnil | ⟨e, rfl⟩
       · -- `k = id`: `g = τ_{u1} ∘ τ_v`
         rw [hnil] at hreprK
@@ -149,8 +140,12 @@ theorem cartan_dieudonne_dim_two [FiniteDimensional K V] [NeZero (2 : K)]
             have := hk_id x
             rw [k_apply, h_apply] at this
             exact this
+          have hinv1 : orthRefl B v (orthRefl B v (orthRefl B u1 (g x))) =
+              orthRefl B u1 (g x) := orthRefl_involutive hv _
+          have hinv2 : orthRefl B u1 (orthRefl B u1 (g x)) = g x :=
+            orthRefl_involutive hu1 _
           calc g x = orthRefl B u1 (orthRefl B v (orthRefl B v (orthRefl B u1 (g x)))) := by
-                rw [orthRefl_involutive hv, orthRefl_involutive hu1]
+                rw [hinv1, hinv2]
             _ = orthRefl B u1 (orthRefl B v x) := by rw [hkx]
       · -- `k = τ_e` with `e ∈ U`: `τ_v ∘ τ_e = -id`, so `g = -τ_{u1} = τ_w`
         have hk_eq : ∀ x : V, k x = orthRefl B e x := by
