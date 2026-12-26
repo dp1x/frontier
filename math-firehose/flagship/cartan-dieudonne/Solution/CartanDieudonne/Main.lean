@@ -25,7 +25,7 @@ theorem cartan_dieudonne_aux (N : ℕ) :
           ∀ x : V, g x = l.foldr (fun u y => orthRefl B u y) x := by
   induction N using Nat.strong_induction_on with
   | ind N ih =>
-    intro K _ V _ _ _ hfin B hSymm hND g hIso
+    intro K _ _ V _ _ _ hfin B hSymm hND g hIso
     have ihK : ∀ {W : Type*} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
         (B' : LinearMap.BilinForm K W), B'.IsSymm → B'.Nondegenerate →
         Module.finrank K W < N →
