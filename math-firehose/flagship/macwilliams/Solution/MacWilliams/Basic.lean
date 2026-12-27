@@ -40,10 +40,14 @@ namespace MacWilliams
 theorem hammingWt_eq_card {F : Type*} [Zero F] [DecidableEq F] {n : ℕ} (c : Fin n → F) :
     hammingWt c = (Finset.univ.filter fun i : Fin n => c i ≠ 0).card := by
   classical
-  rfl
+  unfold hammingWt
+  congr 1
+  ext i
+  simp
 
 /-- Product of the coordinate factors equals the monomial weight term. -/
-theorem prod_ite_eq_pow {F : Type*} [Zero F] {n : ℕ} (x y : ℂ) (c : Fin n → F) :
+theorem prod_ite_eq_pow {F : Type*} [Zero F] [DecidableEq F] {n : ℕ} (x y : ℂ)
+    (c : Fin n → F) :
     (∏ i : Fin n, if c i = 0 then x else y) =
       x ^ (n - hammingWt c) * y ^ hammingWt c := by
   classical
