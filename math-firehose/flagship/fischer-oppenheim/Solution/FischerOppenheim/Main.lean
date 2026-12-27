@@ -1,10 +1,11 @@
-import Mathlib
+import Solution.FischerOppenheim.Fischer
+import Solution.FischerOppenheim.Oppenheim
 
 open scoped Matrix ComplexOrder
 
-/-- **Fischer's determinant inequality (1908)** and **Oppenheim's determinant inequality (1930)**
-    for positive semidefinite complex matrices (including singular and `0×0` matrices). -/
-theorem fischer_and_oppenheim :
+namespace FischerOppenheim
+
+theorem fischer_and_oppenheim_aux :
     (∀ {m n : ℕ}
       (A : Matrix (Fin m) (Fin m) ℂ) (B : Matrix (Fin m) (Fin n) ℂ)
       (C : Matrix (Fin n) (Fin n) ℂ),
@@ -13,4 +14,10 @@ theorem fischer_and_oppenheim :
     (∀ {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ),
       A.PosSemidef → B.PosSemidef →
       (A.det).re * ∏ i : Fin n, (B i i).re ≤ ((A.hadamard B).det).re) := by
-  sorry
+  refine ⟨?_, ?_⟩
+  · intro m n A B C hM
+    exact fischer_posSemidef A B C hM
+  · intro n A B hA hB
+    exact oppenheim_posSemidef A B hA hB
+
+end FischerOppenheim
