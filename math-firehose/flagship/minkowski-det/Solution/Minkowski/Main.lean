@@ -44,7 +44,7 @@ lemma det_one_add_eq_prod {n : ℕ} {T : Matrix (Fin n) (Fin n) ℂ}
     _ = (Matrix.diagonal (fun i => ((1 + lam i : ℝ) : ℂ))).det := by
           rw [hUUdet, mul_one]
     _ = ∏ i, ((1 + lam i : ℝ) : ℂ) := by rw [Matrix.det_diagonal]
-    _ = ((∏ i, (1 + lam i) : ℝ) : ℂ) := by rw [← RCLike.ofReal_prod]
+    _ = ((∏ i, (1 + lam i) : ℝ) : ℂ) := by simp
 
 theorem minkowski_det_inequality_aux {n : ℕ} (hn : 0 < n)
     (A B : Matrix (Fin n) (Fin n) ℂ)
@@ -123,7 +123,9 @@ theorem minkowski_det_inequality_aux {n : ℕ} (hn : 0 < n)
         (S.det).re * (S.det).re *
           (∏ i : Fin n, (1 + hTpsd.1.eigenvalues i)) := by
       rw [hABdet_c, det_one_add_eq_prod hTpsd]
-      simp [Complex.mul_re, hSreal.1]
+      rw [Complex.mul_re, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
+        Complex.ofReal_im, hSreal.1]
+      ring
     have hlam_nonneg : ∀ i, 0 ≤ hTpsd.1.eigenvalues i :=
       fun i => hTpsd.eigenvalues_nonneg i
     have hT_re : T.det.re = ∏ i, hTpsd.1.eigenvalues i :=
