@@ -1,0 +1,30 @@
+name: flagship-haynsworth
+
+# Thin caller for the reusable flagship certification workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      expect:
+        description: "Comparator expectation"
+        type: choice
+        options: [reject-sorry, accept]
+        default: accept
+  push:
+    branches: [feat/math-firehose]
+    paths:
+      - 'math-firehose/flagship/haynsworth/**/*.lean'
+      - 'math-firehose/flagship/haynsworth/lakefile.toml'
+      - 'math-firehose/flagship/haynsworth/comparator.json'
+      - 'math-firehose/flagship/haynsworth/lean-toolchain'
+      - '.github/workflows/flagship-haynsworth.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/flagship-reusable.yml
+    with:
+      slug: haynsworth
+      expect: ${{ github.event.inputs.expect || 'accept' }}
