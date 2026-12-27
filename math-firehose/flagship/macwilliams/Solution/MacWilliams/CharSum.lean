@@ -1,5 +1,7 @@
 import Solution.MacWilliams.Basic
 
+open scoped Classical
+
 /-!
 # Additive characters and orthogonality sums
 
@@ -21,7 +23,7 @@ theorem exists_fieldChar (F : Type*) [Field F] [Fintype F] :
   let p := ringChar F
   haveI hp : Fact p.Prime := ⟨CharP.char_is_prime F p⟩
   haveI hnz : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  letI : Algebra (ZMod p) F := ZMod.algebra p F
+  letI : Algebra (ZMod p) F := ZMod.algebra F p
   let ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I / p)
   have hζ : IsPrimitiveRoot ζ p := Complex.isPrimitiveRoot_exp p (NeZero.ne p)
   let ψ : AddChar F ℂ := AddChar.traceChar F hζ
@@ -29,11 +31,12 @@ theorem exists_fieldChar (F : Type*) [Field F] [Fintype F] :
   have hprim : AddChar.IsPrimitive ψ := AddChar.isPrimitive_traceChar hζ
   refine ⟨ψ, hne, hprim, ?_⟩
   intro u
-  have hsum : (∑ a : F, ψ (u * a)) = ∑ a : F, ψ (a * u) := by
-    apply Finset.sum_congr rfl
-    intro a _
-    rw [mul_comm]
-  rw [hsum, AddChar.sum_mulShift u hprim]
+  calc (∑ a : F, ψ (u * a))
+      = ∑ a : F, ψ (a * u) :=
+          Finset.sum_congr rfl (fun a _ => by rw [mul_comm])
+    _ = ↑(if u = 0 then Fintype.card F else 0) := AddChar.sum_mulShift u hprim
+    _ = if u = 0 then (Fintype.card F : ℂ) else 0 := by
+          split_ifs <;> simp
 
 /-- Single-coordinate character transform. -/
 theorem sum_char_coord {F : Type*} [Field F] [Fintype F] {ψ : AddChar F ℂ}
@@ -42,9 +45,12 @@ theorem sum_char_coord {F : Type*} [Field F] [Fintype F] {ψ : AddChar F ℂ}
       if u = 0 then x + ((Fintype.card F : ℂ) - 1) * y else x - y := by
   classical
   have hS : (∑ a : F, ψ (u * a)) = if u = 0 then (Fintype.card F : ℂ) else 0 := by
-    have h := AddChar.sum_mulShift (ψ := ψ) u hprim
-    rw [← h]
-    exact Finset.sum_congr rfl (fun a _ => by rw [mul_comm])
+    calc (∑ a : F, ψ (u * a))
+        = ∑ a : F, ψ (a * u) :=
+            Finset.sum_congr rfl (fun a _ => by rw [mul_comm])
+      _ = ↑(if u = 0 then Fintype.card F else 0) := AddChar.sum_mulShift u hprim
+      _ = if u = 0 then (Fintype.card F : ℂ) else 0 := by
+            split_ifs <;> simp
   have hsplit : ∀ a : F, (if a = 0 then x else y) = y + (if a = 0 then x - y else 0) := by
     intro a
     by_cases h : a = 0 <;> simp [h]
@@ -84,7 +90,7 @@ theorem sum_over_submodule_char {F : Type*} [Field F] [Fintype F] {n : ℕ}
   let S : C → F := fun c => ∑ i : Fin n, v i * (c : Fin n → F) i
   have hS_add : ∀ c c' : C, S (c + c') = S c + S c' := by
     intro c c'
-    simp only [S, Submodule.coe_add, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+    simp only [S, Submodule.coe_add, Pi.add_apply, mul_add, Finset.sum_add_distrib]
   have hS_smul : ∀ (a : F) (c : C), S (a • c) = a * S c := by
     intro a c
     simp only [S, Submodule.coe_smul, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, mul_assoc]

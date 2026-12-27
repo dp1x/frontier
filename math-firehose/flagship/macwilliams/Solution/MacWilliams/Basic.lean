@@ -1,5 +1,7 @@
 import Mathlib
 
+open scoped Classical
+
 /-!
 # Basic definitions for MacWilliams identities
 

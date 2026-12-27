@@ -1,5 +1,7 @@
 import Solution.MacWilliams.CharSum
 
+open scoped Classical
+
 /-!
 # MacWilliams identities
 
