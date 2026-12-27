@@ -1,0 +1,97 @@
+id: prf-2026-0021
+type: proof
+status: verified
+created_at: '2026-12-27T14:55:00Z'
+updated_at: '2026-12-27T14:55:00Z'
+summary: 'Lean 4 / Mathlib v4.36.0 kernel-checked proof of Ryser''s permanent formula (1963): for any n x n matrix A over a commutative ring R (including n = 0 and nonzero characteristic), A.permanent = sum_{S : Finset (Fin n)} (-1)^(n - |S|) * prod_{i : Fin n} sum_{j in S} A i j. The proof expands the product of row sums into functions f : Fin n -> Fin n, swaps the sums, evaluates the subset sum by inclusion-exclusion on powersets (using the bijection T ↦ univ.image f ∪ T), and identifies the surviving functions as bijections/permutations, using Matrix.permanent_transpose to align the permanent''s argument order. The Solution has no sorries or introduced axioms; the paranoid comparator accepted it on all six kernels. This status means CI six-kernel certification only, not independent human review or priority. The external TauCeti Ryser formalization is disclosed.'
+epistemic_status: verified_conclusion
+provenance:
+  created_by:
+    kind: model-agent
+    role: orchestrator
+    model: DeepSeek V4.1 Flash
+    tool: OpenCode
+  sources:
+  - https://github.com/dp1x/frontier/actions/runs/52125426578
+  - commit 841f4e8263dc26b80c772ab80ae1da68c294b0e2 on feat/math-firehose (dp1x/frontier)
+  - math-firehose/flagship/ryser-permanent/Challenge.lean
+  - math-firehose/flagship/ryser-permanent/Solution.lean
+  - math-firehose/flagship/ryser-permanent/Solution/RyserPermanent/Main.lean
+  - math-firehose/flagship/ryser-permanent/README.md
+  - math-firehose/flagship/ryser-permanent/MATHLIB_PR_FACTS.md
+  - math-firehose/flagship/ryser-permanent/VERIFICATION.json
+  - 'External overlap disclosed: TauCetiProject/TauCeti TauCeti/LinearAlgebra/Matrix/Permanent/Ryser.lean (66 lines, 0 banned tokens; Matrix.permanent_eq_sum_powerset and permanent_eq_sum_powerset_compl over CommRing)'
+  - 'External overlap disclosed: TauCetiProject/TauCeti TauCeti/Computability/AlgebraicCircuit/Permanent.lean (165 lines, 0 banned tokens; imports Permanent.Ryser and uses Ryser''s formula)'
+  - leanprover/lean4:v4.36.0 (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9)
+  - Mathlib v4.36.0 (commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+  parent: null
+links:
+  targets: []
+title: Ryser's permanent formula (Lean 4 kernel-verified)
+theorem_statements:
+  T1_ryser_permanent:
+  - "import Mathlib\n\n/-- **Ryser's permanent formula (1963).** For any `n × n` matrix `A` over any\n    commutative ring `R` (including `n = 0` and nonzero characteristic),\n    `A.permanent = ∑ S : Finset (Fin n), (-1) ^ (n - S.card) * ∏ i : Fin n, ∑ j ∈ S, A i j`. -/\ntheorem ryser_permanent {R : Type*} [CommRing R] {n : ℕ}\n    (A : Matrix (Fin n) (Fin n) R) :\n    A.permanent =\n      ∑ S : Finset (Fin n),\n        (-1 : R) ^ (n - S.card) * ∏ i : Fin n, ∑ j ∈ S, A i j := by\n  sorry"
+kernel_check:
+  toolchain: leanprover/lean4:v4.36.0
+  toolchain_commit: 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+  build_command: gh workflow run flagship-ryser-permanent.yml --ref feat/math-firehose -f expect=accept (or push to feat/math-firehose); the reusable workflow .github/workflows/flagship-reusable.yml runs lake update, lake exe cache get, lake build, and lake comparator --config comparator.json --paranoid on GitHub Actions ubuntu-latest (bubblewrap sandbox). Local lake build is prohibited in this workspace.
+  build_log: https://github.com/dp1x/frontier/actions/runs/52125426578
+  build_status: success - comparator exit 0; all six kernels accept
+  build_output_tail: 'Running Lean paranoid kernel on solution
+
+    Lean paranoid kernel accepts the solution
+
+    Running lean4lean kernel on solution
+
+    checked 5967 declarations
+
+    lean4lean kernel accepts the solution
+
+    Running nanoda kernel on solution
+
+    nanoda kernel accepts the solution
+
+    Running con-leche kernel on solution
+
+    con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+
+    con-leche: accepted 5966 declarations (--verified)
+
+    con-leche kernel accepts the solution
+
+    Running con-ron kernel on solution
+
+    con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+
+    con-ron: accepted 5966 declarations (--verified)
+
+    con-ron kernel accepts the solution
+
+    Running Lean default kernel on solution
+
+    Lean default kernel accepts the solution
+
+    Your solution is okay!'
+  sorries: 0
+  axioms_introduced: 0
+  total_axioms_used:
+  - Classical.choice
+  - Quot.sound
+  - propext
+  warnings: 5
+  warning_detail: 'Build log has 5 warning lines and comparator log has 5 warning lines: module-system notices for umbrella Mathlib imports (Challenge.lean, Solution/RyserPermanent/Main.lean) and the intentional Challenge.lean sorry declaration. No proof-logic warnings.'
+spec_citations:
+- 'mathlib4 docs/1000.yaml at v4.36.0 and master: matches Bruck–Chowla–Ryser theorem; no target theorem entry (checked 2026-12-27).'
+- 'mathlib4 tree API at master (3b6ff0bc4f55): 9,596 blob paths, truncated=false; path hits brauer 1 (Algebra/BrauerGroup/Defs.lean), permanent 1 (LinearAlgebra/Matrix/Permanent.lean), taussky 0, cassini 0, ryser 0, gershgorin 1 (LinearAlgebra/Matrix/Gershgorin.lean). Code search Brauer Cassini 0, Ryser permanent 0, Taussky 0, diagonally dominant 0; Matrix.permanent 2 files; no result truncation. Open PR/issue search: 12 queries, all total_count 0.'
+- 'TauCetiProject/TauCeti tree 53,055 paths truncated=true; external overlaps disclosed: TauCetiProject/TauCeti TauCeti/LinearAlgebra/Matrix/Permanent/Ryser.lean (66 lines, 0 banned tokens; Matrix.permanent_eq_sum_powerset and permanent_eq_sum_powerset_compl over CommRing); TauCetiProject/TauCeti TauCeti/Computability/AlgebraicCircuit/Permanent.lean (165 lines, 0 banned tokens; imports Permanent.Ryser and uses Ryser''s formula)'
+- LeanPool/lean-pool tree 54,307 truncated=true; math-proof/lemma tree 38,880 truncated=true; facebookresearch/atlas-lean tree 67,277 truncated=true; lefttosolve2/open-math-agents tree 55,488 truncated=true. Targeted code searches and truncation flags are recorded in VERIFICATION.json absence_gate_summary.
+- 'Statement audited in Challenge.lean: The theorem holds for all n : Nat (including n = 0) and all commutative rings R; the proof does not assume a field or characteristic zero.'
+scope_disclosure: 'The theorem is the locked Challenge statement `ryser_permanent`. The theorem holds for all n : Nat (including n = 0) and all commutative rings R; the proof does not assume a field or characteristic zero. It does not claim a Mathlib upstream API. The proof is classical; its exported axioms are exactly propext, Classical.choice, and Quot.sound. It was written from the blueprint using Mathlib APIs; no proof text from external repositories was copied. TauCetiProject/TauCeti already contains a complete Ryser formula formalization over commutative rings (`TauCeti/LinearAlgebra/Matrix/Permanent/Ryser.lean`, 66 lines, 0 banned tokens; `Matrix.permanent_eq_sum_powerset` and `permanent_eq_sum_powerset_compl`), used by `TauCeti/Computability/AlgebraicCircuit/Permanent.lean` (165 lines, 0 banned tokens). These are external, not in Mathlib, and no proof text was copied.'
+reproducer: gh workflow run flagship-ryser-permanent.yml --ref feat/math-firehose -f expect=accept (GitHub Actions ubuntu-latest). The comparator verdict and logs are in the run's ryser-permanent-comparator-log and ryser-permanent-build-log artifacts; hashes and parsed facts are recorded in VERIFICATION.json. The reject-sorry smoke dispatch was https://github.com/dp1x/frontier/actions/runs/52123605820.
+follow_up:
+- Human-written Mathlib PR text and Zulip thread; disclose AI assistance and the disclosed external overlaps if an upstream proposal is made.
+- Import minimization (lake exe shake) before any upstream proposal.
+- Independent human review before any promotion beyond this CI receipt.
+disclosure: public
+limitations: 'Kernel acceptance verifies the Lean proof of the locked Challenge statement; it is not independent human review of the mathematics, and no non-synthesizer review artifact exists for this proof record. The status verified means CI six-kernel certification only, not independent human review or priority. Verification was CI-only under repository policy. The proof is classical; its exported axioms are exactly propext, Classical.choice, and Quot.sound. External overlaps are disclosed: TauCetiProject/TauCeti already contains a complete Ryser formula formalization over commutative rings (`TauCeti/LinearAlgebra/Matrix/Permanent/Ryser.lean`, 66 lines, 0 banned tokens; `Matrix.permanent_eq_sum_powerset` and `permanent_eq_sum_powerset_compl`), used by `TauCeti/Computability/AlgebraicCircuit/Permanent.lean` (165 lines, 0 banned tokens). These are external, not in Mathlib, and no proof text was copied. The live absence gate had truncated trees for TauCeti, LeanPool, math-proof/lemma, atlas-lean,
+  and open-math-agents (targeted code search flags recorded in VERIFICATION.json); absence in truncated retrievals is not proof of absence.'
