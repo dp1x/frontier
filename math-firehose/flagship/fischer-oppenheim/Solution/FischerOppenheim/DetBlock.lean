@@ -40,7 +40,8 @@ lemma det_add_last_entry {n : ℕ} (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) 
     rw [Finset.sum_eq_single i]
     · have hrow : (M.updateRow i v) i i = c := by
         rw [Matrix.updateRow_self]
-        exact Pi.single_eq_same i
+        change Pi.single i c i = c
+        simp
       have hsucc : i.succAbove = Fin.castSucc := by
         simp [i]
       have hminor : (M.updateRow i v).submatrix i.succAbove i.succAbove =
