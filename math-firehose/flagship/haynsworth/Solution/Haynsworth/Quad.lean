@@ -1,6 +1,7 @@
 import Mathlib
 
-open scoped Matrix
+open scoped Matrix Classical
+open Matrix
 
 /-- Number of strictly positive eigenvalues of a Hermitian complex matrix. -/
 noncomputable def posInertia {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -75,15 +76,16 @@ lemma eigU_mul_conjTranspose {ι : Type*} [Fintype ι] [DecidableEq ι]
 lemma quadR_eq_sum_eigenvalues {ι : Type*} [Fintype ι] [DecidableEq ι]
     {M : Matrix ι ι ℂ} (hM : M.IsHermitian) (v : ι → ℂ) :
     quadR M v = ∑ i, hM.eigenvalues i * ‖((eigU hM)ᴴ *ᵥ v) i‖ ^ 2 := by
-  have hU : (eigU hM)ᴴ * eigU hM = 1 := eigU_conjTranspose_mul hM
-  have hU' : eigU hM * (eigU hM)ᴴ = 1 := eigU_mul_conjTranspose hM
-  have hspec : M = eigU hM * Matrix.diagonal (fun i => (hM.eigenvalues i : ℂ)) *
-      (eigU hM)ᴴ := by
+  set U : Matrix ι ι ℂ := eigU hM with hUdef
+  set lam : ι → ℝ := hM.eigenvalues with hlamdef
+  have hU : Uᴴ * U = 1 := by simpa [U] using eigU_conjTranspose_mul hM
+  have hU' : U * Uᴴ = 1 := by simpa [U] using eigU_mul_conjTranspose hM
+  have hspec : M = U * Matrix.diagonal (fun i => (lam i : ℂ)) * Uᴴ := by
     have h := hM.spectral_theorem
-    simpa [eigU, Matrix.star_eq_conjTranspose, Function.comp,
-      RCLike.ofReal_eq_complex_ofReal] using h
+    simpa [U, lam, eigU, Matrix.star_eq_conjTranspose, Function.comp_def] using h
+  change quadR M v = ∑ i, lam i * ‖(Uᴴ *ᵥ v) i‖ ^ 2
   rw [hspec]
-  exact quadR_conj_diag hU hU' hM.eigenvalues v
+  exact quadR_conj_diag hU hU' lam v
 
 /-- Extend a function on a subtype by zero. -/
 noncomputable def extendZero {ι : Type*} (s : Set ι) : (s → ℂ) →ₗ[ℂ] (ι → ℂ) := by
@@ -106,9 +108,9 @@ noncomputable def supportMap {ι : Type*} [Fintype ι] (U : Matrix ι ι ℂ) (s
 
 lemma supportMap_apply {ι : Type*} [Fintype ι] (U : Matrix ι ι ℂ) (s : Set ι) (g : s → ℂ) :
     supportMap U s g = U *ᵥ extendZero s g := by
-  simp [supportMap, Matrix.mulVecLin_apply]
+  simp [supportMap]
 
-lemma supportMap_injective {ι : Type*} [Fintype ι] {U : Matrix ι ι ℂ}
+lemma supportMap_injective {ι : Type*} [Fintype ι] [DecidableEq ι] {U : Matrix ι ι ℂ}
     (hU : Uᴴ * U = 1) (s : Set ι) : Function.Injective (supportMap U s) := by
   intro g h hgh
   have hgh' : U *ᵥ extendZero s g = U *ᵥ extendZero s h := by
@@ -120,7 +122,7 @@ lemma supportMap_injective {ι : Type*} [Fintype ι] {U : Matrix ι ι ℂ}
   have hi := congrFun h1 i.1
   simpa [extendZero, i.2] using hi
 
-lemma finrank_range_supportMap {ι : Type*} [Fintype ι] {U : Matrix ι ι ℂ}
+lemma finrank_range_supportMap {ι : Type*} [Fintype ι] [DecidableEq ι] {U : Matrix ι ι ℂ}
     (hU : Uᴴ * U = 1) (s : Set ι) :
     Module.finrank ℂ (LinearMap.range (supportMap U s)) = Fintype.card s := by
   rw [LinearMap.finrank_range_of_inj (supportMap_injective hU s)]

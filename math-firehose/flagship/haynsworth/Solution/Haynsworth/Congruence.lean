@@ -1,6 +1,7 @@
 import Solution.Haynsworth.Subspaces
 
-open scoped Matrix
+open scoped Matrix Classical
+open Matrix
 
 namespace Haynsworth
 

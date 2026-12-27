@@ -1,6 +1,7 @@
 import Solution.Haynsworth.Quad
 
-open scoped Matrix
+open scoped Matrix Classical
+open Matrix
 
 namespace Haynsworth
 
