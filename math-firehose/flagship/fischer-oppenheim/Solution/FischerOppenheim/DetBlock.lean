@@ -40,17 +40,19 @@ lemma det_add_last_entry {n : ℕ} (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) 
     rw [Finset.sum_eq_single i]
     · have hrow : (M.updateRow i v) i i = c := by
         rw [Matrix.updateRow_self]
-        exact Pi.single_eq_same i c
+        exact Pi.single_eq_same i
       have hsucc : i.succAbove = Fin.castSucc := by
         simp [i]
       have hminor : (M.updateRow i v).submatrix i.succAbove i.succAbove =
           M.submatrix Fin.castSucc Fin.castSucc := by
         rw [hsucc]
         ext a b
+        simp only [Matrix.submatrix_apply]
+        rw [Matrix.updateRow_apply]
         have hne : Fin.castSucc a ≠ i := by
           dsimp only [i]
           exact (Fin.castSucc_lt_last a).ne
-        simp [Matrix.submatrix, Matrix.updateRow, hne]
+        simp [hne]
       have hsign : (-1 : ℂ) ^ ((i : ℕ) + (i : ℕ)) = 1 := by
         have hi : (i : ℕ) = n := rfl
         rw [hi]
@@ -64,7 +66,10 @@ lemma det_add_last_entry {n : ℕ} (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) 
     · intro j _ hj
       have hvj : v j = 0 := by
         simp [v, Pi.single_eq_of_ne hj]
-      simp [Matrix.updateRow, hvj]
+      have hrowj : (M.updateRow i v) i j = 0 := by
+        rw [Matrix.updateRow_self]
+        exact hvj
+      simp [hrowj]
     · intro hi
       exact absurd (Finset.mem_univ i) hi
   rw [hdetv]
