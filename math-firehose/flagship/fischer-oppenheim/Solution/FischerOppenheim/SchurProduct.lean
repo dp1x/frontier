@@ -44,11 +44,21 @@ lemma one_le_det_re_of_sub_one_posSemidef {T : Matrix ι ι ℂ}
     set e : ι → ℂ := fun j => (hT.1.eigenvectorBasis i).ofLp j with he
     have hnorm : star e ⬝ᵥ e = 1 := by
       have h1 := hT.1.eigenvectorBasis.orthonormal.1 i
-      have h2 : (⟪hT.1.eigenvectorBasis i, hT.1.eigenvectorBasis i⟫ : ℂ) = 1 := by
-        rw [inner_self_eq_norm_sq_to_K, h1]
+      have hsum : (∑ j, ‖e j‖ ^ 2 : ℝ) = 1 := by
+        have hsq := EuclideanSpace.norm_sq_eq (hT.1.eigenvectorBasis i)
+        rw [h1] at hsq
+        simpa [e, one_pow] using hsq.symm
+      have hcast : star e ⬝ᵥ e = ((∑ j, ‖e j‖ ^ 2 : ℝ) : ℂ) := by
+        rw [dotProduct]
+        have hterm : ∀ j, star (e j) * e j = ((‖e j‖ ^ 2 : ℝ) : ℂ) := by
+          intro j
+          rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self,
+            Complex.normSq_eq_norm_sq]
+        simp_rw [hterm]
+        push_cast
         simp
-      rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at h2
-      simpa [e] using h2
+      rw [hcast, hsum]
+      simp
     have heig : (star e ⬝ᵥ (T *ᵥ e)).re = hT.1.eigenvalues i := by
       rw [hT.1.eigenvalues_eq i]
       simp [e]
