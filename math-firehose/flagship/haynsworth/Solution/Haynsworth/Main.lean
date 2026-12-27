@@ -49,10 +49,10 @@ theorem haynsworth_main {m n : ℕ}
     · simp only [Matrix.one_mul, Matrix.mul_one, Matrix.mul_zero,
         add_zero, Matrix.neg_mul, Matrix.mul_assoc, Matrix.nonsing_inv_mul A hAinv,
         neg_add_cancel]
-    · have hU21 : (-(Bᴴ * A⁻¹)) * A + 1 * Bᴴ = 0 := by
+    · have hU21 : (-(Bᴴ * A⁻¹)) * A + (1 : Matrix (Fin n) (Fin n)) * Bᴴ = 0 := by
         rw [Matrix.neg_mul, Matrix.one_mul, Matrix.mul_assoc,
           Matrix.nonsing_inv_mul A hAinv, Matrix.mul_one, neg_add_cancel]
-      have hU22 : (-(Bᴴ * A⁻¹)) * B + 1 * C = S := by
+      have hU22 : (-(Bᴴ * A⁻¹)) * B + (1 : Matrix (Fin n) (Fin n)) * C = S := by
         dsimp only [S]
         rw [Matrix.neg_mul, Matrix.one_mul, sub_eq_add_neg]
         exact add_comm _ _
