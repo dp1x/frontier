@@ -18,7 +18,7 @@ lemma hasDerivAt_g1 {a t : ℝ} (ht0 : 0 < t) (ht1 : t < 1) :
   have h1t0 : 0 < 1 - t := by linarith
   have h1tne : (1 - t : ℝ) ≠ 0 := ne_of_gt h1t0
   have hconst : HasDerivAt (fun _ : ℝ => Real.log (a / (1 - a))) 0 t :=
-    hasDerivAt_const _ t
+    hasDerivAt_const t (Real.log (a / (1 - a)))
   have hlin0 : HasDerivAt (fun u : ℝ => u - a) 1 t := by
     simpa using (hasDerivAt_id t).sub_const a
   have hlin : HasDerivAt (fun u : ℝ => (1 / a + 1 / (1 - a)) * (u - a))
@@ -30,7 +30,7 @@ lemma hasDerivAt_g1 {a t : ℝ} (ht0 : 0 < t) (ht1 : t < 1) :
   have hlogt : HasDerivAt (fun u : ℝ => Real.log u) t⁻¹ t :=
     Real.hasDerivAt_log ht0ne
   have hinner : HasDerivAt (fun u : ℝ => 1 - u) (-1) t := by
-    simpa using (hasDerivAt_const (1 : ℝ) t).sub (hasDerivAt_id t)
+    simpa using (hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id t)
   have hlog1minus : HasDerivAt (fun u : ℝ => Real.log (1 - u)) ((-1) / (1 - t)) t :=
     hinner.log h1tne
   have hlogsub : HasDerivAt (fun u : ℝ => Real.log u - Real.log (1 - u))
@@ -72,7 +72,7 @@ lemma hasDerivAt_g2_factor {c u : ℝ} (hu : 0 < u) :
   have hinv : HasDerivAt (fun x : ℝ => x⁻¹) (-(u ^ 2)⁻¹) u :=
     hasDerivAt_inv (ne_of_gt hu)
   have h1 : HasDerivAt (fun x : ℝ => 1 - x⁻¹) ((u ^ 2)⁻¹) u := by
-    simpa using (hasDerivAt_const (1 : ℝ) u).sub hinv
+    simpa using (hasDerivAt_const u (1 : ℝ)).sub hinv
   have hlog : HasDerivAt (fun x : ℝ => (c + 1) * Real.log x)
       ((c + 1) * u⁻¹) u :=
     (Real.hasDerivAt_log (ne_of_gt hu)).const_mul (c + 1)
@@ -141,7 +141,7 @@ lemma strict_min_of_deriv_Ioc {l a r : ℝ} (hla : l < a) (har : a ≤ r) {g g' 
     · intro heq_gt
       linarith
     · intro hta
-      exact absurd hta (ne_of_lt hgt)
+      exact absurd hta (ne_of_gt hgt)
 
 lemma strict_min_of_deriv_Ici {l a : ℝ} (hla : l ≤ a) {g g' : ℝ → ℝ}
     (hdiff : ∀ t ∈ Set.Ici l, HasDerivAt g (g' t) t)
@@ -185,6 +185,6 @@ lemma strict_min_of_deriv_Ici {l a : ℝ} (hla : l ≤ a) {g g' : ℝ → ℝ}
     · intro heq_gt
       linarith
     · intro hta
-      exact absurd hta (ne_of_lt hgt)
+      exact absurd hta (ne_of_gt hgt)
 
 end KyFan

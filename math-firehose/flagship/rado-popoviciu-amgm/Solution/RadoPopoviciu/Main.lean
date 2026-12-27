@@ -48,11 +48,10 @@ theorem rado_and_popoviciu_amgm_aux (x : ℕ → ℝ) (hx : ∀ i : ℕ, 0 < x i
           unfold amPrefix
           rw [Finset.sum_range_one, Nat.cast_one, div_one]
         rw [hgm1, ham1]
-        exact le_rfl
     | succ k ih =>
         have hn1 : 1 ≤ k + 1 := Nat.succ_le_succ (Nat.zero_le k)
         have hrado_k := (hrado (k + 1) hn1).1
-        have hnonneg : 0 ≤ (k + 1 : ℝ) * (amPrefix x (k + 1) - gmPrefix x (k + 1)) := by
+        have hnonneg : 0 ≤ ((k + 1 : ℕ) : ℝ) * (amPrefix x (k + 1) - gmPrefix x (k + 1)) := by
           apply mul_nonneg
           · exact Nat.cast_nonneg (k + 1)
           · linarith

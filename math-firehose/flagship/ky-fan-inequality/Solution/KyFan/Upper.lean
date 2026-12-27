@@ -60,7 +60,8 @@ theorem ky_fan_upper {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
       have hden : 0 < a * (1 - a) * t * (1 - t) := by
         have h1a : 0 < 1 - a := by linarith
         have h1t : 0 < 1 - t := by linarith [ht.2]
-        exact mul_pos (mul_pos (mul_pos ha0 h1a) ht.1) h1t
+        have ht0pos : 0 < t := lt_trans ha0 ht.1
+        exact mul_pos (mul_pos (mul_pos ha0 h1a) ht0pos) h1t
       rw [div_eq_mul_inv]
       have hprod : 0 < (t - a) * (1 - a - t) :=
         mul_pos (by linarith [ht.1]) hnum

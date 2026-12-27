@@ -74,7 +74,7 @@ lemma ratio_all_eq_iff {n : ℕ} (hn : 0 < n) {x y s : Fin n → ℝ} {c : ℝ}
     have hs_fun : s = fun _ : Fin n => s i0 := funext hs_const
     have hc_eq : c = s i0 := by
       rw [hc, hs_fun]
-      exact kfG_const hn (by
+      exact kfG_const hn (s i0) (by
         have hpos : 0 < s i0 := by
           rw [hs i0]
           exact div_pos (hy0 i0) (hx i0)

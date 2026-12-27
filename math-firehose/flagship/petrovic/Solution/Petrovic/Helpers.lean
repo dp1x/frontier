@@ -38,7 +38,6 @@ lemma petrovic_weighted {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn ℝ s f)
       rw [hS0]
       ring
     rw [hL, hR]
-    exact le_rfl
   · have hSpos : 0 < S := lt_of_le_of_ne hS_nonneg (Ne.symm hS0)
     have hxi_le_S : ∀ i : Fin n, x i ≤ S := by
       intro i
@@ -79,8 +78,8 @@ lemma petrovic_weighted {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn ℝ s f)
       dsimp [t]
       rw [mul_add]
       congr 1
-      · rw [mul_assoc, mul_div_assoc']
-      · rw [mul_assoc, mul_sub, mul_one, mul_div_assoc']
+      · rw [← mul_assoc, mul_div_assoc']
+      · rw [← mul_assoc, mul_sub, mul_one, mul_div_assoc']
     have hsum_term : ∑ i : Fin n, p i * (t i * f S + (1 - t i) * f 0)
         = ∑ i : Fin n,
             (((p i * x i) / S) * f S + (p i - (p i * x i) / S) * f 0) :=
