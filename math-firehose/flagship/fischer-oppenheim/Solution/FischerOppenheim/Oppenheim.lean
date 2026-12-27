@@ -158,21 +158,21 @@ lemma oppenheim_posSemidef {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
           | cast i =>
               cases j using Fin.lastCases with
               | cast j =>
-                  simp [N, Matrix.updateRow, A₁', A₂', hBrep, A₀, B₀, β,
+                  simp [N, Matrix.updateRow, A₁', A₂', hBrep, hArep, A₀, B₀, β,
                     Matrix.hadamard, Matrix.submatrix_apply,
                     finSumFinEquiv_symm_apply_castSucc]
               | last =>
-                  simp [N, Matrix.updateRow, A₁', A₂', hBrep, A₀, B₀, β,
+                  simp [N, Matrix.updateRow, A₁', A₂', hBrep, hArep, A₀, B₀, β,
                     Matrix.hadamard, Matrix.submatrix_apply,
                     finSumFinEquiv_symm_apply_castSucc, finSumFinEquiv_symm_last]
           | last =>
               cases j using Fin.lastCases with
               | cast j =>
-                  simp [N, Matrix.updateRow, A₁', A₂', hBrep, A₀, B₀, β,
+                  simp [N, Matrix.updateRow, A₁', A₂', hBrep, hArep, A₀, B₀, β,
                     Matrix.hadamard, Matrix.submatrix_apply,
                     finSumFinEquiv_symm_apply_castSucc, finSumFinEquiv_symm_last]
               | last =>
-                  simp [N, Matrix.updateRow, A₁', A₂', S, c, hBrep, A₀, B₀, β,
+                  simp [N, Matrix.updateRow, A₁', A₂', S, c, hBrep, hArep, A₀, B₀, β,
                     Matrix.hadamard, Matrix.submatrix_apply, finSumFinEquiv_symm_last,
                     finSumFinEquiv_symm_apply_castSucc]
                   ring
