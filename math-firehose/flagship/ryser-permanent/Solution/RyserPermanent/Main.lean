@@ -249,9 +249,9 @@ theorem ryser_permanent_aux {R : Type*} [CommRing R] {n : ℕ}
       · have hinj : Function.Injective f :=
           (Finite.injective_iff_surjective (f := f)).mpr h
         have hb : Function.Bijective f := ⟨hinj, h⟩
-        simp only [h, hb, if_true, mul_one]
+        simp only [h, hb, ite_true, mul_one]
       · have hb : ¬ Function.Bijective f := fun hb => h hb.2
-        simp only [h, hb, if_false, mul_zero]
+        simp only [h, hb, ite_false, mul_zero]
     calc
       ∑ f : Fin n → Fin n, (∏ i, A i (f i)) *
           (if Function.Surjective f then 1 else 0)
