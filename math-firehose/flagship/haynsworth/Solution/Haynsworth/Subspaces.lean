@@ -30,22 +30,31 @@ lemma exists_posSubspace_finrank {M : Matrix ι ι ℂ} (hM : M.IsHermitian) :
         have hzero : extendZero s g i = 0 := by simp [extendZero, hi']
         rw [hzero]
         simp
-    · obtain ⟨j, hj⟩ := Function.ne_iff.mp hg0
+    · have hnex : ∃ j : s, g j ≠ 0 := by
+        by_contra h
+        apply hg0
+        funext i
+        by_contra hi
+        exact h ⟨i, hi⟩
+      obtain ⟨j, hj⟩ := hnex
       refine ⟨j.1, Finset.mem_univ _, ?_⟩
       have hjmem : j.1 ∈ s := j.2
       have hw : extendZero s g j.1 = g j := by simp [extendZero, hjmem]
-      have hλ : 0 < hM.eigenvalues j.1 := hjmem
+      have hlam : 0 < hM.eigenvalues j.1 := hjmem
       have hnorm : 0 < ‖g j‖ ^ 2 := by
         have hpos : 0 < ‖g j‖ := norm_pos_iff.mpr hj
         exact pow_pos hpos 2
-      simpa [hw] using mul_pos hλ hnorm
+      simpa [hw] using mul_pos hlam hnorm
   · change Module.finrank ℂ (LinearMap.range (supportMap (eigU hM) s)) = posInertia M hM
     rw [finrank_range_supportMap (eigU_conjTranspose_mul hM) s]
     have hposSub : Fintype.card s = posInertia M hM := by
-      rw [posInertia]
-      change Fintype.card {i : ι // 0 < hM.eigenvalues i} =
-        (Finset.univ.filter fun i : ι => 0 < hM.eigenvalues i).card
-      simpa using (Fintype.card_subtype (fun i : ι => 0 < hM.eigenvalues i))
+      have h1 : Fintype.card s = (Finset.univ.filter fun i : ι => i ∈ s).card := by
+        simpa using (Fintype.card_subtype (fun i : ι => i ∈ s))
+      rw [h1]
+      have hmem : (Finset.univ.filter fun i : ι => i ∈ s) =
+          Finset.univ.filter (fun i : ι => 0 < hM.eigenvalues i) := by
+        ext i; simp [s]
+      rw [hmem, posInertia]
     exact hposSub
 
 lemma exists_nonposSubspace_finrank {M : Matrix ι ι ℂ} (hM : M.IsHermitian) :
@@ -71,15 +80,21 @@ lemma exists_nonposSubspace_finrank {M : Matrix ι ι ℂ} (hM : M.IsHermitian) 
   · change Module.finrank ℂ (LinearMap.range (supportMap (eigU hM) s)) =
       Fintype.card ι - posInertia M hM
     rw [finrank_range_supportMap (eigU_conjTranspose_mul hM) s]
-    have hposSub : Fintype.card {i : ι // 0 < hM.eigenvalues i} = posInertia M hM := by
-      rw [posInertia]
-      change Fintype.card {i : ι // 0 < hM.eigenvalues i} =
-        (Finset.univ.filter fun i : ι => 0 < hM.eigenvalues i).card
-      simpa using (Fintype.card_subtype (fun i : ι => 0 < hM.eigenvalues i))
-    have hcompl := Fintype.card_subtype_compl (fun i : ι => 0 < hM.eigenvalues i)
-    change Fintype.card {i : ι // ¬ 0 < hM.eigenvalues i} =
-      Fintype.card ι - posInertia M hM
-    rw [hcompl, hposSub]
+    have hcard : Fintype.card s = Fintype.card ι - posInertia M hM := by
+      have h1 : Fintype.card s = (Finset.univ.filter fun i : ι => i ∈ s).card := by
+        simpa using (Fintype.card_subtype (fun i : ι => i ∈ s))
+      rw [h1]
+      have hmem : (Finset.univ.filter fun i : ι => i ∈ s) =
+          Finset.univ.filter (fun i : ι => ¬ 0 < hM.eigenvalues i) := by
+        ext i; simp [s]
+      rw [hmem]
+      have hsplit := Finset.card_filter_add_card_filter_not
+        (s := Finset.univ) (p := fun i : ι => 0 < hM.eigenvalues i)
+      have hpos : (Finset.univ.filter fun i : ι => 0 < hM.eigenvalues i).card =
+          posInertia M hM := rfl
+      rw [hpos, Finset.card_univ] at hsplit
+      omega
+    exact hcard
 
 lemma exists_negSubspace_finrank {M : Matrix ι ι ℂ} (hM : M.IsHermitian) :
     ∃ W : Submodule ℂ (ι → ℂ),
@@ -104,22 +119,31 @@ lemma exists_negSubspace_finrank {M : Matrix ι ι ℂ} (hM : M.IsHermitian) :
         have hzero : extendZero s g i = 0 := by simp [extendZero, hi']
         rw [hzero]
         simp
-    · obtain ⟨j, hj⟩ := Function.ne_iff.mp hg0
+    · have hnex : ∃ j : s, g j ≠ 0 := by
+        by_contra h
+        apply hg0
+        funext i
+        by_contra hi
+        exact h ⟨i, hi⟩
+      obtain ⟨j, hj⟩ := hnex
       refine ⟨j.1, Finset.mem_univ _, ?_⟩
       have hjmem : j.1 ∈ s := j.2
       have hw : extendZero s g j.1 = g j := by simp [extendZero, hjmem]
-      have hλ : hM.eigenvalues j.1 < 0 := hjmem
+      have hlam : hM.eigenvalues j.1 < 0 := hjmem
       have hnorm : 0 < ‖g j‖ ^ 2 := by
         have hpos : 0 < ‖g j‖ := norm_pos_iff.mpr hj
         exact pow_pos hpos 2
-      simpa [hw] using mul_neg_of_neg_of_pos hλ hnorm
+      simpa [hw] using mul_neg_of_neg_of_pos hlam hnorm
   · change Module.finrank ℂ (LinearMap.range (supportMap (eigU hM) s)) = negInertia M hM
     rw [finrank_range_supportMap (eigU_conjTranspose_mul hM) s]
     have hnegSub : Fintype.card s = negInertia M hM := by
-      rw [negInertia]
-      change Fintype.card {i : ι // hM.eigenvalues i < 0} =
-        (Finset.univ.filter fun i : ι => hM.eigenvalues i < 0).card
-      simpa using (Fintype.card_subtype (fun i : ι => hM.eigenvalues i < 0))
+      have h1 : Fintype.card s = (Finset.univ.filter fun i : ι => i ∈ s).card := by
+        simpa using (Fintype.card_subtype (fun i : ι => i ∈ s))
+      rw [h1]
+      have hmem : (Finset.univ.filter fun i : ι => i ∈ s) =
+          Finset.univ.filter (fun i : ι => hM.eigenvalues i < 0) := by
+        ext i; simp [s]
+      rw [hmem, negInertia]
     exact hnegSub
 
 lemma exists_nonnegSubspace_finrank {M : Matrix ι ι ℂ} (hM : M.IsHermitian) :
@@ -145,16 +169,23 @@ lemma exists_nonnegSubspace_finrank {M : Matrix ι ι ℂ} (hM : M.IsHermitian) 
   · change Module.finrank ℂ (LinearMap.range (supportMap (eigU hM) s)) =
       Fintype.card ι - negInertia M hM
     rw [finrank_range_supportMap (eigU_conjTranspose_mul hM) s]
-    have hnegSub : Fintype.card {i : ι // hM.eigenvalues i < 0} = negInertia M hM := by
-      rw [negInertia]
-      change Fintype.card {i : ι // hM.eigenvalues i < 0} =
-        (Finset.univ.filter fun i : ι => hM.eigenvalues i < 0).card
-      simpa using (Fintype.card_subtype (fun i : ι => hM.eigenvalues i < 0))
-    have hcompl := Fintype.card_subtype_compl (fun i : ι => hM.eigenvalues i < 0)
-    change Fintype.card {i : ι // ¬ hM.eigenvalues i < 0} =
-      Fintype.card ι - negInertia M hM
-    rw [hcompl, hnegSub]
+    have hcard : Fintype.card s = Fintype.card ι - negInertia M hM := by
+      have h1 : Fintype.card s = (Finset.univ.filter fun i : ι => i ∈ s).card := by
+        simpa using (Fintype.card_subtype (fun i : ι => i ∈ s))
+      rw [h1]
+      have hmem : (Finset.univ.filter fun i : ι => i ∈ s) =
+          Finset.univ.filter (fun i : ι => ¬ hM.eigenvalues i < 0) := by
+        ext i; simp [s]
+      rw [hmem]
+      have hsplit := Finset.card_filter_add_card_filter_not
+        (s := Finset.univ) (p := fun i : ι => hM.eigenvalues i < 0)
+      have hneg : (Finset.univ.filter fun i : ι => hM.eigenvalues i < 0).card =
+          negInertia M hM := rfl
+      rw [hneg, Finset.card_univ] at hsplit
+      omega
+    exact hcard
 
+omit [DecidableEq ι] in
 lemma finrank_le_of_disjoint_nonpos {M : Matrix ι ι ℂ}
     {W Z : Submodule ℂ (ι → ℂ)} {k : ℕ}
     (hW : ∀ v ∈ W, v ≠ 0 → 0 < quadR M v)
@@ -177,6 +208,7 @@ lemma finrank_le_of_disjoint_nonpos {M : Matrix ι ι ℂ}
   · omega
   · omega
 
+omit [DecidableEq ι] in
 lemma finrank_le_of_disjoint_nonneg {M : Matrix ι ι ℂ}
     {W Z : Submodule ℂ (ι → ℂ)} {k : ℕ}
     (hW : ∀ v ∈ W, v ≠ 0 → quadR M v < 0)
