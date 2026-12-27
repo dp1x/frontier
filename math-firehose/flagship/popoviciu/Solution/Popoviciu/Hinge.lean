@@ -4,7 +4,7 @@ import Solution.Popoviciu.Basics
 open scoped BigOperators
 
 lemma hinge_to_prefix {N : ℕ} {q p : Fin N → ℝ}
-    (hq : Antitone q) (hp : Antitone p)
+    (_hq : Antitone q) (hp : Antitone p)
     (hsum : ∑ i : Fin N, q i = ∑ i : Fin N, p i)
     (hhinge : ∀ c : ℝ, ∑ i : Fin N, max (q i - c) 0 ≤
       ∑ i : Fin N, max (p i - c) 0) :
@@ -25,10 +25,12 @@ lemma hinge_to_prefix {N : ℕ} {q p : Fin N → ℝ}
         intro i
         by_cases hi : i.val < k
         · have hle : c ≤ p i := hp (Fin.le_def.mpr (le_of_lt hi))
-          rw [if_pos hi, max_eq_left (sub_nonneg.mpr hle)]
+          rw [max_eq_left (sub_nonneg.mpr hle)]
+          simp [hi]
         · have hge : k ≤ i.val := le_of_not_gt hi
           have hle : p i ≤ c := hp (Fin.le_def.mpr hge)
-          rw [if_neg hi, max_eq_right (sub_nonpos.mpr hle)]
+          rw [max_eq_right (sub_nonpos.mpr hle)]
+          simp [hi]
       have hp_sum : ∑ i : Fin N, max (p i - c) 0 = prefixSum p k - (k : ℝ) * c := by
         have hcongr : ∑ i : Fin N, max (p i - c) 0 = ∑ i ∈ S, (p i - c) := by
           have h1 : ∑ i : Fin N, max (p i - c) 0 =
@@ -72,9 +74,11 @@ lemma hinge_popoviciu {n : ℕ} (hn : 2 ≤ n) (t : Fin n → ℝ) :
   have hmax_eq : ∀ i : Fin n, max (T - t i) 0 = if 0 < T - t i then T - t i else 0 := by
     intro i
     by_cases h : 0 < T - t i
-    · rw [if_pos h, max_eq_left h.le]
+    · rw [max_eq_left h.le]
+      simp [h]
     · have hle : T - t i ≤ 0 := le_of_not_gt h
-      rw [if_neg h, max_eq_right hle]
+      rw [max_eq_right hle]
+      simp [h]
   have hsumK : ∑ i : Fin n, max (T - t i) 0 = ∑ i ∈ K, (T - t i) := by
     rw [Finset.sum_congr rfl (fun i _ => hmax_eq i)]
     simp only [K, Finset.sum_filter]
