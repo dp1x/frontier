@@ -65,7 +65,7 @@ theorem sum_char_coord {F : Type*} [Field F] [Fintype F] {ψ : AddChar F ℂ}
           rw [Finset.sum_add_distrib]
     _ = y * (∑ a : F, ψ (u * a)) + (x - y) := by
           congr 1
-          · rw [Finset.sum_mul, mul_comm]
+          · rw [← Finset.sum_mul, mul_comm]
           · rw [Finset.sum_eq_single (0 : F)]
             · simp
             · intro b _ hb
@@ -136,7 +136,8 @@ theorem sum_over_submodule_char {F : Type*} [Field F] [Fintype F] {n : ℕ}
     have hself : (∑ c : C, ψ (S c)) = (∑ c : C, ψ (S c)) * ψ a₀ := by
       rw [← hsum_eq, hshift]
     have hzero : (∑ c : C, ψ (S c)) * (1 - ψ a₀) = 0 := by
-      rw [mul_sub, mul_one, hself, sub_self]
+      rw [mul_sub, mul_one, sub_eq_zero]
+      exact hself
     have hne1 : (1 : ℂ) - ψ a₀ ≠ 0 := sub_ne_zero.mpr (Ne.symm ha₀)
     exact (mul_eq_zero.mp hzero).resolve_right hne1
 
