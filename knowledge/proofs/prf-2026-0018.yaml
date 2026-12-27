@@ -1,0 +1,101 @@
+id: prf-2026-0018
+type: proof
+status: verified
+created_at: '2026-12-27T12:33:00Z'
+updated_at: '2026-12-27T12:33:00Z'
+summary: 'Lean 4 / Mathlib v4.36.0 kernel-checked proof of Fischer''s determinant inequality (1908) and Oppenheim''s Hadamard-product determinant inequality (1930) for positive semidefinite complex matrices: det(fromBlocks A B Bᴴ C).re <= det(A).re * det(C).re and det(A).re * prod_i (B i i).re <= det(A.hadamard B).re for all m n : Nat including singular and 0x0 matrices. The proof uses the Hermitian spectral theorem, Mathlib''s Matrix.PosSemidef.hadamard, CFC.sqrt congruence monotonicity, Schur-complement determinant factorization, and an induction on n with finSumFinEquiv and a last-entry determinant update. The Solution has no sorries or introduced axioms; the paranoid comparator accepted it on all six kernels. This status means CI six-kernel certification only, not independent human review or priority. External TauCeti formalizations of Oppenheim/Fischer determinant inequalities are disclosed.'
+epistemic_status: verified_conclusion
+provenance:
+  created_by:
+    kind: model-agent
+    role: orchestrator
+    model: DeepSeek V4.1 Flash
+    tool: OpenCode
+  sources:
+  - https://github.com/dp1x/frontier/actions/runs/52108208429
+  - commit c02b1d8fb70c15d394fbfe209609a0e3b7731d22 on feat/math-firehose (dp1x/frontier)
+  - math-firehose/flagship/fischer-oppenheim/Challenge.lean
+  - math-firehose/flagship/fischer-oppenheim/Solution.lean
+  - math-firehose/flagship/fischer-oppenheim/Solution/FischerOppenheim/SchurProduct.lean
+  - math-firehose/flagship/fischer-oppenheim/Solution/FischerOppenheim/Fischer.lean
+  - math-firehose/flagship/fischer-oppenheim/Solution/FischerOppenheim/DetBlock.lean
+  - math-firehose/flagship/fischer-oppenheim/Solution/FischerOppenheim/Oppenheim.lean
+  - math-firehose/flagship/fischer-oppenheim/Solution/FischerOppenheim/Main.lean
+  - math-firehose/flagship/fischer-oppenheim/README.md
+  - math-firehose/flagship/fischer-oppenheim/MATHLIB_PR_FACTS.md
+  - math-firehose/flagship/fischer-oppenheim/VERIFICATION.json
+  - 'External overlap disclosed: TauCetiProject/TauCeti Analysis/Matrix/PosSemidef/Oppenheim.lean (145 lines, 0 banned tokens; PosSemidef.det_mul_prod_diag_le_det_hadamard), Analysis/Matrix/PosSemidef/Determinant.lean (664 lines, 0 banned), Analysis/InnerProductSpace/Gram/Fischer.lean (85 lines, 0 banned)'
+  - leanprover/lean4:v4.36.0 (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9)
+  - Mathlib v4.36.0 (commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+  parent: null
+links:
+  targets: []
+title: Fischer and Oppenheim determinant inequalities (Lean 4 kernel-verified)
+theorem_statements:
+  T1_fischer_and_oppenheim:
+  - "open scoped Matrix ComplexOrder\n\ntheorem fischer_and_oppenheim :\n    (∀ {m n : ℕ}\n      (A : Matrix (Fin m) (Fin m) ℂ) (B : Matrix (Fin m) (Fin n) ℂ)\n      (C : Matrix (Fin n) (Fin n) ℂ),\n      (Matrix.fromBlocks A B Bᴴ C).PosSemidef →\n      ((Matrix.fromBlocks A B Bᴴ C).det).re ≤ (A.det).re * (C.det).re) ∧\n    (∀ {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ),\n      A.PosSemidef → B.PosSemidef →\n      (A.det).re * ∏ i : Fin n, (B i i).re ≤ ((A.hadamard B).det).re)"
+kernel_check:
+  toolchain: leanprover/lean4:v4.36.0
+  toolchain_commit: 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+  build_command: gh workflow run flagship-fischer-oppenheim.yml --ref feat/math-firehose -f expect=accept (or push to feat/math-firehose); the reusable workflow .github/workflows/flagship-reusable.yml runs lake update, lake exe cache get, lake build, and lake comparator --config comparator.json --paranoid on GitHub Actions ubuntu-latest (bubblewrap sandbox). Local lake build is prohibited in this workspace.
+  build_log: https://github.com/dp1x/frontier/actions/runs/52108208429
+  build_status: success - comparator exit 0; all six kernels accept
+  build_output_tail: 'Running Lean paranoid kernel on solution
+
+    Lean paranoid kernel accepts the solution
+
+    Running lean4lean kernel on solution
+
+    checked 39266 declarations
+
+    lean4lean kernel accepts the solution
+
+    Running nanoda kernel on solution
+
+    nanoda kernel accepts the solution
+
+    Running con-leche kernel on solution
+
+    con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+
+    con-leche: accepted 39265 declarations (--verified)
+
+    con-leche kernel accepts the solution
+
+    Running con-ron kernel on solution
+
+    con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+
+    con-ron: accepted 39265 declarations (--verified)
+
+    con-ron kernel accepts the solution
+
+    Running Lean default kernel on solution
+
+    Lean default kernel accepts the solution
+
+    Your solution is okay!'
+  sorries: 0
+  axioms_introduced: 0
+  total_axioms_used:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  warnings: 6
+  warning_detail: 'Build log has 6 warning lines and comparator log has 6 warning lines: module-system notices for umbrella Mathlib imports (Challenge.lean and Solution/FischerOppenheim/SchurProduct.lean), the intentional Challenge.lean sorry declaration, and one unused-simp-argument linter notice in Solution/FischerOppenheim/Oppenheim.lean. No proof-logic warnings and no warnings from other Solution modules.'
+spec_citations:
+- 'mathlib4 docs/1000.yaml at v4.36.0 and master: 7 matching titles (Riesz–Fischer, Minkowski lattice/second/Hlawka theorems, Sylvester law of inertia for quadratic forms, Hasse–Minkowski, Brunn–Minkowski); no Fischer or Oppenheim determinant inequality entry (checked 2026-12-27).'
+- 'mathlib4 tree API at master (3b6ff0bc4f55): 9,596 blob paths, truncated=false; path hits Fischer 0, Oppenheim 0; code search Fischer determinant 1 (docs/1000.yaml only), Oppenheim hadamard 0; no result truncation. Open PR/issue search: 12 queries, all total_count 0.'
+- 'TauCetiProject/TauCeti tree 53,064 paths truncated=true; path hits Fischer 9, Oppenheim 1; code search Fischer determinant 17, Oppenheim hadamard 1. External overlaps: Analysis/Matrix/PosSemidef/Oppenheim.lean 145 lines 0 banned tokens (PosSemidef.det_mul_prod_diag_le_det_hadamard); Analysis/Matrix/PosSemidef/Determinant.lean 664 lines 0 banned (det_fromBlocks_le, det_mul_det_le_det_fromBlocks_add, det_toBlock_le_mul); Analysis/InnerProductSpace/Gram/Fischer.lean 85 lines 0 banned.'
+- LeanPool/lean-pool tree 54,307 truncated=true; path hits Fischer 1, Oppenheim 0; code search Fischer determinant 13, Oppenheim hadamard 0. math-proof/lemma tree 38,880 truncated=true; path hits Fischer 1, Oppenheim 1; code search Fischer determinant 1, Oppenheim hadamard 0.
+- 'facebookresearch/atlas-lean tree 67,277 truncated=true: all path and code search counts 0. lefttosolve2/open-math-agents tree 56,653 truncated=true; path hits Fischer 0, Oppenheim 0; code search Fischer determinant 6, Oppenheim hadamard 2 (unrelated files).'
+- 'Statement audited in Challenge.lean: all m n : Nat, complex PSD blocks A/B/C, determinant real parts, singular and 0x0 matrices allowed. Statement note: open scoped Matrix ComplexOrder added for PosSemidef over ℂ in Mathlib v4.36.0; theorem statement unchanged.'
+scope_disclosure: 'The theorem is the exact locked Challenge statement for all m n : Nat, including singular and 0x0 complex positive-semidefinite matrices, plus the scoped ComplexOrder open because PosSemidef over ℂ requires it in Mathlib v4.36.0. It does not claim a Mathlib upstream API. The proof is classical; its exported axioms are exactly propext, Classical.choice, and Quot.sound. It was written from the blueprint using Mathlib''s spectral theorem, Matrix.PosSemidef.hadamard, and CFC.sqrt; no proof text from TauCeti was copied. TauCeti external formalizations are disclosed.'
+reproducer: gh workflow run flagship-fischer-oppenheim.yml --ref feat/math-firehose -f expect=accept (GitHub Actions ubuntu-latest). The comparator verdict and logs are in the run's fischer-oppenheim-comparator-log and fischer-oppenheim-build-log artifacts; hashes and parsed facts are recorded in VERIFICATION.json. The reject-sorry smoke dispatch was https://github.com/dp1x/frontier/actions/runs/52103811016.
+follow_up:
+- Human-written Mathlib PR text and Zulip thread; disclose AI assistance and the TauCeti external overlaps if an upstream proposal is made.
+- Clean the unused-simp-argument linter notice in Oppenheim.lean and run import minimization (lake exe shake) before any upstream proposal.
+- Independent human review before any promotion beyond this CI receipt.
+disclosure: public
+limitations: Kernel acceptance verifies the Lean proof of the locked Challenge statement; it is not independent human review of the mathematics, and no non-synthesizer review artifact exists for this proof record. The status verified means CI six-kernel certification only, not independent human review or priority. Verification was CI-only under repository policy. The proof is classical; its exported axioms are exactly propext, Classical.choice, and Quot.sound. A prompt inaccuracy was corrected by adding open scoped Matrix ComplexOrder to Challenge.lean and Solution.lean without changing the theorem statement. External exact/stated overlaps exist in TauCeti (Analysis/Matrix/PosSemidef/Oppenheim.lean 145 lines PosSemidef.det_mul_prod_diag_le_det_hadamard; Analysis/Matrix/PosSemidef/Determinant.lean 664 lines; Analysis/InnerProductSpace/Gram/Fischer.lean 85 lines, all 0 banned tokens); these are disclosed, not in Mathlib, and no proof text was copied. The live absence gate had truncated trees
+  for TauCeti, LeanPool, math-proof/lemma, atlas-lean, and open-math-agents (targeted code search flags recorded in VERIFICATION.json); absence in truncated retrievals is not proof of absence.
