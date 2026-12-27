@@ -32,36 +32,44 @@ theorem haynsworth_main {m n : ℕ}
       (-(Bᴴ * A⁻¹)) (1 : Matrix (Fin n) (Fin n) ℂ) := by
     simp [P, Matrix.fromBlocks_conjTranspose, Matrix.conjTranspose_mul, hAinvH.eq]
   have hPdet : P.det = 1 := by
-    simpa [P] using Matrix.det_fromBlocks_zero₂₁
-      (1 : Matrix (Fin m) (Fin m) ℂ) (-(A⁻¹ * B)) (1 : Matrix (Fin n) (Fin n) ℂ)
+    simp [P]
   have hPunit : IsUnit P.det := by
     rw [hPdet]
     exact isUnit_one
   have hPMP : Pᴴ * M * P = Matrix.fromBlocks A 0 0 S := by
     rw [hP']
     dsimp only [P, M, S]
-    rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
-    simp only [one_mul, zero_mul, zero_add, add_zero, Matrix.neg_mul, Matrix.mul_neg,
-      Matrix.mul_assoc, Matrix.mul_nonsing_inv_cancel_left,
-      Matrix.nonsing_inv_mul_cancel_right, add_comm, neg_add_cancel, neg_neg,
-      sub_eq_add_neg]
+    rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply, Matrix.fromBlocks_inj]
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · simp only [Matrix.one_mul, Matrix.mul_one, Matrix.zero_mul, Matrix.mul_zero,
+        add_zero]
+    · simp only [Matrix.one_mul, Matrix.mul_one, Matrix.zero_mul, Matrix.mul_zero,
+        add_zero, Matrix.mul_neg, Matrix.mul_nonsing_inv_cancel_left B hAinv,
+        neg_add_cancel]
+    · simp only [Matrix.one_mul, Matrix.mul_one, Matrix.zero_mul, Matrix.mul_zero,
+        add_zero, Matrix.neg_mul, Matrix.mul_assoc, Matrix.nonsing_inv_mul A hAinv,
+        neg_add_cancel]
+    · simp only [Matrix.one_mul, Matrix.mul_one, Matrix.zero_mul, Matrix.mul_zero,
+        add_zero, zero_add, Matrix.neg_mul, Matrix.mul_assoc,
+        Matrix.nonsing_inv_mul A hAinv, Matrix.mul_nonsing_inv_cancel_left B hAinv,
+        neg_add_cancel, add_comm, sub_eq_add_neg]
   have hBlock : (Matrix.fromBlocks A 0 0 S).IsHermitian := hA.fromBlocks (by simp) hS
   have hposM : posInertia M hM = posInertia A hA + posInertia S hS := by
-    have hconv := posInertia_conj P hPunit hM
-    rw [hPMP] at hconv
-    calc posInertia M hM = posInertia (Matrix.fromBlocks A 0 0 S) hBlock := hconv.symm
+    have hconv := (posInertia_conj P hPunit hM).symm
+    calc posInertia M hM = posInertia (Pᴴ * M * P) _ := hconv
+      _ = posInertia (Matrix.fromBlocks A 0 0 S) hBlock := by simp only [hPMP]
       _ = posInertia A hA + posInertia S hS :=
           posInertia_fromBlocks_add A S hA hS hBlock
   have hnegM : negInertia M hM = negInertia A hA + negInertia S hS := by
-    have hconv := negInertia_conj P hPunit hM
-    rw [hPMP] at hconv
-    calc negInertia M hM = negInertia (Matrix.fromBlocks A 0 0 S) hBlock := hconv.symm
+    have hconv := (negInertia_conj P hPunit hM).symm
+    calc negInertia M hM = negInertia (Pᴴ * M * P) _ := hconv
+      _ = negInertia (Matrix.fromBlocks A 0 0 S) hBlock := by simp only [hPMP]
       _ = negInertia A hA + negInertia S hS :=
           negInertia_fromBlocks_add A S hA hS hBlock
   have hzeroM : zeroInertia M hM = zeroInertia A hA + zeroInertia S hS := by
-    have hconv := zeroInertia_conj P hPunit hM
-    rw [hPMP] at hconv
-    calc zeroInertia M hM = zeroInertia (Matrix.fromBlocks A 0 0 S) hBlock := hconv.symm
+    have hconv := (zeroInertia_conj P hPunit hM).symm
+    calc zeroInertia M hM = zeroInertia (Pᴴ * M * P) _ := hconv
+      _ = zeroInertia (Matrix.fromBlocks A 0 0 S) hBlock := by simp only [hPMP]
       _ = zeroInertia A hA + zeroInertia S hS :=
           zeroInertia_fromBlocks_add A S hA hS hBlock
   exact ⟨hM, hS, hposM, hnegM, hzeroM⟩
