@@ -36,18 +36,14 @@ theorem macwilliams_identity
             intro v _
             split_ifs <;> ring
       _ = ∑ v : dualCode C, (Nat.card C : ℂ) * Fv (v : Fin n → F) := by
-            have h := Finset.sum_subtype (s := Finset.univ)
-              (p := fun v : Fin n → F => v ∈ dualCode C) (h := by intro v; simp)
-              (f := fun v : Fin n → F =>
-                if v ∈ dualCode C then (Nat.card C : ℂ) * Fv v else 0)
-            rw [show (∑ v : Fin n → F,
-                if v ∈ dualCode C then (Nat.card C : ℂ) * Fv v else 0) =
-                ∑ v : dualCode C,
-                  (if (v : Fin n → F) ∈ dualCode C then (Nat.card C : ℂ) * Fv (v : Fin n → F) else 0)
-                by simpa using h]
-            apply Finset.sum_congr rfl
-            intro v _
-            rw [if_pos v.2]
+            rw [← Finset.sum_filter (s := (Finset.univ : Finset (Fin n → F)))
+              (p := fun v : Fin n → F => v ∈ dualCode C)
+              (f := fun v : Fin n → F => (Nat.card C : ℂ) * Fv v)]
+            exact Finset.sum_subtype
+              (s := Finset.univ.filter (fun v : Fin n → F => v ∈ dualCode C))
+              (p := fun v : Fin n → F => v ∈ dualCode C)
+              (h := by intro v; simp)
+              (f := fun v : Fin n → F => (Nat.card C : ℂ) * Fv v)
   have hLdouble : (Nat.card C : ℂ) * weightEnum (dualCode C) x y =
       ∑ v : Fin n → F,
         (∑ c : C, ψ (∑ i : Fin n, v i * (c : Fin n → F) i)) * Fv v := by
