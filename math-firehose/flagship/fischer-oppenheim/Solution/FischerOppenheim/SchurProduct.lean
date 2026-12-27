@@ -10,28 +10,28 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 lemma det_eq_ofReal_prod_eigen {M : Matrix ι ι ℂ} (hM : M.PosSemidef) :
     M.det = ((∏ i, hM.1.eigenvalues i : ℝ) : ℂ) := by
   rw [hM.1.det_eq_prod_eigenvalues]
-  simpa using (map_prod Complex.ofRealHom Finset.univ hM.1.eigenvalues).symm
+  simp
 
 lemma psd_det_real_nonneg {M : Matrix ι ι ℂ} (hM : M.PosSemidef) :
     M.det.im = 0 ∧ 0 ≤ M.det.re := by
   classical
   have hdet := det_eq_ofReal_prod_eigen hM
   constructor
-  · rw [hdet]; simp
-  · rw [hdet]
-    simp only [Complex.ofReal_re]
+  · rw [hdet, Complex.ofReal_im]
+  · rw [hdet, Complex.ofReal_re]
     exact Finset.prod_nonneg fun i _ => hM.eigenvalues_nonneg i
 
 lemma det_re_eq_prod_eigenvalues {M : Matrix ι ι ℂ} (hM : M.PosSemidef) :
     M.det.re = ∏ i, hM.1.eigenvalues i := by
   have hdet := det_eq_ofReal_prod_eigen hM
-  rw [hdet]
-  simp
+  rw [hdet, Complex.ofReal_re]
 
+omit [DecidableEq ι] in
 lemma psd_ker_iff {M : Matrix ι ι ℂ} (hM : M.PosSemidef) (v : ι → ℂ) :
     star v ⬝ᵥ (M *ᵥ v) = 0 ↔ M *ᵥ v = 0 :=
   hM.dotProduct_mulVec_zero_iff (x := v)
 
+omit [Fintype ι] [DecidableEq ι] in
 lemma psd_hadamard {A B : Matrix ι ι ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
     (A.hadamard B).PosSemidef := by
   exact hA.hadamard hB
@@ -41,13 +41,17 @@ lemma one_le_det_re_of_sub_one_posSemidef {T : Matrix ι ι ℂ}
   classical
   have hlam : ∀ i, 1 ≤ hT.1.eigenvalues i := by
     intro i
-    set e : ι → ℂ := fun j => (hT.1.eigenvectorBasis i) j with he
+    set e : ι → ℂ := fun j => (hT.1.eigenvectorBasis i).ofLp j with he
     have hnorm : star e ⬝ᵥ e = 1 := by
       have h1 := hT.1.eigenvectorBasis.orthonormal.1 i
-      rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at h1
-      simpa [e] using h1
+      have h2 : (⟪hT.1.eigenvectorBasis i, hT.1.eigenvectorBasis i⟫ : ℂ) = 1 := by
+        rw [inner_self_eq_norm_sq_to_K, h1]
+        simp
+      rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at h2
+      simpa [e] using h2
     have heig : (star e ⬝ᵥ (T *ᵥ e)).re = hT.1.eigenvalues i := by
       rw [hT.1.eigenvalues_eq i]
+      simp [e]
     have hnonneg_c : 0 ≤ star e ⬝ᵥ ((T - 1) *ᵥ e) :=
       hTsub.dotProduct_mulVec_nonneg e
     have hnonneg : 0 ≤ (star e ⬝ᵥ ((T - 1) *ᵥ e)).re :=
@@ -56,8 +60,15 @@ lemma one_le_det_re_of_sub_one_posSemidef {T : Matrix ι ι ℂ}
       rw [Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub, hnorm]
     rw [hsube, Complex.sub_re, Complex.one_re, heig] at hnonneg
     linarith
-  have hprod : 1 ≤ ∏ i, hT.1.eigenvalues i :=
-    Finset.one_le_prod fun i _ => hlam i
+  have hprod : 1 ≤ ∏ i, hT.1.eigenvalues i := by
+    classical
+    refine Finset.induction_on (Finset.univ : Finset ι) ?_ ?_
+    · simp
+    · intro a s ha ih
+      rw [Finset.prod_insert ha]
+      have hmul := mul_le_mul (hlam a) ih (by norm_num)
+        (le_trans zero_le_one (hlam a))
+      simpa using hmul
   rw [det_re_eq_prod_eigenvalues hT]
   simpa using hprod
 
@@ -73,7 +84,7 @@ lemma psd_sub_det_le {X Y : Matrix ι ι ℂ} (hX : X.PosSemidef) (hY : Y.PosSem
     have hYnonneg : (0 : Matrix ι ι ℂ) ≤ Y := hY.nonneg
     let R : Matrix ι ι ℂ := CFC.sqrt Y
     have hRnonneg : (0 : Matrix ι ι ℂ) ≤ R := by
-      simpa [R] using CFC.sqrt_nonneg Y
+      simp [R]
     have hRpsd : R.PosSemidef := Matrix.nonneg_iff_posSemidef.mp hRnonneg
     have hRherm : R.IsHermitian := hRpsd.1
     have hRsq : R * R = Y := by
@@ -110,6 +121,7 @@ lemma psd_sub_det_le {X Y : Matrix ι ι ℂ} (hX : X.PosSemidef) (hY : Y.PosSem
     have hTdet := psd_det_real_nonneg hTpsd
     have hXT : X = R * T * R := by
       dsimp only [T]
+      symm
       calc R * (R⁻¹ * X * R⁻¹) * R
           = R * (R⁻¹ * (X * (R⁻¹ * R))) := by simp only [Matrix.mul_assoc]
         _ = R * (R⁻¹ * X) := by rw [hRinvR, Matrix.mul_one]
