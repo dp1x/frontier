@@ -1,0 +1,108 @@
+id: prf-2026-0024
+type: proof
+status: verified
+created_at: '2026-12-27T19:32:44Z'
+updated_at: '2026-12-27T19:32:44Z'
+summary: 'Lean 4 / Mathlib v4.36.0 kernel-checked proof of Popoviciu''s inequality (1965) for convex real functions: (1) for every n ≥ 2, x : Fin n → ℝ with values in a convex set s and f convex on s, (n-1) ∑ f((S - x_i)/(n-1)) ≤ ∑ f(x_i) + n(n-2) f(S/n) where S = ∑ x_i; (2) the classical three-variable corollary 2(f((x+y)/2)+f((y+z)/2)+f((z+x)/2)) ≤ f(x)+f(y)+f(z)+3f((x+y+z)/3). The proof develops a Karamata majorization descent using convex T-transforms, proves the hinge inequality for the Popoviciu vectors on Fin n × Fin(n-1), and applies the general Karamata inequality. The Solution has no sorries or introduced axioms; the paranoid comparator accepted it on all six kernels. This status means CI six-kernel certification only, not independent human review or priority. Popoviciu variance/Bernstein/modulus hits in the absence gate are disclosed as distinct theorems.'
+epistemic_status: verified_conclusion
+provenance:
+  created_by:
+    kind: model-agent
+    role: orchestrator
+    model: DeepSeek V4.1 Flash
+    tool: OpenCode
+  sources:
+  - https://github.com/dp1x/frontier/actions/runs/52159892735
+  - commit 31f37f581b51d87a7b276b52186d3792be39ee5d on feat/math-firehose (dp1x/frontier)
+  - math-firehose/flagship/popoviciu/Challenge.lean
+  - math-firehose/flagship/popoviciu/Solution.lean
+  - math-firehose/flagship/popoviciu/Solution/Popoviciu/Basics.lean
+  - math-firehose/flagship/popoviciu/Solution/Popoviciu/DescentSetup.lean
+  - math-firehose/flagship/popoviciu/Solution/Popoviciu/Descent.lean
+  - math-firehose/flagship/popoviciu/Solution/Popoviciu/Hinge.lean
+  - math-firehose/flagship/popoviciu/Solution/Popoviciu/HingeData.lean
+  - math-firehose/flagship/popoviciu/Solution/Popoviciu/Karamata.lean
+  - math-firehose/flagship/popoviciu/Solution/Popoviciu/General.lean
+  - math-firehose/flagship/popoviciu/Solution/Popoviciu/Main.lean
+  - math-firehose/flagship/popoviciu/README.md
+  - math-firehose/flagship/popoviciu/MATHLIB_PR_FACTS.md
+  - math-firehose/flagship/popoviciu/VERIFICATION.json
+  - 'External overlap disclosed: mathlib4 Mathlib/Probability/Moments/Variance.lean (561 lines, 0 banned tokens; code search Popoviciu=1; Popoviciu variance inequality comment at line 514 / variance_le_sq_of_bounded, not convex Popoviciu''s inequality).'
+  - 'External overlap disclosed: TauCetiProject/TauCeti TauCeti/Probability/Moments/Pi.lean (180 lines, 0 banned tokens; applies variance Popoviciu / variance_le_sq_of_bounded), TauCeti/Probability/Moments/Covariance/Gruss.lean (99 lines, 0 banned; uses variance Popoviciu for Gruss inequality), TauCeti/Analysis/SpecialFunctions/Bernstein.lean (295 lines, 0 banned; Popoviciu''s estimate for Bernstein polynomials / modulus of continuity, not the general convex-function inequality), TauCeti/RingTheory/PowerSeries/Reciprocity.lean (219 lines, 0 banned; Popoviciu reciprocity for linear recurrences, unrelated).'
+  - 'External overlap disclosed: LeanPool/lean-pool LeanPool/ShellsortMean/ProductVariance.lean (109 lines, 0 banned; variance Popoviciu bound), LeanPool/Zeta5Irrational/Growth/TailPrime.lean (573 lines, 0 banned; finite-sum variance-type popoviciu lemma line 87), LeanPool/IrregularRegular/ProductVariance.lean (201 lines, 0 banned; variance Popoviciu), LeanPool/FormalLearningTheory/PureMath/Concentration.lean (159 lines, 0 banned; variance Popoviciu), LeanPool/FormalLearningTheory/Theorem/Separation.lean (1214 lines, 0 banned; variance Popoviciu).'
+  - 'External overlap disclosed: lefttosolve2/open-math-agents statements/mo-442057.lean (122 lines, contains sorry; Popoviciu modulus-of-continuity bound) and proofs/mo-442057.lean (1187 lines, 0 banned; Popoviciu bound for Bernstein approximation); proofs/arxiv-2212.03571.lean (2548 lines, 0 banned; private lemma popoviciu_ineq line 1024 is the variance-type inequality sum x_i^2 <= n/4 (max-min)^2). None is the convex Popoviciu inequality of Challenge.lean.'
+  - leanprover/lean4:v4.36.0 (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9)
+  - Mathlib v4.36.0 (commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+  parent: null
+links:
+  targets: []
+title: Popoviciu's inequality for convex functions (general n and n = 3) (Lean 4 kernel-verified)
+theorem_statements:
+  T1_popoviciu_inequality:
+  - "import Mathlib\n\n/-- **Popoviciu's inequality (1965)** for convex real functions:\n    (1) General `n ≥ 2` form: `(n-1) ∑ f((S - xᵢ)/(n-1)) ≤ ∑ f(xᵢ) + n(n-2) f(S/n)`.\n    (2) Classical 3-variable form: `2 (f((x+y)/2) + f((y+z)/2) + f((z+x)/2)) ≤ f(x)+f(y)+f(z)+3f((x+y+z)/3)`. -/\ntheorem popoviciu_inequality {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn ℝ s f) :\n    (∀ {n : ℕ} (hn : 2 ≤ n) (x : Fin n → ℝ), (∀ i, x i ∈ s) →\n      let S : ℝ := ∑ i : Fin n, x i\n      ((n : ℝ) - 1) * ∑ i : Fin n, f ((S - x i) / ((n : ℝ) - 1)) ≤\n        (∑ i : Fin n, f (x i)) + ((n : ℝ) * ((n : ℝ) - 2)) * f (S / (n : ℝ))) ∧\n    (∀ x y z : ℝ, x ∈ s → y ∈ s → z ∈ s →\n      2 * (f ((x + y) / 2) + f ((y + z) / 2) + f ((z + x) / 2)) ≤\n        f x + f y + f z + 3 * f ((x + y + z) / 3)) := by\n  sorry"
+kernel_check:
+  toolchain: leanprover/lean4:v4.36.0
+  toolchain_commit: 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+  build_command: gh workflow run flagship-popoviciu.yml --ref feat/math-firehose -f expect=accept (or push to feat/math-firehose); the reusable workflow .github/workflows/flagship-reusable.yml runs lake update, lake exe cache get, lake build, and lake comparator --config comparator.json --paranoid on GitHub Actions ubuntu-latest (bubblewrap sandbox). Local lake build is prohibited in this workspace.
+  build_log: https://github.com/dp1x/frontier/actions/runs/52159892735
+  build_status: success - comparator exit 0; all six kernels accept
+  build_output_tail: 'Running Lean paranoid kernel on solution
+
+    Lean paranoid kernel accepts the solution
+
+    Running lean4lean kernel on solution
+
+    checked 10459 declarations
+
+    lean4lean kernel accepts the solution
+
+    Running nanoda kernel on solution
+
+    nanoda kernel accepts the solution
+
+    Running con-leche kernel on solution
+
+    con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+
+    con-leche: accepted 10458 declarations (--verified)
+
+    con-leche kernel accepts the solution
+
+    Running con-ron kernel on solution
+
+    con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+
+    con-ron: accepted 10458 declarations (--verified)
+
+    con-ron kernel accepts the solution
+
+    Running Lean default kernel on solution
+
+    Lean default kernel accepts the solution
+
+    Your solution is okay!'
+  sorries: 0
+  axioms_introduced: 0
+  total_axioms_used:
+  - Classical.choice
+  - Quot.sound
+  - propext
+  warnings: 21
+  warning_detail: 'Build log has 21 warning lines and comparator log has 21 warning lines: module-system notices for umbrella Mathlib imports (Challenge.lean, Solution modules, Solution.lean), the intentional Challenge.lean sorry declaration, and linter unused-variable notices; no proof-logic warnings and no deprecated-lemma warnings.'
+spec_citations:
+- 'mathlib4 docs/1000.yaml at v4.36.0 and master: matches (none); no target theorem entry (checked 2026-12-27).'
+- 'mathlib4 tree API at master (6da0f12ac0af): 9,597 blob paths, truncated=false; path hits Bonse 0, Farhadian 0, Popoviciu 0, Aczel 0. Code search Bonse 0, Farhadian 0, Popoviciu 1 (Probability/Moments/Variance.lean, variance Popoviciu), Aczel 0, Aczel-unicode 0; no result truncation. Open PR/issue search all total_count 0.'
+- TauCeti head 47b8dff129a7 tree 53,037 truncated=true; LeanPool head ac8ee5c36e28 tree 54,316 truncated=true; math-proof/lemma head 0ad2c2673cc5 tree 38,549 truncated=true; atlas-lean head 59c15124e53a tree 67,277 truncated=true; open-math-agents head 97cc9afcbfb7 tree 54,967 truncated=true. Targeted code searches and truncation flags are recorded in VERIFICATION.json absence_gate_summary.
+- 'External overlaps disclosed: mathlib4 Mathlib/Probability/Moments/Variance.lean (561 lines, 0 banned tokens; code search Popoviciu=1; Popoviciu variance inequality comment at line 514 / variance_le_sq_of_bounded, not convex Popoviciu''s inequality).; TauCetiProject/TauCeti TauCeti/Probability/Moments/Pi.lean (180 lines, 0 banned tokens; applies variance Popoviciu / variance_le_sq_of_bounded), TauCeti/Probability/Moments/Covariance/Gruss.lean (99 lines, 0 banned; uses variance Popoviciu for Gruss inequality), TauCeti/Analysis/SpecialFunctions/Bernstein.lean (295 lines, 0 banned; Popoviciu''s estimate for Bernstein polynomials / modulus of continuity, not the general convex-function inequality), TauCeti/RingTheory/PowerSeries/Reciprocity.lean (219 lines, 0 banned; Popoviciu reciprocity for linear recurrences, unrelated).; LeanPool/lean-pool LeanPool/ShellsortMean/ProductVariance.lean (109 lines, 0 banned; variance Popoviciu bound), LeanPool/Zeta5Irrational/Growth/TailPrime.lean (573 lines,
+  0 banned; finite-sum variance-type popoviciu lemma line 87), LeanPool/IrregularRegular/ProductVariance.lean (201 lines, 0 banned; variance Popoviciu), LeanPool/FormalLearningTheory/PureMath/Concentration.lean (159 lines, 0 banned; variance Popoviciu), LeanPool/FormalLearningTheory/Theorem/Separation.lean (1214 lines, 0 banned; variance Popoviciu).; lefttosolve2/open-math-agents statements/mo-442057.lean (122 lines, contains sorry; Popoviciu modulus-of-continuity bound) and proofs/mo-442057.lean (1187 lines, 0 banned; Popoviciu bound for Bernstein approximation); proofs/arxiv-2212.03571.lean (2548 lines, 0 banned; private lemma popoviciu_ineq line 1024 is the variance-type inequality sum x_i^2 <= n/4 (max-min)^2). None is the convex Popoviciu inequality of Challenge.lean.'
+- 'Statement audited in Challenge.lean: The theorem is the locked Challenge statement `popoviciu_inequality`. The proof uses only Mathlib definitions (`ConvexOn`, `Fin`, `Finset.sum`, `finProdFinEquiv`, `Tuple.sortDesc`).'
+scope_disclosure: 'The theorem is the locked Challenge statement `popoviciu_inequality`. The theorem is the locked Challenge statement `popoviciu_inequality`. The proof uses only Mathlib definitions (`ConvexOn`, `Fin`, `Finset.sum`, `finProdFinEquiv`, `Tuple.sortDesc`). It does not claim a Mathlib upstream API. The proof is classical; its exported axioms are exactly propext, Classical.choice, and Quot.sound. It was written from the blueprint using Mathlib APIs; no proof text from external repositories was copied. The live absence gate found only distinct Popoviciu-named results: mathlib4 `Mathlib/Probability/Moments/Variance.lean` (variance Popoviciu inequality); TauCeti variance Popoviciu uses (`Probability/Moments/Pi.lean`, `Covariance/Gruss.lean`), Popoviciu''s Bernstein estimate (`Analysis/SpecialFunctions/Bernstein.lean`), and Popoviciu reciprocity (`RingTheory/PowerSeries/Reciprocity.lean`); LeanPool variance Popoviciu uses; open-math-agents Popoviciu modulus-of-continuity/Bernstein
+  results and a variance-type `popoviciu_ineq` in `proofs/arxiv-2212.03571.lean`. None is the convex Popoviciu inequality proved here; no proof text was copied.'
+reproducer: gh workflow run flagship-popoviciu.yml --ref feat/math-firehose -f expect=accept (GitHub Actions ubuntu-latest). The comparator verdict and logs are in the run's popoviciu-comparator-log and popoviciu-build-log artifacts; hashes and parsed facts are recorded in VERIFICATION.json. The reject-sorry smoke dispatch was https://github.com/dp1x/frontier/actions/runs/52155575822.
+follow_up:
+- Human-written Mathlib PR text and Zulip thread; disclose AI assistance and the disclosed external overlaps if an upstream proposal is made.
+- Import minimization (lake exe shake) before any upstream proposal.
+- Independent human review before any promotion beyond this CI receipt.
+disclosure: public
+limitations: 'Kernel acceptance verifies the Lean proof of the locked Challenge statement; it is not independent human review of the mathematics, and no non-synthesizer review artifact exists for this proof record. The status verified means CI six-kernel certification only, not independent human review or priority. Verification was CI-only under repository policy. The proof is classical; its exported axioms are exactly propext, Classical.choice, and Quot.sound. External overlaps are disclosed: The live absence gate found only distinct Popoviciu-named results: mathlib4 `Mathlib/Probability/Moments/Variance.lean` (variance Popoviciu inequality); TauCeti variance Popoviciu uses (`Probability/Moments/Pi.lean`, `Covariance/Gruss.lean`), Popoviciu''s Bernstein estimate (`Analysis/SpecialFunctions/Bernstein.lean`), and Popoviciu reciprocity (`RingTheory/PowerSeries/Reciprocity.lean`); LeanPool variance Popoviciu uses; open-math-agents Popoviciu modulus-of-continuity/Bernstein results and a variance-type
+  `popoviciu_ineq` in `proofs/arxiv-2212.03571.lean`. None is the convex Popoviciu inequality proved here; no proof text was copied. The live absence gate had truncated trees for TauCeti, LeanPool, math-proof/lemma, atlas-lean, and open-math-agents (targeted code search flags recorded in VERIFICATION.json); absence in truncated retrievals is not proof of absence.'
