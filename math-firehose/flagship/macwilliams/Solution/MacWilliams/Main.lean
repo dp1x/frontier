@@ -47,7 +47,7 @@ theorem macwilliams_identity
                 by simpa using h]
             apply Finset.sum_congr rfl
             intro v _
-            simp
+            rw [if_pos v.2]
   have hLdouble : (Nat.card C : ℂ) * weightEnum (dualCode C) x y =
       ∑ v : Fin n → F,
         (∑ c : C, ψ (∑ i : Fin n, v i * (c : Fin n → F) i)) * Fv v := by
@@ -74,7 +74,6 @@ theorem macwilliams_identity
       apply Finset.prod_congr rfl
       intro i _
       rw [sum_char_coord hprim ((c : Fin n → F) i) x y]
-      rfl
     rw [hprod, prod_ite_eq_pow x' y' (c : Fin n → F)]
   have hinner_sum : (∑ c : C, ∑ v : Fin n → F,
         ψ (∑ i : Fin n, v i * (c : Fin n → F) i) * Fv v) =
