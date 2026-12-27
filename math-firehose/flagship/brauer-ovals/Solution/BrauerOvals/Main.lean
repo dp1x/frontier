@@ -14,7 +14,7 @@ lemma row_eq {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (μ : ℂ) (v : Fin n �
   have h := congr_fun hv r
   simp [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at h
   have hsplit := Finset.add_sum_erase (Finset.univ : Finset (Fin n))
-    (fun k => A r k * v k) r (Finset.mem_univ r)
+    (fun k => A r k * v k) (Finset.mem_univ r)
   calc
     (μ - A r r) * v r = μ * v r - A r r * v r := by ring
     _ = (∑ k ∈ Finset.univ, A r k * v k) - A r r * v r := by rw [← h]

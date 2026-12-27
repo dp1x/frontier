@@ -27,7 +27,7 @@ lemma sum_powerset_neg_one_pow {α : Type*} [DecidableEq α] {R : Type*} [CommRi
         have hT2sub : T2 ⊆ K := Finset.mem_powerset.mp hT2
         have h1 : a ∉ T1 := fun hmem => ha (hT1sub hmem)
         have h2 : a ∉ T2 := fun hmem => ha (hT2sub hmem)
-        have h := congrArg (Finset.erase a) heq
+        have h := congrArg (fun s : Finset α => s.erase a) heq
         simpa [Finset.erase_insert h1, Finset.erase_insert h2] using h
       have hsum_image :
           ∑ T ∈ K.powerset.image (insert a), (-1 : R) ^ ((insert a K).card - T.card)
@@ -173,7 +173,6 @@ theorem ryser_permanent_aux {R : Type*} [CommRing R] {n : ℕ}
   have hperm : A.permanent = ∑ σ : Equiv.Perm (Fin n), ∏ i, A i (σ i) := by
     rw [← Matrix.permanent_transpose (M := A)]
     rfl
-  rw [hperm]
   have hstep1 :
       ∑ S : Finset (Fin n), (-1 : R) ^ (n - S.card) * ∏ i : Fin n, ∑ j ∈ S, A i j
       = ∑ S : Finset (Fin n), (-1 : R) ^ (n - S.card) *
@@ -235,7 +234,7 @@ theorem ryser_permanent_aux {R : Type*} [CommRing R] {n : ℕ}
         · intro h x hx
           obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx
           exact h i
-      rw [hI]
+      simp only [hI]
     rw [Finset.sum_congr rfl (fun S _ => hterm S), ← Finset.mul_sum]
     rw [hrewrite, inner_sum_eq_indicator f]
   have hstep5 :
@@ -250,9 +249,9 @@ theorem ryser_permanent_aux {R : Type*} [CommRing R] {n : ℕ}
       · have hinj : Function.Injective f :=
           (Finite.injective_iff_surjective (f := f)).mpr h
         have hb : Function.Bijective f := ⟨hinj, h⟩
-        simp [h, hb]
+        simp only [h, hb, if_true, mul_one]
       · have hb : ¬ Function.Bijective f := fun hb => h hb.2
-        simp [h, hb]
+        simp only [h, hb, if_false, mul_zero]
     calc
       ∑ f : Fin n → Fin n, (∏ i, A i (f i)) *
           (if Function.Surjective f then 1 else 0)

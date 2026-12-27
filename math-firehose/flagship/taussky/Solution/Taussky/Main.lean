@@ -41,7 +41,7 @@ theorem taussky_invertible_aux {n : ℕ} (hn : 0 < n)
     have h := congr_fun hv_zero a
     simp [Matrix.mulVec, dotProduct] at h
     have hsplit := Finset.add_sum_erase (Finset.univ : Finset (Fin n))
-      (fun k => A a k * v k) a (Finset.mem_univ a)
+      (fun k => A a k * v k) (Finset.mem_univ a)
     have hzero : A a a * v a + ∑ k ∈ Finset.univ.erase a, A a k * v k = 0 := by
       rw [hsplit, h]
     calc
@@ -70,8 +70,9 @@ theorem taussky_invertible_aux {n : ℕ} (hn : 0 < n)
   have hprop : ∀ a b : Fin n, a ≠ b → A a b ≠ 0 → ‖v a‖ = M → ‖v b‖ = M := by
     intro a b hab hAb hva
     have hle1 := hbound a hva
-    have hle2 : (∑ k ∈ Finset.univ.erase a, ‖A a k‖) * M ≤ ‖A a a‖ * M :=
-      mul_le_mul_of_nonneg_right (hWeak a) (le_of_lt hMpos)
+    have hle2 : ∑ k ∈ Finset.univ.erase a, ‖A a k‖ * M ≤ ‖A a a‖ * M := by
+      rw [← Finset.sum_mul]
+      exact mul_le_mul_of_nonneg_right (hWeak a) (le_of_lt hMpos)
     have hS1_le_S2 :
         ∑ k ∈ Finset.univ.erase a, ‖A a k‖ * ‖v k‖
         ≤ ∑ k ∈ Finset.univ.erase a, ‖A a k‖ * M := by
