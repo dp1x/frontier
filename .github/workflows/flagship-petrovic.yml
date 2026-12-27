@@ -1,0 +1,30 @@
+name: flagship-petrovic
+
+# Thin caller for the reusable flagship certification workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      expect:
+        description: "Comparator expectation"
+        type: choice
+        options: [reject-sorry, accept]
+        default: accept
+  push:
+    branches: [feat/math-firehose]
+    paths:
+      - 'math-firehose/flagship/petrovic/**/*.lean'
+      - 'math-firehose/flagship/petrovic/lakefile.toml'
+      - 'math-firehose/flagship/petrovic/comparator.json'
+      - 'math-firehose/flagship/petrovic/lean-toolchain'
+      - '.github/workflows/flagship-petrovic.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/flagship-reusable.yml
+    with:
+      slug: petrovic
+      expect: ${{ github.event.inputs.expect || 'accept' }}

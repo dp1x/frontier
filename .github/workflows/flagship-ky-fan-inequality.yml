@@ -1,0 +1,30 @@
+name: flagship-ky-fan-inequality
+
+# Thin caller for the reusable flagship certification workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      expect:
+        description: "Comparator expectation"
+        type: choice
+        options: [reject-sorry, accept]
+        default: accept
+  push:
+    branches: [feat/math-firehose]
+    paths:
+      - 'math-firehose/flagship/ky-fan-inequality/**/*.lean'
+      - 'math-firehose/flagship/ky-fan-inequality/lakefile.toml'
+      - 'math-firehose/flagship/ky-fan-inequality/comparator.json'
+      - 'math-firehose/flagship/ky-fan-inequality/lean-toolchain'
+      - '.github/workflows/flagship-ky-fan-inequality.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/flagship-reusable.yml
+    with:
+      slug: ky-fan-inequality
+      expect: ${{ github.event.inputs.expect || 'accept' }}
