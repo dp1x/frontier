@@ -1,11 +1,9 @@
-import Mathlib
+import Solution.Petrovic.Convex
+import Solution.Petrovic.Strict
 
-/-- **Petrović's inequality (1932)** for convex real functions on a set `s` containing `0`:
-    (1) Standard `n ≥ 1` form: `∑ f(xᵢ) ≤ f(∑ xᵢ) + (n - 1) f(0)`.
-    (2) Weighted form for `pᵢ ≥ 1`: `∑ pᵢ f(xᵢ) ≤ f(∑ pᵢ xᵢ) + (∑ pᵢ - 1) f(0)`.
-    (3) Superadditivity corollary when `f 0 ≤ 0`: `∑ f(xᵢ) ≤ f(∑ xᵢ)`.
-    (4) Exact equality characterization under `StrictConvexOn` when `0 < ∑ xᵢ`. -/
-theorem petrovic_full {s : Set ℝ} {f : ℝ → ℝ} :
+namespace Petrovic
+
+theorem petrovic_full_aux {s : Set ℝ} {f : ℝ → ℝ} :
     (ConvexOn ℝ s f → (0 : ℝ) ∈ s →
       (∀ {n : ℕ} (hn : 1 ≤ n) (x : Fin n → ℝ),
         (∀ i, 0 ≤ x i) → (∑ i : Fin n, x i) ∈ s →
@@ -21,5 +19,7 @@ theorem petrovic_full {s : Set ℝ} {f : ℝ → ℝ} :
       ∀ {n : ℕ} (x : Fin n → ℝ),
         (∀ i, 0 ≤ x i) → (∑ i : Fin n, x i) ∈ s → 0 < ∑ i : Fin n, x i →
         (∑ i : Fin n, f (x i) = f (∑ i : Fin n, x i) + ((n : ℝ) - 1) * f 0 ↔
-          ∀ i j : Fin n, x i ≠ 0 → x j ≠ 0 → i = j)) := by
-  sorry
+          ∀ i j : Fin n, x i ≠ 0 → x j ≠ 0 → i = j)) :=
+  ⟨petrovic_convex_part, petrovic_strict_part⟩
+
+end Petrovic

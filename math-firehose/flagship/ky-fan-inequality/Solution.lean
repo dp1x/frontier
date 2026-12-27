@@ -1,1 +1,14 @@
-import Solution.Stub
+import Solution.KyFan.Main
+
+/-- **Ky Fan's inequality (1950) and Wang–Wang's lower bound (1984)** with exact equality
+    characterizations: for `n ≥ 1` and `xᵢ ∈ (0, 1/2]`,
+    `H(x)/H(1-x) ≤ G(x)/G(1-x) ≤ A(x)/A(1-x)`,
+    with equality on either side iff all `xᵢ` are equal. -/
+theorem ky_fan_wang_wang {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
+    (hx : ∀ i : Fin n, 0 < x i ∧ x i ≤ 1 / 2) :
+    let y : Fin n → ℝ := fun i => 1 - x i
+    (kfG x / kfG y ≤ kfA x / kfA y) ∧
+    (kfG x / kfG y = kfA x / kfA y ↔ ∀ i j : Fin n, x i = x j) ∧
+    (kfH x / kfH y ≤ kfG x / kfG y) ∧
+    (kfH x / kfH y = kfG x / kfG y ↔ ∀ i j : Fin n, x i = x j) := by
+  exact KyFan.ky_fan_wang_wang_aux hn x hx
