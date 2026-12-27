@@ -28,7 +28,7 @@ lemma chrystal_prod {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     dsimp [y]
     calc 1 - (1 + x i)⁻¹
         = (1 + x i) * (1 + x i)⁻¹ - 1 * (1 + x i)⁻¹ := by
-            rw [mul_inv_cancel₀ hx1, one_mul, one_mul]
+            rw [mul_inv_cancel₀ hx1, one_mul]
       _ = ((1 + x i) - 1) * (1 + x i)⁻¹ := by rw [sub_mul]
       _ = x i * (1 + x i)⁻¹ := by ring
   have h1y0 : ∀ i, 0 ≤ 1 - y i := fun i => by
@@ -37,21 +37,21 @@ lemma chrystal_prod {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
   have hA := geom_mean_le_arith_mean_fin hn y hy0
   have hB := geom_mean_le_arith_mean_fin hn (fun i => 1 - y i) h1y0
   have hsum_bound : (∏ i, y i) ^ ((n : ℝ)⁻¹) +
-      (∏ i, 1 - y i) ^ ((n : ℝ)⁻¹) ≤ 1 := by
+      (∏ i, (1 - y i)) ^ ((n : ℝ)⁻¹) ≤ 1 := by
     have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
     have hsumy : (∑ i, y i) + (∑ i, (1 - y i)) = (n : ℝ) := by
       rw [← Finset.sum_add_distrib]
       have hfun : ∀ i : Fin n, y i + (1 - y i) = 1 := fun i => by ring
       simp [hfun]
-    calc (∏ i, y i) ^ ((n : ℝ)⁻¹) + (∏ i, 1 - y i) ^ ((n : ℝ)⁻¹)
+    calc (∏ i, y i) ^ ((n : ℝ)⁻¹) + (∏ i, (1 - y i)) ^ ((n : ℝ)⁻¹)
         ≤ (∑ i, y i) / (n : ℝ) + (∑ i, (1 - y i)) / (n : ℝ) :=
           add_le_add hA hB
       _ = ((∑ i, y i) + (∑ i, (1 - y i))) / (n : ℝ) := by rw [add_div]
       _ = 1 := by rw [hsumy, div_self (ne_of_gt hnR)]
   have hyprod : (∏ i, y i) = (∏ i, (1 + x i))⁻¹ := by
     simp [y, Finset.prod_inv_distrib]
-  have hprod1y : (∏ i, 1 - y i) = (∏ i, x i) * (∏ i, y i) := by
-    calc (∏ i, 1 - y i) = ∏ i, (x i * y i) := by
+  have hprod1y : (∏ i, (1 - y i)) = (∏ i, x i) * (∏ i, y i) := by
+    calc (∏ i, (1 - y i)) = ∏ i, (x i * y i) := by
           exact Finset.prod_congr rfl fun i _ => hpoint i
       _ = (∏ i, x i) * (∏ i, y i) := Finset.prod_mul_distrib
   let P : ℝ := ∏ i, (1 + x i)
