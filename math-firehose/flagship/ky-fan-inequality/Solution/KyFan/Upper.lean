@@ -120,7 +120,9 @@ theorem ky_fan_upper {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     rw [← hlogG_mul] at hsum_g1_nonneg
     have hmul : (n : ℝ) * Real.log (kfG x / kfG y)
         ≤ (n : ℝ) * Real.log (a / (1 - a)) := by linarith
-    exact (mul_le_mul_iff_left₀ hnRpos).mp hmul
+    have hmul' : Real.log (kfG x / kfG y) * (n : ℝ)
+        ≤ Real.log (a / (1 - a)) * (n : ℝ) := by nlinarith [hmul]
+    exact (mul_le_mul_iff_left₀ hnRpos).mp hmul'
   have hratio_pos : 0 < kfG x / kfG y := div_pos hGx_pos hGy_pos
   have ha_ratio_pos : 0 < a / (1 - a) := div_pos ha0 (by linarith)
   have hAy : kfA y = 1 - a := by
