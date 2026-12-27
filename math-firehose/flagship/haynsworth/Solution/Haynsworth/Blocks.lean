@@ -12,8 +12,7 @@ lemma quadR_fromBlocks_combine (A : Matrix (Fin m) (Fin m) ℂ)
     quadR (Matrix.fromBlocks A 0 0 S) (Sum.elim u v) = quadR A u + quadR S v := by
   unfold quadR
   rw [Matrix.fromBlocks_mulVec]
-  simp [Function.star_sumElim, dotProduct, Fintype.sum_sum_type, Finset.sum_add_distrib,
-    Complex.add_re]
+  simp [dotProduct, Fintype.sum_sum_type, Finset.sum_add_distrib, Complex.add_re]
 
 noncomputable def combineMap (W₁ : Submodule ℂ (Fin m → ℂ))
     (W₂ : Submodule ℂ (Fin n → ℂ)) :
@@ -96,7 +95,7 @@ lemma posInertia_fromBlocks_add (A : Matrix (Fin m) (Fin m) ℂ)
       have hpq0 : (u, w) ≠ 0 := by
         intro hzero
         apply hv0
-        rw [← combineMap_apply WA WS u w, hzero]
+        rw [hzero]
         simp
       by_cases hu : u.1 = 0
       · have hw : w.1 ≠ 0 := by
@@ -164,7 +163,7 @@ lemma negInertia_fromBlocks_add (A : Matrix (Fin m) (Fin m) ℂ)
       have hpq0 : (u, w) ≠ 0 := by
         intro hzero
         apply hv0
-        rw [← combineMap_apply WA WS u w, hzero]
+        rw [hzero]
         simp
       by_cases hu : u.1 = 0
       · have hw : w.1 ≠ 0 := by
