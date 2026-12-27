@@ -131,7 +131,7 @@ lemma supportMap_injective {ι : Type*} [Fintype ι] [DecidableEq ι] {U : Matri
   simpa [extendZero, i.2] using hi
 
 lemma finrank_range_supportMap {ι : Type*} [Fintype ι] [DecidableEq ι] {U : Matrix ι ι ℂ}
-    (hU : Uᴴ * U = 1) (s : Set ι) :
+    (hU : Uᴴ * U = 1) (s : Set ι) [Fintype s] :
     Module.finrank ℂ (LinearMap.range (supportMap U s)) = Fintype.card s := by
   rw [LinearMap.finrank_range_of_inj (supportMap_injective hU s)]
   simp

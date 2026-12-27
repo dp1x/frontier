@@ -49,7 +49,7 @@ lemma exists_posSubspace_finrank {M : Matrix ι ι ℂ} (hM : M.IsHermitian) :
     rw [finrank_range_supportMap (eigU_conjTranspose_mul hM) s]
     have hposSub : Fintype.card s = posInertia M hM := by
       have h1 : Fintype.card s = (Finset.univ.filter fun i : ι => i ∈ s).card := by
-        simpa using (Fintype.card_subtype (fun i : ι => i ∈ s))
+        simp
       rw [h1]
       have hmem : (Finset.univ.filter fun i : ι => i ∈ s) =
           Finset.univ.filter (fun i : ι => 0 < hM.eigenvalues i) := by
@@ -82,7 +82,7 @@ lemma exists_nonposSubspace_finrank {M : Matrix ι ι ℂ} (hM : M.IsHermitian) 
     rw [finrank_range_supportMap (eigU_conjTranspose_mul hM) s]
     have hcard : Fintype.card s = Fintype.card ι - posInertia M hM := by
       have h1 : Fintype.card s = (Finset.univ.filter fun i : ι => i ∈ s).card := by
-        simpa using (Fintype.card_subtype (fun i : ι => i ∈ s))
+        simp
       rw [h1]
       have hmem : (Finset.univ.filter fun i : ι => i ∈ s) =
           Finset.univ.filter (fun i : ι => ¬ 0 < hM.eigenvalues i) := by
@@ -138,7 +138,7 @@ lemma exists_negSubspace_finrank {M : Matrix ι ι ℂ} (hM : M.IsHermitian) :
     rw [finrank_range_supportMap (eigU_conjTranspose_mul hM) s]
     have hnegSub : Fintype.card s = negInertia M hM := by
       have h1 : Fintype.card s = (Finset.univ.filter fun i : ι => i ∈ s).card := by
-        simpa using (Fintype.card_subtype (fun i : ι => i ∈ s))
+        simp
       rw [h1]
       have hmem : (Finset.univ.filter fun i : ι => i ∈ s) =
           Finset.univ.filter (fun i : ι => hM.eigenvalues i < 0) := by
@@ -171,7 +171,7 @@ lemma exists_nonnegSubspace_finrank {M : Matrix ι ι ℂ} (hM : M.IsHermitian) 
     rw [finrank_range_supportMap (eigU_conjTranspose_mul hM) s]
     have hcard : Fintype.card s = Fintype.card ι - negInertia M hM := by
       have h1 : Fintype.card s = (Finset.univ.filter fun i : ι => i ∈ s).card := by
-        simpa using (Fintype.card_subtype (fun i : ι => i ∈ s))
+        simp
       rw [h1]
       have hmem : (Finset.univ.filter fun i : ι => i ∈ s) =
           Finset.univ.filter (fun i : ι => ¬ hM.eigenvalues i < 0) := by
