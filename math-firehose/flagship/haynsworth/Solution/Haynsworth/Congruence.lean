@@ -7,6 +7,7 @@ namespace Haynsworth
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma quadR_conj (P M : Matrix ι ι ℂ) (v : ι → ℂ) :
     quadR (Pᴴ * M * P) v = quadR M (P *ᵥ v) := by
   unfold quadR
@@ -48,14 +49,17 @@ lemma posInertia_conj (P : Matrix ι ι ℂ) (hP : IsUnit P.det)
       have hw0 : w ≠ 0 := by
         intro hw
         apply hv0
+        change P *ᵥ w = 0
         rw [hw]
-        simp [T, mulVecEquiv]
-      have hquad : quadR M (T w) = quadR M' w := by
-        change quadR M (P *ᵥ w) = quadR M' w
-        rw [quadR_conj]
-      rw [hquad]
-      exact hW w hwW hw0
+        simp
+      have hpos : 0 < quadR (Pᴴ * M * P) w := by
+        simpa [M'] using hW w hwW hw0
+      change 0 < quadR M (P *ᵥ w)
+      rw [← quadR_conj]
+      exact hpos
     have hfin : Module.finrank ℂ W' = posInertia M' hM' := by
+      change Module.finrank ℂ (W.map (T : (ι → ℂ) →ₗ[ℂ] (ι → ℂ))) =
+        posInertia M' hM'
       rw [LinearEquiv.finrank_map_eq T W]
       exact hrank
     have hle := posInertia_bound_of_posDefSubspace hM hW'
@@ -69,17 +73,19 @@ lemma posInertia_conj (P : Matrix ι ι ℂ) (hP : IsUnit P.det)
       have hw0 : w ≠ 0 := by
         intro hw
         apply hv0
+        change P⁻¹ *ᵥ w = 0
         rw [hw]
-        simp [T, mulVecEquiv]
-      have hquad : quadR M' (T.symm w) = quadR M w := by
-        rw [quadR_conj]
-        have hback : P *ᵥ (T.symm w) = w := by
-          change P *ᵥ (P⁻¹ *ᵥ w) = w
-          rw [mulVec_mulVec, Matrix.mul_nonsing_inv P hP, one_mulVec]
-        rw [hback]
-      rw [hquad]
-      exact hW w hwW hw0
+        simp
+      have hpos : 0 < quadR M w := hW w hwW hw0
+      change 0 < quadR (Pᴴ * M * P) (P⁻¹ *ᵥ w)
+      rw [quadR_conj]
+      have hback : P *ᵥ (P⁻¹ *ᵥ w) = w := by
+        rw [mulVec_mulVec, Matrix.mul_nonsing_inv P hP, one_mulVec]
+      rw [hback]
+      exact hpos
     have hfin : Module.finrank ℂ W' = posInertia M hM := by
+      change Module.finrank ℂ (W.map (T.symm : (ι → ℂ) →ₗ[ℂ] (ι → ℂ))) =
+        posInertia M hM
       rw [LinearEquiv.finrank_map_eq T.symm W]
       exact hrank
     have hle := posInertia_bound_of_posDefSubspace hM' hW'
@@ -102,14 +108,17 @@ lemma negInertia_conj (P : Matrix ι ι ℂ) (hP : IsUnit P.det)
       have hw0 : w ≠ 0 := by
         intro hw
         apply hv0
+        change P *ᵥ w = 0
         rw [hw]
-        simp [T, mulVecEquiv]
-      have hquad : quadR M (T w) = quadR M' w := by
-        change quadR M (P *ᵥ w) = quadR M' w
-        rw [quadR_conj]
-      rw [hquad]
-      exact hW w hwW hw0
+        simp
+      have hneg : quadR (Pᴴ * M * P) w < 0 := by
+        simpa [M'] using hW w hwW hw0
+      change quadR M (P *ᵥ w) < 0
+      rw [← quadR_conj]
+      exact hneg
     have hfin : Module.finrank ℂ W' = negInertia M' hM' := by
+      change Module.finrank ℂ (W.map (T : (ι → ℂ) →ₗ[ℂ] (ι → ℂ))) =
+        negInertia M' hM'
       rw [LinearEquiv.finrank_map_eq T W]
       exact hrank
     have hle := negInertia_bound_of_negDefSubspace hM hW'
@@ -123,17 +132,19 @@ lemma negInertia_conj (P : Matrix ι ι ℂ) (hP : IsUnit P.det)
       have hw0 : w ≠ 0 := by
         intro hw
         apply hv0
+        change P⁻¹ *ᵥ w = 0
         rw [hw]
-        simp [T, mulVecEquiv]
-      have hquad : quadR M' (T.symm w) = quadR M w := by
-        rw [quadR_conj]
-        have hback : P *ᵥ (T.symm w) = w := by
-          change P *ᵥ (P⁻¹ *ᵥ w) = w
-          rw [mulVec_mulVec, Matrix.mul_nonsing_inv P hP, one_mulVec]
-        rw [hback]
-      rw [hquad]
-      exact hW w hwW hw0
+        simp
+      have hneg : quadR M w < 0 := hW w hwW hw0
+      change quadR (Pᴴ * M * P) (P⁻¹ *ᵥ w) < 0
+      rw [quadR_conj]
+      have hback : P *ᵥ (P⁻¹ *ᵥ w) = w := by
+        rw [mulVec_mulVec, Matrix.mul_nonsing_inv P hP, one_mulVec]
+      rw [hback]
+      exact hneg
     have hfin : Module.finrank ℂ W' = negInertia M hM := by
+      change Module.finrank ℂ (W.map (T.symm : (ι → ℂ) →ₗ[ℂ] (ι → ℂ))) =
+        negInertia M hM
       rw [LinearEquiv.finrank_map_eq T.symm W]
       exact hrank
     have hle := negInertia_bound_of_negDefSubspace hM' hW'
@@ -146,22 +157,40 @@ lemma inertia_total (M : Matrix ι ι ℂ) (hM : M.IsHermitian) :
   set s1 : Finset ι := Finset.univ.filter (fun i : ι => 0 < hM.eigenvalues i) with hs1
   set s2 : Finset ι := Finset.univ.filter (fun i : ι => hM.eigenvalues i < 0) with hs2
   set s3 : Finset ι := Finset.univ.filter (fun i : ι => hM.eigenvalues i = 0) with hs3
+  have hmem1 : ∀ i, i ∈ s1 ↔ 0 < hM.eigenvalues i := by
+    intro i
+    rw [hs1]
+    simp
+  have hmem2 : ∀ i, i ∈ s2 ↔ hM.eigenvalues i < 0 := by
+    intro i
+    rw [hs2]
+    simp
+  have hmem3 : ∀ i, i ∈ s3 ↔ hM.eigenvalues i = 0 := by
+    intro i
+    rw [hs3]
+    simp
   have hdisj12 : Disjoint s1 s2 := by
     rw [Finset.disjoint_left]
     intro i h1 h2
-    simp [hs1, hs2] at h1 h2
+    have h1' := (hmem1 i).mp h1
+    have h2' := (hmem2 i).mp h2
     linarith
   have hdisj123 : Disjoint (s1 ∪ s2) s3 := by
     rw [Finset.disjoint_left]
     intro i h1 h3
-    simp [hs1, hs2, hs3] at h1 h3
-    rcases h1 with h1 | h1 <;> linarith
+    have h3' := (hmem3 i).mp h3
+    rw [Finset.mem_union] at h1
+    rcases h1 with h1 | h1
+    · have h1' := (hmem1 i).mp h1
+      linarith
+    · have h1' := (hmem2 i).mp h1
+      linarith
   have hcover : s1 ∪ s2 ∪ s3 = Finset.univ := by
     ext i
-    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
     constructor
-    · intro _; trivial
+    · intro _; simp
     · intro _
+      rw [Finset.mem_union, Finset.mem_union, hmem1, hmem2, hmem3]
       rcases lt_trichotomy (hM.eigenvalues i) 0 with h | h | h
       · exact Or.inl (Or.inr h)
       · exact Or.inr h

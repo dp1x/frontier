@@ -25,7 +25,7 @@ lemma combineMap_apply (W₁ : Submodule ℂ (Fin m → ℂ))
     (W₂ : Submodule ℂ (Fin n → ℂ)) (u : W₁) (v : W₂) :
     combineMap W₁ W₂ (u, v) = Sum.elim u.1 v.1 := by
   funext i
-  cases i <;> rfl
+  cases i <;> simp [combineMap]
 
 lemma combineMap_injective (W₁ : Submodule ℂ (Fin m → ℂ))
     (W₂ : Submodule ℂ (Fin n → ℂ)) : Function.Injective (combineMap W₁ W₂) := by
