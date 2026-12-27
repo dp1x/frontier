@@ -1,5 +1,7 @@
 import Solution.Haynsworth.Main
 
+open scoped Matrix
+
 /-- Root-namespace wrapper matching the locked `Challenge.lean` declaration. -/
 theorem haynsworth_inertia {m n : ℕ}
     (A : Matrix (Fin m) (Fin m) ℂ) (B : Matrix (Fin m) (Fin n) ℂ)
