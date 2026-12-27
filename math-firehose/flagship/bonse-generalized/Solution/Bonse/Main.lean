@@ -66,7 +66,6 @@ lemma bonse_primes_part : ∀ n : ℕ, 4 ≤ n →
           dsimp only
           exact_mod_cast (Nat.nth_monotone (p := Nat.Prime) Nat.infinite_setOfPred_prime hij))
         (fun i => by
-          dsimp only
           exact_mod_cast bonse_nth_succ_le_two_mul i)
         n).2
       have hlog2 : Real.log (2 : ℝ) ≠ 0 := (Real.log_pos (by norm_num)).ne'

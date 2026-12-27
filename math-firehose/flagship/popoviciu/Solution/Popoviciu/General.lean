@@ -35,8 +35,10 @@ lemma popoviciu_general {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn ℝ s f)
       (fun i _ => hx i)
     have hcalc : ∑ i : Fin n, (n : ℝ)⁻¹ • x i = avg := by
       simp only [smul_eq_mul]
-      rw [← Finset.mul_sum, div_eq_inv_mul, mul_comm]
-      dsimp [avg]
+      rw [← Finset.mul_sum]
+      dsimp [avg, S]
+      rw [div_eq_inv_mul]
+      ring
     rwa [hcalc] at h
   let e : Fin n × Fin (n - 1) ≃ Fin (n * (n - 1)) := finProdFinEquiv
   let p : Fin (n * (n - 1)) → ℝ := fun idx =>
@@ -203,7 +205,16 @@ lemma popoviciu_general {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn ℝ s f)
       ∑ idx : Fin (n * (n - 1)), max (p idx - c) 0 := by
     intro c
     exact popoviciu_hinge_aux hn x S avg rfl rfl p q
-      (fun pr => by simp [p, e]) (fun pr => by simp [q, e]) c
+      (fun pr => by
+        have h : finProdFinEquiv.symm (finProdFinEquiv pr) = pr :=
+          Equiv.symm_apply_apply finProdFinEquiv pr
+        dsimp only [p, e]
+        rw [h])
+      (fun pr => by
+        have h : finProdFinEquiv.symm (finProdFinEquiv pr) = pr :=
+          Equiv.symm_apply_apply finProdFinEquiv pr
+        dsimp only [q, e]
+        rw [h]) c
   have hK := karamata_general hf q p hhinge hsum_qp hmem_p
   rw [hq_fsum, hp_fsum] at hK
   dsimp only [avg] at hK
