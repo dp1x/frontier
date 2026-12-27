@@ -44,14 +44,14 @@ theorem haynsworth_main {m n : ℕ}
     · simp only [Matrix.one_mul, Matrix.mul_one, Matrix.zero_mul, Matrix.mul_zero,
         add_zero]
     · simp only [Matrix.one_mul, Matrix.mul_one, Matrix.zero_mul, Matrix.mul_zero,
-        add_zero, Matrix.mul_neg, Matrix.mul_nonsing_inv_cancel_left B hAinv,
+        add_zero, Matrix.mul_neg, Matrix.mul_nonsing_inv_cancel_left A B hAinv,
         neg_add_cancel]
     · simp only [Matrix.one_mul, Matrix.mul_one, Matrix.zero_mul, Matrix.mul_zero,
         add_zero, Matrix.neg_mul, Matrix.mul_assoc, Matrix.nonsing_inv_mul A hAinv,
         neg_add_cancel]
     · simp only [Matrix.one_mul, Matrix.mul_one, Matrix.zero_mul, Matrix.mul_zero,
         add_zero, zero_add, Matrix.neg_mul, Matrix.mul_assoc,
-        Matrix.nonsing_inv_mul A hAinv, Matrix.mul_nonsing_inv_cancel_left B hAinv,
+        Matrix.nonsing_inv_mul A hAinv, Matrix.mul_nonsing_inv_cancel_left A B hAinv,
         neg_add_cancel, add_comm, sub_eq_add_neg]
   have hBlock : (Matrix.fromBlocks A 0 0 S).IsHermitian := hA.fromBlocks (by simp) hS
   have hposM : posInertia M hM = posInertia A hA + posInertia S hS := by
