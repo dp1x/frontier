@@ -49,11 +49,21 @@ lemma fischer_posSemidef (A : Matrix (Fin m) (Fin m) ℂ)
     ((Matrix.fromBlocks A B Bᴴ C).det).re ≤ (A.det).re * (C.det).re := by
   classical
   have hA : A.PosSemidef := by
+    have hEq : (Matrix.fromBlocks A B Bᴴ C).submatrix
+        (Sum.inl : Fin m → Fin m ⊕ Fin n)
+        (Sum.inl : Fin m → Fin m ⊕ Fin n) = A := by
+      ext i j
+      simp [Matrix.submatrix_apply]
     have h := hM.submatrix (Sum.inl : Fin m → Fin m ⊕ Fin n)
-    simpa using h
+    rwa [hEq] at h
   have hC : C.PosSemidef := by
+    have hEq : (Matrix.fromBlocks A B Bᴴ C).submatrix
+        (Sum.inr : Fin n → Fin m ⊕ Fin n)
+        (Sum.inr : Fin n → Fin m ⊕ Fin n) = C := by
+      ext i j
+      simp [Matrix.submatrix_apply]
     have h := hM.submatrix (Sum.inr : Fin n → Fin m ⊕ Fin n)
-    simpa using h
+    rwa [hEq] at h
   by_cases hAdet : A.det = 0
   · obtain ⟨v, hv0, hAv⟩ :=
       (Matrix.exists_mulVec_eq_zero_iff (M := A)).mpr hAdet
@@ -83,8 +93,13 @@ lemma fischer_posSemidef (A : Matrix (Fin m) (Fin m) ℂ)
       rw [← hPMP]
       exact hM.conjTranspose_mul_mul_same P
     have hS : S.PosSemidef := by
+      have hEq : (Matrix.fromBlocks A 0 0 S).submatrix
+          (Sum.inr : Fin n → Fin m ⊕ Fin n)
+          (Sum.inr : Fin n → Fin m ⊕ Fin n) = S := by
+        ext i j
+        simp [Matrix.submatrix_apply]
       have h := hblock.submatrix (Sum.inr : Fin n → Fin m ⊕ Fin n)
-      simpa [S] using h
+      rwa [hEq] at h
     have hBAB : (Bᴴ * A⁻¹ * B).PosSemidef := by
       have h := hA.inv.conjTranspose_mul_mul_same B
       simpa [S] using h

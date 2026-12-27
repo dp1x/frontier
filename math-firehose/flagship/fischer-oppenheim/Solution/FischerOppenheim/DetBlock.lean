@@ -39,14 +39,17 @@ lemma det_add_last_entry {n : ℕ} (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) 
     rw [Matrix.det_succ_row (M.updateRow i v) i]
     rw [Finset.sum_eq_single i]
     · have hrow : (M.updateRow i v) i i = c := by
-        simp [Matrix.updateRow, v, Pi.single]
+        rw [Matrix.updateRow_self]
+        exact Pi.single_eq_same i c
       have hsucc : i.succAbove = Fin.castSucc := by
-        simpa [i] using (Fin.succAbove_last (n := n))
+        simp [i]
       have hminor : (M.updateRow i v).submatrix i.succAbove i.succAbove =
           M.submatrix Fin.castSucc Fin.castSucc := by
         rw [hsucc]
         ext a b
-        have hne : Fin.castSucc a ≠ Fin.last n := (Fin.castSucc_lt_last a).ne
+        have hne : Fin.castSucc a ≠ i := by
+          dsimp only [i]
+          exact (Fin.castSucc_lt_last a).ne
         simp [Matrix.submatrix, Matrix.updateRow, hne]
       have hsign : (-1 : ℂ) ^ ((i : ℕ) + (i : ℕ)) = 1 := by
         have hi : (i : ℕ) = n := rfl
@@ -59,7 +62,9 @@ lemma det_add_last_entry {n : ℕ} (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) 
       rw [hsign']
       ring
     · intro j _ hj
-      simp [Matrix.updateRow, v, Pi.single, hj]
+      have hvj : v j = 0 := by
+        simp [v, Pi.single_eq_of_ne hj]
+      simp [Matrix.updateRow, hvj]
     · intro hi
       exact absurd (Finset.mem_univ i) hi
   rw [hdetv]
