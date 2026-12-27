@@ -47,8 +47,13 @@ theorem frobSq_mul_right {M R : Matrix (Fin n) (Fin n) ℂ}
     simp only [Matrix.mul_assoc]
   have htr : Matrix.trace ((M * R).conjTranspose * (M * R)) =
       Matrix.trace (M.conjTranspose * M) := by
-    rw [hcalc, ← Matrix.mul_assoc, Matrix.trace_mul_comm]
-    rw [← Matrix.mul_assoc R R.conjTranspose (M.conjTranspose * M), hR, Matrix.one_mul]
+    rw [hcalc]
+    calc Matrix.trace (R.conjTranspose * (M.conjTranspose * M) * R)
+        = Matrix.trace (R * (R.conjTranspose * (M.conjTranspose * M))) := by
+            rw [Matrix.trace_mul_comm (R.conjTranspose * (M.conjTranspose * M)) R]
+      _ = Matrix.trace (M.conjTranspose * M) := by
+            rw [← Matrix.mul_assoc R R.conjTranspose (M.conjTranspose * M), hR,
+              Matrix.one_mul]
   rw [htr]
 
 /-- For a matrix `W` with `W * Wᴴ = 1`, the squared-modulus matrix is row stochastic. -/
@@ -89,8 +94,13 @@ theorem sum_sq_col_eq_one {W : Matrix (Fin n) (Fin n) ℂ}
 theorem mem_doublyStochastic_of_unitary {W : Matrix (Fin n) (Fin n) ℂ}
     (hleft : W.conjTranspose * W = 1) (hright : W * W.conjTranspose = 1) :
     (fun i j : Fin n => ‖W i j‖ ^ 2) ∈ doublyStochastic ℝ (Fin n) := by
-  rw [mem_doublyStochastic_iff_sum]
-  refine ⟨fun i j => sq_nonneg _, fun i => sum_sq_row_eq_one hright i,
-    fun j => sum_sq_col_eq_one hleft j⟩
+  refine (mem_doublyStochastic_iff_sum (R := ℝ) (n := Fin n)
+    (M := fun i j : Fin n => ‖W i j‖ ^ 2)).mpr ⟨?_, ?_, ?_⟩
+  · intro i j
+    exact sq_nonneg _
+  · intro i
+    exact sum_sq_row_eq_one hright i
+  · intro j
+    exact sum_sq_col_eq_one hleft j
 
 end HoffmanWielandt
