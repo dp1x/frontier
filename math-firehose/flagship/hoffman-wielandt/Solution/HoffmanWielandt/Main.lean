@@ -48,7 +48,7 @@ theorem hoffman_wielandt
   have hWleft : Matrix.conjTranspose W * W = 1 := by
     calc Matrix.conjTranspose W * W
         = (Matrix.conjTranspose Vc * Matrix.conjTranspose H) * (H * Vc) := by
-            rw [show W = H * Vc from rfl, Matrix.conjTranspose_mul]; rfl
+            rw [show W = H * Vc from rfl, Matrix.conjTranspose_mul]
       _ = Matrix.conjTranspose Vc * ((Matrix.conjTranspose H * H) * Vc) := by
             simp only [Matrix.mul_assoc]
       _ = 1 := by
@@ -58,7 +58,7 @@ theorem hoffman_wielandt
   have hWright : W * Matrix.conjTranspose W = 1 := by
     calc W * Matrix.conjTranspose W
         = (H * Vc) * (Matrix.conjTranspose Vc * Matrix.conjTranspose H) := by
-            rw [show W = H * Vc from rfl, Matrix.conjTranspose_mul]; rfl
+            rw [show W = H * Vc from rfl, Matrix.conjTranspose_mul]
       _ = H * ((Vc * Matrix.conjTranspose Vc) * Matrix.conjTranspose H) := by
             simp only [Matrix.mul_assoc]
       _ = 1 := by
@@ -75,7 +75,6 @@ theorem hoffman_wielandt
               simp only [Matrix.mul_assoc]
           _ = Matrix.diagonal lam * W := by
               rw [hUleft, Matrix.one_mul]
-              rfl
     have hB' : H * B * Vc = W * Matrix.diagonal mu := by
       rw [hB]
       calc H * (Vc * Matrix.diagonal mu * Matrix.conjTranspose Vc) * Vc
@@ -83,13 +82,14 @@ theorem hoffman_wielandt
               simp only [Matrix.mul_assoc]
           _ = W * Matrix.diagonal mu := by
               rw [hVleft, Matrix.mul_one]
-              rfl
     calc H * (A - B) * Vc
         = (H * A - H * B) * Vc := by rw [Matrix.mul_sub]
       _ = H * A * Vc - H * B * Vc := by rw [Matrix.sub_mul]
       _ = Matrix.diagonal lam * W - W * Matrix.diagonal mu := by rw [hA', hB']
   have hfrob : frobSq (A - B) = frobSq (Matrix.diagonal lam * W - W * Matrix.diagonal mu) := by
-    rw [← frobSq_mul_left (L := H) hUright, ← frobSq_mul_right (R := Vc) hVright, hconj]
+    have hHleft : H.conjTranspose * H = 1 := by
+      simpa [H, Matrix.conjTranspose_conjTranspose] using hUright
+    rw [← frobSq_mul_left (L := H) hHleft, ← frobSq_mul_right (R := Vc) hVright, hconj]
   have hentry : frobSq (Matrix.diagonal lam * W - W * Matrix.diagonal mu) =
       ∑ i : Fin n, ∑ j : Fin n, ‖lam i - mu j‖ ^ 2 * ‖W i j‖ ^ 2 := by
     apply Finset.sum_congr rfl
@@ -116,7 +116,7 @@ theorem hoffman_wielandt
       (σ.permMatrix ℝ) i j = if j = σ i then 1 else 0 := by
     intro σ i j
     classical
-    simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
+    simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, eq_comm]
   let E : Equiv.Perm (Fin n) → ℝ :=
     fun σ => ∑ i : Fin n, ‖lam i - mu (σ i)‖ ^ 2
   have hLfun_perm : ∀ σ : Equiv.Perm (Fin n), Lfun (σ.permMatrix ℝ) = E σ := by
