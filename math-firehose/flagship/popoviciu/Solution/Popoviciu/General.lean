@@ -38,7 +38,6 @@ lemma popoviciu_general {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn ℝ s f)
       rw [← Finset.mul_sum]
       dsimp [avg, S]
       rw [div_eq_inv_mul]
-      ring
     rwa [hcalc] at h
   let e : Fin n × Fin (n - 1) ≃ Fin (n * (n - 1)) := finProdFinEquiv
   let p : Fin (n * (n - 1)) → ℝ := fun idx =>
