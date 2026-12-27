@@ -4,6 +4,7 @@ import Solution.Popoviciu.Hinge
 open scoped BigOperators
 
 lemma popoviciu_hinge_aux {n : ℕ} (hn : 2 ≤ n) (x : Fin n → ℝ) (S avg : ℝ)
+    (hS : S = ∑ i : Fin n, x i)
     (havg : avg = S / (n : ℝ))
     (p q : Fin (n * (n - 1)) → ℝ)
     (hp_eq : ∀ pr : Fin n × Fin (n - 1),
@@ -32,6 +33,7 @@ lemma popoviciu_hinge_aux {n : ℕ} (hn : 2 ≤ n) (x : Fin n → ℝ) (S avg : 
     dsimp [T, t]
     rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]
+    rw [← hS]
     ring
   have hmax_div1 : ∀ a : ℝ, max (a / ((n : ℝ) - 1)) 0 =
       max a 0 / ((n : ℝ) - 1) := by
@@ -93,7 +95,6 @@ lemma popoviciu_hinge_aux {n : ℕ} (hn : 2 ≤ n) (x : Fin n → ℝ) (S avg : 
       have havgc : avg - c = T / (n : ℝ) := by
         rw [havg, hT]
         field_simp [hnne]
-        ring
       rw [h1]
       by_cases h : pr.2.val = 0
       · simp [h, t]

@@ -202,7 +202,7 @@ lemma popoviciu_general {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn ℝ s f)
   have hhinge : ∀ c : ℝ, ∑ idx : Fin (n * (n - 1)), max (q idx - c) 0 ≤
       ∑ idx : Fin (n * (n - 1)), max (p idx - c) 0 := by
     intro c
-    exact popoviciu_hinge_aux hn x S avg rfl p q
+    exact popoviciu_hinge_aux hn x S avg rfl rfl p q
       (fun pr => by simp [p, e]) (fun pr => by simp [q, e]) c
   have hK := karamata_general hf q p hhinge hsum_qp hmem_p
   rw [hq_fsum, hp_fsum] at hK

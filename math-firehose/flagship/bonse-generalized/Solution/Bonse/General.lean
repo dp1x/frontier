@@ -27,8 +27,8 @@ lemma bonse_product_split {a : ℕ → ℝ} {n : ℕ} (hn2 : 2 ≤ n) :
   rw [show n - 1 = (n - 2) + 1 by omega]
   rw [← Finset.prod_range_succ (fun i => a i) (n - 2)]
   rw [← Finset.prod_range_succ (fun i => a i) ((n - 2) + 1)]
-  congr 1
-  omega
+  have hidx : ((n - 2) + 1) + 1 = n := by omega
+  rw [hidx]
 
 lemma bonse_step_le {μ lam : ℝ} (hμ1 : 1 < μ) (hμle : μ ≤ lam)
     (a : ℕ → ℝ) (ha0 : a 0 = μ) (hmono : Monotone a)

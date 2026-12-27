@@ -47,12 +47,13 @@ lemma aczel_core {n : ℕ} (a₀ b₀ : ℝ) (a b : Fin n → ℝ)
   have hBroot : Real.sqrt B ≤ b₀ := (Real.sqrt_le_iff).2 ⟨hb0, hb⟩
   have hAB_le : Real.sqrt A * Real.sqrt B ≤ a₀ * b₀ :=
     mul_le_mul hAroot hBroot (Real.sqrt_nonneg B) ha0
+  have hgapEq0 : (a₀ * b₀ - Real.sqrt A * Real.sqrt B) ^ 2 -
+      (a₀ ^ 2 - Real.sqrt A ^ 2) * (b₀ ^ 2 - Real.sqrt B ^ 2) =
+      (a₀ * Real.sqrt B - b₀ * Real.sqrt A) ^ 2 := by ring
   have hgapEq : (a₀ * b₀ - Real.sqrt A * Real.sqrt B) ^ 2 -
       (a₀ ^ 2 - A) * (b₀ ^ 2 - B) =
       (a₀ * Real.sqrt B - b₀ * Real.sqrt A) ^ 2 := by
-    rw [show A = Real.sqrt A ^ 2 from hAeq.symm,
-      show B = Real.sqrt B ^ 2 from hBeq.symm]
-    ring
+    simpa only [hAeq, hBeq] using hgapEq0
   have hgap : 0 ≤ (a₀ * b₀ - Real.sqrt A * Real.sqrt B) ^ 2 -
       (a₀ ^ 2 - A) * (b₀ ^ 2 - B) := by
     rw [hgapEq]
@@ -104,14 +105,17 @@ lemma aczel_core {n : ℕ} (a₀ b₀ : ℝ) (a b : Fin n → ℝ)
               _ = A - 2 * c * C + c ^ 2 * B := by
                   rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
                   rw [← Finset.mul_sum, ← Finset.mul_sum]
-                  rfl
-          have hA2 : A = c ^ 2 * Real.sqrt B ^ 2 := by
-            rw [← hAeq, hroot]
-            ring
-          have hC2 : C = c * Real.sqrt B ^ 2 := by
-            rw [hCeq, hroot]
-            ring
-          rw [hexp, hA2, hC2, ← hBeq]
+          have hA2 : A = c ^ 2 * B := by
+            calc A = Real.sqrt A ^ 2 := hAeq.symm
+              _ = (c * Real.sqrt B) ^ 2 := by rw [hroot]
+              _ = c ^ 2 * Real.sqrt B ^ 2 := by ring
+              _ = c ^ 2 * B := by rw [hBeq]
+          have hC2 : C = c * B := by
+            calc C = Real.sqrt A * Real.sqrt B := hCeq
+              _ = c * Real.sqrt B * Real.sqrt B := by rw [hroot]
+              _ = c * Real.sqrt B ^ 2 := by ring
+              _ = c * B := by rw [hBeq]
+          rw [hexp, hA2, hC2]
           ring
         have hzero := (Finset.sum_eq_zero_iff_of_nonneg
           (fun j (_ : j ∈ Finset.univ) => sq_nonneg (a j - c * b j))).mp hsum_sq i

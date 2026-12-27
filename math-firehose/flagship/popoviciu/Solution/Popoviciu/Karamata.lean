@@ -64,6 +64,7 @@ lemma tTrans_diff_lt {n : ℕ} {q p : Fin n → ℝ} (D : DescentSetup q p) :
     Finset.card_erase_of_mem hxold
   have hpos : 0 < (diffSet q p).card := Finset.card_pos.mpr ⟨x, hxold⟩
   unfold diffCount
+  change (diffSet q p').card < (diffSet q p).card
   omega
 
 lemma sum_tTrans_le {N : ℕ} {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn ℝ s f)
@@ -143,7 +144,7 @@ lemma karamata_of_sorted {N : ℕ} {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexO
         have hdiff_lt : diffCount q p' < diffCount q p := tTrans_diff_lt D
         have hle1 : ∑ i : Fin N, f (q i) ≤ ∑ i : Fin N, f (p' i) := by
           refine ih (diffCount q p') ?_ q p' hq hanti hpre' hsum' rfl hmem'
-          rw [hdiff]
+          rw [← hdiff]
           exact hdiff_lt
         exact le_trans hle1 hstep.2
   exact main (diffCount q p) q p hq hp hpre hsum rfl hmem
