@@ -43,16 +43,20 @@ theorem haynsworth_main {m n : ℕ}
     refine ⟨?_, ?_, ?_, ?_⟩
     · simp only [Matrix.one_mul, Matrix.mul_one, Matrix.zero_mul, Matrix.mul_zero,
         add_zero]
-    · simp only [Matrix.one_mul, Matrix.mul_one, Matrix.zero_mul, Matrix.mul_zero,
+    · simp only [Matrix.one_mul, Matrix.mul_one, Matrix.zero_mul,
         add_zero, Matrix.mul_neg, Matrix.mul_nonsing_inv_cancel_left A B hAinv,
         neg_add_cancel]
-    · simp only [Matrix.one_mul, Matrix.mul_one, Matrix.zero_mul, Matrix.mul_zero,
+    · simp only [Matrix.one_mul, Matrix.mul_one, Matrix.mul_zero,
         add_zero, Matrix.neg_mul, Matrix.mul_assoc, Matrix.nonsing_inv_mul A hAinv,
         neg_add_cancel]
-    · simp only [Matrix.one_mul, Matrix.mul_one, Matrix.zero_mul, Matrix.mul_zero,
-        add_zero, zero_add, Matrix.neg_mul, Matrix.mul_assoc,
-        Matrix.nonsing_inv_mul A hAinv, Matrix.mul_nonsing_inv_cancel_left A B hAinv,
-        neg_add_cancel, add_comm, sub_eq_add_neg]
+    · have hU21 : (-(Bᴴ * A⁻¹)) * A + 1 * Bᴴ = 0 := by
+        rw [Matrix.neg_mul, Matrix.one_mul, Matrix.mul_assoc,
+          Matrix.nonsing_inv_mul A hAinv, Matrix.mul_one, neg_add_cancel]
+      have hU22 : (-(Bᴴ * A⁻¹)) * B + 1 * C = S := by
+        dsimp only [S]
+        rw [Matrix.neg_mul, Matrix.one_mul, sub_eq_add_neg]
+        exact add_comm _ _
+      rw [hU21, hU22, Matrix.zero_mul, Matrix.mul_one, zero_add]
   have hBlock : (Matrix.fromBlocks A 0 0 S).IsHermitian := hA.fromBlocks (by simp) hS
   have hposM : posInertia M hM = posInertia A hA + posInertia S hS := by
     have hconv := (posInertia_conj P hPunit hM).symm
