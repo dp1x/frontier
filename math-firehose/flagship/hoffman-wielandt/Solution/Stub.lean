@@ -1,1 +1,0 @@
-def flagshipStub : True := trivial

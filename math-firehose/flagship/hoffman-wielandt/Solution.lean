@@ -1,9 +1,6 @@
-import Mathlib
+import Solution.HoffmanWielandt.Main
 
-/-- **Hoffman–Wielandt inequality (1953)** for normal complex matrices:
-    if `A = U * diag λ * Uᴴ` and `B = V * diag μ * Vᴴ` (unitary diagonalizations),
-    there exists a permutation `σ` matching their eigenvalues such that
-    `∑ i, ‖λ i - μ (σ i)‖ ^ 2 ≤ ∑ i, ∑ j, ‖A i j - B i j‖ ^ 2`. -/
+/-- Root-namespace wrapper matching the locked `Challenge.lean` declaration. -/
 theorem hoffman_wielandt {n : ℕ}
     (A B : Matrix (Fin n) (Fin n) ℂ)
     (U V : Matrix.unitaryGroup (Fin n) ℂ)
@@ -15,4 +12,4 @@ theorem hoffman_wielandt {n : ℕ}
     ∃ σ : Equiv.Perm (Fin n),
       ∑ i : Fin n, ‖lam i - mu (σ i)‖ ^ 2 ≤
         ∑ i : Fin n, ∑ j : Fin n, ‖A i j - B i j‖ ^ 2 := by
-  sorry
+  exact HoffmanWielandt.hoffman_wielandt A B U V lam mu hA hB
