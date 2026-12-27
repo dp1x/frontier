@@ -22,7 +22,7 @@ namespace Haynsworth
 
 /-- Real quadratic form `Re(vᴴ M v)` of a complex matrix. -/
 noncomputable def quadR {ι : Type*} [Fintype ι] (M : Matrix ι ι ℂ) (v : ι → ℂ) : ℝ :=
-  (star v ⬝ᵥ M *ᵥ v).re
+  (star v ⬝ᵥ (M *ᵥ v)).re
 
 lemma quadR_zero {ι : Type*} [Fintype ι] (M : Matrix ι ι ℂ) : quadR M 0 = 0 := by
   simp [quadR]
@@ -46,10 +46,18 @@ lemma quadR_conj_diag {ι : Type*} [Fintype ι] [DecidableEq ι]
     rw [hw, mulVec_mulVec, hU', one_mulVec]
   have hmul : (U * Matrix.diagonal (fun i => (d i : ℂ)) * Uᴴ) *ᵥ (U *ᵥ w)
       = U *ᵥ (Matrix.diagonal (fun i => (d i : ℂ)) *ᵥ w) := by
-    rw [← mulVec_mulVec]
-    rw [mulVec_mulVec, hU, one_mulVec]
-    rw [← mulVec_mulVec]
-  have hrew : star v ⬝ᵥ (U * Matrix.diagonal (fun i => (d i : ℂ)) * Uᴴ) *ᵥ v
+    calc (U * Matrix.diagonal (fun i => (d i : ℂ)) * Uᴴ) *ᵥ (U *ᵥ w)
+        = (U * Matrix.diagonal (fun i => (d i : ℂ))) *ᵥ
+            (Uᴴ *ᵥ (U *ᵥ w)) :=
+          (mulVec_mulVec (U *ᵥ w) (U * Matrix.diagonal (fun i => (d i : ℂ))) Uᴴ).symm
+      _ = (U * Matrix.diagonal (fun i => (d i : ℂ))) *ᵥ
+            ((Uᴴ * U) *ᵥ w) := by
+          rw [mulVec_mulVec w Uᴴ U]
+      _ = (U * Matrix.diagonal (fun i => (d i : ℂ))) *ᵥ w := by
+          rw [hU, one_mulVec]
+      _ = U *ᵥ (Matrix.diagonal (fun i => (d i : ℂ)) *ᵥ w) :=
+          (mulVec_mulVec w U (Matrix.diagonal (fun i => (d i : ℂ)))).symm
+  have hrew : star v ⬝ᵥ ((U * Matrix.diagonal (fun i => (d i : ℂ)) * Uᴴ) *ᵥ v)
       = ∑ i, star (w i) * ((d i : ℂ) * w i) := by
     rw [← hv, hmul, star_mulVec, dotProduct_mulVec]
     simp [vecMul_vecMul, hU, dotProduct, mulVec_diagonal]
