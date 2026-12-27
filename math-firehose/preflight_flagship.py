@@ -3,6 +3,7 @@
 
 Usage:
     python math-firehose/preflight_flagship.py <slug> [--receipt path/to/prf.yaml]
+        [--build-log path/to/build.log] [--comparator-log path/to/comparator.log]
 
 Checks (zero Lean compilation):
   1. every file under flagship/<slug>/ is valid UTF-8 with no BOM or replacement
@@ -15,11 +16,19 @@ Checks (zero Lean compilation):
   5. every `Solution/...lean` line-count entry in README.md matches the file on
      disk and every Solution module is covered by the README table;
   6. if --receipt is supplied, the YAML receipt has exactly the 18 expected
-     top-level keys and exactly the 11 expected kernel_check keys.
+     top-level keys and exactly the 11 expected kernel_check keys;
+  7. if --build-log / --comparator-log are supplied, parse raw CI facts
+     (`Build completed successfully (N jobs).`, `checked N declarations`,
+     `accepted N declarations`, exact `warning:` line counts, exported axiom
+     set, and all six kernel acceptance lines) and fail if any documented
+     number in README.md, MATHLIB_PR_FACTS.md, the prf receipt, or an optional
+     VERIFICATION.json disagrees with the raw logs. VERIFICATION.json is also
+     checked for required fields, log SHA-256 values, and < 5 KB size.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -46,11 +55,136 @@ KERNEL_KEYS = {
 }
 README_LINE_RE = re.compile(r"`(Solution/[^`]+?\.lean)`\s*\((\d+)\s+lines\)")
 
+ASSERTED_AXIOMS = {
+    "propext", "Classical.choice", "Quot.sound", "sorryAx",
+    "Lean.ofReduceBool", "Lean.trustCompiler",
+}
+KERNEL_NEEDLES = {
+    "lean_paranoid": "Lean paranoid kernel accepts the solution",
+    "lean4lean": "lean4lean kernel accepts the solution",
+    "nanoda": "nanoda kernel accepts the solution",
+    "con_leche": "con-leche kernel accepts the solution",
+    "con_ron": "con-ron kernel accepts the solution",
+    "lean_default": "Lean default kernel accepts the solution",
+}
+CLAIM_PATTERNS = {
+    "build_jobs": r"lake build jobs:\s*([0-9][0-9,]*)",
+    "comparator_solution_jobs": r"comparator Solution build jobs:\s*([0-9][0-9,]*)",
+    "lean4lean_checked": r"lean4lean checked declarations:\s*([0-9][0-9,]*)",
+    "con_leche_accepted": r"con-leche accepted declarations:\s*([0-9][0-9,]*)",
+    "con_ron_accepted": r"con-ron accepted declarations:\s*([0-9][0-9,]*)",
+    "build_warnings": r"build log warning lines:\s*([0-9][0-9,]*)",
+    "comp_warnings": r"comparator log warning lines:\s*([0-9][0-9,]*)",
+}
+AXIOM_CLAIM_RE = re.compile(r"exported axioms:\s*([^\n]+)", re.IGNORECASE)
+VF_REQUIRED = {
+    "commit", "ci_run_id", "ci_run_url", "smoke_run_id", "lake_build_jobs",
+    "comparator_solution_jobs", "lean4lean_checked", "con_leche_accepted",
+    "con_ron_accepted", "warnings", "axioms", "build_log_sha256",
+    "comparator_log_sha256", "absence_gate_summary",
+}
+
+
+def _num(s: str) -> int:
+    return int(s.replace(",", ""))
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def parse_build_log(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    jobs = [int(x) for x in re.findall(r"Build completed successfully \((\d+) jobs\)\.", text)]
+    return {
+        "jobs": jobs[-1] if jobs else None,
+        "jobs_all": jobs,
+        "warnings": len(re.findall(r"^warning:", text, re.MULTILINE)),
+        "sha256": _sha256(path),
+    }
+
+
+def parse_comparator_log(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    jobs_all = [int(x) for x in re.findall(r"Build completed successfully \((\d+) jobs\)\.", text)]
+    sol_jobs = None
+    idx = text.find("Building Solution")
+    if idx != -1:
+        m = re.search(r"Build completed successfully \((\d+) jobs\)\.", text[idx:])
+        if m:
+            sol_jobs = int(m.group(1))
+    if sol_jobs is None and jobs_all:
+        sol_jobs = jobs_all[-1]
+    l4l = re.search(r"checked (\d+) declarations", text)
+    cl = re.search(r"con-leche: accepted (\d+) declarations", text)
+    cr = re.search(r"con-ron: accepted (\d+) declarations", text)
+    exports = re.findall(r"^Exporting #\[(.*?)\] from Solution\s*$", text, re.MULTILINE)
+    axioms = None
+    if exports:
+        names = [x.strip() for x in exports[-1].split(",")]
+        axioms = sorted({n for n in names if n in ASSERTED_AXIOMS})
+    kernels = {k: (needle in text) for k, needle in KERNEL_NEEDLES.items()}
+    return {
+        "challenge_and_solution_jobs": jobs_all,
+        "solution_jobs": sol_jobs,
+        "lean4lean_checked": int(l4l.group(1)) if l4l else None,
+        "con_leche_accepted": int(cl.group(1)) if cl else None,
+        "con_ron_accepted": int(cr.group(1)) if cr else None,
+        "warnings": len(re.findall(r"^warning:", text, re.MULTILINE)),
+        "axioms": axioms,
+        "kernels": kernels,
+        "solution_ok": "Your solution is okay!" in text,
+        "sha256": _sha256(path),
+    }
+
+
+def parse_axiom_claim(raw: str) -> set[str]:
+    raw = raw.strip()
+    ticks = re.findall(r"`([^`]+)`", raw)
+    if ticks:
+        return {t.strip() for t in ticks if t.strip()}
+    return {part.strip().strip("`") for part in raw.split(",") if part.strip()}
+
+
+def check_claims(text: str, facts: dict[str, int | None], source: str,
+                 require_all: bool) -> list[str]:
+    problems: list[str] = []
+    for key, pat in CLAIM_PATTERNS.items():
+        matches = re.findall(pat, text, re.IGNORECASE)
+        expected = facts.get(key)
+        if expected is None:
+            continue
+        if not matches:
+            if require_all:
+                problems.append(f"{source}: missing claim for {key}")
+            continue
+        for raw in matches:
+            got = _num(raw)
+            if got != expected:
+                problems.append(f"{source}: {key} says {got}, raw log has {expected}")
+    axi_matches = AXIOM_CLAIM_RE.findall(text)
+    expected_axioms = facts.get("axioms")
+    if expected_axioms is not None:
+        if not axi_matches:
+            if require_all:
+                problems.append(f"{source}: missing exported axioms claim")
+        else:
+            for raw in axi_matches:
+                got_set = parse_axiom_claim(raw)
+                if got_set != set(expected_axioms):
+                    problems.append(
+                        f"{source}: exported axioms says {sorted(got_set)}, "
+                        f"raw log has {sorted(expected_axioms)}"
+                    )
+    return problems
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("slug")
     ap.add_argument("--receipt", default=None)
+    ap.add_argument("--build-log", default=None)
+    ap.add_argument("--comparator-log", default=None)
     args = ap.parse_args()
 
     base = FLAGSHIP / args.slug
@@ -185,6 +319,7 @@ def main() -> int:
             ok(f"README line-count table matches disk ({len(entries)} modules)")
 
     # 6. receipt key schema
+    receipt_data = None
     if args.receipt:
         rp = Path(args.receipt)
         if not rp.is_file():
@@ -202,6 +337,7 @@ def main() -> int:
                     fail(f"receipt YAML parse error: {exc}")
                     data = None
                 if isinstance(data, dict):
+                    receipt_data = data
                     top = set(data.keys())
                     kc = data.get("kernel_check")
                     kc_keys = set(kc.keys()) if isinstance(kc, dict) else set()
@@ -222,6 +358,197 @@ def main() -> int:
                         ok("receipt schema: exact 18 top-level keys and 11 kernel_check keys")
                 elif data is not None:
                     fail("receipt YAML root is not a mapping")
+
+    # 7. optional raw CI log cross-checks (build log, comparator log, docs,
+    #    receipt, VERIFICATION.json)
+    if args.build_log or args.comparator_log:
+        facts: dict[str, object] = {}
+        log_facts: dict[str, int | None] = {}
+        if args.build_log:
+            bl = Path(args.build_log)
+            if not bl.is_file():
+                fail(f"build log not found: {bl}")
+            else:
+                b = parse_build_log(bl)
+                facts["build"] = b
+                log_facts["build_jobs"] = b["jobs"]
+                log_facts["build_warnings"] = b["warnings"]
+                if b["jobs"] is None:
+                    fail(f"build log: no 'Build completed successfully (N jobs).' line in {bl}")
+                else:
+                    ok(f"build log: {b['jobs']} jobs, {b['warnings']} warning: lines, "
+                       f"sha256={b['sha256'][:16]}...")
+        if args.comparator_log:
+            cl = Path(args.comparator_log)
+            if not cl.is_file():
+                fail(f"comparator log not found: {cl}")
+            else:
+                c = parse_comparator_log(cl)
+                facts["comparator"] = c
+                log_facts["comparator_solution_jobs"] = c["solution_jobs"]
+                log_facts["lean4lean_checked"] = c["lean4lean_checked"]
+                log_facts["con_leche_accepted"] = c["con_leche_accepted"]
+                log_facts["con_ron_accepted"] = c["con_ron_accepted"]
+                log_facts["comp_warnings"] = c["warnings"]
+                log_facts["axioms"] = c["axioms"]
+                missing = []
+                if c["solution_jobs"] is None:
+                    missing.append("solution build jobs")
+                if c["lean4lean_checked"] is None:
+                    missing.append("lean4lean checked count")
+                if c["con_leche_accepted"] is None:
+                    missing.append("con-leche accepted count")
+                if c["con_ron_accepted"] is None:
+                    missing.append("con-ron accepted count")
+                if c["axioms"] is None:
+                    missing.append("Solution export line")
+                if not all(c["kernels"].values()) or not c["solution_ok"]:
+                    missing.append("all six kernel acceptance lines + 'Your solution is okay!'")
+                if missing:
+                    fail(f"comparator log: missing {'; '.join(missing)}")
+                else:
+                    ok(f"comparator log: solution build {c['solution_jobs']} jobs, "
+                       f"lean4lean checked {c['lean4lean_checked']}, "
+                       f"con-leche accepted {c['con_leche_accepted']}, "
+                       f"con-ron accepted {c['con_ron_accepted']}, "
+                       f"{c['warnings']} warning: lines, axioms={c['axioms']}, "
+                       f"all 6 kernels accept, sha256={c['sha256'][:16]}...")
+                    if "sorryAx" in (c["axioms"] or []):
+                        fail("comparator log: sorryAx appears in the exported axiom set")
+
+        # README / MATHLIB_PR_FACTS claims (require all labelled numbers)
+        for fname in ("README.md", "MATHLIB_PR_FACTS.md"):
+            p = base / fname
+            if not p.is_file():
+                fail(f"{fname} missing for log cross-check")
+                continue
+            problems = check_claims(p.read_text(encoding="utf-8"), log_facts, fname, True)
+            if problems:
+                for msg in problems:
+                    fail(msg)
+            else:
+                ok(f"{fname}: all labelled CI numbers match raw logs")
+
+        # receipt numerical claims
+        if receipt_data is not None:
+            kc = receipt_data.get("kernel_check")
+            if isinstance(kc, dict):
+                probs = []
+                if "comparator" in facts:
+                    c = facts["comparator"]  # type: ignore[assignment]
+                    if kc.get("warnings") != c["warnings"]:
+                        probs.append(
+                            f"warnings={kc.get('warnings')} != comparator log {c['warnings']}"
+                        )
+                    if kc.get("sorries") != 0:
+                        probs.append(f"sorries={kc.get('sorries')} (expected 0)")
+                    if kc.get("axioms_introduced") != 0:
+                        probs.append(f"axioms_introduced={kc.get('axioms_introduced')} (expected 0)")
+                    rec_axioms = kc.get("total_axioms_used") or []
+                    if set(rec_axioms) != set(c["axioms"] or []):
+                        probs.append(
+                            f"total_axioms_used={sorted(set(rec_axioms))} != "
+                            f"raw {sorted(set(c['axioms'] or []))}"
+                        )
+                    tail = str(kc.get("build_output_tail") or "")
+                    checked = re.findall(r"checked (\d+) declarations", tail)
+                    if not checked or any(int(x) != c["lean4lean_checked"] for x in checked):
+                        probs.append(
+                            f"build_output_tail checked counts {checked} != "
+                            f"raw {c['lean4lean_checked']}"
+                        )
+                    cl_m = re.findall(r"con-leche:\s*accepted\s+(\d+)\s+declarations", tail)
+                    cr_m = re.findall(r"con-ron:\s*accepted\s+(\d+)\s+declarations", tail)
+                    if not cl_m or any(int(x) != c["con_leche_accepted"] for x in cl_m):
+                        probs.append(
+                            f"build_output_tail con-leche counts {cl_m} != raw {c['con_leche_accepted']}"
+                        )
+                    if not cr_m or any(int(x) != c["con_ron_accepted"] for x in cr_m):
+                        probs.append(
+                            f"build_output_tail con-ron counts {cr_m} != raw {c['con_ron_accepted']}"
+                        )
+                    for needle in KERNEL_NEEDLES.values():
+                        if needle not in tail:
+                            probs.append(f"build_output_tail missing kernel line: {needle!r}")
+                # any labelled claims that appear in the receipt text must match
+                raw_yaml = rp.read_text(encoding="utf-8")
+                probs.extend(check_claims(raw_yaml, log_facts, "receipt", False))
+                if probs:
+                    for msg in probs:
+                        fail("receipt vs logs: " + msg)
+                else:
+                    ok("receipt: numerical CI fields match raw logs")
+
+        # optional durable VERIFICATION.json
+        vf = base / "VERIFICATION.json"
+        if vf.is_file():
+            if vf.stat().st_size >= 5120:
+                fail(f"VERIFICATION.json is {vf.stat().st_size} bytes (must be < 5 KB)")
+            try:
+                v = json.loads(vf.read_text(encoding="utf-8"))
+            except Exception as exc:  # noqa: BLE001
+                fail(f"VERIFICATION.json parse error: {exc}")
+                v = None
+            if isinstance(v, dict):
+                probs = []
+                missing_keys = sorted(VF_REQUIRED - set(v.keys()))
+                if missing_keys:
+                    probs.append(f"missing keys {missing_keys}")
+                mapping = {
+                    "lake_build_jobs": "build_jobs",
+                    "comparator_solution_jobs": "comparator_solution_jobs",
+                    "lean4lean_checked": "lean4lean_checked",
+                    "con_leche_accepted": "con_leche_accepted",
+                    "con_ron_accepted": "con_ron_accepted",
+                }
+                for vk, fk in mapping.items():
+                    exp = log_facts.get(fk)
+                    if exp is not None and v.get(vk) != exp:
+                        probs.append(f"{vk}={v.get(vk)} != raw {exp}")
+                if "comparator" in facts:
+                    c = facts["comparator"]  # type: ignore[assignment]
+                    w = v.get("warnings")
+                    if isinstance(w, dict):
+                        if w.get("build_log") != (facts.get("build") or {}).get("warnings"):
+                            probs.append(
+                                f"warnings.build_log={w.get('build_log')} != "
+                                f"raw {(facts.get('build') or {}).get('warnings')}"
+                            )
+                        if w.get("comparator_log") != c["warnings"]:
+                            probs.append(
+                                f"warnings.comparator_log={w.get('comparator_log')} != raw {c['warnings']}"
+                            )
+                    elif w != c["warnings"]:
+                        probs.append(f"warnings={w} != raw comparator {c['warnings']}")
+                    if set(v.get("axioms") or []) != set(c["axioms"] or []):
+                        probs.append(
+                            f"axioms={sorted(set(v.get('axioms') or []))} != "
+                            f"raw {sorted(set(c['axioms'] or []))}"
+                        )
+                    if v.get("comparator_log_sha256") != c["sha256"]:
+                        probs.append("comparator_log_sha256 mismatch")
+                if "build" in facts and v.get("build_log_sha256") != facts["build"]["sha256"]:  # type: ignore[index]
+                    probs.append("build_log_sha256 mismatch")
+                ags = v.get("absence_gate_summary")
+                if not isinstance(ags, dict):
+                    probs.append("absence_gate_summary is not an object")
+                else:
+                    if not ags.get("checked_at"):
+                        probs.append("absence_gate_summary.checked_at missing")
+                    srcs = ags.get("sources")
+                    if not isinstance(srcs, list) or not srcs:
+                        probs.append("absence_gate_summary.sources missing/empty")
+                    else:
+                        for s in srcs:
+                            if not isinstance(s, dict) or not s.get("repo"):
+                                probs.append("absence_gate_summary source missing repo")
+                            elif "truncated" not in s:
+                                probs.append(f"absence_gate_summary {s.get('repo')} missing truncated flag")
+                if probs:
+                    for msg in probs:
+                        fail("VERIFICATION.json: " + msg)
+                else:
+                    ok("VERIFICATION.json: schema, numeric fields, and log SHA-256 values match")
 
     if failures:
         print(f"PREFLIGHT FAIL ({len(failures)} failure(s))")
