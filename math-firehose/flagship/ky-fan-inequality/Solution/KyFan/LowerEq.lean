@@ -55,14 +55,15 @@ theorem ky_fan_lower_eq {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
       rw [div_eq_mul_inv]
       exact mul_neg_of_neg_of_pos hnum (inv_pos.mpr hden)
     · intro t ht
-      have htpos : 0 < t := by linarith [ht]
+      have ht1 : (1 : ℝ) < t := ht
+      have htpos : 0 < t := by linarith [ht1]
       have hcu : 1 < c * t := by
         have hle : t ≤ c * t := by
           simpa using mul_le_mul_of_nonneg_right hc_ge_one (le_of_lt htpos)
-        linarith [ht]
+        linarith [ht1]
       have hden : 0 < t ^ 2 := pow_pos htpos 2
       have hnum : 0 < (t - 1) * (c * t - 1) :=
-        mul_pos (by linarith [ht]) (by linarith)
+        mul_pos (by linarith [ht1]) (by linarith)
       rw [div_eq_mul_inv]
       exact mul_pos hnum (inv_pos.mpr hden)
   let t : Fin n → ℝ := fun i => s i / c
