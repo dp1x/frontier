@@ -41,7 +41,7 @@ lemma bonse_small_five : (Nat.nth Nat.Prime 5) ^ 2 <
     rw [Finset.prod_range_succ, Finset.prod_range_succ, Finset.prod_range_succ,
       Finset.prod_range_succ, Finset.prod_range_zero,
       Nat.nth_prime_zero_eq_two, Nat.nth_prime_one_eq_three, Nat.nth_prime_two_eq_five,
-      Nat.nth_prime_three_eq_seven, Nat.nth_prime_four_eq_eleven]
+      Nat.nth_prime_three_eq_seven]
     norm_num
   have hprod5 : (∏ i ∈ Finset.range 5, Nat.nth Nat.Prime i) = 2310 := by
     rw [Finset.prod_range_succ, hprod4, Nat.nth_prime_four_eq_eleven]
@@ -63,8 +63,11 @@ lemma bonse_primes_part : ∀ n : ℕ, 4 ≤ n →
         (fun i : ℕ => (Nat.nth Nat.Prime i : ℝ))
         (by norm_num [Nat.nth_prime_zero_eq_two])
         (fun i j hij => by
+          dsimp only
           exact_mod_cast (Nat.nth_monotone (p := Nat.Prime) Nat.infinite_setOfPred_prime hij))
-        (fun i => by exact_mod_cast bonse_nth_succ_le_two_mul i)
+        (fun i => by
+          dsimp only
+          exact_mod_cast bonse_nth_succ_le_two_mul i)
         n).2
       have hlog2 : Real.log (2 : ℝ) ≠ 0 := (Real.log_pos (by norm_num)).ne'
       have hK : (2 : ℝ) + 3 * (Real.log 2 / Real.log 2) = 5 := by
@@ -92,18 +95,17 @@ lemma bonse_equality_witness :
   · intro i
     dsimp only
     have hexp : max 1 (i + 1 - 2) ≤ max 1 (i - 2) + 1 := by
-      by_cases h : i ≤ 3
-      · have h2 : i + 1 - 2 = 0 := by omega
-        have h3 : i - 2 = 0 := by omega
-        rw [h2, h3]
-        norm_num
-      · have hi4 : 4 ≤ i := by omega
-        have h2 : i + 1 - 2 = i - 1 := by omega
-        have h3 : max 1 (i - 2) = i - 2 := max_eq_right (by omega)
-        have h4 : max 1 (i + 1 - 2) = i - 1 := by
-          rw [h2]
+      by_cases h : i ≤ 2
+      · have hleft : max 1 (i + 1 - 2) = 1 := max_eq_left (by omega)
+        have hright : 1 ≤ max 1 (i - 2) := le_max_left 1 (i - 2)
+        rw [hleft]
+        omega
+      · have hi3 : 3 ≤ i := by omega
+        have hleft : max 1 (i + 1 - 2) = i - 1 := by
+          rw [show i + 1 - 2 = i - 1 by omega]
           exact max_eq_right (by omega)
-        rw [h4, h3]
+        have hright : max 1 (i - 2) = i - 2 := max_eq_right (by omega)
+        rw [hleft, hright]
         omega
     calc (2 : ℝ) ^ max 1 (i + 1 - 2)
         ≤ (2 : ℝ) ^ (max 1 (i - 2) + 1) :=

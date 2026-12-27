@@ -34,7 +34,6 @@ lemma popoviciu_hinge_aux {n : ℕ} (hn : 2 ≤ n) (x : Fin n → ℝ) (S avg : 
     rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]
     rw [← hS]
-    ring
   have hmax_div1 : ∀ a : ℝ, max (a / ((n : ℝ) - 1)) 0 =
       max a 0 / ((n : ℝ) - 1) := by
     intro a

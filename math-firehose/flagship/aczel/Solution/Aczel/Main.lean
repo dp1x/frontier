@@ -127,7 +127,8 @@ theorem aczel_full_aux {n : ℕ} (a₀ b₀ : ℝ) (a b : Fin n → ℝ)
         refine ⟨sA * c * sB, ?_, ?_⟩
         · calc |a₀| = sA * a₀ := hAabs
             _ = sA * (c * b₀) := by rw [h1]
-            _ = sA * (c * (sB * |b₀|)) := by rw [hb0_split]
+            _ = sA * (c * (sB * |b₀|)) :=
+                congrArg (fun t => sA * (c * t)) hb0_split
             _ = sA * c * sB * |b₀| := by ring
         · intro i
           calc a' i = sA * a i := ha'_apply i
@@ -161,7 +162,7 @@ theorem aczel_full_aux {n : ℕ} (a₀ b₀ : ℝ) (a b : Fin n → ℝ)
             rw [hc, zero_mul] at this
             exact this
           exact hb0_ne hb0z
-        refine hex_iff.mpr ⟨c⁻¹, ?_, ?_⟩
+        refine ⟨c⁻¹, ?_, ?_⟩
         · calc a₀ = (c⁻¹ * c) * a₀ := by rw [inv_mul_cancel₀ hcne, one_mul]
             _ = c⁻¹ * (c * a₀) := by ring
             _ = c⁻¹ * b₀ := by rw [← h1.1]
