@@ -15,18 +15,17 @@ lemma popoviciu_three {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn ℝ s f)
   have hsum_v : ∑ j : Fin 3, v j = x + y + z := by
     rw [Fin.sum_univ_three]
     norm_num [v]
-    ring
   have h0 : v 0 = x := by simp [v]
   have h1 : v 1 = y := by simp [v]
   have h2 : v 2 = z := by simp [v]
   have h := popoviciu_general hf (n := 3) (by norm_num) v hv_mem
   rw [hsum_v] at h
-  have hL : ∑ i : Fin 3, f ((x + y + z - v i) / ((3 : ℝ) - 1)) =
+  have hL : ∑ i : Fin 3, f ((x + y + z - v i) / (((3 : ℕ) : ℝ) - 1)) =
       f ((x + y) / 2) + f ((y + z) / 2) + f ((z + x) / 2) := by
     rw [Fin.sum_univ_three, h0, h1, h2]
-    have e0 : (x + y + z - x) / ((3 : ℝ) - 1) = (y + z) / 2 := by norm_num; ring
-    have e1 : (x + y + z - y) / ((3 : ℝ) - 1) = (z + x) / 2 := by norm_num; ring
-    have e2 : (x + y + z - z) / ((3 : ℝ) - 1) = (x + y) / 2 := by norm_num; ring
+    have e0 : (x + y + z - x) / (((3 : ℕ) : ℝ) - 1) = (y + z) / 2 := by ring
+    have e1 : (x + y + z - y) / (((3 : ℕ) : ℝ) - 1) = (z + x) / 2 := by ring
+    have e2 : (x + y + z - z) / (((3 : ℕ) : ℝ) - 1) = (x + y) / 2 := by ring
     rw [e0, e1, e2]
     ring
   have hR : ∑ i : Fin 3, f (v i) = f x + f y + f z := by
