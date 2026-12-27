@@ -7,7 +7,8 @@ noncomputable def hammingWt {F : Type*} [Zero F] {n : ℕ} (c : Fin n → F) : �
 /-- Weight enumerator of a linear code `C : Submodule F (Fin n → F)` at `(x, y) ∈ ℂ × ℂ`. -/
 noncomputable def weightEnum {F : Type*} [Field F] [Fintype F] {n : ℕ}
     (C : Submodule F (Fin n → F)) (x y : ℂ) : ℂ :=
-  ∑ c : C, x ^ (n - hammingWt (c : Fin n → F)) * y ^ hammingWt (c : Fin n → F)
+  by classical exact
+    ∑ c : C, x ^ (n - hammingWt (c : Fin n → F)) * y ^ hammingWt (c : Fin n → F)
 
 /-- Euclidean dual code `C⊥ = {v | ∀ c ∈ C, ∑ i, v i * c i = 0}`. -/
 def dualCode {F : Type*} [Field F] {n : ℕ}
@@ -15,16 +16,16 @@ def dualCode {F : Type*} [Field F] {n : ℕ}
   carrier := {v | ∀ c ∈ C, ∑ i : Fin n, v i * c i = 0}
   add_mem' := fun {u v} hu hv => by
     intro c hc
-    have hsum : ∑ i : Fin n, (u i + v i) * c i = (∑ i, u i * c i) + ∑ i, v i * c i := by
-      simp only [add_mul, Finset.sum_add_distrib]
-    rw [hsum, hu c hc, hv c hc, add_zero]
+    simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib]
+    rw [hu c hc, hv c hc, add_zero]
   zero_mem' := by
     intro c _
     simp
   smul_mem' := fun a {v} hv => by
     intro c hc
-    have hsum : ∑ i : Fin n, (a * v i) * c i = a * ∑ i, v i * c i := by
+    have hsum : ∑ i : Fin n, a * v i * c i = a * ∑ i, v i * c i := by
       simp only [mul_assoc, Finset.mul_sum]
+    simp only [Pi.smul_apply, smul_eq_mul]
     rw [hsum, hv c hc, mul_zero]
 
 /-- **MacWilliams identities (1963)** for any linear code over any finite field `F` of size `q`. -/
