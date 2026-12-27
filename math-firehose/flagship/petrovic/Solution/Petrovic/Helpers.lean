@@ -4,6 +4,9 @@ open scoped BigOperators
 
 namespace Petrovic
 
+lemma sum_one_fin (n : ℕ) : (∑ _i : Fin n, (1 : ℝ)) = (n : ℝ) := by
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
+
 lemma petrovic_weighted {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn ℝ s f)
     (h0 : (0 : ℝ) ∈ s) {n : ℕ} (hn : 1 ≤ n) (p x : Fin n → ℝ)
     (hp : ∀ i, 1 ≤ p i) (hx : ∀ i, 0 ≤ x i)

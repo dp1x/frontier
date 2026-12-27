@@ -34,12 +34,11 @@ theorem petrovic_strict_part {s : Set ℝ} {f : ℝ → ℝ} :
   have hleft : ∀ i : Fin n, t i • S + (1 - t i) • (0 : ℝ) = x i := by
     intro i
     dsimp [t]
-    simp only [smul_eq_mul, mul_zero, add_zero]
+    simp only [mul_zero, add_zero]
     exact div_mul_cancel₀ (x i) (ne_of_gt hSpos)
   have hright : ∀ i : Fin n, t i • f S + (1 - t i) • f 0 = g i := by
     intro i
     dsimp [g]
-    simp only [smul_eq_mul]
   have hpoint_le : ∀ i, f (x i) ≤ g i := by
     intro i
     have h := hconv.2 hS_mem h0 (ht0 i) (ht1 i) (ht_sum i)

@@ -30,7 +30,7 @@ lemma hasDerivAt_g1 {a t : ℝ} (ht0 : 0 < t) (ht1 : t < 1) :
   have hlogt : HasDerivAt (fun u : ℝ => Real.log u) t⁻¹ t :=
     Real.hasDerivAt_log ht0ne
   have hinner : HasDerivAt (fun u : ℝ => 1 - u) (-1) t := by
-    simpa using (hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id t)
+    simpa using (hasDerivAt_id t).const_sub (1 : ℝ)
   have hlog1minus : HasDerivAt (fun u : ℝ => Real.log (1 - u)) ((-1) / (1 - t)) t :=
     hinner.log h1tne
   have hlogsub : HasDerivAt (fun u : ℝ => Real.log u - Real.log (1 - u))
@@ -72,7 +72,7 @@ lemma hasDerivAt_g2_factor {c u : ℝ} (hu : 0 < u) :
   have hinv : HasDerivAt (fun x : ℝ => x⁻¹) (-(u ^ 2)⁻¹) u :=
     hasDerivAt_inv (ne_of_gt hu)
   have h1 : HasDerivAt (fun x : ℝ => 1 - x⁻¹) ((u ^ 2)⁻¹) u := by
-    simpa using (hasDerivAt_const u (1 : ℝ)).sub hinv
+    simpa using hinv.const_sub (1 : ℝ)
   have hlog : HasDerivAt (fun x : ℝ => (c + 1) * Real.log x)
       ((c + 1) * u⁻¹) u :=
     (Real.hasDerivAt_log (ne_of_gt hu)).const_mul (c + 1)
