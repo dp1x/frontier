@@ -22,7 +22,7 @@ theorem frobSq_eq_trace_re (M : Matrix (Fin n) (Fin n) ℂ) :
     frobSq M = (Matrix.trace (M.conjTranspose * M)).re := by
   have hterm : ∀ z : ℂ, (star z * z).re = ‖z‖ ^ 2 := by
     intro z
-    rw [mul_comm, ← Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq,
+    rw [mul_comm, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq,
       Complex.ofReal_re]
   simp only [frobSq, Matrix.trace, Matrix.diag, Matrix.mul_apply,
     Matrix.conjTranspose_apply, Complex.re_sum, hterm]
@@ -48,7 +48,7 @@ theorem frobSq_mul_right {M R : Matrix (Fin n) (Fin n) ℂ}
   have htr : Matrix.trace ((M * R).conjTranspose * (M * R)) =
       Matrix.trace (M.conjTranspose * M) := by
     rw [hcalc, ← Matrix.mul_assoc, Matrix.trace_mul_comm]
-    rw [Matrix.mul_assoc (M.conjTranspose * M) R R.conjTranspose, hR, Matrix.mul_one]
+    rw [← Matrix.mul_assoc R R.conjTranspose (M.conjTranspose * M), hR, Matrix.one_mul]
   rw [htr]
 
 /-- For a matrix `W` with `W * Wᴴ = 1`, the squared-modulus matrix is row stochastic. -/
@@ -79,8 +79,8 @@ theorem sum_sq_col_eq_one {W : Matrix (Fin n) (Fin n) ℂ}
       = ∑ i : Fin n, (W.conjTranspose j i * W i j).re := by
           apply Finset.sum_congr rfl
           intro i _
-          simp only [Matrix.conjTranspose_apply, Complex.star_def, Complex.mul_conj,
-            Complex.normSq_eq_norm_sq, Complex.ofReal_re]
+          simp only [Matrix.conjTranspose_apply, Complex.star_def, mul_comm,
+            Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_re]
     _ = (∑ i : Fin n, W.conjTranspose j i * W i j).re := by rw [Complex.re_sum]
     _ = (1 : ℂ).re := by rw [hjj']
     _ = 1 := by simp
@@ -88,8 +88,8 @@ theorem sum_sq_col_eq_one {W : Matrix (Fin n) (Fin n) ℂ}
 /-- The squared-modulus matrix of a unitary matrix is doubly stochastic. -/
 theorem mem_doublyStochastic_of_unitary {W : Matrix (Fin n) (Fin n) ℂ}
     (hleft : W.conjTranspose * W = 1) (hright : W * W.conjTranspose = 1) :
-    (fun i j : Fin n => ‖W i j‖ ^ 2) ∈ Matrix.doublyStochastic ℝ (Fin n) := by
-  rw [Matrix.mem_doublyStochastic_iff_sum]
+    (fun i j : Fin n => ‖W i j‖ ^ 2) ∈ doublyStochastic ℝ (Fin n) := by
+  rw [mem_doublyStochastic_iff_sum]
   refine ⟨fun i j => sq_nonneg _, fun i => sum_sq_row_eq_one hright i,
     fun j => sum_sq_col_eq_one hleft j⟩
 

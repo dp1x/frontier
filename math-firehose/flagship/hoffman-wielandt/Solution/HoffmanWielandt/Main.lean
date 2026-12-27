@@ -108,10 +108,10 @@ theorem hoffman_wielandt
   have hfrobS : frobSq (A - B) = Lfun S := by
     rw [hfrob]
     exact hentry
-  have hS : S ∈ Matrix.doublyStochastic ℝ (Fin n) :=
+  have hS : S ∈ doublyStochastic ℝ (Fin n) :=
     mem_doublyStochastic_of_unitary hWleft hWright
   obtain ⟨w, hw0, hw1, hwS⟩ :=
-    Matrix.exists_eq_sum_perm_of_mem_doublyStochastic (R := ℝ) hS
+    exists_eq_sum_perm_of_mem_doublyStochastic (R := ℝ) hS
   have hperm_apply : ∀ (σ : Equiv.Perm (Fin n)) (i j : Fin n),
       (σ.permMatrix ℝ) i j = if j = σ i then 1 else 0 := by
     intro σ i j
