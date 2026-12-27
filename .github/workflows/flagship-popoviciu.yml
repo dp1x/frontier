@@ -1,0 +1,30 @@
+name: flagship-popoviciu
+
+# Thin caller for the reusable flagship certification workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      expect:
+        description: "Comparator expectation"
+        type: choice
+        options: [reject-sorry, accept]
+        default: accept
+  push:
+    branches: [feat/math-firehose]
+    paths:
+      - 'math-firehose/flagship/popoviciu/**/*.lean'
+      - 'math-firehose/flagship/popoviciu/lakefile.toml'
+      - 'math-firehose/flagship/popoviciu/comparator.json'
+      - 'math-firehose/flagship/popoviciu/lean-toolchain'
+      - '.github/workflows/flagship-popoviciu.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/flagship-reusable.yml
+    with:
+      slug: popoviciu
+      expect: ${{ github.event.inputs.expect || 'accept' }}
