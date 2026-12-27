@@ -182,7 +182,7 @@ lemma oppenheim_posSemidef {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
                   have hj : Fin.castSucc j ≠ Fin.last n := (Fin.castSucc_lt_last j).ne
                   simp [Matrix.submatrix_apply, hj]
               | last => simp [Matrix.submatrix_apply, Matrix.hadamard_apply, c]
-        have hsingle : N + (fun i j : Fin (n + 1) =>
+        have hsingle : N + Matrix.of (fun i j : Fin (n + 1) =>
               if i = Fin.last n ∧ j = Fin.last n then c else 0) =
             N.updateRow (Fin.last n)
               (N (Fin.last n) + Pi.single (Fin.last n) c) := by
