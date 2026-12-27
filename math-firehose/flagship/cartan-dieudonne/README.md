@@ -67,7 +67,8 @@ All Solution modules are below 300 lines (zero `sorry`, `admit`, `axiom`,
 Run <https://github.com/dp1x/frontier/actions/runs/52027955182> certifies commit
 `cfc53e50bfd27f82b454b299b14e3446cb388882` on `feat/math-firehose`:
 
-- `lake build` successful (18,263 jobs);
+- `lake build` successful (18,266 jobs; the comparator's Solution build ran
+  18,263 jobs);
 - `lake comparator --config comparator.json --paranoid` exit 0;
 - all six kernels accept: Lean paranoid, `lean4lean` (27,021 declarations),
   `nanoda`, `con-leche` (27,020 declarations, `--verified`), `con-ron`

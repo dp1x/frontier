@@ -147,7 +147,7 @@ nondegenerate symmetric bilinear forms, and the sharp bound `≤ n` (the
 
 - Certified at commit `cfc53e50bfd27f82b454b299b14e3446cb388882` by run
   <https://github.com/dp1x/frontier/actions/runs/52027955182> (`lake build`
-  successful, 18,263 jobs).
+  successful, 18,266 jobs; comparator Solution build 18,263 jobs).
 - `lake comparator --config comparator.json --paranoid` exit 0; all six kernels
   accepted: Lean paranoid, `lean4lean` (27,021 declarations), `nanoda`,
   `con-leche` (27,020 declarations, `--verified`), `con-ron` (27,020
