@@ -13,11 +13,12 @@ lemma oppenheim_posSemidef {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
   | zero =>
       simp
   | succ n ih =>
-      let e : Fin n ⊕ Fin 1 ≃ Fin (n + 1) := finSumFinEquiv
-      let A' : Matrix (Fin n ⊕ Fin 1) (Fin n ⊕ Fin 1) ℂ := A.submatrix e e
-      let B' : Matrix (Fin n ⊕ Fin 1) (Fin n ⊕ Fin 1) ℂ := B.submatrix e e
-      have hA' : A'.PosSemidef := hA.submatrix e
-      have hB' : B'.PosSemidef := hB.submatrix e
+      let A' : Matrix (Fin n ⊕ Fin 1) (Fin n ⊕ Fin 1) ℂ :=
+        A.submatrix finSumFinEquiv finSumFinEquiv
+      let B' : Matrix (Fin n ⊕ Fin 1) (Fin n ⊕ Fin 1) ℂ :=
+        B.submatrix finSumFinEquiv finSumFinEquiv
+      have hA' : A'.PosSemidef := hA.submatrix finSumFinEquiv
+      have hB' : B'.PosSemidef := hB.submatrix finSumFinEquiv
       let A₀ : Matrix (Fin n) (Fin n) ℂ := A'.toBlocks₁₁
       let a : Matrix (Fin n) (Fin 1) ℂ := A'.toBlocks₁₂
       let α : Matrix (Fin 1) (Fin 1) ℂ := A'.toBlocks₂₂
@@ -40,40 +41,49 @@ lemma oppenheim_posSemidef {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
         have h := Matrix.fromBlocks_toBlocks B'
         rw [h21B] at h
         exact h.symm
+      have hA₀_eq : A'.submatrix (Sum.inl : Fin n → Fin n ⊕ Fin 1)
+          (Sum.inl : Fin n → Fin n ⊕ Fin 1) = A₀ := by
+        ext i j
+        simp [A₀, Matrix.toBlocks₁₁, Matrix.submatrix_apply]
+      have hB₀_eq : B'.submatrix (Sum.inl : Fin n → Fin n ⊕ Fin 1)
+          (Sum.inl : Fin n → Fin n ⊕ Fin 1) = B₀ := by
+        ext i j
+        simp [B₀, Matrix.toBlocks₁₁, Matrix.submatrix_apply]
+      have hβ_eq : B'.submatrix (Sum.inr : Fin 1 → Fin n ⊕ Fin 1)
+          (Sum.inr : Fin 1 → Fin n ⊕ Fin 1) = β := by
+        ext i j
+        simp [β, Matrix.toBlocks₂₂, Matrix.submatrix_apply]
       have hA₀ : A₀.PosSemidef := by
         have h := hA'.submatrix (Sum.inl : Fin n → Fin n ⊕ Fin 1)
-        simpa [A₀, Matrix.toBlocks₁₁] using h
+        rwa [hA₀_eq] at h
       have hB₀ : B₀.PosSemidef := by
         have h := hB'.submatrix (Sum.inl : Fin n → Fin n ⊕ Fin 1)
-        simpa [B₀, Matrix.toBlocks₁₁] using h
+        rwa [hB₀_eq] at h
       have hAhadBdet : (A.hadamard B).det = (A'.hadamard B').det := by
-        have hsub : (A.hadamard B).submatrix e e = A'.hadamard B' := by
+        have hsub : (A.hadamard B).submatrix finSumFinEquiv finSumFinEquiv =
+            A'.hadamard B' := by
           ext i j
           simp [A', B', Matrix.hadamard, Matrix.submatrix_apply]
         rw [← hsub]
-        exact (Matrix.det_submatrix_equiv_self e (A.hadamard B)).symm
+        exact (Matrix.det_submatrix_equiv_self finSumFinEquiv (A.hadamard B)).symm
       by_cases hAdet : A'.det = 0
       · have hAorig : A.det = 0 := by
           have h : A'.det = A.det := by
-            simpa [A'] using (Matrix.det_submatrix_equiv_self e A)
+            simp [A']
           exact h.symm.trans hAdet
         rw [hAorig]
         simp only [Complex.zero_re, zero_mul]
-        have hhad : (A.hadamard B).PosSemidef := psd_hadamard hA hB
         rw [hAhadBdet]
-        have hhad' : (A'.hadamard B').PosSemidef := by
-          rw [← hAhadBdet]
-          exact hhad
-        exact (psd_det_real_nonneg hhad').2
+        exact (psd_det_real_nonneg (psd_hadamard hA' hB')).2
       · have hA'pd : A'.PosDef := hA'.posDef_iff_det_ne_zero.mpr hAdet
         have hA₀pd : A₀.PosDef := by
           have h := hA'pd.submatrix (Sum.inl_injective (α := Fin n) (β := Fin 1))
-          simpa [A₀, Matrix.toBlocks₁₁] using h
+          rwa [hA₀_eq] at h
         have hA₀det : A₀.det ≠ 0 := (hA₀.posDef_iff_det_ne_zero).mp hA₀pd
         have hA₀unit : IsUnit A₀.det := isUnit_iff_ne_zero.mpr hA₀det
         have hA₀unitM : IsUnit A₀ := (Matrix.isUnit_iff_isUnit_det A₀).mpr hA₀unit
         obtain ⟨instA₀⟩ := hA₀unitM.nonempty_invertible
-        letI : Invertible A₀ := instA₀
+        let : Invertible A₀ := instA₀
         let S : Matrix (Fin 1) (Fin 1) ℂ := α - aᴴ * A₀⁻¹ * a
         have hS : S.PosSemidef := by
           have hiff := Matrix.PosDef.fromBlocks₁₁ (A := A₀) a α hA₀pd
@@ -96,7 +106,7 @@ lemma oppenheim_posSemidef {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
         have hS00_nonneg : 0 ≤ (S 0 0).re := by simpa [hSdet_eq] using hSdet_real.2
         have hβpsd : β.PosSemidef := by
           have h := hB'.submatrix (Sum.inr : Fin 1 → Fin n ⊕ Fin 1)
-          simpa [β, Matrix.toBlocks₂₂] using h
+          rwa [hβ_eq] at h
         have hβ := psd_det_real_nonneg hβpsd
         have hβeq : β.det = β 0 0 := Matrix.det_fin_one β
         have hβim : (β 0 0).im = 0 := by simpa [hβeq] using hβ.1
@@ -114,9 +124,7 @@ lemma oppenheim_posSemidef {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
           · abel
         have hAdet_re : (A'.det).re = (A₀.det).re * (S 0 0).re := by
           have hblockdet : A'.det = A₀.det * S.det := by
-            rw [hArep, Matrix.det_fromBlocks₁₁]
-            rw [invOf_eq_nonsing_inv]
-            rfl
+            rw [hArep, Matrix.det_fromBlocks₁₁, invOf_eq_nonsing_inv]
           have hSreal := psd_det_real_nonneg hS
           have hA0real := psd_det_real_nonneg hA₀
           have hdetre : A'.det.re = A₀.det.re * S.det.re := by
@@ -125,7 +133,7 @@ lemma oppenheim_posSemidef {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
           rw [hdetre, hSdet_eq]
         have hAdet_orig : (A'.det).re = (A.det).re := by
           have h : A'.det = A.det := by
-            simpa [A'] using (Matrix.det_submatrix_equiv_self e A)
+            simp [A']
           rw [h]
         have hA2had : A₂'.hadamard B' =
             Matrix.fromBlocks (0 : Matrix (Fin n) (Fin n) ℂ)
@@ -133,56 +141,80 @@ lemma oppenheim_posSemidef {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
               (0 : Matrix (Fin 1) (Fin n) ℂ) (S.hadamard β) := by
           dsimp only [A₂']
           rw [hBrep, fromBlocks_hadamard]
-          simp [zero_hadamard]
+          simp
         let N : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ :=
-          (A₁'.hadamard B').submatrix e.symm e.symm
+          (A₁'.hadamard B').submatrix finSumFinEquiv.symm finSumFinEquiv.symm
         let c : ℂ := S 0 0 * β 0 0
         have hNdet : N.det = (A₁'.hadamard B').det := by
-          have h := Matrix.det_submatrix_equiv_self e.symm (A₁'.hadamard B')
-          simpa [N] using h
+          simp [N]
         have hNapply : ∀ i j : Fin n,
             N (Fin.castSucc i) (Fin.castSucc j) = A₀ i j * B₀ i j := by
           intro i j
-          simp only [N, Matrix.submatrix_apply, finSumFinEquiv_symm_apply_castSucc]
-          rw [hBrep]
-          simp [A₁', Matrix.hadamard]
+          change (A₁'.hadamard B') (finSumFinEquiv.symm (Fin.castSucc i))
+              (finSumFinEquiv.symm (Fin.castSucc j)) = A₀ i j * B₀ i j
+          rw [finSumFinEquiv_symm_apply_castSucc, finSumFinEquiv_symm_apply_castSucc,
+            Matrix.hadamard_apply]
+          have h1 : A₁' (Sum.inl i) (Sum.inl j) = A₀ i j := by
+            simp [A₁']
+          have h2 : B' (Sum.inl i) (Sum.inl j) = B₀ i j := by
+            simp [B', B₀, Matrix.toBlocks₁₁, Matrix.submatrix_apply]
+          rw [h1, h2]
         have hminor : N.submatrix Fin.castSucc Fin.castSucc =
             A₀.hadamard B₀ := by
           ext i j
-          simp only [Matrix.submatrix_apply, Matrix.hadamard]
+          simp only [Matrix.submatrix_apply, Matrix.hadamard_apply]
           exact hNapply i j
-        have hMform : (A'.hadamard B').submatrix e.symm e.symm =
-            N.updateRow (Fin.last n) (N (Fin.last n) + Pi.single (Fin.last n) c) := by
+        have hA2sub : (A₂'.hadamard B').submatrix finSumFinEquiv.symm
+            finSumFinEquiv.symm =
+            (fun i j : Fin (n + 1) =>
+              if i = Fin.last n ∧ j = Fin.last n then c else 0) := by
+          rw [hA2had]
           ext i j
           cases i using Fin.lastCases with
           | cast i =>
+              have hi : Fin.castSucc i ≠ Fin.last n := (Fin.castSucc_lt_last i).ne
               cases j using Fin.lastCases with
-              | cast j =>
-                  simp [N, Matrix.updateRow, A₁', A₂', hBrep, hArep, A₀, B₀, β,
-                    Matrix.hadamard, Matrix.submatrix_apply,
-                    finSumFinEquiv_symm_apply_castSucc]
-              | last =>
-                  simp [N, Matrix.updateRow, A₁', A₂', hBrep, hArep, A₀, B₀, β,
-                    Matrix.hadamard, Matrix.submatrix_apply,
-                    finSumFinEquiv_symm_apply_castSucc, finSumFinEquiv_symm_last]
+              | cast j => simp [Matrix.submatrix_apply, hi]
+              | last => simp [Matrix.submatrix_apply, hi]
           | last =>
               cases j using Fin.lastCases with
               | cast j =>
-                  simp [N, Matrix.updateRow, A₁', A₂', hBrep, hArep, A₀, B₀, β,
-                    Matrix.hadamard, Matrix.submatrix_apply,
-                    finSumFinEquiv_symm_apply_castSucc, finSumFinEquiv_symm_last]
-              | last =>
-                  simp [N, Matrix.updateRow, A₁', A₂', S, c, hBrep, hArep, A₀, B₀, β,
-                    Matrix.hadamard, Matrix.submatrix_apply, finSumFinEquiv_symm_last,
-                    finSumFinEquiv_symm_apply_castSucc]
-                  ring
+                  have hj : Fin.castSucc j ≠ Fin.last n := (Fin.castSucc_lt_last j).ne
+                  simp [Matrix.submatrix_apply, hj]
+              | last => simp [Matrix.submatrix_apply, Matrix.hadamard_apply, c]
+        have hsingle : N + (fun i j : Fin (n + 1) =>
+              if i = Fin.last n ∧ j = Fin.last n then c else 0) =
+            N.updateRow (Fin.last n)
+              (N (Fin.last n) + Pi.single (Fin.last n) c) := by
+          ext i j
+          rw [Matrix.add_apply, Matrix.updateRow_apply]
+          by_cases hi : i = Fin.last n
+          · by_cases hj : j = Fin.last n
+            · simp [hi, hj, Pi.single_eq_same]
+            · have hne : j ≠ Fin.last n := hj
+              simp [hi, hj, Pi.single_eq_of_ne hne]
+          · simp [hi]
+        have hMform : (A'.hadamard B').submatrix finSumFinEquiv.symm
+            finSumFinEquiv.symm =
+            N.updateRow (Fin.last n)
+              (N (Fin.last n) + Pi.single (Fin.last n) c) := by
+          have hdist : A'.hadamard B' =
+              A₁'.hadamard B' + A₂'.hadamard B' := by
+            rw [hAdecomp, add_hadamard_left]
+          rw [hdist, Matrix.submatrix_add]
+          change N + (A₂'.hadamard B').submatrix finSumFinEquiv.symm
+              finSumFinEquiv.symm = _
+          rw [hA2sub]
+          exact hsingle
         have hdetblock := det_add_last_entry N c
         have hdet_eq_complex : (A.hadamard B).det =
             (A₁'.hadamard B').det + c * (A₀.hadamard B₀).det := by
           rw [hAhadBdet]
           have hdetA' : (A'.hadamard B').det =
-              ((A'.hadamard B').submatrix e.symm e.symm).det :=
-            (Matrix.det_submatrix_equiv_self e.symm (A'.hadamard B')).symm
+              ((A'.hadamard B').submatrix finSumFinEquiv.symm
+                finSumFinEquiv.symm).det :=
+            (Matrix.det_submatrix_equiv_self finSumFinEquiv.symm
+              (A'.hadamard B')).symm
           rw [hdetA', hMform, hdetblock, hminor, hNdet]
         have hA1had_psd : (A₁'.hadamard B').PosSemidef := psd_hadamard hA₁' hB'
         have hA1det_nonneg : 0 ≤ (A₁'.hadamard B').det.re :=
@@ -192,16 +224,13 @@ lemma oppenheim_posSemidef {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
         have hIH := ih A₀ B₀ hA₀ hB₀
         have hprodB : (∏ i : Fin (n + 1), (B i i).re) =
             (∏ i : Fin n, (B₀ i i).re) * (β 0 0).re := by
-          have h1 := e.prod_comp (fun i : Fin (n + 1) => (B i i).re)
-          have h2 : (∏ i : Fin n ⊕ Fin 1, (B (e i) (e i)).re) =
+          have h1 := finSumFinEquiv.prod_comp (fun i : Fin (n + 1) => (B i i).re)
+          have h2 : (∏ i : Fin n ⊕ Fin 1, (B (finSumFinEquiv i) (finSumFinEquiv i)).re) =
               (∏ i : Fin n, (B₀ i i).re) * (β 0 0).re := by
             rw [Fintype.prod_sum_type]
             congr 1
-            · apply Finset.prod_congr rfl
-              intro i _
-              simp [B₀, B', Matrix.toBlocks₁₁, Matrix.submatrix_apply]
-            · simp [β, B', Matrix.toBlocks₂₂, Matrix.submatrix_apply,
-                finSumFinEquiv_apply_right]
+            simp [β, B', Matrix.toBlocks₂₂, Matrix.submatrix_apply,
+              finSumFinEquiv_apply_right]
           rw [h2] at h1
           exact h1.symm
         have hdet_real_eq : (A.hadamard B).det.re =
