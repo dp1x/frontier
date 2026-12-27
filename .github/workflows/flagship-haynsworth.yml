@@ -1,6 +1,9 @@
 name: flagship-haynsworth
 
 # Thin caller for the reusable flagship certification workflow.
+# Note: pushed smoke-stub commit used [skip ci], which also prevented GitHub
+# from registering this new workflow file for workflow_dispatch; this follow-up
+# push registers it (expected reject-sorry push result under expect=accept).
 
 on:
   workflow_dispatch:
