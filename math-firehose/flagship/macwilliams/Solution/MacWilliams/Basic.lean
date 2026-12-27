@@ -61,11 +61,11 @@ theorem prod_ite_eq_pow {F : Type*} [Zero F] [DecidableEq F] {n : ℕ} (x y : �
     simp
   have hcard := Finset.card_filter_add_card_filter_not
     (s := (Finset.univ : Finset (Fin n))) (p := fun i : Fin n => c i = 0)
-  simp only [Finset.card_univ, Fintype.card_fin, hnot, hwt] at hcard
-  have h0 : (Finset.univ.filter fun i : Fin n => c i = 0).card = n - hammingWt c := by
+  simp only [Finset.card_univ, Fintype.card_fin, hnot] at hcard
+  have h0 : (Finset.univ.filter fun i : Fin n => c i = 0).card =
+      n - (Finset.univ.filter fun i : Fin n => c i ≠ 0).card := by
     omega
-  rw [hwt]
-  rw [← h0]
+  rw [hwt, hnot, ← h0]
 
 /-- An additive character maps a finite sum to a product of values. -/
 theorem char_map_sum_univ {F : Type*} [AddCommGroup F] {ψ : AddChar F ℂ} {n : ℕ}
