@@ -50,6 +50,7 @@ lemma one_le_det_re_of_sub_one_posSemidef {T : Matrix ι ι ℂ}
         simpa [e, one_pow] using hsq.symm
       have hcast : star e ⬝ᵥ e = ((∑ j, ‖e j‖ ^ 2 : ℝ) : ℂ) := by
         rw [dotProduct]
+        change (∑ j, star (e j) * e j) = ((∑ j, ‖e j‖ ^ 2 : ℝ) : ℂ)
         have hterm : ∀ j, star (e j) * e j = ((‖e j‖ ^ 2 : ℝ) : ℂ) := by
           intro j
           rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self,
