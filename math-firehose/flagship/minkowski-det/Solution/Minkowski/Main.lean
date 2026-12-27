@@ -8,7 +8,7 @@ namespace MinkowskiDet
 
 lemma det_one_add_eq_prod {n : ℕ} {T : Matrix (Fin n) (Fin n) ℂ}
     (hT : T.PosSemidef) :
-    (1 + T).det = ((∏ i : Fin n, (1 + hT.1.eigenvalues i)) : ℂ) := by
+    (1 + T).det = ((∏ i, (1 + hT.1.eigenvalues i) : ℝ) : ℂ) := by
   classical
   let lam : Fin n → ℝ := hT.1.eigenvalues
   let U : Matrix (Fin n) (Fin n) ℂ :=
@@ -25,8 +25,8 @@ lemma det_one_add_eq_prod {n : ℕ} {T : Matrix (Fin n) (Fin n) ℂ}
     ext i j
     by_cases hij : i = j
     · subst hij
-      simp [Matrix.diagonal, Matrix.one_apply]
-    · simp [Matrix.diagonal, Matrix.one_apply, hij]
+      simp [Matrix.diagonal]
+    · simp [Matrix.diagonal, hij]
   have hspec1 : 1 + T =
       U * Matrix.diagonal (fun i => ((1 + lam i : ℝ) : ℂ)) * Uᴴ := by
     have h1 : (1 : Matrix (Fin n) (Fin n) ℂ) = U * 1 * Uᴴ := by
@@ -44,7 +44,7 @@ lemma det_one_add_eq_prod {n : ℕ} {T : Matrix (Fin n) (Fin n) ℂ}
     _ = (Matrix.diagonal (fun i => ((1 + lam i : ℝ) : ℂ))).det := by
           rw [hUUdet, mul_one]
     _ = ∏ i, ((1 + lam i : ℝ) : ℂ) := by rw [Matrix.det_diagonal]
-    _ = ((∏ i, (1 + lam i)) : ℂ) := by rw [← RCLike.ofReal_prod]
+    _ = ((∏ i, (1 + lam i) : ℝ) : ℂ) := by rw [← RCLike.ofReal_prod]
 
 theorem minkowski_det_inequality_aux {n : ℕ} (hn : 0 < n)
     (A B : Matrix (Fin n) (Fin n) ℂ)
