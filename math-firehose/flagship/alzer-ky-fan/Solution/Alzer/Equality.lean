@@ -1,14 +1,9 @@
 import Solution.Alzer.PsiAlgebra
 import Solution.Alzer.EqualityHalf
-
 open scoped BigOperators
-
 namespace Alzer
-
-theorem minimizer_constant {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
-    (hx : ∀ i, 0 < x i ∧ x i ≤ 1 / 2)
-    {z : Fin n → ℝ} (hzK : z ∈ K x) (hzmin : IsMinOn F (K x) z) :
-    ∀ i j : Fin n, z i = z j := by
+theorem minimizer_constant {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (hx : ∀ i, 0 < x i ∧ x i ≤ 1 / 2)
+    {z : Fin n → ℝ} (hzK : z ∈ K x) (hzmin : IsMinOn F (K x) z) : ∀ i j : Fin n, z i = z j := by
   classical
   have hzpos : ∀ k, 0 < z k := no_zero hn x hx hzK hzmin
   have hzhalf : ∀ k, z k ≤ 1 / 2 := fun k => (hzK.1 k).2
@@ -222,5 +217,4 @@ theorem minimizer_constant {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
       have h2 : (1 : ℝ) * rfun jmax ^ p < 1 := by simpa using hβp_lt
       exact lt_trans h1 h2
     linarith
-
 end Alzer

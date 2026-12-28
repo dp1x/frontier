@@ -1,21 +1,15 @@
 import Mathlib
-
 open scoped BigOperators
-
 /-- Prefix arithmetic mean of the first `k` entries of `x : ℕ → ℝ`. -/
 noncomputable def spA (x : ℕ → ℝ) (k : ℕ) : ℝ :=
   (∑ i ∈ Finset.range k, x i) / (k : ℝ)
-
 /-- Prefix geometric mean of the first `k` entries of `x : ℕ → ℝ`. -/
 noncomputable def spG (x : ℕ → ℝ) (k : ℕ) : ℝ :=
   (∏ i ∈ Finset.range k, x i) ^ ((k : ℝ)⁻¹)
-
 /-- Prefix harmonic mean of the first `k` entries of `x : ℕ → ℝ`. -/
 noncomputable def spH (x : ℕ → ℝ) (k : ℕ) : ℝ :=
   (k : ℝ) / ∑ i ∈ Finset.range k, (x i)⁻¹
-
 namespace Sierpinski
-
 lemma spA_pos (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {k : ℕ} (hk : 0 < k) :
     0 < spA x k := by
   unfold spA
@@ -23,7 +17,6 @@ lemma spA_pos (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {k : ℕ} (hk : 0 < k) :
     Finset.sum_pos (fun i _ => hx i) ⟨0, Finset.mem_range.mpr hk⟩
   have hkR : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
   exact div_pos hsum hkR
-
 lemma spH_pos (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {k : ℕ} (hk : 0 < k) :
     0 < spH x k := by
   unfold spH
@@ -31,17 +24,14 @@ lemma spH_pos (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {k : ℕ} (hk : 0 < k) :
     Finset.sum_pos (fun i _ => inv_pos.mpr (hx i)) ⟨0, Finset.mem_range.mpr hk⟩
   have hkR : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
   exact div_pos hkR hsum
-
 lemma spG_pos (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) (k : ℕ) : 0 < spG x k := by
   unfold spG
   exact Real.rpow_pos_of_pos (Finset.prod_pos fun i _ => hx i) _
-
 lemma spG_pow (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {k : ℕ} (hk : 0 < k) :
     spG x k ^ k = ∏ i ∈ Finset.range k, x i := by
   unfold spG
   simpa using (Real.rpow_inv_natCast_pow (x := ∏ i ∈ Finset.range k, x i)
     (le_of_lt (Finset.prod_pos fun i _ => hx i)) (Nat.ne_of_gt hk))
-
 lemma sum_mul_inv_ge (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {k : ℕ} (hk : 0 < k) :
     (k : ℝ) ^ 2 ≤
       (∑ i ∈ Finset.range k, x i) * (∑ i ∈ Finset.range k, (x i)⁻¹) := by
@@ -54,7 +44,6 @@ lemma sum_mul_inv_ge (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {k : ℕ} (hk : 0 <
     simpa [Finset.sum_const, Finset.card_range, nsmul_eq_mul, one_div] using htitu
   have hmul := (div_le_iff₀ hSpos).mp hle
   nlinarith [hmul]
-
 lemma spH_le_spA (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {k : ℕ} (hk : 0 < k) :
     spH x k ≤ spA x k := by
   have hkR : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
@@ -64,7 +53,6 @@ lemma spH_le_spA (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {k : ℕ} (hk : 0 < k) 
   unfold spH spA
   rw [div_le_iff₀ hIpos, div_mul_eq_mul_div, le_div_iff₀ hkR]
   simpa [pow_two, mul_comm, mul_left_comm, mul_assoc] using hCS
-
 lemma spH_eq_spA_iff (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {k : ℕ} (hk : 0 < k) :
     spH x k = spA x k ↔ ∀ i < k, x i = x 0 := by
   classical
@@ -185,7 +173,6 @@ lemma spH_eq_spA_iff (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {k : ℕ} (hk : 0 <
       intro i hi
       rw [hconst i hi, ← hA0]
     exact hEq_iff_A.mpr hAllA
-
 lemma bernoulli_eq_imp {t : ℝ} {n : ℕ} (hn : 2 ≤ n) (ht : -1 < t)
     (heq : 1 + (n : ℝ) * t = (1 + t) ^ n) : t = 0 := by
   by_contra hne
@@ -223,5 +210,4 @@ lemma bernoulli_eq_imp {t : ℝ} {n : ℕ} (hn : 2 ≤ n) (ht : -1 < t)
   have hP : P n := hP_all n hn
   have hlt : 1 + (n : ℝ) * t < (1 + t) ^ n := hP
   linarith
-
 end Sierpinski
