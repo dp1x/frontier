@@ -101,7 +101,8 @@ lemma isValidAndZero_spec (isOne : Expr → Bool)
       · subst hw
         have h2 : (isValidAndZero isOne a).2 = true := iha2.mpr hva
         have hv : value (.log a) = none := by
-          simp only [value, hva, Option.bind_some, logValue, ite_eq_left rfl]
+          simp only [value, hva, Option.bind_some, logValue]
+          simp
         simp only [isValidAndZero, hv, h1, h2, Bool.not_true, Bool.and_false,
           Bool.false_and, Bool.false_eq_true, false_iff, not_exists, reduceCtorEq,
           not_false_eq_true, implies_true, and_self]
@@ -112,7 +113,8 @@ lemma isValidAndZero_spec (isOne : Expr → Bool)
             rw [hva] at hz
             exact absurd (Option.some.inj hz) hw
         have hv : value (.log a) = some (Complex.log w) := by
-          simp only [value, hva, Option.bind_some, logValue, ite_eq_right hw]
+          simp only [value, hva, Option.bind_some, logValue]
+          simp [hw]
         have hlog0 : Complex.log w = 0 ↔ w = 1 := by
           constructor
           · intro hl
