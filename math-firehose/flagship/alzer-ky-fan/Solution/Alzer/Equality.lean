@@ -89,8 +89,9 @@ theorem minimizer_constant {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (hx : ∀ 
           have h1 := himin_le k
           have h2 := hjmax_ge k
           dsimp [α, β] at h h1 h2
-          rw [h] at h2
-          exact le_antisymm h2 h1
+          rw [h] at h1
+          dsimp [α]
+          exact (le_antisymm h2 h1).trans h.symm
         rcases hex_neq with ⟨a, b, hab⟩
         exact hab ((hall a).trans (hall b).symm)
     have hpsi_eq_all : ∀ a b : Fin n, psi Gx Gy (z a) = psi Gx Gy (z b) := by
@@ -100,7 +101,7 @@ theorem minimizer_constant {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (hx : ∀ 
         rfl
       · apply le_antisymm
         · exact psi_le_of_isMinOn hn x hx hzK hzmin a b hab (hlt a)
-        · exact psi_le_of_isMinOn hn x hx hzK hzmin b a hab.symm (hlt b)
+        · exact psi_le_of_isMinOn hn x hx hzK hzmin b a (Ne.symm hab) (hlt b)
     have hpsi_αβ : psi Gx Gy α = psi Gx Gy β := by
       dsimp [α, β]
       exact hpsi_eq_all imin jmax
@@ -168,7 +169,6 @@ theorem minimizer_constant {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (hx : ∀ 
           rw [hzk']
         _ = rfun imin ^ p := by
           rw [Finset.prod_const]
-          rfl
     have hprod_Sβ : (∏ k ∈ Sβ, rfun k) = rfun jmax ^ q := by
       calc
         (∏ k ∈ Sβ, rfun k) = ∏ _k ∈ Sβ, rfun jmax := by
@@ -183,7 +183,6 @@ theorem minimizer_constant {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (hx : ∀ 
           rw [hkβ']
         _ = rfun jmax ^ q := by
           rw [Finset.prod_const]
-          rfl
     have hprod_pq : P = rfun imin ^ p * rfun jmax ^ q := by
       dsimp [P]
       have hsplit := Finset.prod_filter_mul_prod_filter_not (Finset.univ : Finset (Fin n))
@@ -192,10 +191,10 @@ theorem minimizer_constant {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (hx : ∀ 
       rw [← hsplit, hprod_Sα, hprod_Sβ]
     have hEq : rfun imin ^ p * rfun jmax ^ q = rfun imin ^ n * rfun jmax ^ n := by
       rw [← hprod_pq]
-      exact hP_eq.symm
+      exact hP_eq
     have hpow_split : rfun imin ^ n * rfun jmax ^ n =
         (rfun imin ^ p * rfun jmax ^ q) * (rfun imin ^ q * rfun jmax ^ p) := by
-      rw [hpq, pow_add, pow_add]
+      rw [← hpq, pow_add, pow_add]
       ring
     have hApos : 0 < rfun imin ^ p * rfun jmax ^ q :=
       mul_pos (pow_pos hrα_pos p) (pow_pos hrβ_pos q)
