@@ -1,0 +1,10 @@
+{
+ "problem": "mo-145299",
+ "kind": "reduction",
+ "theorem": "OMA.R_mo_145299_R1.main",
+ "target": "type_of% @OMA.S_mo_145299.main",
+ "hypotheses": [
+  "OMA.R_mo_145299_R1.H1",
+  "OMA.R_mo_145299_R1.H2"
+ ]
+}
