@@ -16,8 +16,7 @@ theorem no_zero_finish {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) {z : Fin n →
   let M : ℝ := nzM z j
   have hM_pos : 0 < M := by
     dsimp [M, nzM]
-    refine Finset.prod_pos ?_
-    intro k hk
+    refine Finset.prod_pos fun k hk => ?_
     have hk_mem : k ∈ N := (Finset.mem_erase.mp hk).2
     have hk_ne : z k ≠ 0 := (Finset.mem_filter.mp hk_mem).2
     exact lt_of_le_of_ne (hzK.1 k).1 (Ne.symm hk_ne)
@@ -28,10 +27,12 @@ theorem no_zero_finish {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) {z : Fin n →
   have hzhalf : ∀ k, z k ≤ 1 / 2 := fun k => (hzK.1 k).2
   let z' : Fin n → ℝ := fun k =>
     if z k = 0 then ε else if k = j then z j - (r : ℝ) * ε else z k
-  have hZ_eval : ∀ k ∈ Z, z' k = ε := by intro k hk
+  have hZ_eval : ∀ k ∈ Z, z' k = ε := by
+    intro k hk
     have hk0 : z k = 0 := (Finset.mem_filter.mp hk).2
     simp [z', hk0]
-  have hN_erase_eval : ∀ k ∈ N.erase j, z' k = z k := by intro k hk
+  have hN_erase_eval : ∀ k ∈ N.erase j, z' k = z k := by
+    intro k hk
     have hkj : k ≠ j := (Finset.mem_erase.mp hk).1
     have hkmem : k ∈ N := (Finset.mem_erase.mp hk).2
     have hkne : z k ≠ 0 := (Finset.mem_filter.mp hkmem).2
@@ -84,8 +85,7 @@ theorem no_zero_finish {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) {z : Fin n →
     calc
       (∏ k ∈ Z, z' k) = ∏ _k ∈ Z, ε := by
         refine Finset.prod_congr rfl fun k hk => hZ_eval k hk
-      _ = ε ^ r := by
-        rw [Finset.prod_const, ← hr_card]
+      _ = ε ^ r := by rw [Finset.prod_const, ← hr_card]
   have hprodN' : (∏ k ∈ N, z' k) = (z j - (r : ℝ) * ε) * M := by
     have hsplit := Finset.mul_prod_erase N z' hj_mem_N
     rw [← hsplit, hj_eval]
