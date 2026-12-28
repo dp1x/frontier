@@ -91,7 +91,8 @@ theorem alzer_ky_fan_aux {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       unfold akA
       rw [hsumx, mul_comm (n : ℝ) c0]
-      exact (mul_div_cancel_right₀ c0 (by exact_mod_cast Nat.ne_of_gt hn)).symm
+      have hnR0 : (n : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hn
+      exact (mul_div_cancel_right₀ c0 hnR0).symm
     have hAky : akA (fun i => 1 - x i) = 1 - c0 := by
       rw [akA_one_sub hn x, hAkx]
     have hGx : akG x = c0 := by
