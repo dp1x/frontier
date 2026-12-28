@@ -99,12 +99,12 @@ lemma hasDerivAt_F_bump {n : ℕ} (hn : 0 < n) (i j : Fin n) (hij : i ≠ j)
     congr 1
     funext k
     by_cases hkj : k = j
-    · subst hkj
+    · subst k
       rw [bumpPath_at_j hij z ε, bumpPath_at_i j i w ε]
       dsimp [w]
       ring
     · by_cases hki : k = i
-      · subst hki
+      · subst k
         rw [bumpPath_at_i i j z ε, bumpPath_at_j hij.symm w ε]
         dsimp [w]
         ring
