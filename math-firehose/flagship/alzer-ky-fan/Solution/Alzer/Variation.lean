@@ -100,12 +100,12 @@ lemma hasDerivAt_F_bump {n : ℕ} (hn : 0 < n) (i j : Fin n) (hij : i ≠ j)
     funext k
     dsimp [w, bumpPath]
     by_cases hkj : k = j
-    · subst hkj
-      rw [bumpPath_at_j hij, bumpPath_at_i j i w ε]
+    · rw [hkj]
+      rw [bumpPath_at_j hij z ε, bumpPath_at_i j i w ε]
       dsimp [w]
       ring
     · by_cases hki : k = i
-      · subst hki
+      · rw [hki]
         rw [bumpPath_at_i i j z ε, bumpPath_at_j hij.symm w ε]
         dsimp [w]
         ring
@@ -180,7 +180,7 @@ theorem psi_le_of_isMinOn {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     have hsub : 0 ≤ F (bumpPath i j z t) - F (bumpPath i j z 0) := by
       rw [h0]
       linarith
-    rw [smul_eq_mul]
+    rw [zero_add, smul_eq_mul]
     exact mul_nonneg (inv_nonneg.mpr htpos.le) hsub
   have hlim : Filter.Tendsto (fun t : ℝ =>
       t⁻¹ • (F (bumpPath i j z (0 + t)) - F (bumpPath i j z 0)))
