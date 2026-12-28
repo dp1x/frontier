@@ -146,7 +146,6 @@ lemma spH_eq_spA_iff (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {k : ℕ} (hk : 0 <
       calc
         (k : ℝ) / (∑ i ∈ Finset.range k, (x i)⁻¹) = (A * I) / I := by
           rw [hk_eq]
-          rfl
         _ = A := mul_div_cancel_right₀ A (ne_of_gt hIpos)
   have hA_eq_x0_of_const : (∀ i < k, x i = x 0) → A = x 0 := by
     intro hconst
@@ -177,7 +176,7 @@ lemma spH_eq_spA_iff (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {k : ℕ} (hk : 0 <
   constructor
   · intro h i hi
     have hAllA := hEq_iff_A.mp h
-    have hA0 : A = x 0 := hAllA 0 hk
+    have hA0 : A = x 0 := (hAllA 0 hk).symm
     have hxi : x i = A := hAllA i hi
     exact hxi.trans hA0
   · intro hconst
@@ -210,10 +209,18 @@ lemma bernoulli_eq_imp {t : ℝ} {n : ℕ} (hn : 2 ≤ n) (ht : -1 < t)
         1 + ((m : ℝ) + 1) * t + (m : ℝ) * t ^ 2 := by ring
     rw [hexpand] at hmul
     linarith [hmul, hpos]
-  have hP : P n := by
-    refine Nat.le_induction (m := 2) (P := fun m _ => P m) hbase ?_ n hn
-    intro m hm ih
-    exact hstep m hm ih
+  have hP_all : ∀ m, 2 ≤ m → P m := by
+    intro m
+    induction m with
+    | zero => intro hm; omega
+    | succ m ih =>
+        intro hm
+        by_cases hm1 : m = 1
+        · subst hm1
+          exact hbase
+        · have hmge2 : 2 ≤ m := by omega
+          exact hstep m hmge2 (ih hmge2)
+  have hP : P n := hP_all n hn
   have hlt : 1 + (n : ℝ) * t < (1 + t) ^ n := hP
   linarith
 

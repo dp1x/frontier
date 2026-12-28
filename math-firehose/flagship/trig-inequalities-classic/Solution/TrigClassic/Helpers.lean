@@ -24,7 +24,7 @@ lemma pos_Ioo_of_hasDerivAt_pos {f f' : ℝ → ℝ} {b : ℝ} (hb : 0 < b)
   have hmono := strictMonoOn_of_hasDerivAt_pos hcont hd hpos
   intro x hx
   have hlt : f 0 < f x :=
-    hmono ⟨le_rfl, le_of_lt hx.2⟩ ⟨le_of_lt hx.1, le_rfl⟩ hx.1
+    hmono ⟨le_rfl, le_of_lt hb⟩ ⟨le_of_lt hx.1, le_of_lt hx.2⟩ hx.1
   linarith
 
 lemma nonneg_Ici_of_deriv_nonneg {f : ℝ → ℝ}
