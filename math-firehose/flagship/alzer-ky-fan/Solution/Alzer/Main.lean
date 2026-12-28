@@ -34,7 +34,7 @@ theorem alzer_ky_fan_aux {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     have hnRne : (n : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hn
     unfold akA
     rw [hsumx, mul_comm (n : ℝ) c]
-    exact mul_div_cancel_right₀ c hnRne
+    exact (mul_div_cancel_right₀ c hnRne).symm
   have hF_z0 : F z0 = 1 - 2 * c := by
     dsimp [F]
     have h1 : akG z0 = c := by
@@ -60,13 +60,15 @@ theorem alzer_ky_fan_aux {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     (Filter.eventually_principal.mp hz0min) x hx_mem
   have hUpper : akA (fun i => 1 - x i) - akG (fun i => 1 - x i) ≤
       akA x - akG x := by
-    dsimp [F] at hmin_le
-    linarith [hmin_le, hFz0A, hAyAx]
+    have hmin_le' : F z0 ≤ F x := hmin_le
+    rw [hFz0A] at hmin_le'
+    dsimp [F] at hmin_le'
+    linarith [hmin_le', hAyAx]
   refine ⟨hUpper, ?_⟩
   constructor
   · intro hEq
     have hFx_eq : F x = F z0 := by
-      dsimp [F]
+      dsimp [F] at hFz0A ⊢
       linarith [hEq, hAyAx, hFz0A]
     have hxmin : IsMinOn F (K x) x := by
       refine Filter.eventually_principal.mpr ?_
@@ -89,7 +91,7 @@ theorem alzer_ky_fan_aux {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       unfold akA
       rw [hsumx, mul_comm (n : ℝ) c0]
-      exact mul_div_cancel_right₀ c0 (by exact_mod_cast Nat.ne_of_gt hn)
+      exact (mul_div_cancel_right₀ c0 (by exact_mod_cast Nat.ne_of_gt hn)).symm
     have hAky : akA (fun i => 1 - x i) = 1 - c0 := by
       rw [akA_one_sub hn x, hAkx]
     have hGx : akG x = c0 := by
