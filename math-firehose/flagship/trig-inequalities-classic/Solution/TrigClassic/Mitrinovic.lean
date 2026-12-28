@@ -19,7 +19,12 @@ lemma mitF_hasDerivAt {x : ℝ} (hcos : 0 < Real.cos x) :
   have hpow := hcosd.rpow_const (p := (-(1 : ℝ) / 3)) (Or.inl (ne_of_gt hcos))
   have hprod := hsin.mul hpow
   have hsub := hprod.sub (hasDerivAt_id x)
-  simpa [mitF, mitF', Pi.mul_apply, Pi.sub_apply, id_eq] using hsub
+  have hfun : mitF = ((fun t : ℝ => Real.sin t) *
+      (fun t : ℝ => Real.cos t ^ (-(1 : ℝ) / 3))) - id := by
+    funext t
+    simp [mitF, Pi.mul_apply, Pi.sub_apply]
+  rw [hfun]
+  exact hsub
 
 lemma mitF_deriv_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) : 0 < mitF' x := by
   have hs0 : 0 < Real.cos x :=

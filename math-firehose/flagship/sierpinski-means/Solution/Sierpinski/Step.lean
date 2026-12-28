@@ -112,6 +112,6 @@ lemma key_ineq_eq_iff {n : ℕ} (hn : 2 ≤ n) {a b : ℝ} (ha : 0 < a) (hb : 0 
     have hb1 : b = 1 := by nlinarith
     subst ha1
     subst hb1
-    rw [one_mul, div_self (ne_of_gt hn1pos), div_self (ne_of_gt hn1pos), one_pow]
+    simp [div_self (ne_of_gt hn1pos)]
 
 end Sierpinski

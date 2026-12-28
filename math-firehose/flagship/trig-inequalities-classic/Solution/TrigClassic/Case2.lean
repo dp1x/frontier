@@ -23,7 +23,7 @@ lemma redheffer_right_half {x : ℝ} (hx : x ∈ Set.Ioo 0 Real.pi)
     have hsub : Real.pi - x = y := by linarith [hy_def]
     calc
       (Real.pi ^ 2 - x ^ 2) * x = (Real.pi - x) * (Real.pi + x) * x := by ring
-      _ = y * x * (Real.pi + x) := by rw [hsub]
+      _ = y * x * (Real.pi + x) := by rw [hsub]; ring
   let D : ℝ := Real.sin y * (Real.pi ^ 2 + x ^ 2) - y * x * (Real.pi + x)
   have hD_nonneg : 0 ≤ D := by
     by_cases hy_small : y ≤ 0.8
@@ -77,7 +77,7 @@ lemma redheffer_right_half {x : ℝ} (hx : x ∈ Set.Ioo 0 Real.pi)
           y ^ 4 * (1 / 1560 - y ^ 2 / 5040) := by
         dsimp [T6]
         ring
-      have hcoef_T : 0 ≤ 1 / 1560 - y ^ 2 / 5040 := by nlinarith [hy2_lt]
+      have hcoef_T : 0 ≤ 1 / 1560 - y ^ 2 / 5040 := by linarith [hy2_lt]
       have hT6_le_T7 : T6 ≤ 1 - y ^ 2 / 6 + y ^ 4 / 120 - y ^ 6 / 5040 := by
         have hnonneg : 0 ≤ y ^ 4 * (1 / 1560 - y ^ 2 / 5040) :=
           mul_nonneg (pow_nonneg (le_of_lt hy0) 4) hcoef_T
@@ -127,7 +127,7 @@ lemma redheffer_right_half {x : ℝ} (hx : x ∈ Set.Ioo 0 Real.pi)
       have hfac_nonneg : 0 ≤ (1.58 - y) * (3.31 - 1.04 * (y + 1.58)) := by
         apply mul_nonneg
         · linarith
-        · nlinarith [hy_le_158]
+        · linarith [hy_le_158]
       have hquad : 0.506 ≤ 3.14 - 3.31 * y + 1.04 * y ^ 2 := by
         have hlow : 3.14 - 3.31 * 1.58 + 1.04 * (1.58 : ℝ) ^ 2 ≤
             3.14 - 3.31 * y + 1.04 * y ^ 2 := by
@@ -140,13 +140,13 @@ lemma redheffer_right_half {x : ℝ} (hx : x ∈ Set.Ioo 0 Real.pi)
         pow_le_pow_left₀ (le_of_lt hy0) hy_le_158 4
       have hneg3 : -0.0632 ≤ -0.016 * y ^ 3 := by
         norm_num at hy3_le
-        nlinarith [hy3_le]
+        linarith [hy3_le]
       have hneg4 : -0.3055 ≤ -0.049 * y ^ 4 := by
         norm_num at hy4_le
-        nlinarith [hy4_le]
+        linarith [hy4_le]
       have hB6_low : 0.137 ≤ B6 := by
         dsimp [B6]
-        nlinarith [hpi_ge, hlin1, hlin2, hquad, hlin3, hneg3, hlin4, hneg4, hlin5]
+        linarith [hpi_ge, hlin1, hlin2, hquad, hlin3, hneg3, hlin4, hneg4, hlin5]
       have hB6_pos : 0 < B6 := by linarith
       have hfac : 0 ≤ Real.pi ^ 2 + x ^ 2 := by positivity
       have hmul := mul_le_mul_of_nonneg_right hT6_le_sin hfac

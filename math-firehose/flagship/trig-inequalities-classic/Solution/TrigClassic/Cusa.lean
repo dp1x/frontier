@@ -21,7 +21,11 @@ lemma cusaG2_hasDerivAt (x : ℝ) : HasDerivAt cusaG2 (x * Real.sin x) x := by
   have hsub := hsin.sub hxcos
   have hd : Real.cos x - (1 * Real.cos x + x * (-Real.sin x)) = x * Real.sin x := by ring
   rw [hd] at hsub
-  simpa [cusaG2, Pi.sub_apply] using hsub
+  have hfun : cusaG2 = (fun t : ℝ => Real.sin t) - (fun t : ℝ => t * Real.cos t) := by
+    funext t
+    simp [cusaG2]
+  rw [hfun]
+  exact hsub
 
 lemma cusaG1_hasDerivAt (x : ℝ) : HasDerivAt cusaG1 (cusaG2 x) x := by
   have hconst : HasDerivAt (fun _ : ℝ => (2 : ℝ)) 0 x := hasDerivAt_const x 2
@@ -36,7 +40,12 @@ lemma cusaG1_hasDerivAt (x : ℝ) : HasDerivAt cusaG1 (cusaG2 x) x := by
     dsimp [cusaG2]
     ring
   rw [hd] at hsub
-  simpa [cusaG1, Pi.sub_apply] using hsub
+  have hfun : cusaG1 = ((fun _ : ℝ => (2 : ℝ)) - (fun t : ℝ => 2 * Real.cos t)) -
+      (fun t : ℝ => t * Real.sin t) := by
+    funext t
+    simp [cusaG1]
+  rw [hfun]
+  exact hsub
 
 lemma cusaG0_hasDerivAt (x : ℝ) : HasDerivAt cusaG0 (cusaG1 x) x := by
   have h2cos : HasDerivAt (fun t : ℝ => 2 + Real.cos t) (0 + (-Real.sin x)) x :=
@@ -49,7 +58,12 @@ lemma cusaG0_hasDerivAt (x : ℝ) : HasDerivAt cusaG0 (cusaG1 x) x := by
     dsimp [cusaG1]
     ring
   rw [hd] at hsub
-  simpa [cusaG0, Pi.sub_apply, Pi.mul_apply, id_eq] using hsub
+  have hfun : cusaG0 = ((fun t : ℝ => 2 + Real.cos t) * id) -
+      (fun t : ℝ => 3 * Real.sin t) := by
+    funext t
+    simp [cusaG0]
+  rw [hfun]
+  exact hsub
 
 lemma cusaG2_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) : 0 < cusaG2 x := by
   have hcont : ContinuousOn cusaG2 (Set.Icc 0 (Real.pi / 2)) := by

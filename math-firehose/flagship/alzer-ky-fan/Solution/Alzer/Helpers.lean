@@ -61,11 +61,9 @@ lemma akG_le_one {n : ℕ} (w : Fin n → ℝ) (hw0 : ∀ i, 0 < w i)
   unfold akG
   have hPpos : 0 < ∏ i : Fin n, w i := Finset.prod_pos fun i _ => hw0 i
   have hPle : (∏ i : Fin n, w i) ≤ 1 := by
-    calc
-      (∏ i : Fin n, w i) ≤ ∏ _i : Fin n, (1 : ℝ) := by
-        refine Finset.prod_le_one₀ (fun i _ => ?_) (fun i _ => hw1 i)
-        exact le_of_lt (hw0 i)
-      _ = 1 := by simp
+    have h := Finset.prod_le_one₀ (s := Finset.univ) (f := w)
+      (fun i _ => le_of_lt (hw0 i)) (fun i _ => hw1 i)
+    simpa using h
   exact Real.rpow_le_one (le_of_lt hPpos) hPle
     (inv_nonneg.mpr (Nat.cast_nonneg n))
 
