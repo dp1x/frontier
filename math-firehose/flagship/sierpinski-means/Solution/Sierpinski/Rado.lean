@@ -40,14 +40,12 @@ lemma rado_step (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {n : ℕ} (hn : 1 ≤ n)
     have h1pos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
     dsimp [A, c, a]
     field_simp [hspA_ne, ne_of_gt (hx n), ne_of_gt h1pos]
-    ring
   have hH_succ : spH x (n + 1) = H * d := by
     rw [spH_succ x hx hn0]
     have hspH_ne : spH x n ≠ 0 := ne_of_gt (spH_pos x hx hn0)
     have h1pos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
     dsimp [H, d, b]
     field_simp [hspH_ne, ne_of_gt (hx n), ne_of_gt h1pos]
-    ring
   have hG_succ : spG x (n + 1) ^ (n + 1) = G ^ n * (a * A) := by
     rw [spG_succ_pow x hx hn]
     dsimp [G]

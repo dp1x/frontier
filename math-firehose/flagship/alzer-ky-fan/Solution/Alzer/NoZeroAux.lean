@@ -189,8 +189,6 @@ theorem no_zero_finish {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
             (∏ k ∈ Finset.univ.erase j, (1 - z k)) := hstep2
       _ = (1 + 2 * (r : ℝ) * ε) * ((1 - z j) * ∏ k ∈ Finset.univ.erase j, (1 - z k)) := by
         ring
-      _ = (1 + 2 * (r : ℝ) * ε) * ∏ k : Fin n, (1 - z k) := by
-        rw [hsplit]
   have hP1'_nonneg : 0 ≤ ∏ k : Fin n, (1 - z' k) :=
     Finset.prod_nonneg fun k _ => by linarith [(hz'K.1 k).2]
   have hP1_nonneg : 0 ≤ ∏ k : Fin n, (1 - z k) :=
@@ -200,9 +198,11 @@ theorem no_zero_finish {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
   have hp_le_one : (n : ℝ)⁻¹ ≤ 1 := by
     by_contra hnot
     have hgt : 1 < (n : ℝ)⁻¹ := lt_of_not_ge hnot
+    have hn_ge1 : (1 : ℝ) ≤ (n : ℝ) := by
+      exact_mod_cast Nat.succ_le_of_lt hn
     have hmul := mul_lt_mul_of_pos_left hgt hnRpos
     have hninv : (n : ℝ) * (n : ℝ)⁻¹ = 1 := mul_inv_cancel₀ (ne_of_gt hnRpos)
-    nlinarith [hmul, hninv, hnRpos]
+    nlinarith [hmul, hninv, hn_ge1]
   have hpow_lin : (1 + 2 * (r : ℝ) * ε) ^ ((n : ℝ)⁻¹) ≤ 1 + 2 * (r : ℝ) * ε := by
     have h := Real.rpow_le_rpow_of_exponent_le hbase1_ge1 hp_le_one
     simpa [Real.rpow_one] using h

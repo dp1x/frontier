@@ -141,20 +141,20 @@ lemma redheffer_right_half {x : ℝ} (hx : x ∈ Set.Ioo 0 Real.pi)
         pow_le_pow_left₀ (le_of_lt hy0) hy_le_158 4
       have hneg3 : -0.0632 ≤ -0.016 * y ^ 3 := by
         norm_num at hy3_le
-        linarith [hy3_le]
+        linarith only [hy3_le]
       have hneg4 : -0.3055 ≤ -0.049 * y ^ 4 := by
         norm_num at hy4_le
-        linarith [hy4_le]
+        linarith only [hy4_le]
       have hB6_low : 0.137 ≤ B6 := by
         dsimp [B6]
         linarith only [hpi_ge, hlin1, hlin2, hquad, hlin3, hneg3, hlin4, hneg4, hlin5]
-      have hB6_pos : 0 < B6 := by linarith
+      have hB6_pos : 0 < B6 := by linarith only [hB6_low]
       have hfac : 0 ≤ Real.pi ^ 2 + x ^ 2 := by positivity
       have hmul := mul_le_mul_of_nonneg_right hT6_le_sin hfac
       let Dlow : ℝ := y * T6 * (Real.pi ^ 2 + x ^ 2) - y * x * (Real.pi + x)
       have hD_ge : Dlow ≤ D := by
         dsimp [Dlow, D]
-        linarith [hmul]
+        linarith only [hmul]
       have hDlow_eq : Dlow = y ^ 2 * B6 := by
         dsimp [Dlow, T6, B6]
         rw [hx_eq]
@@ -162,8 +162,8 @@ lemma redheffer_right_half {x : ℝ} (hx : x ∈ Set.Ioo 0 Real.pi)
       have hDlow_pos : 0 < Dlow := by
         rw [hDlow_eq]
         exact mul_pos (sq_pos_of_ne_zero (ne_of_gt hy0)) hB6_pos
-      linarith [hD_ge, hDlow_pos]
+      linarith only [hD_ge, hDlow_pos]
   rw [div_le_div_iff_pos hden hxpos, hleft_eq, hsinx]
-  linarith [hD_nonneg]
+  linarith only [hD_nonneg]
 
 end TrigClassic

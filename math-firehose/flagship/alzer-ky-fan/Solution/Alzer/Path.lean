@@ -9,12 +9,14 @@ lemma sum_ite_two {n : ℕ} (i j : Fin n) (hij : i ≠ j) (a b : ℝ) :
   classical
   have hrest : (∑ k ∈ (Finset.univ : Finset (Fin n)).erase i,
       (if k = i then a else if k = j then b else 0)) = b := by
-    exact Finset.sum_eq_single j
+    have h := Finset.sum_eq_single (s := (Finset.univ : Finset (Fin n)).erase i)
+      (f := fun k => if k = i then a else if k = j then b else 0) j
       (fun k hk hkj => by
         have hki : k ≠ i := (Finset.mem_erase.mp hk).1
         simp [hki, hkj])
       (fun hjnot => by
         exact absurd (Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩) hjnot)
+    simpa [hij.symm] using h
   have hsplit := Finset.add_sum_erase (Finset.univ : Finset (Fin n))
       (fun k => if k = i then a else if k = j then b else 0) (Finset.mem_univ i)
   rw [← hsplit, hrest]
