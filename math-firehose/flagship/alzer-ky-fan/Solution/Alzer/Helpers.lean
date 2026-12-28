@@ -63,8 +63,8 @@ lemma akG_le_one {n : ℕ} (w : Fin n → ℝ) (hw0 : ∀ i, 0 < w i)
   have hPle : (∏ i : Fin n, w i) ≤ 1 := by
     calc
       (∏ i : Fin n, w i) ≤ ∏ _i : Fin n, (1 : ℝ) := by
-        refine Finset.prod_le_prod fun i _ => ?_
-        exact hw1 i
+        refine Finset.prod_le_one₀ (fun i _ => ?_) (fun i _ => hw1 i)
+        exact le_of_lt (hw0 i)
       _ = 1 := by simp
   exact Real.rpow_le_one (le_of_lt hPpos) hPle
     (inv_nonneg.mpr (Nat.cast_nonneg n))

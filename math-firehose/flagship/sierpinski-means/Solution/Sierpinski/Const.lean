@@ -26,9 +26,13 @@ lemma R_two (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) :
     norm_num [Finset.sum_range_succ]
   have hx0 : x 0 ≠ 0 := ne_of_gt (hx 0)
   have hx1 : x 1 ≠ 0 := ne_of_gt (hx 1)
+  have hxsum : x 0 + x 1 ≠ 0 := by
+    have h0 := hx 0
+    have h1 := hx 1
+    linarith
   rw [hA, hG, hH]
   norm_num
-  field_simp [hx0, hx1]
+  field_simp [hx0, hx1, hxsum]
   ring
 
 lemma spA_eq_const_of_all (x : ℕ → ℝ) {n : ℕ} (hn : 0 < n) {c : ℝ}

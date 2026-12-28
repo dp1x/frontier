@@ -150,12 +150,10 @@ theorem no_zero_finish {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
       rw [hzk']
   have hA_le_B : (∏ k ∈ Finset.univ.erase j, (1 - z' k)) ≤
       ∏ k ∈ Finset.univ.erase j, (1 - z k) := by
-    refine Finset.prod_le_prod ?_ ?_
-    · intro k _
-      have := (hz'K.1 k).2
+    refine Finset.prod_le_prod₀ (fun k _ => ?_) fun k hk => ?_
+    · have := (hz'K.1 k).2
       linarith
-    · intro k hk
-      have hkj : k ≠ j := (Finset.mem_erase.mp hk).1
+    · have hkj : k ≠ j := (Finset.mem_erase.mp hk).1
       have hle := hz'_ge_z_of_ne k hkj
       linarith
   have hj_bound : 1 - z' j ≤ (1 - z j) * (1 + 2 * (r : ℝ) * ε) := by

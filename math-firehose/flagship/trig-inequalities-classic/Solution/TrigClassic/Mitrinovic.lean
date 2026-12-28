@@ -9,8 +9,8 @@ noncomputable def mitF (x : ℝ) : ℝ :=
 
 noncomputable def mitF' (x : ℝ) : ℝ :=
   Real.cos x * Real.cos x ^ (-(1 : ℝ) / 3) +
-    Real.sin x * ((-Real.sin x) * (-(1 : ℝ) / 3) *
-      Real.cos x ^ (-(1 : ℝ) / 3 - 1)) - 1
+    -(Real.sin x * (Real.sin x * (-(1 : ℝ) / 3) *
+      Real.cos x ^ (-(1 : ℝ) / 3 - 1))) - 1
 
 lemma mitF_hasDerivAt {x : ℝ} (hcos : 0 < Real.cos x) :
     HasDerivAt mitF (mitF' x) x := by
@@ -19,7 +19,7 @@ lemma mitF_hasDerivAt {x : ℝ} (hcos : 0 < Real.cos x) :
   have hpow := hcosd.rpow_const (p := (-(1 : ℝ) / 3)) (Or.inl (ne_of_gt hcos))
   have hprod := hsin.mul hpow
   have hsub := hprod.sub (hasDerivAt_id x)
-  simpa [mitF, mitF'] using hsub
+  simpa [mitF, mitF', Pi.mul_apply, Pi.sub_apply, id_eq] using hsub
 
 lemma mitF_deriv_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) : 0 < mitF' x := by
   have hs0 : 0 < Real.cos x :=
@@ -129,10 +129,11 @@ theorem mitrinovic_adamovic :
   let u : ℝ := Real.cos x ^ ((1 : ℝ) / 3)
   have hu_pos : 0 < u := Real.rpow_pos_of_pos
     (Real.cos_pos_of_mem_Ioo ⟨by linarith [hx.1, Real.pi_pos], hx.2⟩) _
+  have hcosx : 0 < Real.cos x :=
+    Real.cos_pos_of_mem_Ioo ⟨by linarith [hx.1, Real.pi_pos], hx.2⟩
   have hprod : Real.cos x ^ (-(1 : ℝ) / 3) * u = 1 := by
     dsimp [u]
-    rw [← Real.rpow_add (Real.cos_pos_of_mem_Ioo
-      ⟨by linarith [hx.1, Real.pi_pos], hx.2⟩).le]
+    rw [← Real.rpow_add hcosx]
     have he : (-(1 : ℝ) / 3 + (1 : ℝ) / 3) = 0 := by norm_num
     rw [he, Real.rpow_zero]
   have hdiff : (Real.sin x * Real.cos x ^ (-(1 : ℝ) / 3) - x) * u =
@@ -148,7 +149,7 @@ theorem mitrinovic_adamovic :
   rw [hdiff] at hdiff_pos
   have hsin_gt : x * u < Real.sin x := by linarith
   rw [lt_div_iff₀ hx.1]
-  simpa [mul_comm] using hsin_gt
+  simpa [u, mul_comm] using hsin_gt
 
 lemma tan_div_x_gt_inv_u2 {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) :
     1 / (Real.cos x ^ ((1 : ℝ) / 3)) ^ 2 < Real.tan x / x := by
@@ -165,11 +166,9 @@ lemma tan_div_x_gt_inv_u2 {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) :
   have htan_eq : Real.tan x / x = (Real.sin x / x) / Real.cos x := by
     rw [Real.tan_eq_sin_div_cos]
     field_simp [ne_of_gt hx.1, ne_of_gt hcos_pos]
-    ring
   have hleft : u / Real.cos x = 1 / u ^ 2 := by
     rw [← hu3]
     field_simp [ne_of_gt hu_pos]
-    ring
   have hdiv_lt := div_lt_div_of_pos_right hmit hcos_pos
   rw [← htan_eq, hleft] at hdiv_lt
   exact hdiv_lt

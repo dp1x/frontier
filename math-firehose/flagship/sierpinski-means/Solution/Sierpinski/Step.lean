@@ -24,6 +24,7 @@ lemma spH_succ (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {n : ℕ} (hn : 0 < n) :
   have hcast : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
   unfold spH
   rw [Finset.sum_range_succ, hcast, hratio]
+  simp [one_div]
 
 lemma spG_succ_pow (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {n : ℕ} (hn : 1 ≤ n) :
     spG x (n + 1) ^ (n + 1) = spG x n ^ n * x n := by
@@ -98,7 +99,7 @@ lemma key_ineq_eq_iff {n : ℕ} (hn : 2 ≤ n) {a b : ℝ} (ha : 0 < a) (hb : 0 
         (n : ℝ) * a + 1 := div_mul_cancel₀ _ (ne_of_gt hn1pos)
     rw [hl, hr] at hmul
     have hab1 : a * b = 1 := by nlinarith
-    have ht0 : t = 0 := bernoulli_eq_imp hn ht_gt hVeq
+    have ht0 : t = 0 := bernoulli_eq_imp hn ht_gt hVeq.symm
     have ha1 : a = 1 := by
       have hm := congrArg (fun z => z * ((n : ℝ) + 1)) ht0
       have hl2 : t * ((n : ℝ) + 1) = a - 1 := by
@@ -111,6 +112,6 @@ lemma key_ineq_eq_iff {n : ℕ} (hn : 2 ≤ n) {a b : ℝ} (ha : 0 < a) (hb : 0 
     have hb1 : b = 1 := by nlinarith
     subst ha1
     subst hb1
-    rw [mul_one, div_self (ne_of_gt hn1pos), div_self (ne_of_gt hn1pos), one_pow]
+    rw [one_mul, div_self (ne_of_gt hn1pos), div_self (ne_of_gt hn1pos), one_pow]
 
 end Sierpinski

@@ -21,7 +21,7 @@ lemma cusaG2_hasDerivAt (x : ℝ) : HasDerivAt cusaG2 (x * Real.sin x) x := by
   have hsub := hsin.sub hxcos
   have hd : Real.cos x - (1 * Real.cos x + x * (-Real.sin x)) = x * Real.sin x := by ring
   rw [hd] at hsub
-  simpa [cusaG2] using hsub
+  simpa [cusaG2, Pi.sub_apply] using hsub
 
 lemma cusaG1_hasDerivAt (x : ℝ) : HasDerivAt cusaG1 (cusaG2 x) x := by
   have hconst : HasDerivAt (fun _ : ℝ => (2 : ℝ)) 0 x := hasDerivAt_const x 2
@@ -36,22 +36,25 @@ lemma cusaG1_hasDerivAt (x : ℝ) : HasDerivAt cusaG1 (cusaG2 x) x := by
     dsimp [cusaG2]
     ring
   rw [hd] at hsub
-  simpa [cusaG1] using hsub
+  simpa [cusaG1, Pi.sub_apply] using hsub
 
 lemma cusaG0_hasDerivAt (x : ℝ) : HasDerivAt cusaG0 (cusaG1 x) x := by
   have h2cos : HasDerivAt (fun t : ℝ => 2 + Real.cos t) (0 + (-Real.sin x)) x :=
     (hasDerivAt_const x 2).add (Real.hasDerivAt_cos x)
   have hprod := h2cos.mul (hasDerivAt_id x)
+  simp only [id_eq] at hprod
   have h3sin := (Real.hasDerivAt_sin x).const_mul 3
   have hsub := hprod.sub h3sin
   have hd : ((0 + -Real.sin x) * x + (2 + Real.cos x) * 1) - 3 * Real.cos x = cusaG1 x := by
     dsimp [cusaG1]
     ring
   rw [hd] at hsub
-  simpa [cusaG0] using hsub
+  simpa [cusaG0, Pi.sub_apply, Pi.mul_apply, id_eq] using hsub
 
 lemma cusaG2_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) : 0 < cusaG2 x := by
-  have hcont : ContinuousOn cusaG2 (Set.Icc 0 (Real.pi / 2)) := by fun_prop
+  have hcont : ContinuousOn cusaG2 (Set.Icc 0 (Real.pi / 2)) := by
+    unfold cusaG2
+    fun_prop
   have hd : ∀ t ∈ Set.Ioo 0 (Real.pi / 2),
       HasDerivAt cusaG2 (t * Real.sin t) t := fun t _ => cusaG2_hasDerivAt t
   have hpos : ∀ t ∈ Set.Ioo 0 (Real.pi / 2), 0 < t * Real.sin t := by
@@ -63,7 +66,9 @@ lemma cusaG2_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) : 0 < cusaG2 x :
   exact pos_Ioo_of_hasDerivAt_pos Real.pi_div_two_pos hcont hd hpos h0 x hx
 
 lemma cusaG1_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) : 0 < cusaG1 x := by
-  have hcont : ContinuousOn cusaG1 (Set.Icc 0 (Real.pi / 2)) := by fun_prop
+  have hcont : ContinuousOn cusaG1 (Set.Icc 0 (Real.pi / 2)) := by
+    unfold cusaG1
+    fun_prop
   have hd : ∀ t ∈ Set.Ioo 0 (Real.pi / 2),
       HasDerivAt cusaG1 (cusaG2 t) t := fun t _ => cusaG1_hasDerivAt t
   have hpos : ∀ t ∈ Set.Ioo 0 (Real.pi / 2), 0 < cusaG2 t :=
@@ -72,7 +77,9 @@ lemma cusaG1_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) : 0 < cusaG1 x :
   exact pos_Ioo_of_hasDerivAt_pos Real.pi_div_two_pos hcont hd hpos h0 x hx
 
 lemma cusaG0_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) : 0 < cusaG0 x := by
-  have hcont : ContinuousOn cusaG0 (Set.Icc 0 (Real.pi / 2)) := by fun_prop
+  have hcont : ContinuousOn cusaG0 (Set.Icc 0 (Real.pi / 2)) := by
+    unfold cusaG0
+    fun_prop
   have hd : ∀ t ∈ Set.Ioo 0 (Real.pi / 2),
       HasDerivAt cusaG0 (cusaG1 t) t := fun t _ => cusaG0_hasDerivAt t
   have hpos : ∀ t ∈ Set.Ioo 0 (Real.pi / 2), 0 < cusaG1 t :=

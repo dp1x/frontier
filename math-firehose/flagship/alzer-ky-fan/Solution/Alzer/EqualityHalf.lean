@@ -112,11 +112,8 @@ theorem minimizer_constant_of_half {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
               rfun imin := by
             rw [Finset.prod_const, hcard]
           _ ≤ ∏ k ∈ (Finset.univ : Finset (Fin n)).erase i0, rfun k := by
-            refine Finset.prod_le_prod ?_ ?_
-            · intro k _
-              exact le_of_lt (hrpos imin)
-            · intro k _
-              exact hr_mono imin k (himin_le k)
+            refine Finset.prod_le_prod₀ (fun k _ => le_of_lt (hrpos imin)) fun k _ => ?_
+            exact hr_mono imin k (himin_le k)
       have hn1 : 1 ≤ n := by omega
       have hpow_n : rfun imin ^ n = rfun imin ^ (n - 1) * rfun imin := by
         conv_lhs => rw [← Nat.sub_add_cancel hn1]
