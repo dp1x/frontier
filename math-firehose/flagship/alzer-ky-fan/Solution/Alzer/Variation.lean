@@ -1,4 +1,5 @@
 import Solution.Alzer.Path
+import Solution.Alzer.NoZero
 
 open scoped BigOperators
 
@@ -20,25 +21,42 @@ lemma hasDerivAt_akG_bump {n : ℕ} (hn : 0 < n) (i j : Fin n) (hij : i ≠ j)
     simpa [M] using h
   have hP0_pos : 0 < ∏ k : Fin n, z k := Finset.prod_pos fun k _ => hzpos k
   have hlin_i : HasDerivAt (fun ε : ℝ => z i + ε) 1 0 := by
-    simpa using (hasDerivAt_const (0 : ℝ) (z i)).add (hasDerivAt_id (0 : ℝ))
+    have h := (hasDerivAt_const (0 : ℝ) (z i)).add (hasDerivAt_id (0 : ℝ))
+    have hfun : (fun ε : ℝ => z i + ε) = (fun _ : ℝ => z i) + id := by
+      funext ε
+      simp
+    rw [hfun]
+    simpa using h
   have hlin_j : HasDerivAt (fun ε : ℝ => z j - ε) (-1) 0 := by
-    simpa using (hasDerivAt_const (0 : ℝ) (z j)).sub (hasDerivAt_id (0 : ℝ))
+    have h := (hasDerivAt_const (0 : ℝ) (z j)).sub (hasDerivAt_id (0 : ℝ))
+    have hfun : (fun ε : ℝ => z j - ε) = (fun _ : ℝ => z j) - id := by
+      funext ε
+      simp
+    rw [hfun]
+    simpa using h
   have hprod12 : HasDerivAt (fun ε : ℝ => (z i + ε) * (z j - ε)) (z j - z i) 0 := by
     have h := hlin_i.mul hlin_j
-    have hval : (z i + 0) * (-1) + (z j - 0) * 1 = z j - z i := by ring
+    have hval : 1 * (z j - 0) + (z i + 0) * (-1) = z j - z i := by ring
     rw [hval] at h
-    simpa using h
+    have hfun : (fun ε : ℝ => (z i + ε) * (z j - ε)) =
+        (fun ε : ℝ => z i + ε) * (fun ε : ℝ => z j - ε) := by
+      funext ε
+      rfl
+    rw [hfun]
+    exact h
   have hprod_path : HasDerivAt (fun ε : ℝ => ∏ k : Fin n, bumpPath i j z ε k)
       ((z j - z i) * M) 0 := by
     have hconst : HasDerivAt (fun _ : ℝ => M) 0 0 := hasDerivAt_const 0 M
     have h := hprod12.mul hconst
-    have hfun : (fun ε : ℝ => (z i + ε) * (z j - ε) * M) =
+    have hfun : (fun ε : ℝ => (z i + ε) * (z j - ε)) * (fun _ : ℝ => M) =
         fun ε : ℝ => ∏ k : Fin n, bumpPath i j z ε k := by
       funext ε
+      simp only [Pi.mul_apply]
       exact (bumpPath_prod_eq i j hij z ε).symm
     have hd : ((z j - z i) * M + ((z i + 0) * (z j - 0)) * 0) = (z j - z i) * M := by ring
     rw [hd] at h
-    simpa [hfun] using h
+    rw [hfun]
+    exact h
   have hPzero_ne : (∏ k : Fin n, bumpPath i j z 0 k) ≠ 0 := by
     rw [show (fun k : Fin n => bumpPath i j z 0 k) = z from bumpPath_zero i j z]
     exact ne_of_gt hP0_pos
@@ -59,7 +77,6 @@ lemma hasDerivAt_akG_bump {n : ℕ} (hn : 0 < n) (i j : Fin n) (hij : i ≠ j)
     unfold akG
     rw [hP0_eq]
     field_simp [hzi_ne, hzj_ne, hM_ne, hn_ne]
-    ring
   rw [hderiv_eq] at hpow_deriv
   simpa [akG] using hpow_deriv
 
@@ -86,8 +103,10 @@ lemma hasDerivAt_F_bump {n : ℕ} (hn : 0 < n) (i j : Fin n) (hij : i ≠ j)
         intro h
         exact hij (h.symm.trans hkj)
       simp [hkj, hki]
+      ring
     · by_cases hki : k = i
       · simp [hki, hkj]
+        ring
       · simp [hki, hkj]
   have hGy : HasDerivAt (fun ε => akG (fun k => 1 - bumpPath i j z ε k))
       (akG w * ((w j)⁻¹ - (w i)⁻¹) / (n : ℝ)) 0 := by
@@ -101,7 +120,13 @@ lemma hasDerivAt_F_bump {n : ℕ} (hn : 0 < n) (i j : Fin n) (hij : i ≠ j)
     unfold psi
     ring
   rw [hD_eq] at hFderiv
-  simpa [F, w] using hFderiv
+  have hfunF : (fun ε => F (bumpPath i j z ε)) =
+      (fun ε => akG (fun k => 1 - bumpPath i j z ε k)) -
+        (fun ε => akG (bumpPath i j z ε)) := by
+    funext ε
+    rfl
+  rw [hfunF]
+  exact hFderiv
 
 theorem psi_le_of_isMinOn {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     (hx : ∀ i, 0 < x i ∧ x i ≤ 1 / 2)
@@ -129,20 +154,20 @@ theorem psi_le_of_isMinOn {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
         have hup : t < 1 / 2 - z k := lt_of_lt_of_le htlt (min_le_left _ _)
         have hlb : 0 < z k + t := by linarith [hzpos k]
         rw [bumpPath_at_i]
-        exact ⟨hlb, by linarith⟩
+        exact ⟨le_of_lt hlb, by linarith⟩
       · by_cases hkj : k = j
         · subst hkj
           have hup : t < z k := lt_of_lt_of_le htlt (min_le_right _ _)
           have hdown : 0 < z k - t := by linarith [hup]
           rw [bumpPath_at_j hij]
-          exact ⟨hdown, by linarith [hzhalf k]⟩
+          exact ⟨le_of_lt hdown, by linarith [hzhalf k]⟩
         · have hval : bumpPath i j z t k = z k := by
             simp [bumpPath, hki, hkj]
           rw [hval]
           exact hzK.1 k
     · rw [sum_bumpPath i j hij z t]
       exact hzK.2
-  have hev_zero : ∀ᶠ t in nhdsGT (0 : ℝ),
+  have hev_zero : ∀ᶠ t in 𝓝[>] (0 : ℝ),
       (0 : ℝ) ≤ t⁻¹ • (F (bumpPath i j z (0 + t)) - F (bumpPath i j z 0)) := by
     filter_upwards [Ioo_mem_nhdsGT hδ_pos] with t ht
     have htpos : 0 < t := ht.1
@@ -155,9 +180,9 @@ theorem psi_le_of_isMinOn {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
       linarith
     rw [smul_eq_mul]
     exact mul_nonneg (inv_nonneg.mpr htpos.le) hsub
-  have hlim : Tendsto (fun t : ℝ =>
+  have hlim : Filter.Tendsto (fun t : ℝ =>
       t⁻¹ • (F (bumpPath i j z (0 + t)) - F (bumpPath i j z 0)))
-      (nhdsGT (0 : ℝ)) (nhds D) := hderiv.tendsto_slope_zero_right
+      (𝓝[>] (0 : ℝ)) (𝓝 D) := hderiv.tendsto_slope_zero_right
   have hD_nonneg : 0 ≤ D := ge_of_tendsto hlim hev_zero
   have hnRpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   have hmul := mul_nonneg hD_nonneg (le_of_lt hnRpos)

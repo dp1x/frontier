@@ -22,18 +22,15 @@ lemma upper_bound_and_eq {n : ℕ} (hn : 1 ≤ n) (x : Fin n → ℝ) (hx : ∀ 
   have hsum_eq : (∑ i ∈ Finset.range n, x' i) = ∑ i : Fin n, x i := by
     rw [Finset.sum_range]
     refine Finset.sum_congr rfl fun i _ => ?_
-    dsimp [x']
-    rw [dif_pos i.isLt]
+    simp [x', i.isLt]
   have hprod_eq : (∏ i ∈ Finset.range n, x' i) = ∏ i : Fin n, x i := by
     rw [Finset.prod_range]
     refine Finset.prod_congr rfl fun i _ => ?_
-    dsimp [x']
-    rw [dif_pos i.isLt]
+    simp [x', i.isLt]
   have hinv_eq : (∑ i ∈ Finset.range n, (x' i)⁻¹) = ∑ i : Fin n, (x i)⁻¹ := by
     rw [Finset.sum_range]
     refine Finset.sum_congr rfl fun i _ => ?_
-    dsimp [x']
-    rw [dif_pos i.isLt]
+    simp [x', i.isLt]
   let A : ℝ := (∑ i : Fin n, x i) / (n : ℝ)
   let G : ℝ := (∏ i : Fin n, x i) ^ ((n : ℝ)⁻¹)
   let H : ℝ := (n : ℝ) / ∑ i : Fin n, (x i)⁻¹
@@ -72,12 +69,17 @@ lemma upper_bound_and_eq {n : ℕ} (hn : 1 ≤ n) (x : Fin n → ℝ) (hx : ∀ 
     rw [hAeq, hHeq, hGeq]
   have hGpow_pos : 0 < G ^ n := pow_pos hGpos n
   have hmono_from_two : ∀ m, 2 ≤ m → R 2 ≤ R m := by
-    intro m hm
-    refine Nat.le_induction (m := 2) (P := fun k _ => R 2 ≤ R k) le_rfl ?_ m hm
-    intro k hk ih
-    have hk1 : 1 ≤ k := le_trans (by norm_num) hk
-    have hstep := (rado_step x' hx' hk1).1
-    exact le_trans ih hstep
+    intro m
+    induction m with
+    | zero => intro hm; omega
+    | succ m ih =>
+        intro hm
+        by_cases hm1 : m = 1
+        · subst hm1
+          exact le_rfl
+        · have hmge2 : 2 ≤ m := by omega
+          have hk1 : 1 ≤ m := by omega
+          exact le_trans (ih hmge2) (rado_step x' hx' hk1).1
   have hRn_ge_one : 1 ≤ R n := by
     by_cases hn1 : n = 1
     · rw [hn1, hR_one]
@@ -98,7 +100,7 @@ lemma upper_bound_and_eq {n : ℕ} (hn : 1 ≤ n) (x : Fin n → ℝ) (hx : ∀ 
       rw [hl, one_mul] at hmul
       exact hmul.symm
     · intro h
-      rw [h]
+      rw [← h]
       exact div_self (ne_of_gt hGpow_pos)
   have hrec : ∀ m, 3 ≤ m → R m = 1 → ∀ i < m, x' i = x' 0 := by
     intro m
@@ -138,9 +140,7 @@ lemma upper_bound_and_eq {n : ℕ} (hn : 1 ≤ n) (x : Fin n → ℝ) (hx : ∀ 
     have hc : 0 < x ⟨0, hn0⟩ := hx ⟨0, hn0⟩
     have hprefix : ∀ i < n, x' i = x ⟨0, hn0⟩ := by
       intro i hi
-      dsimp [x']
-      rw [dif_pos hi]
-      exact hall ⟨i, hi⟩ ⟨0, hn0⟩
+      simpa [x', hi] using hall ⟨i, hi⟩ ⟨0, hn0⟩
     have hAeq2 : spA x' n = x ⟨0, hn0⟩ :=
       spA_eq_const_of_all x' hn0 (c := x ⟨0, hn0⟩) hprefix
     have hHeq2 : spH x' n = x ⟨0, hn0⟩ :=
@@ -163,15 +163,9 @@ lemma upper_bound_and_eq {n : ℕ} (hn : 1 ≤ n) (x : Fin n → ℝ) (hx : ∀ 
     have hR1 : R n = 1 := hR_eq_one_iff.mpr h
     have hAllPrefix := hrec n hn3 hR1
     intro i j
-    have hxi : x' (i : ℕ) = x i := by
-      dsimp [x']
-      rw [dif_pos i.isLt]
-    have hxj : x' (j : ℕ) = x j := by
-      dsimp [x']
-      rw [dif_pos j.isLt]
-    have h0 : x' 0 = x ⟨0, hn0⟩ := by
-      dsimp [x']
-      rw [dif_pos hn0]
+    have hxi : x' (i : ℕ) = x i := by simp [x', i.isLt]
+    have hxj : x' (j : ℕ) = x j := by simp [x', j.isLt]
+    have h0 : x' 0 = x ⟨0, hn0⟩ := by simp [x', hn0]
     have hleft : x' (i : ℕ) = x' 0 := hAllPrefix i i.isLt
     have hright : x' (j : ℕ) = x' 0 := hAllPrefix j j.isLt
     calc

@@ -124,13 +124,13 @@ theorem no_zero {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     have h1 : 4 * (r : ℝ) * ε = 4 * (r : ℝ) * (ε ^ q * ε ^ p0) := by
       rw [← hε_split]
     have h2 : 4 * (r : ℝ) * (ε ^ q * ε ^ p0) ≤ 4 * (r : ℝ) * (ε ^ q * Aε) :=
-      mul_le_mul_of_nonneg_left hprod_le_pow (by positivity)
+      mul_le_mul_of_nonneg_left hprod_le_pow (mul_nonneg (by norm_num) (le_of_lt hrR_pos))
     have h3 : 4 * (r : ℝ) * (ε ^ q * Aε) = c1 * ε ^ q := by
       dsimp [Aε]
       field_simp [ne_of_gt hrR_pos]
-      ring
     linarith [h1, h2, h3]
-  have hu_pos : 0 < 2 * (r : ℝ) * ε := by positivity
+  have hu_pos : 0 < 2 * (r : ℝ) * ε :=
+    mul_pos (mul_pos (by norm_num) hrR_pos) hε_pos
   have hu_lt : 2 * (r : ℝ) * ε < c1 * ε ^ q := by nlinarith [h4le, hu_pos]
   exact no_zero_finish hn x hzK hzmin j hzj_pos r hr_pos (by rfl)
     ε hε_pos hrε_le hε_le_half q (by rfl) (by simpa [c1] using hu_lt)
