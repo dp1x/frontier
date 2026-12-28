@@ -76,7 +76,6 @@ lemma sierpinski_aux :
         exact Finset.sum_pos (fun i _ => hx i) Finset.univ_nonempty
       simp only [inv_inv]
       rw [inv_div]
-      field_simp [hnR, ne_of_gt hsumpos]
     have hLower_raw : Gy ^ n ≤ Ay ^ (n - 1) * Hy := hupy1
     rw [hA_y, hG_y, hH_y] at hLower_raw
     have hLower : A * H ^ (n - 1) ≤ G ^ n := by
@@ -109,7 +108,7 @@ lemma sierpinski_aux :
         rw [hprod_eq]
         constructor
         · intro h
-          exact inv_injective h
+          exact (inv_injective h).symm
         · intro h
           rw [h]
       rw [← hLeft_iff, hEq_y, hy_eq_iff]

@@ -2,6 +2,7 @@ import Solution.Alzer.Path
 import Solution.Alzer.NoZero
 
 open scoped BigOperators
+open scoped Topology
 
 namespace Alzer
 
@@ -55,7 +56,7 @@ lemma hasDerivAt_akG_bump {n : ℕ} (hn : 0 < n) (i j : Fin n) (hij : i ≠ j)
       exact (bumpPath_prod_eq i j hij z ε).symm
     have hd : ((z j - z i) * M + ((z i + 0) * (z j - 0)) * 0) = (z j - z i) * M := by ring
     rw [hd] at h
-    rw [hfun]
+    rw [← hfun]
     exact h
   have hPzero_ne : (∏ k : Fin n, bumpPath i j z 0 k) ≠ 0 := by
     rw [show (fun k : Fin n => bumpPath i j z 0 k) = z from bumpPath_zero i j z]
@@ -99,15 +100,16 @@ lemma hasDerivAt_F_bump {n : ℕ} (hn : 0 < n) (i j : Fin n) (hij : i ≠ j)
     funext k
     dsimp [w, bumpPath]
     by_cases hkj : k = j
-    · have hki : k ≠ i := by
-        intro h
-        exact hij (h.symm.trans hkj)
-      simp [hkj, hki]
+    · subst hkj
+      rw [bumpPath_at_j hij, bumpPath_at_i j i w ε]
+      dsimp [w]
       ring
     · by_cases hki : k = i
-      · simp [hki, hkj]
+      · subst hki
+        rw [bumpPath_at_i i j z ε, bumpPath_at_j hij.symm w ε]
+        dsimp [w]
         ring
-      · simp [hki, hkj]
+      · simp [bumpPath, w, hki, hkj]
   have hGy : HasDerivAt (fun ε => akG (fun k => 1 - bumpPath i j z ε k))
       (akG w * ((w j)⁻¹ - (w i)⁻¹) / (n : ℝ)) 0 := by
     rw [hcomp_fun]
