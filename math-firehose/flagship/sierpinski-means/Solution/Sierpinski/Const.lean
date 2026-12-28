@@ -33,8 +33,8 @@ lemma R_two (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) :
   rw [hA, hG, hH]
   norm_num
   field_simp [hx0, hx1, hxsum]
-  rw [← add_mul]
-  exact mul_inv_cancel₀ hxsum
+  rw [add_comm (x 1) (x 0)]
+  exact div_self hxsum
 
 lemma spA_eq_const_of_all (x : ℕ → ℝ) {n : ℕ} (hn : 0 < n) {c : ℝ}
     (h : ∀ i < n, x i = c) : spA x n = c := by

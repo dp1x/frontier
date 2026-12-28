@@ -13,11 +13,13 @@ noncomputable def nzC {n : ℕ} (z : Fin n → ℝ) (j : Fin n) : ℝ :=
 theorem no_zero_finish {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     {z : Fin n → ℝ} (hzK : z ∈ K x) (hzmin : IsMinOn F (K x) z)
     (j : Fin n) (hzj_pos : 0 < z j) (r : ℕ) (hr_pos : 0 < r)
+    (hr_card : r = (Finset.univ.filter (fun k : Fin n => z k = 0)).card)
     (ε : ℝ) (hε_pos : 0 < ε) (hrε_le : (r : ℝ) * ε ≤ z j / 2)
-    (hε_le_half : ε ≤ 1 / 2) (q : ℝ)
+    (hε_le_half : ε ≤ 1 / 2) (q : ℝ) (hq : q = (r : ℝ) * (n : ℝ)⁻¹)
     (hu_lt : 2 * (r : ℝ) * ε < nzC z j * ε ^ q) : False := by
   classical
   have hrR_pos : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hr_pos
+  have hnRpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   let Z : Finset (Fin n) := Finset.univ.filter (fun k => z k = 0)
   let N : Finset (Fin n) := Finset.univ.filter (fun k => z k ≠ 0)
   let M : ℝ := nzM z j
@@ -70,8 +72,7 @@ theorem no_zero_finish {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
           (∑ k ∈ Z, z' k) = ∑ _k ∈ Z, ε := by
             refine Finset.sum_congr rfl fun k hk => hZ_eval k hk
           _ = (r : ℝ) * ε := by
-            rw [Finset.sum_const, nsmul_eq_mul]
-            rfl
+            rw [Finset.sum_const, nsmul_eq_mul, ← hr_card]
       have hsumN' : (∑ k ∈ N, z' k) =
           (z j - (r : ℝ) * ε) + ∑ k ∈ N.erase j, z k := by
         have hsplit := Finset.add_sum_erase N z' hj_mem_N
@@ -99,8 +100,7 @@ theorem no_zero_finish {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
       (∏ k ∈ Z, z' k) = ∏ _k ∈ Z, ε := by
         refine Finset.prod_congr rfl fun k hk => hZ_eval k hk
       _ = ε ^ r := by
-        rw [Finset.prod_const]
-        rfl
+        rw [Finset.prod_const, ← hr_card]
   have hprodN' : (∏ k ∈ N, z' k) = (z j - (r : ℝ) * ε) * M := by
     have hsplit := Finset.mul_prod_erase N z' hj_mem_N
     rw [← hsplit, hj_eval]
@@ -130,10 +130,11 @@ theorem no_zero_finish {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
   have hbase_rpow : (ε ^ r * ((z j / 2) * M)) ^ ((n : ℝ)⁻¹) = nzC z j * ε ^ q := by
     rw [Real.mul_rpow (pow_nonneg (le_of_lt hε_pos) r) (le_of_lt hbase_pos)]
     have hεpow : (ε ^ r) ^ ((n : ℝ)⁻¹) = ε ^ q := by
-      rw [← Real.rpow_natCast ε r]
+      rw [hq, ← Real.rpow_natCast ε r]
       exact (Real.rpow_mul hε_pos.le (r : ℝ) ((n : ℝ)⁻¹)).symm
     rw [hεpow]
-    dsimp [nzC z j, q]
+    change ε ^ q * ((z j / 2) * M) ^ ((n : ℝ)⁻¹) =
+      ((z j / 2) * M) ^ ((n : ℝ)⁻¹) * ε ^ q
     ring
   have hLower : nzC z j * ε ^ q ≤ akG z' := by
     have hstep : (ε ^ r * ((z j / 2) * M)) ^ ((n : ℝ)⁻¹) ≤ akG z' := by
@@ -186,9 +187,10 @@ theorem no_zero_finish {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
           ≤ (1 - z' j) * (∏ k ∈ Finset.univ.erase j, (1 - z k)) := hstep1
       _ ≤ ((1 - z j) * (1 + 2 * (r : ℝ) * ε)) *
             (∏ k ∈ Finset.univ.erase j, (1 - z k)) := hstep2
-      _ = (1 + 2 * (r : ℝ) * ε) * ∏ k : Fin n, (1 - z k) := by
-        rw [← hsplit]
+      _ = (1 + 2 * (r : ℝ) * ε) * ((1 - z j) * ∏ k ∈ Finset.univ.erase j, (1 - z k)) := by
         ring
+      _ = (1 + 2 * (r : ℝ) * ε) * ∏ k : Fin n, (1 - z k) := by
+        rw [hsplit]
   have hP1'_nonneg : 0 ≤ ∏ k : Fin n, (1 - z' k) :=
     Finset.prod_nonneg fun k _ => by linarith [(hz'K.1 k).2]
   have hP1_nonneg : 0 ≤ ∏ k : Fin n, (1 - z k) :=
@@ -224,14 +226,24 @@ theorem no_zero_finish {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     le_trans hAk1_le (mul_le_mul_of_nonneg_right hpow_lin hAk1_nonneg)
   have hUpperDiff : akG (fun i => 1 - z' i) - akG (fun i => 1 - z i) ≤
       2 * (r : ℝ) * ε := by
-    have h2 : (2 * (r : ℝ) * ε) * akG (fun i => 1 - z i) ≤ 2 * (r : ℝ) * ε :=
-      mul_le_mul_of_nonneg_left hAk1_le_one hu_nonneg
+    have h2 : (2 * (r : ℝ) * ε) * akG (fun i => 1 - z i) ≤ 2 * (r : ℝ) * ε := by
+      simpa [mul_one] using mul_le_mul_of_nonneg_left hAk1_le_one hu_nonneg
     nlinarith [hAk1_le_lin, h2]
+  have hZ_card_pos : 0 < Z.card := by
+    rw [← hr_card]
+    exact hr_pos
+  obtain ⟨i0, hi0Z⟩ := Finset.card_pos.mp hZ_card_pos
+  have hprod_z_zero : (∏ k : Fin n, z k) = 0 :=
+    Finset.prod_eq_zero (Finset.mem_univ i0) (Finset.mem_filter.mp hi0Z).2
+  have hakGz0 : akG z = 0 := by
+    unfold akG
+    rw [hprod_z_zero]
+    exact Real.zero_rpow (inv_ne_zero (by exact_mod_cast Nat.ne_of_gt hn))
   have hzmin' : ∀ q ∈ K x, F z ≤ F q := Filter.eventually_principal.mp hzmin
   have hmin_le : F z ≤ F z' := hzmin' z' hz'K
   have hF_lt : F z' < F z := by
     dsimp [F]
-    linarith [hUpperDiff, hLower, hu_lt]
+    linarith [hUpperDiff, hLower, hu_lt, hakGz0]
   linarith
 
 

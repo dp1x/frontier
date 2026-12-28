@@ -9,12 +9,12 @@ lemma sum_ite_two {n : ℕ} (i j : Fin n) (hij : i ≠ j) (a b : ℝ) :
   classical
   have hrest : (∑ k ∈ (Finset.univ : Finset (Fin n)).erase i,
       (if k = i then a else if k = j then b else 0)) = b := by
-    refine Finset.sum_eq_single j ?_ ?_
-    · intro k hk hkj
-      have hki : k ≠ i := (Finset.mem_erase.mp hk).1
-      simp [hki, hkj]
-    · intro hjnot
-      exact absurd (Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩) hjnot
+    exact Finset.sum_eq_single j
+      (fun k hk hkj => by
+        have hki : k ≠ i := (Finset.mem_erase.mp hk).1
+        simp [hki, hkj])
+      (fun hjnot => by
+        exact absurd (Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩) hjnot)
   have hsplit := Finset.add_sum_erase (Finset.univ : Finset (Fin n))
       (fun k => if k = i then a else if k = j then b else 0) (Finset.mem_univ i)
   rw [← hsplit, hrest]
@@ -35,6 +35,7 @@ lemma bumpPath_at_i {n : ℕ} (i j : Fin n) (z : Fin n → ℝ) (ε : ℝ) :
 lemma bumpPath_at_j {n : ℕ} {i j : Fin n} (hij : i ≠ j) (z : Fin n → ℝ) (ε : ℝ) :
     bumpPath i j z ε j = z j - ε := by
   simp [bumpPath, hij.symm]
+  ring
 
 lemma sum_bumpPath {n : ℕ} (i j : Fin n) (hij : i ≠ j) (z : Fin n → ℝ) (t : ℝ) :
     (∑ k : Fin n, bumpPath i j z t k) = ∑ k : Fin n, z k := by
@@ -68,5 +69,6 @@ lemma bumpPath_prod_eq {n : ℕ} (i j : Fin n) (hij : i ≠ j) (z : Fin n → �
     have hki : k ≠ i := (Finset.mem_erase.mp hk_erase_i).1
     simp [bumpPath, hki, hkj]
   rw [h_i, h_j, h_rest]
+  ring
 
 end Alzer

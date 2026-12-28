@@ -68,9 +68,12 @@ lemma psi_eq_iff {Gx Gy a b : ℝ} (hGy : 0 < Gy) (ha : 0 < a) (hab : a < b)
       · exact absurd h1 (ne_of_gt hba)
       · exact h1
     · intro hX
-      have h0 : (b - a) * (Gy / ((1 - a) * (1 - b)) - Gx / (a * b)) = 0 := by
+      have hprod0 : (b - a) * (Gy / ((1 - a) * (1 - b)) - Gx / (a * b)) = 0 := by
         rw [hX, mul_zero]
-      rw [hdiff] at h0
+      have hX0 : Gy / ((1 - a) * (1 - b)) - Gx / (a * b) = 0 :=
+        (mul_eq_zero.mp hprod0).resolve_left (ne_of_gt hba)
+      have hd0 : psi Gx Gy b - psi Gx Gy a = 0 := by
+        rw [hdiff, hX0, mul_zero]
       linarith
   rw [hiff]
   have hden1 : 0 < (1 - a) * (1 - b) := mul_pos h1a h1b

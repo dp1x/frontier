@@ -9,8 +9,8 @@ noncomputable def mitF (x : ℝ) : ℝ :=
 
 noncomputable def mitF' (x : ℝ) : ℝ :=
   Real.cos x * Real.cos x ^ (-(1 : ℝ) / 3) +
-    -(Real.sin x * (Real.sin x * (-(1 : ℝ) / 3) *
-      Real.cos x ^ (-(1 : ℝ) / 3 - 1))) - 1
+    Real.sin x * ((-Real.sin x) * (-(1 : ℝ) / 3) *
+      Real.cos x ^ (-(1 : ℝ) / 3 - 1)) - 1
 
 lemma mitF_hasDerivAt {x : ℝ} (hcos : 0 < Real.cos x) :
     HasDerivAt mitF (mitF' x) x := by

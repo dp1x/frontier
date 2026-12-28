@@ -36,13 +36,17 @@ lemma rado_step (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {n : ℕ} (hn : 1 ≤ n)
     exact (div_mul_cancel₀ (x n) (ne_of_gt hApos)).symm
   have hA_succ : spA x (n + 1) = A * c := by
     rw [spA_succ x hn0]
+    have hspA_ne : spA x n ≠ 0 := ne_of_gt (spA_pos x hx hn0)
+    have h1pos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
     dsimp [A, c, a]
-    field_simp [ne_of_gt hApos, ne_of_gt (hx n), ne_of_gt (by positivity : (0 : ℝ) < (n : ℝ) + 1)]
+    field_simp [hspA_ne, ne_of_gt (hx n), ne_of_gt h1pos]
     ring
   have hH_succ : spH x (n + 1) = H * d := by
     rw [spH_succ x hx hn0]
+    have hspH_ne : spH x n ≠ 0 := ne_of_gt (spH_pos x hx hn0)
+    have h1pos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
     dsimp [H, d, b]
-    field_simp [ne_of_gt hHpos, ne_of_gt (hx n), ne_of_gt (by positivity : (0 : ℝ) < (n : ℝ) + 1)]
+    field_simp [hspH_ne, ne_of_gt (hx n), ne_of_gt h1pos]
     ring
   have hG_succ : spG x (n + 1) ^ (n + 1) = G ^ n * (a * A) := by
     rw [spG_succ_pow x hx hn]
@@ -58,13 +62,11 @@ lemma rado_step (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {n : ℕ} (hn : 1 ≤ n)
     have hR1 : R (n + 1) =
         (spA x (n + 1)) ^ n * spH x (n + 1) / (spG x (n + 1)) ^ (n + 1) := by
       dsimp [R]
-      norm_num
     rw [hR1, hA_succ, hH_succ, hG_succ, mul_pow, hpowA]
     dsimp [c, d, U]
     field_simp [ne_of_gt hApos, ne_of_gt hHpos, pow_ne_zero (n - 1) (ne_of_gt hApos),
       pow_ne_zero n (ne_of_gt hGpos), ne_of_gt ha_pos, ne_of_gt (hx n),
       ne_of_gt (by positivity : (0 : ℝ) < (n : ℝ) + 1), ne_of_gt hnR, ne_of_gt hb_pos]
-    ring
   have hRpos : 0 < R n := by
     have hRn : R n = A ^ (n - 1) * H / G ^ n := by rfl
     rw [hRn]
@@ -100,7 +102,11 @@ lemma rado_step (x : ℕ → ℝ) (hx : ∀ i, 0 < x i) {n : ℕ} (hn : 1 ≤ n)
       exact hVeqU.symm
     rcases (key_ineq_eq_iff hn2 ha_pos hb_pos hab_le).mp hkey_eq with ⟨hab1, ha1⟩
     have hHA : H = A := by
-      rw [← hab_eq, hab1]
+      have h1 : H / A = 1 := by rw [← hab_eq, hab1]
+      have hmul := congrArg (fun z => z * A) h1
+      have hl : (H / A) * A = H := div_mul_cancel₀ H (ne_of_gt hApos)
+      rw [hl, one_mul] at hmul
+      exact hmul
     have hleft : ∀ i < n, x i = x 0 := by
       have hspH_eq : spH x n = spA x n := by
         dsimp [H, A] at hHA

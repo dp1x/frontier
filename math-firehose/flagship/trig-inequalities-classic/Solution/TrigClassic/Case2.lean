@@ -131,9 +131,10 @@ lemma redheffer_right_half {x : ℝ} (hx : x ∈ Set.Ioo 0 Real.pi)
       have hquad : 0.506 ≤ 3.14 - 3.31 * y + 1.04 * y ^ 2 := by
         have hlow : 3.14 - 3.31 * 1.58 + 1.04 * (1.58 : ℝ) ^ 2 ≤
             3.14 - 3.31 * y + 1.04 * y ^ 2 := by
-          linarith [hquad_diff, hfac_nonneg]
-        norm_num at hlow
-        linarith
+          linarith only [hquad_diff, hfac_nonneg]
+        have hconst : (0.506 : ℝ) ≤ 3.14 - 3.31 * 1.58 + 1.04 * (1.58 : ℝ) ^ 2 := by
+          norm_num
+        linarith only [hlow, hconst]
       have hy3_le : y ^ 3 ≤ (1.58 : ℝ) ^ 3 :=
         pow_le_pow_left₀ (le_of_lt hy0) hy_le_158 3
       have hy4_le : y ^ 4 ≤ (1.58 : ℝ) ^ 4 :=
@@ -146,7 +147,7 @@ lemma redheffer_right_half {x : ℝ} (hx : x ∈ Set.Ioo 0 Real.pi)
         linarith [hy4_le]
       have hB6_low : 0.137 ≤ B6 := by
         dsimp [B6]
-        linarith [hpi_ge, hlin1, hlin2, hquad, hlin3, hneg3, hlin4, hneg4, hlin5]
+        linarith only [hpi_ge, hlin1, hlin2, hquad, hlin3, hneg3, hlin4, hneg4, hlin5]
       have hB6_pos : 0 < B6 := by linarith
       have hfac : 0 ≤ Real.pi ^ 2 + x ^ 2 := by positivity
       have hmul := mul_le_mul_of_nonneg_right hT6_le_sin hfac
