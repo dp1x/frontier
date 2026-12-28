@@ -1,0 +1,30 @@
+name: flagship-trig-inequalities-classic
+
+# Thin caller for the reusable flagship certification workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      expect:
+        description: "Comparator expectation"
+        type: choice
+        options: [reject-sorry, accept]
+        default: accept
+  push:
+    branches: [feat/math-firehose]
+    paths:
+      - 'math-firehose/flagship/trig-inequalities-classic/**/*.lean'
+      - 'math-firehose/flagship/trig-inequalities-classic/lakefile.toml'
+      - 'math-firehose/flagship/trig-inequalities-classic/comparator.json'
+      - 'math-firehose/flagship/trig-inequalities-classic/lean-toolchain'
+      - '.github/workflows/flagship-trig-inequalities-classic.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/flagship-reusable.yml
+    with:
+      slug: trig-inequalities-classic
+      expect: ${{ github.event.inputs.expect || 'accept' }}
