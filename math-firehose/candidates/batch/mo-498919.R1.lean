@@ -190,35 +190,37 @@ lemma card_reducedWords_succ {α : Type} [Fintype α] [DecidableEq α] (j : ℕ)
         | cons b₂ r₂ =>
           rcases Finset.mem_image.mp h1 with ⟨a₁, _, rfl⟩
           rcases Finset.mem_image.mp h2 with ⟨a₂, _, heq⟩
-          have : b₁ :: r₁ = b₂ :: r₂ := (List.cons.inj heq).2
+          have : b₁ :: r₁ = b₂ :: r₂ := (List.cons.inj heq).2.symm
           exact hne this
 
 lemma card_le_wordBound {G : Type} [Group G] [Finite G] (d : ℕ)
     (hwidth : ∀ g : G, ∃ l : List G, l.length ≤ d ∧ (∀ a ∈ l, orderOf a = 2) ∧ l.prod = g) :
     Nat.card G ≤ wordBound (involutions G) d := by
   classical
-  haveI : Fintype G := Fintype.ofFinite G
+  letI : Fintype G := Fintype.ofFinite G
   let Inv := {g : G // orderOf g = 2}
   let allRed : Finset (List Inv) :=
     (Finset.range (d + 1)).biUnion fun k => reducedWords (α := Inv) k
   have hmap_sub : ∀ g : G, ∃ l ∈ allRed, (l.map Subtype.val).prod = g := by
     intro g
     obtain ⟨l, hld, hord, hred, hprod⟩ := exists_reduced_word g d (hwidth g)
-    let P : G → Prop := fun g => orderOf g = 2
     have hlift_map : ∀ (w : List G) (hw : ∀ a ∈ w, orderOf a = 2),
-        (liftWord P w hw).map Subtype.val = w := by
+        (liftWord (fun g : G => orderOf g = 2) w hw).map Subtype.val = w := by
       intro w
       induction w with
       | nil => intro hw; rfl
       | cons a rest ih =>
         intro hw
-        simp [liftWord, P, ih]
+        simp [liftWord, ih]
     have hlift_len : ∀ (w : List G) (hw : ∀ a ∈ w, orderOf a = 2),
-        (liftWord P w hw).length = w.length := by
+        (liftWord (fun g : G => orderOf g = 2) w hw).length = w.length := by
       intro w hw
-      rw [← List.length_map (l := liftWord P w hw) (f := Subtype.val), hlift_map]
+      calc (liftWord (fun g : G => orderOf g = 2) w hw).length
+          = ((liftWord (fun g : G => orderOf g = 2) w hw).map Subtype.val).length := by
+              rw [List.length_map]
+        _ = w.length := by rw [hlift_map]
     have hlift_mem : ∀ (w : List G) (hw : ∀ a ∈ w, orderOf a = 2),
-        IsReduced w → liftWord P w hw ∈ reducedWords (α := Inv) w.length := by
+        IsReduced w → liftWord (fun g : G => orderOf g = 2) w hw ∈ reducedWords (α := Inv) w.length := by
       intro w
       induction w with
       | nil => intro hw _; simp [liftWord, reducedWords]
@@ -229,14 +231,15 @@ lemma card_le_wordBound {G : Type} [Group G] [Finite G] (d : ℕ)
         | cons b tail =>
           obtain ⟨hab, hrt⟩ := hr
           have hsub_mem := ih (fun x hx => hw x (by simp [hx])) hrt
-          have hlen : (liftWord P (a :: b :: tail) hw).length = tail.length + 2 := by
-            rw [hlift_len]; simp
-          rw [mem_reducedWords (tail.length + 2) (liftWord P (a :: b :: tail) hw)]
-          simp only [liftWord, P]
+          have hlen : (liftWord (fun g : G => orderOf g = 2) (a :: b :: tail) hw).length = tail.length + 2 := by
+            rw [hlift_len]; rfl
+          rw [show (a :: b :: tail).length = tail.length + 2 by rfl]
+          rw [mem_reducedWords (tail.length + 2) (liftWord (fun g : G => orderOf g = 2) (a :: b :: tail) hw)]
+          simp only [liftWord]
           refine ⟨hlen, ?_, ?_⟩
           · intro hEq; exact hab (congrArg Subtype.val hEq)
-          · intro s hs; rw [hs]; simpa [liftWord, P] using hsub_mem
-    refine ⟨liftWord P l hord, ?_, by rw [hlift_map]; exact hprod⟩
+          · intro s hs; rw [hs]; simpa [liftWord] using hsub_mem
+    refine ⟨liftWord (fun g : G => orderOf g = 2) l hord, ?_, by rw [hlift_map]; exact hprod⟩
     refine Finset.mem_biUnion.mpr ⟨l.length, Finset.mem_range.mpr (by omega), ?_⟩
     exact hlift_mem l hord hred
   have hle_all : Fintype.card G ≤ allRed.card := by
