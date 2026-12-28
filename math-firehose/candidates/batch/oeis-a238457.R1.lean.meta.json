@@ -1,0 +1,12 @@
+{
+ "problem": "oeis-a238457",
+ "kind": "reduction",
+ "theorem": "OMA.R_oeis_a238457_R1.main",
+ "target": "type_of% @OMA.S_oeis_a238457.main",
+ "hypotheses": [
+  "OMA.R_oeis_a238457_R1.H1",
+  "OMA.R_oeis_a238457_R1.H2",
+  "OMA.R_oeis_a238457_R1.H3",
+  "OMA.R_oeis_a238457_R1.H4"
+ ]
+}

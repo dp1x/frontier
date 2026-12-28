@@ -1,0 +1,10 @@
+{
+ "problem": "oeis-a002587",
+ "kind": "reduction",
+ "theorem": "OMA.R_oeis_a002587_R1.main",
+ "target": "type_of% @OMA.S_oeis_a002587.main",
+ "hypotheses": [
+  "OMA.R_oeis_a002587_R1.H1",
+  "OMA.R_oeis_a002587_R1.H2"
+ ]
+}

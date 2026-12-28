@@ -1,0 +1,10 @@
+{
+ "problem": "oeis-a066812",
+ "kind": "reduction",
+ "theorem": "OMA.R_oeis_a066812_R1.main",
+ "target": "type_of% @OMA.S_oeis_a066812.main",
+ "hypotheses": [
+  "OMA.R_oeis_a066812_R1.H1",
+  "OMA.R_oeis_a066812_R1.H2"
+ ]
+}
