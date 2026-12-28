@@ -36,6 +36,12 @@ private def reducedWords {α : Type} [Fintype α] [DecidableEq α] : ℕ → Fin
         | [] => ∅
         | b :: _ => (Finset.univ.erase b).image fun a => a :: l
 
+private def liftWord {G : Type} (P : G → Prop) :
+    (w : List G) → (∀ a ∈ w, P a) → List {g : G // P g}
+  | [], _ => []
+  | a :: rest, hw =>
+      ⟨a, hw a (by simp)⟩ :: liftWord P rest (fun x hx => hw x (by simp [hx]))
+
 /-- Involution width <= 4 for nonabelian finite simple groups (arXiv:1611.06900, Thm. 1). -/
 def H1 : Prop :=
   ∀ (G : Type) [Group G] [Finite G] [IsSimpleGroup G],
@@ -83,7 +89,7 @@ lemma exists_reduced_word {G : Type} [Group G] (g : G) (d : ℕ)
           rw [heq]; simp [List.length_append]
         have h2 : l'.length = p.length + tail.length := by simp [l', List.length_append]
         omega
-      have hl'_d : l'.length ≤ d := le_trans (le_of_lt hl'_len) hld
+      have hl'_d : l'.length ≤ d := by omega
       have hl'_ord : ∀ x ∈ l', orderOf x = 2 := by
         intro x hx
         apply hord
@@ -106,7 +112,10 @@ lemma mem_reducedWords {α : Type} [Fintype α] [DecidableEq α] :
         | [_] => True
         | a :: b :: rest => a ≠ b ∧ ∀ (s : List α), s = b :: rest → s ∈ reducedWords (k - 1)
   | 0, l => by
-    simp [reducedWords]
+    cases l with
+    | nil => simp [reducedWords]
+    | cons a rest =>
+      cases rest <;> simp [reducedWords]
   | 1, l => by
     constructor
     · intro h
@@ -170,6 +179,7 @@ lemma card_reducedWords_succ {α : Type} [Fintype α] [DecidableEq α] (j : ℕ)
       rw [Finset.sum_congr rfl hcard, Finset.sum_const, smul_eq_mul, ih, pow_succ]
       ring
     · intro w₁ _ w₂ _ hne
+      change Disjoint _ _
       rw [Finset.disjoint_left]
       intro l h1 h2
       cases w₁ with
@@ -194,34 +204,39 @@ lemma card_le_wordBound {G : Type} [Group G] [Finite G] (d : ℕ)
   have hmap_sub : ∀ g : G, ∃ l ∈ allRed, (l.map Subtype.val).prod = g := by
     intro g
     obtain ⟨l, hld, hord, hred, hprod⟩ := exists_reduced_word g d (hwidth g)
-    let lift : (w : List G) → (∀ a ∈ w, orderOf a = 2) → List Inv
-      | [], _ => []
-      | a :: rest, hw =>
-          ⟨a, hw a (by simp)⟩ :: lift rest (fun x hx => hw x (by simp [hx]))
+    let P : G → Prop := fun g => orderOf g = 2
     have hlift_map : ∀ (w : List G) (hw : ∀ a ∈ w, orderOf a = 2),
-        (lift w hw).map Subtype.val = w := by
-      intro w hw
+        (liftWord P w hw).map Subtype.val = w := by
+      intro w
       induction w with
-      | nil => rfl
-      | cons a rest ih => simp [lift, ih]
-    have hlift_len : ∀ (w : List G) (hw : ∀ a ∈ w, orderOf a = 2),
-        (lift w hw).length = w.length := by
-      intro w hw; rw [← List.length_map (f := Subtype.val), hlift_map]
-    have hlift_mem : ∀ (w : List G) (hw : ∀ a ∈ w, orderOf a = 2),
-        IsReduced w → lift w hw ∈ reducedWords (α := Inv) w.length := by
-      intro w hw hr
-      induction w with
-      | nil => simp [lift, reducedWords]
+      | nil => intro hw; rfl
       | cons a rest ih =>
+        intro hw
+        simp [liftWord, P, ih]
+    have hlift_len : ∀ (w : List G) (hw : ∀ a ∈ w, orderOf a = 2),
+        (liftWord P w hw).length = w.length := by
+      intro w hw
+      rw [← List.length_map (l := liftWord P w hw) (f := Subtype.val), hlift_map]
+    have hlift_mem : ∀ (w : List G) (hw : ∀ a ∈ w, orderOf a = 2),
+        IsReduced w → liftWord P w hw ∈ reducedWords (α := Inv) w.length := by
+      intro w
+      induction w with
+      | nil => intro hw _; simp [liftWord, reducedWords]
+      | cons a rest ih =>
+        intro hw hr
         cases rest with
-        | nil => simp [lift, reducedWords]
+        | nil => simp [liftWord, reducedWords]
         | cons b tail =>
           obtain ⟨hab, hrt⟩ := hr
           have hsub_mem := ih (fun x hx => hw x (by simp [hx])) hrt
-          refine (mem_reducedWords (tail.length + 2) _).mpr ⟨by simp [hlift_len], ?_, ?_⟩
+          have hlen : (liftWord P (a :: b :: tail) hw).length = tail.length + 2 := by
+            rw [hlift_len]; simp
+          rw [mem_reducedWords (tail.length + 2) (liftWord P (a :: b :: tail) hw)]
+          simp only [liftWord, P]
+          refine ⟨hlen, ?_, ?_⟩
           · intro hEq; exact hab (congrArg Subtype.val hEq)
-          · intro s hs; rw [hs]; simpa [lift] using hsub_mem
-    refine ⟨lift l hord, ?_, by rw [hlift_map]; exact hprod⟩
+          · intro s hs; rw [hs]; simpa [liftWord, P] using hsub_mem
+    refine ⟨liftWord P l hord, ?_, by rw [hlift_map]; exact hprod⟩
     refine Finset.mem_biUnion.mpr ⟨l.length, Finset.mem_range.mpr (by omega), ?_⟩
     exact hlift_mem l hord hred
   have hle_all : Fintype.card G ≤ allRed.card := by
