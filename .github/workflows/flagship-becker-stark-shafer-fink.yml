@@ -1,0 +1,30 @@
+name: flagship-becker-stark-shafer-fink
+
+# Thin caller for the reusable flagship certification workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      expect:
+        description: "Comparator expectation"
+        type: choice
+        options: [reject-sorry, accept]
+        default: accept
+  push:
+    branches: [feat/math-firehose]
+    paths:
+      - 'math-firehose/flagship/becker-stark-shafer-fink/**/*.lean'
+      - 'math-firehose/flagship/becker-stark-shafer-fink/lakefile.toml'
+      - 'math-firehose/flagship/becker-stark-shafer-fink/comparator.json'
+      - 'math-firehose/flagship/becker-stark-shafer-fink/lean-toolchain'
+      - '.github/workflows/flagship-becker-stark-shafer-fink.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/flagship-reusable.yml
+    with:
+      slug: becker-stark-shafer-fink
+      expect: ${{ github.event.inputs.expect || 'accept' }}
