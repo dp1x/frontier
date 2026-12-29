@@ -61,7 +61,6 @@ theorem seiffert_mean_chain_aux {a b : ℝ} (ha : 0 < a) (hab : a < b) :
       unfold ldiff at h
       linarith
     field_simp [hne]
-    ring
   have harc_pos : 0 < Real.arcsin x := Real.arcsin_pos.mpr hx0
   have hP : smP a b = A * (x / Real.arcsin x) := by
     unfold smP
@@ -69,7 +68,6 @@ theorem seiffert_mean_chain_aux {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     rw [hsub_eq]
     have harc_ne : Real.arcsin x ≠ 0 := ne_of_gt harc_pos
     field_simp [harc_ne]
-    ring
   have harctan_pos : 0 < Real.arctan x := Real.arctan_pos.mpr hx0
   have hT : smT a b = A * (x / Real.arctan x) := by
     unfold smT
@@ -77,7 +75,6 @@ theorem seiffert_mean_chain_aux {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     rw [hsub_eq]
     have harctan_ne : Real.arctan x ≠ 0 := ne_of_gt harctan_pos
     field_simp [harctan_ne]
-    ring
   have hQ : smQ a b = A * Real.sqrt (1 + x ^ 2) := by
     unfold smQ
     rw [ha_eq, hb_eq]
@@ -113,11 +110,12 @@ theorem seiffert_mean_chain_aux {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     exact hmul
   have h3 : smP a b < smA a b := by
     rw [hP, hAeq]
-    refine mul_lt_mul_of_pos_left ?_ hA
-    rw [div_lt_one harc_pos]
-    have hf3 := f3_pos hx
-    dsimp [f3] at hf3
-    linarith
+    have hfrac : x / Real.arcsin x < 1 := by
+      rw [div_lt_one harc_pos]
+      have hf3 := f3_pos hx
+      dsimp [f3] at hf3
+      linarith
+    simpa using mul_lt_mul_of_pos_left hfrac hA
   have h4 : smA a b < smT a b := by
     rw [hAeq, hT]
     have h1' : (1 : ℝ) < x / Real.arctan x := by
