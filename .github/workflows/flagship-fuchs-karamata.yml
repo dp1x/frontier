@@ -1,0 +1,30 @@
+name: flagship-fuchs-karamata
+
+# Thin caller for the reusable flagship certification workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      expect:
+        description: "Comparator expectation"
+        type: choice
+        options: [reject-sorry, accept]
+        default: accept
+  push:
+    branches: [feat/math-firehose]
+    paths:
+      - 'math-firehose/flagship/fuchs-karamata/**/*.lean'
+      - 'math-firehose/flagship/fuchs-karamata/lakefile.toml'
+      - 'math-firehose/flagship/fuchs-karamata/comparator.json'
+      - 'math-firehose/flagship/fuchs-karamata/lean-toolchain'
+      - '.github/workflows/flagship-fuchs-karamata.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/flagship-reusable.yml
+    with:
+      slug: fuchs-karamata
+      expect: ${{ github.event.inputs.expect || 'accept' }}
