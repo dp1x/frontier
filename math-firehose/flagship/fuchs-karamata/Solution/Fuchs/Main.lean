@@ -83,11 +83,20 @@ private lemma abel_sum_range (c d : ℕ → ℝ) :
   | 1, _ => by simp
   | k + 2, _ => by
     have ih := abel_sum_range c d (k + 1) (Nat.succ_pos k)
-    have hsub1 : k + 2 - 1 = k + 1 := rfl
-    have hsub0 : k + 1 - 1 = k := rfl
-    rw [Finset.sum_range_succ, ih, hsub1, hsub0,
-      Finset.sum_range_succ (f := fun j => (c j - c (j + 1)) * ∑ i ∈ Finset.range (j + 1), d i),
-      Finset.sum_range_succ (f := d)]
+    have h1 : k + 1 - 1 = k := by omega
+    have h2 : k + 2 - 1 = k + 1 := by omega
+    have hk2 : k + 2 = (k + 1) + 1 := by omega
+    rw [h1] at ih
+    rw [h2]
+    have hL : ∑ i ∈ Finset.range (k + 2), c i * d i =
+        ∑ i ∈ Finset.range (k + 1), c i * d i + c (k + 1) * d (k + 1) := by
+      rw [hk2, Finset.sum_range_succ]
+    have hD : ∑ i ∈ Finset.range (k + 2), d i =
+        (∑ i ∈ Finset.range (k + 1), d i) + d (k + 1) := by
+      rw [hk2, Finset.sum_range_succ]
+    rw [hL, ih, hD]
+    rw [Finset.sum_range_succ (f := fun j =>
+      (c j - c (j + 1)) * ∑ i ∈ Finset.range (j + 1), d i)]
     ring
 
 theorem fuchs_karamata {n : ℕ} {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn ℝ s f)
@@ -140,7 +149,8 @@ theorem fuchs_karamata {n : ℕ} {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn 
       calc ∑ t : Fin m, w (e t).1 * (f (p (e t).1) - f (q (e t).1))
           = ∑ x : kept, w x.1 * (f (p x.1) - f (q x.1)) :=
             Equiv.sum_comp e.toEquiv fun x => w x.1 * (f (p x.1) - f (q x.1))
-        _ = ∑ i ∈ kept, w i * (f (p i) - f (q i)) := Finset.sum_coe_sort kept _
+        _ = ∑ i ∈ kept, w i * (f (p i) - f (q i)) :=
+            Finset.sum_coe_sort kept (fun i : Fin n => w i * (f (p i) - f (q i)))
         _ = ∑ i : Fin n, w i * (f (p i) - f (q i)) := by
             refine Finset.sum_subset (Finset.subset_univ kept) fun i _ hni => ?_
             have hpq : p i = q i := by
@@ -156,7 +166,8 @@ theorem fuchs_karamata {n : ℕ} {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn 
               Finset.sum_congr rfl fun t _ => by simp only [dNat, t.isLt, dite_true]
           _ = ∑ x : kept, w x.1 * (p x.1 - q x.1) :=
               Equiv.sum_comp e.toEquiv fun x => w x.1 * (p x.1 - q x.1)
-          _ = ∑ i ∈ kept, w i * (p i - q i) := Finset.sum_coe_sort kept _
+          _ = ∑ i ∈ kept, w i * (p i - q i) :=
+              Finset.sum_coe_sort kept (fun i : Fin n => w i * (p i - q i))
           _ = ∑ i : Fin n, w i * (p i - q i) := by
               refine Finset.sum_subset (Finset.subset_univ kept) fun i _ hni => ?_
               have hpq : p i = q i := by
@@ -188,7 +199,8 @@ theorem fuchs_karamata {n : ℕ} {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn 
               ∑ i ∈ (Finset.univ.filter fun t : Fin m => t.val < j + 1).image
                 (fun t => (e t).1), w i * (p i - q i) := by
             rw [Finset.sum_image (fun a _ b _ hab => e.injective (Subtype.ext hab))]
-            rw [Finset.sum_bij (fun t ht => (⟨t, by omega⟩ : Fin m))]
+            rw [Finset.sum_bij (fun t ht =>
+              (⟨t, by have hlt : t < j + 1 := Finset.mem_range.mp ht; omega⟩ : Fin m))]
             · intro t ht
               exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_range.mp ht⟩
             · intro t₁ _ t₂ _ heq
@@ -197,7 +209,10 @@ theorem fuchs_karamata {n : ℕ} {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn 
               have hlt : t.val < j + 1 := (Finset.mem_filter.mp ht).2
               exact ⟨t.val, Finset.mem_range.mpr hlt, rfl⟩
             · intro t ht
-              simp only [dNat, show t < m by omega, dite_true]
+              have htm : t < m := by
+                have hlt : t < j + 1 := Finset.mem_range.mp ht
+                omega
+              simp only [dNat, htm, dite_true]
           rw [hL]
           have hsub : (Finset.univ.filter fun t : Fin m => t.val < j + 1).image
                 (fun t => (e t).1) =
