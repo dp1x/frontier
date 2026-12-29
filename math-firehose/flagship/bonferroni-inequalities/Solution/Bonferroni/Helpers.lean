@@ -38,7 +38,6 @@ lemma alt_choose_eq (D k : ℕ) (hD : 1 ≤ D) :
           (-1 : ℤ) ^ k * (Nat.choose D (k + 1) : ℤ) + T := by
         rw [hsucc, Finset.sum_insert hnotmem]
         dsimp [T]
-        ring_nf
       rw [hsum]
       have hq2 : ((-1 : ℤ) ^ k) ^ 2 = 1 := by
         rw [← pow_mul, mul_comm, pow_mul]
@@ -56,7 +55,7 @@ lemma alt_choose_eq (D k : ℕ) (hD : 1 ≤ D) :
       rw [hstep]
       have hih : (-1 : ℤ) ^ k * (1 - T) = (Nat.choose (D - 1) k : ℤ) := ih
       rw [hih]
-      have hD' : D = (D - 1) + 1 := by omega
+      have hD' : D = (D - 1).succ := by omega
       have hchoose := Nat.choose_succ_succ (D - 1) k
       rw [← hD'] at hchoose
       have hchooseZ : (Nat.choose D (k + 1) : ℤ) =

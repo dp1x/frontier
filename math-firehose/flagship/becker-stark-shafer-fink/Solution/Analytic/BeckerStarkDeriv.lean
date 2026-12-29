@@ -17,9 +17,10 @@ lemma tan_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) :
   have hc : Real.cos x ≠ 0 :=
     ne_of_gt (Real.cos_pos_of_mem_Ioo ⟨by linarith [hx.1, Real.pi_pos], hx.2⟩)
   have h := (Real.hasDerivAt_sin x).div (Real.hasDerivAt_cos x) hc
-  have hfun : Real.tan = fun y : ℝ => Real.sin y / Real.cos y := by
+  have hfun : Real.tan = Real.sin / Real.cos := by
     funext y
     rw [Real.tan_eq_sin_div_cos]
+    simp [Pi.div_apply]
   rw [hfun]
   convert h using 1
   field_simp [hc]
@@ -33,23 +34,31 @@ lemma bsQ_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) :
   have hsq : HasDerivAt (fun t : ℝ => t ^ 2) (2 * x) x := by
     simpa using hasDerivAt_pow 2 x
   have h4sq : HasDerivAt (fun t : ℝ => 4 * t ^ 2) (4 * (2 * x)) x := hsq.const_mul 4
-  have hpi : HasDerivAt (fun _ : ℝ => Real.pi ^ 2) 0 x := hasDerivAt_const x (Real.pi ^ 2)
-  have hA0 := hpi.sub h4sq
   have hA : HasDerivAt (fun t : ℝ => Real.pi ^ 2 - 4 * t ^ 2) (-8 * x) x := by
+    have h := (hasDerivAt_const x (Real.pi ^ 2)).sub h4sq
     have hd : (0 : ℝ) - 4 * (2 * x) = -8 * x := by ring
-    rw [hd] at hA0
-    exact hA0
+    rw [hd] at h
+    have hfun : (fun t : ℝ => Real.pi ^ 2 - 4 * t ^ 2) =
+        (fun _ : ℝ => Real.pi ^ 2) - (fun t : ℝ => 4 * t ^ 2) := by
+      funext t
+      simp [Pi.sub_apply]
+    rw [hfun]
+    exact h
   have htan := tan_hasDerivAt hx
   have hN := hA.mul htan
-  have hq := hN.div (hasDerivAt_id x) hx0
+  have hq0 := hN.div (hasDerivAt_id x) hx0
   have hq' : HasDerivAt (fun t : ℝ => ((Real.pi ^ 2 - 4 * t ^ 2) * Real.tan t) / t)
       ((((-8 * x) * Real.tan x + (Real.pi ^ 2 - 4 * x ^ 2) * (1 / Real.cos x ^ 2)) * x -
-        ((Real.pi ^ 2 - 4 * x ^ 2) * Real.tan x)) / x ^ 2) x := by
-    convert hq using 1
-    ring
+        ((Real.pi ^ 2 - 4 * x ^ 2) * Real.tan x) * 1) / x ^ 2) x := by
+    have hfun : (fun t : ℝ => ((Real.pi ^ 2 - 4 * t ^ 2) * Real.tan t) / t) =
+        ((fun t : ℝ => Real.pi ^ 2 - 4 * t ^ 2) * Real.tan) / id := by
+      funext t
+      simp [Pi.mul_apply, Pi.div_apply]
+    rw [hfun]
+    exact hq0
   have hderiv_eq :
-      (((-8 * x) * Real.tan x + (Real.pi ^ 2 - 4 * x ^ 2) * (1 / Real.cos x ^ 2)) * x -
-        ((Real.pi ^ 2 - 4 * x ^ 2) * Real.tan x)) / x ^ 2 = bsQ' x := by
+      ((((-8 * x) * Real.tan x + (Real.pi ^ 2 - 4 * x ^ 2) * (1 / Real.cos x ^ 2)) * x -
+        ((Real.pi ^ 2 - 4 * x ^ 2) * Real.tan x) * 1) / x ^ 2) = bsQ' x := by
     rw [Real.tan_eq_sin_div_cos, Real.sin_two_mul]
     dsimp [bsQ']
     field_simp [hc, hx0]

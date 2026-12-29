@@ -4,6 +4,7 @@ open scoped BigOperators
 
 namespace Analytic
 
+set_option maxHeartbeats 400000 in
 lemma redheffer_right_half {x : ℝ} (hx : x ∈ Set.Ioo 0 Real.pi)
     (hx2 : Real.pi / 2 < x) :
     (Real.pi ^ 2 - x ^ 2) / (Real.pi ^ 2 + x ^ 2) < Real.sin x / x := by

@@ -6,20 +6,34 @@ namespace Seiffert
 
 noncomputable def ldiff (x : ℝ) : ℝ := Real.log (1 + x) - Real.log (1 - x)
 
+lemma hasDerivAt_one_add (x : ℝ) : HasDerivAt (fun t : ℝ => 1 + t) 1 x := by
+  have h := (hasDerivAt_const x (1 : ℝ)).add (hasDerivAt_id x)
+  have hd : (0 : ℝ) + 1 = 1 := by norm_num
+  rw [hd] at h
+  have hfun : (fun t : ℝ => 1 + t) = ((fun _ : ℝ => (1 : ℝ)) + id) := by
+    funext t
+    simp
+  rw [hfun]
+  exact h
+
+lemma hasDerivAt_one_sub (x : ℝ) : HasDerivAt (fun t : ℝ => 1 - t) (-1) x := by
+  have h := (hasDerivAt_const x (1 : ℝ)).sub (hasDerivAt_id x)
+  have hd : (0 : ℝ) - 1 = -1 := by norm_num
+  rw [hd] at h
+  have hfun : (fun t : ℝ => 1 - t) = ((fun _ : ℝ => (1 : ℝ)) - id) := by
+    funext t
+    simp
+  rw [hfun]
+  exact h
+
 lemma ldiff_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
     HasDerivAt ldiff (2 / (1 - x ^ 2)) x := by
-  have hinner1 : HasDerivAt (fun t : ℝ => 1 + t) 1 x := by
-    simpa using (hasDerivAt_const x (1 : ℝ)).add (hasDerivAt_id x)
-  have hinner2 : HasDerivAt (fun t : ℝ => 1 - t) (-1) x := by
-    simpa using (hasDerivAt_const x (1 : ℝ)).sub (hasDerivAt_id x)
   have hlog1 : HasDerivAt (fun t : ℝ => Real.log (1 + t)) (1 / (1 + x)) x := by
-    have h := (Real.hasDerivAt_log (by linarith [hx.1] : (1 + x) ≠ 0)).comp x hinner1
-    simpa [one_div] using h
+    have h := (hasDerivAt_one_add x).log (by linarith [hx.1] : (1 + x) ≠ 0)
+    simpa using h
   have hlog2 : HasDerivAt (fun t : ℝ => Real.log (1 - t)) (-1 / (1 - x)) x := by
-    have h := (Real.hasDerivAt_log (by linarith [hx.2] : (1 - x) ≠ 0)).comp x hinner2
-    have hd : (1 - x)⁻¹ * (-1) = -1 / (1 - x) := by ring
-    rw [hd] at h
-    exact h
+    have h := (hasDerivAt_one_sub x).log (by linarith [hx.2] : (1 - x) ≠ 0)
+    simpa using h
   have hsub := hlog1.sub hlog2
   have h1x : (1 + x) ≠ 0 := by linarith [hx.1]
   have h1mx : (1 - x) ≠ 0 := by linarith [hx.2]
@@ -28,22 +42,28 @@ lemma ldiff_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
     field_simp [h1x, h1mx, hd2]
     ring
   rw [hderiv] at hsub
-  simpa [ldiff] using hsub
+  have hfun : ldiff = (fun t : ℝ => Real.log (1 + t)) -
+      (fun t : ℝ => Real.log (1 - t)) := by
+    funext t
+    simp [ldiff, Pi.sub_apply]
+  rw [hfun]
+  exact hsub
 
 lemma sqrt_one_sub_sq_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
     HasDerivAt (fun t : ℝ => Real.sqrt (1 - t ^ 2))
       ((-x) / Real.sqrt (1 - x ^ 2)) x := by
   have hpow : HasDerivAt (fun t : ℝ => t ^ 2) (2 * x) x := by
     simpa using hasDerivAt_pow 2 x
-  have hconst : HasDerivAt (fun _ : ℝ => (1 : ℝ)) 0 x := hasDerivAt_const x (1 : ℝ)
-  have hinner := hconst.sub hpow
+  have hinner : HasDerivAt (fun t : ℝ => 1 - t ^ 2) (-(2 * x)) x := by
+    simpa using hpow.const_sub 1
   have hne : (1 - x ^ 2) ≠ 0 := by nlinarith [hx.1, hx.2]
   have hsqrt := hinner.sqrt hne
   have hs : Real.sqrt (1 - x ^ 2) ≠ 0 :=
     ne_of_gt (Real.sqrt_pos.mpr (by nlinarith [hx.1, hx.2]))
-  have hderiv : (0 - 2 * x) / (2 * Real.sqrt (1 - x ^ 2)) =
+  have hderiv : (-(2 * x)) / (2 * Real.sqrt (1 - x ^ 2)) =
       (-x) / Real.sqrt (1 - x ^ 2) := by
     field_simp [hs]
+    ring
   rw [hderiv] at hsqrt
   exact hsqrt
 
@@ -69,35 +89,53 @@ lemma f1_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
       Real.sqrt (1 - x ^ 2) ^ 2 - 2 / (1 - x ^ 2) = f1' x := by
     unfold f1'
     field_simp [hd_ne, hs_ne]
-    rw [hs2]
+    rw [← hs2]
     ring
   rw [hd_eq] at h
-  simpa [f1] using h
+  have hfun : f1 = ((fun t : ℝ => 2 * t) / (fun t : ℝ => Real.sqrt (1 - t ^ 2))) - ldiff := by
+    funext t
+    simp [f1, Pi.div_apply, Pi.sub_apply]
+  rw [hfun]
+  exact h
 
 lemma f1'_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 1) : 0 < f1' x := by
   have hd : 0 < 1 - x ^ 2 := by nlinarith [hx.1, hx.2]
   have hs0 : 0 < Real.sqrt (1 - x ^ 2) := Real.sqrt_pos.mpr hd
   have hs1 : Real.sqrt (1 - x ^ 2) < 1 := by
-    rw [← Real.sqrt_one]
-    exact Real.sqrt_lt_sqrt hd.le (by nlinarith [sq_pos_of_ne_zero (ne_of_gt hx.1)])
+    have h := Real.sqrt_lt_sqrt hd.le
+      (show 1 - x ^ 2 < 1 by nlinarith [sq_pos_of_ne_zero (ne_of_gt hx.1)])
+    simpa using h
   unfold f1'
   exact div_pos (by linarith) (mul_pos hd hs0)
 
 lemma f1_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 1) : 0 < f1 x := by
+  have hcont1 : ContinuousOn (fun t : ℝ => 1 + t) (Set.Icc 0 x) :=
+    (show Continuous (fun t : ℝ => 1 + t) by fun_prop).continuousOn
+  have hcont2 : ContinuousOn (fun t : ℝ => 1 - t) (Set.Icc 0 x) :=
+    (show Continuous (fun t : ℝ => 1 - t) by fun_prop).continuousOn
   have hlog1 : ContinuousOn (fun t : ℝ => Real.log (1 + t)) (Set.Icc 0 x) :=
-    (continuous_const.add continuous_id).continuousOn.log (fun t ht => by linarith [ht.1])
+    hcont1.log (fun t ht => by linarith [ht.1])
   have hlog2 : ContinuousOn (fun t : ℝ => Real.log (1 - t)) (Set.Icc 0 x) :=
-    (continuous_const.sub continuous_id).continuousOn.log (fun t ht => by
-      have := ht.2; linarith [hx.2])
-  have hquot : ContinuousOn (fun t : ℝ => 2 * t / Real.sqrt (1 - t ^ 2)) (Set.Icc 0 x) := by
-    refine ((continuous_const.mul continuous_id).continuousOn).div
-      (((continuous_const.sub (continuous_pow 2)).continuousOn).sqrt) ?_
-    intro t ht
-    have ht1 : t < 1 := lt_of_le_of_lt ht.2 hx.2
-    have hsq : t ^ 2 < 1 := by nlinarith [ht.1, ht1]
-    exact ne_of_gt (Real.sqrt_pos.mpr (by linarith))
+    hcont2.log (fun t ht => by have := ht.2; linarith [hx.2])
+  have hnumc : ContinuousOn (fun t : ℝ => 2 * t) (Set.Icc 0 x) :=
+    (show Continuous (fun t : ℝ => 2 * t) by fun_prop).continuousOn
+  have hdenc : ContinuousOn (fun t : ℝ => 1 - t ^ 2) (Set.Icc 0 x) :=
+    (show Continuous (fun t : ℝ => 1 - t ^ 2) by fun_prop).continuousOn
+  have hsqrtc : ContinuousOn (fun t : ℝ => Real.sqrt (1 - t ^ 2)) (Set.Icc 0 x) :=
+    hdenc.sqrt
+  have hquot : ContinuousOn (fun t : ℝ => 2 * t / Real.sqrt (1 - t ^ 2)) (Set.Icc 0 x) :=
+    hnumc.div hsqrtc (fun t ht => by
+      have ht1 : t < 1 := lt_of_le_of_lt ht.2 hx.2
+      have hsq : t ^ 2 < 1 := by nlinarith [ht.1, ht1]
+      exact ne_of_gt (Real.sqrt_pos.mpr (by linarith)))
   have hcont : ContinuousOn f1 (Set.Icc 0 x) := by
-    simpa [f1, ldiff] using hquot.sub (hlog1.sub hlog2)
+    have hsubc := hquot.sub (hlog1.sub hlog2)
+    have hfun : f1 = (fun t : ℝ => 2 * t / Real.sqrt (1 - t ^ 2)) -
+        ((fun t : ℝ => Real.log (1 + t)) - (fun t : ℝ => Real.log (1 - t))) := by
+      funext t
+      simp [f1, ldiff, Pi.sub_apply]
+    rw [hfun]
+    exact hsubc
   have hmono : StrictMonoOn f1 (Set.Icc 0 x) := by
     apply strictMonoOn_of_hasDerivAt_pos hcont
     · intro t ht
@@ -129,29 +167,44 @@ lemma f2_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
   have hd_eq : 2 / (1 - x ^ 2) - 2 * (1 / Real.sqrt (1 - x ^ 2)) = f2' x := by
     unfold f2'
     field_simp [hd_ne, hs_ne]
-    rw [hs2]
+    rw [← hs2]
     ring
   rw [hd_eq] at h
-  simpa [f2] using h
+  have hfun : f2 = ldiff - (fun t : ℝ => 2 * Real.arcsin t) := by
+    funext t
+    simp [f2, Pi.sub_apply]
+  rw [hfun]
+  exact h
 
 lemma f2'_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 1) : 0 < f2' x := by
   have hd : 0 < 1 - x ^ 2 := by nlinarith [hx.1, hx.2]
   have hs1 : Real.sqrt (1 - x ^ 2) < 1 := by
-    rw [← Real.sqrt_one]
-    exact Real.sqrt_lt_sqrt hd.le (by nlinarith [sq_pos_of_ne_zero (ne_of_gt hx.1)])
+    have h := Real.sqrt_lt_sqrt hd.le
+      (show 1 - x ^ 2 < 1 by nlinarith [sq_pos_of_ne_zero (ne_of_gt hx.1)])
+    simpa using h
   unfold f2'
   exact div_pos (by linarith) hd
 
 lemma f2_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 1) : 0 < f2 x := by
+  have hcont1 : ContinuousOn (fun t : ℝ => 1 + t) (Set.Icc 0 x) :=
+    (show Continuous (fun t : ℝ => 1 + t) by fun_prop).continuousOn
+  have hcont2 : ContinuousOn (fun t : ℝ => 1 - t) (Set.Icc 0 x) :=
+    (show Continuous (fun t : ℝ => 1 - t) by fun_prop).continuousOn
   have hlog1 : ContinuousOn (fun t : ℝ => Real.log (1 + t)) (Set.Icc 0 x) :=
-    (continuous_const.add continuous_id).continuousOn.log (fun t ht => by linarith [ht.1])
+    hcont1.log (fun t ht => by linarith [ht.1])
   have hlog2 : ContinuousOn (fun t : ℝ => Real.log (1 - t)) (Set.Icc 0 x) :=
-    (continuous_const.sub continuous_id).continuousOn.log (fun t ht => by
-      have := ht.2; linarith [hx.2])
+    hcont2.log (fun t ht => by have := ht.2; linarith [hx.2])
   have harc : ContinuousOn (fun t : ℝ => 2 * Real.arcsin t) (Set.Icc 0 x) :=
-    (continuous_const.mul Real.continuous_arcsin).continuousOn
+    ((show Continuous (fun y : ℝ => 2 * y) by fun_prop).comp
+      Real.continuous_arcsin).continuousOn
   have hcont : ContinuousOn f2 (Set.Icc 0 x) := by
-    simpa [f2, ldiff] using (hlog1.sub hlog2).sub harc
+    have hsubc := (hlog1.sub hlog2).sub harc
+    have hfun : f2 = ((fun t : ℝ => Real.log (1 + t)) -
+        (fun t : ℝ => Real.log (1 - t))) - (fun t : ℝ => 2 * Real.arcsin t) := by
+      funext t
+      simp [f2, ldiff, Pi.sub_apply]
+    rw [hfun]
+    exact hsubc
   have hmono : StrictMonoOn f2 (Set.Icc 0 x) := by
     apply strictMonoOn_of_hasDerivAt_pos hcont
     · intro t ht

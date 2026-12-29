@@ -27,6 +27,18 @@ lemma nonneg_Ici_of_deriv_nonneg {f : ℝ → ℝ}
     hmono (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hx) hx
   linarith
 
+lemma pos_Ioo_of_hasDerivAt_pos {f f' : ℝ → ℝ} {b : ℝ} (hb : 0 < b)
+    (hcont : ContinuousOn f (Set.Icc 0 b))
+    (hd : ∀ x ∈ Set.Ioo 0 b, HasDerivAt f (f' x) x)
+    (hpos : ∀ x ∈ Set.Ioo 0 b, 0 < f' x)
+    (h0 : f 0 = 0) :
+    ∀ x ∈ Set.Ioo 0 b, 0 < f x := by
+  have hmono := strictMonoOn_of_hasDerivAt_pos hcont hd hpos
+  intro x hx
+  have hlt : f 0 < f x :=
+    hmono ⟨le_rfl, le_of_lt hb⟩ ⟨le_of_lt hx.1, le_of_lt hx.2⟩ hx.1
+  linarith
+
 lemma div_lt_div_iff_pos {a b c d : ℝ} (hc : 0 < c) (hd : 0 < d) :
     a / c < b / d ↔ a * d < b * c := by
   rw [div_lt_iff₀ hc, div_mul_eq_mul_div, lt_div_iff₀ hd]

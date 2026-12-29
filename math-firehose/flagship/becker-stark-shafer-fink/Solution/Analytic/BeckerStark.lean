@@ -8,9 +8,9 @@ theorem becker_stark {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) :
     8 / (Real.pi ^ 2 - 4 * x ^ 2) < Real.tan x / x ∧
     Real.tan x / x < Real.pi ^ 2 / (Real.pi ^ 2 - 4 * x ^ 2) := by
   have hden : 0 < Real.pi ^ 2 - 4 * x ^ 2 := by
-    have hπ := Real.pi_pos
-    nlinarith [hx.1, hx.2]
-  have hx0 : 0 < x := hx.1
+    have h1 : 0 < Real.pi / 2 - x := by linarith [hx.2]
+    have h2 : 0 < Real.pi / 2 + x := by linarith [hx.1, Real.pi_pos]
+    nlinarith [mul_pos h1 h2]
   have hqlo := bsQ_gt_eight hx
   have hqhi := bsQ_lt_pi_sq hx
   have hq : bsQ x = (Real.pi ^ 2 - 4 * x ^ 2) * (Real.tan x / x) := by

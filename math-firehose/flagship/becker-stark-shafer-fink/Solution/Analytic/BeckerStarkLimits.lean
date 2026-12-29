@@ -62,15 +62,13 @@ lemma bsQ_lower_tendsto :
       (𝓝[Set.Ioo (0 : ℝ) (Real.pi / 4)] 0) (𝓝 8) := by
     have hden : Real.pi / 2 - (0 : ℝ) ≠ 0 := by
       have := Real.pi_pos; linarith
-    have h1 : ContinuousAt (fun y : ℝ => 4 * (Real.pi - y)) 0 :=
-      (continuous_const.mul (continuous_const.sub continuous_id)).continuousAt
-    have h2 : ContinuousAt (fun y : ℝ => Real.pi / 2 - y) 0 :=
-      (continuous_const.sub continuous_id).continuousAt
+    have h1 : ContinuousAt (fun y : ℝ => 4 * (Real.pi - y)) 0 := by fun_prop
+    have h2 : ContinuousAt (fun y : ℝ => Real.pi / 2 - y) 0 := by fun_prop
     have hcont : ContinuousAt (fun y : ℝ => 4 * (Real.pi - y) / (Real.pi / 2 - y)) 0 :=
       h1.div h2 hden
     have hf0 : 4 * (Real.pi - (0 : ℝ)) / (Real.pi / 2 - (0 : ℝ)) = (8 : ℝ) := by
-      have := Real.pi_pos
-      field_simp
+      have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
+      field_simp [hpi]
       ring
     have ht := hcont.tendsto.mono_left
       (nhdsWithin_le_nhds (s := Set.Ioo (0 : ℝ) (Real.pi / 4)))

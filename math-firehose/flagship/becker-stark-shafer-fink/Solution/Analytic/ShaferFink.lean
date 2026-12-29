@@ -12,18 +12,18 @@ noncomputable def sfV (t : ℝ) : ℝ := (2 - Real.pi) * Real.tan t + t
 lemma sfU_hasDerivAt (t : ℝ) : HasDerivAt sfU (sfU' t) t := by
   have h1 : HasDerivAt (fun x : ℝ => Real.pi * Real.sin x)
       (Real.pi * Real.cos t) t := (Real.hasDerivAt_sin t).const_mul Real.pi
-  have h2 : HasDerivAt (fun x : ℝ => 2 + Real.cos x) (-Real.sin t) t := by
-    simpa using (hasDerivAt_const t (2 : ℝ)).add (Real.hasDerivAt_cos t)
-  have h3 : HasDerivAt (fun x : ℝ => x * (2 + Real.cos x))
-      (1 * (2 + Real.cos t) + t * (-Real.sin t)) t :=
-    (hasDerivAt_id t).mul h2
+  have h2 : HasDerivAt (fun x : ℝ => 2 + Real.cos x) (0 + (-Real.sin t)) t :=
+    (hasDerivAt_const t (2 : ℝ)).add (Real.hasDerivAt_cos t)
+  have h3 := (hasDerivAt_id t).mul h2
+  simp only [id_eq] at h3
   have h4 := h1.sub h3
   have hfun : sfU = (fun x : ℝ => Real.pi * Real.sin x) -
-      (fun x : ℝ => x * (2 + Real.cos x)) := by
+      (id * (fun x : ℝ => 2 + Real.cos x)) := by
     funext x
-    simp [sfU]
+    simp [sfU, Pi.sub_apply, Pi.mul_apply]
   rw [hfun]
-  have hd : Real.pi * Real.cos t - (1 * (2 + Real.cos t) + t * (-Real.sin t)) = sfU' t := by
+  have hd : Real.pi * Real.cos t -
+      (1 * (2 + Real.cos t) + t * (0 + (-Real.sin t))) = sfU' t := by
     dsimp [sfU']
     ring
   rw [hd] at h4
@@ -33,18 +33,17 @@ lemma sfU'_hasDerivAt (t : ℝ) : HasDerivAt sfU' (sfU'' t) t := by
   have h1 : HasDerivAt (fun x : ℝ => (Real.pi - 1) * Real.cos x)
       ((Real.pi - 1) * (-Real.sin t)) t :=
     (Real.hasDerivAt_cos t).const_mul (Real.pi - 1)
-  have h2 : HasDerivAt (fun x : ℝ => x * Real.sin x)
-      (1 * Real.sin t + t * Real.cos t) t :=
-    (hasDerivAt_id t).mul (Real.hasDerivAt_sin t)
+  have h2 := (hasDerivAt_id t).mul (Real.hasDerivAt_sin t)
+  simp only [id_eq] at h2
   have h3 : HasDerivAt (fun _ : ℝ => (2 : ℝ)) 0 t := hasDerivAt_const t (2 : ℝ)
   have h4 := (h1.add h2).sub h3
-  have hfun : sfU' = (fun x : ℝ => (Real.pi - 1) * Real.cos x) +
-      (fun x : ℝ => x * Real.sin x) - (fun _ : ℝ => (2 : ℝ)) := by
+  have hfun : sfU' = ((fun x : ℝ => (Real.pi - 1) * Real.cos x) +
+      (id * Real.sin)) - (fun _ : ℝ => (2 : ℝ)) := by
     funext x
-    simp [sfU']
+    simp [sfU', Pi.add_apply, Pi.sub_apply, Pi.mul_apply]
   rw [hfun]
-  have hd : (Real.pi - 1) * (-Real.sin t) + (1 * Real.sin t + t * Real.cos t) - 0 =
-      sfU'' t := by
+  have hd : (Real.pi - 1) * (-Real.sin t) +
+      (1 * Real.sin t + t * Real.cos t) - 0 = sfU'' t := by
     dsimp [sfU'']
     ring
   rw [hd] at h4
@@ -56,20 +55,21 @@ lemma sfV_hasDerivAt {t : ℝ} (ht : t ∈ Set.Ioo 0 (Real.pi / 2)) :
     ne_of_gt (Real.cos_pos_of_mem_Ioo ⟨by linarith [ht.1, Real.pi_pos], ht.2⟩)
   have htan : HasDerivAt Real.tan (1 / Real.cos t ^ 2) t := by
     have h := (Real.hasDerivAt_sin t).div (Real.hasDerivAt_cos t) hc
-    have hfun : Real.tan = fun x : ℝ => Real.sin x / Real.cos x := by
+    have hfun : Real.tan = Real.sin / Real.cos := by
       funext x
       rw [Real.tan_eq_sin_div_cos]
+      simp [Pi.div_apply]
     rw [hfun]
     convert h using 1
     field_simp [hc]
     nlinarith [Real.sin_sq_add_cos_sq t]
   have h1 : HasDerivAt (fun x : ℝ => (2 - Real.pi) * Real.tan x)
       ((2 - Real.pi) * (1 / Real.cos t ^ 2)) t := htan.const_mul (2 - Real.pi)
-  have h2 : HasDerivAt (fun x : ℝ => x) 1 t := hasDerivAt_id t
+  have h2 := hasDerivAt_id t
   have hsum := h1.add h2
-  have hfun : sfV = (fun x : ℝ => (2 - Real.pi) * Real.tan x) + (fun x : ℝ => x) := by
+  have hfun : sfV = (fun x : ℝ => (2 - Real.pi) * Real.tan x) + id := by
     funext x
-    simp [sfV]
+    simp [sfV, Pi.add_apply]
   rw [hfun]
   exact hsum
 
@@ -98,9 +98,20 @@ lemma sfV_neg {t : ℝ} (ht : t ∈ Set.Ioo 0 (Real.pi / 2)) : sfV t < 0 := by
       exact ne_of_gt (Real.cos_pos_of_mem_Ioo
         ⟨by linarith [hx.1, Real.pi_pos], hxlt⟩))
   have hcont : ContinuousOn sfV (Set.Icc 0 t) := by
-    have h1 : ContinuousOn (fun x : ℝ => (2 - Real.pi) * Real.tan x) (Set.Icc 0 t) :=
-      continuousOn_const.mul htancont
-    simpa [sfV] using h1.add continuousOn_id
+    have h1 : ContinuousOn (fun x : ℝ => (2 - Real.pi) * Real.tan x) (Set.Icc 0 t) := by
+      have h := continuousOn_const.mul htancont
+      have hfun : (fun x : ℝ => (2 - Real.pi) * Real.tan x) =
+          (fun _ : ℝ => (2 - Real.pi)) * Real.tan := by
+        funext x
+        simp [Pi.mul_apply]
+      rw [hfun]
+      exact h
+    have hsum := h1.add continuousOn_id
+    have hfun : sfV = (fun x : ℝ => (2 - Real.pi) * Real.tan x) + id := by
+      funext x
+      simp [sfV, Pi.add_apply]
+    rw [hfun]
+    exact hsum
   have hanti : StrictAntiOn sfV (Set.Icc 0 t) := by
     apply strictAntiOn_of_deriv_neg (convex_Icc 0 t) hcont
     intro x hx
