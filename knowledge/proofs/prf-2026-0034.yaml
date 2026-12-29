@@ -1,0 +1,106 @@
+id: prf-2026-0034
+type: proof
+status: verified
+created_at: '2026-12-29T13:29:09Z'
+updated_at: '2026-12-29T13:29:09Z'
+summary: 'Lean 4 / Mathlib v4.36.0 kernel-checked proof of the Bonferroni inequalities for an arbitrary finite family of Finset sets and an arbitrary truncation order k, with the exact binomial remainder identity: for U = union of A and d(x) = number of sets containing x, (-1)^k * (|U| - sum_{r=1}^k (-1)^(r-1) S_r) = sum_{x in U} C(d(x)-1, k). Odd k gives |U| <= bonfPartial A k and even k gives bonfPartial A k <= |U|. The proof uses the alternating binomial identity, a sum-swap argument, and Finset.card_powersetCard. The Solution has no sorries or introduced axioms; the paranoid comparator accepted it on all six kernels. This status means CI six-kernel certification only, not independent human review or priority. External overlaps disclosed: TauCeti/Combinatorics/Enumerative/Bonferroni.lean proves the fixed-finite-set subset form of the truncated alternating identity and brackets; LeanPool has several first/second-order Bonferroni instances; none is in mathlib4, none is a mathlib4 PR, and
+  no proof text was copied.'
+epistemic_status: verified_conclusion
+provenance:
+  created_by:
+    kind: model-agent
+    role: orchestrator
+    model: DeepSeek V4.1 Flash
+    tool: OpenCode
+  sources:
+  - https://github.com/dp1x/frontier/actions/runs/52525443125
+  - commit 07885d4bff056c1227085d152661148f1ef9fe89 on feat/math-firehose (dp1x/frontier)
+  - math-firehose/flagship/bonferroni-inequalities/Challenge.lean
+  - math-firehose/flagship/bonferroni-inequalities/Solution.lean
+  - math-firehose/flagship/bonferroni-inequalities/Solution/Bonferroni/Helpers.lean
+  - math-firehose/flagship/bonferroni-inequalities/Solution/Bonferroni/Main.lean
+  - math-firehose/flagship/bonferroni-inequalities/README.md
+  - math-firehose/flagship/bonferroni-inequalities/MATHLIB_PR_FACTS.md
+  - math-firehose/flagship/bonferroni-inequalities/VERIFICATION.json
+  - 'External overlap disclosed: mathlib4: 0 tree path hits for Bonferroni (tree truncated=false); code search Bonferroni=0 (truncated=false); docs/1000.yaml at v4.36.0 and master 0 matches; 2 open PR/issue queries: `is:pr is:open` total 1 (PR #42446 ''feat(Algebra/Order/Ring/Pow): bernoulli''s inequality for a subtracted term'', OPEN, mentions Bonferroni only as a statistics analogy in its prose; its single changed file is `Mathlib/Algebra/Order/Ring/Pow.lean` with no Bonferroni theorem), `is:issue` total 0.; TauCeti: 1 tree path hit `TauCeti/Combinatorics/Enumerative/Bonferroni.lean`; DISCLOSED EXTERNAL OVERLAP: that file proves the fixed-finite-set subset form (`Finset.sum_powerset_filter_card_le_neg_one_pow` and odd/even brackets), external (TauCeti, not mathlib4 or a mathlib4 PR), no proof text copied; code search Bonferroni=4 also hits `SelbergSieve/Legendre.lean` (first lower bound), `MeasureTheory/Measure/Real.lean` (first lower bound for measures), `Probability/BallsIntoBins/MultipleCovering.lean`
+    (mention), all truncated=false; tree truncated=true.; lean-pool: 0 tree path hits; code search Bonferroni=9 (truncated=false), including `SharpSingularity/Prob/Moments.lean` (`bonferroni_choose`), `AsymptoticTrianglePacking/Internal/Tight/CoverProb.lean` (`measureReal_biUnion_ge_bonferroni`, second inequality), `OrdinaryChowla/Sieve/Model.lean` (even truncations), `SharpSingularity/Twin/Lemma12.lean` (Bonferroni sandwich), `DeadEnds/InclusionExclusion.lean`, `CoverWeight.lean`; all are special first/second-order or sieve instances, none is the general family-level arbitrary-order exact-remainder theorem; tree truncated=true.; math-proof/lemma: 0 tree path hits; code search Bonferroni=0 (truncated=false); tree truncated=true.; atlas-lean: 0 tree path hits; code search Bonferroni=0 (truncated=false); tree truncated=true.; open-math-agents: 0 tree path hits; code search Bonferroni=137 (truncated at 100; sampled paths are sieve/probabilistic statements and reductions such as Erdos238, Erdos848,
+    OEIS A000928 that mention Bonferroni bounds), none sampled is the general arbitrary-order finite-family theorem; tree truncated=true.'
+  - leanprover/lean4:v4.36.0 (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9)
+  - Mathlib v4.36.0 (commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+  parent: null
+links:
+  targets: []
+title: Bonferroni inequalities (1936) of arbitrary order with exact binomial remainder (Lean 4 kernel-verified)
+theorem_statements:
+  T1_bonferroni_full:
+  - "import Mathlib\n\n/-- The `r`-th inclusion-exclusion intersection sum `S_r = ∑_{|S|=r} |{x ∈ ⋃ A | ∀ i ∈ S, x ∈ A i}|`.\n    For `r ≥ 1`, this equals `∑_{|S|=r} |⋂_{i ∈ S} A i|`. -/\ndef bonfSum {α : Type*} [DecidableEq α] {m : ℕ}\n    (A : Fin m → Finset α) (r : ℕ) : ℤ :=\n  ∑ S ∈ (Finset.univ : Finset (Fin m)).powersetCard r,\n    (((Finset.univ.biUnion A).filter fun x => ∀ i ∈ S, x ∈ A i).card : ℤ)\n\n/-- Truncated alternating inclusion-exclusion sum of order `k`:\n    `∑_{r = 1}^{k} (-1)^(r - 1) * S_r`. -/\ndef bonfPartial {α : Type*} [DecidableEq α] {m : ℕ}\n    (A : Fin m → Finset α) (k : ℕ) : ℤ :=\n  ∑ r ∈ Finset.Icc 1 k, (-1 : ℤ) ^ (r - 1) * bonfSum A r\n\n/-- **Bonferroni inequalities (1936)** with exact binomial remainder identity:\n    for any finite family `A : Fin m → Finset α` and any `k : ℕ`, letting `d(x)` be\n    the number of sets `A i` containing `x`:\n    1. Exact remainder: `(-1)^k * (|⋃ A| - bonfPartial A k) = ∑_{x ∈ ⋃ A} C(d(x) - 1, k)`.\n    2. Odd order `k`:\
+    \ `|⋃ A| ≤ bonfPartial A k`.\n    3. Even order `k`: `bonfPartial A k ≤ |⋃ A|`. -/\ntheorem bonferroni_full {α : Type*} [DecidableEq α] {m : ℕ}\n    (A : Fin m → Finset α) (k : ℕ) :\n    let U := Finset.univ.biUnion A\n    let d : α → ℕ := fun x => (Finset.univ.filter fun i : Fin m => x ∈ A i).card\n    ((-1 : ℤ) ^ k * ((U.card : ℤ) - bonfPartial A k) =\n      ∑ x ∈ U, (Nat.choose (d x - 1) k : ℤ)) ∧\n    (Odd k → (U.card : ℤ) ≤ bonfPartial A k) ∧\n    (Even k → bonfPartial A k ≤ (U.card : ℤ)) := by\n  sorry\n"
+kernel_check:
+  toolchain: leanprover/lean4:v4.36.0
+  toolchain_commit: 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+  build_command: gh workflow run flagship-bonferroni-inequalities.yml --ref feat/math-firehose -f expect=accept (or push to feat/math-firehose); the reusable workflow .github/workflows/flagship-reusable.yml runs lake update, lake exe cache get, lake build, and lake comparator --config comparator.json --paranoid on GitHub Actions ubuntu-latest (bubblewrap sandbox). Local lake build is prohibited in this workspace.
+  build_log: https://github.com/dp1x/frontier/actions/runs/52525443125
+  build_status: success - comparator exit 0; all six kernels accept
+  build_output_tail: 'Running Lean paranoid kernel on solution
+
+    Lean paranoid kernel accepts the solution
+
+    Running lean4lean kernel on solution
+
+    checked 5794 declarations
+
+    lean4lean kernel accepts the solution
+
+    Running nanoda kernel on solution
+
+    nanoda kernel accepts the solution
+
+    Running con-leche kernel on solution
+
+    con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+
+    con-leche: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+
+    con-leche: accepted 5793 declarations (--verified)
+
+    con-leche kernel accepts the solution
+
+    Running con-ron kernel on solution
+
+    con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+
+    con-ron: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+
+    con-ron: accepted 5793 declarations (--verified)
+
+    con-ron kernel accepts the solution
+
+    Running Lean default kernel on solution
+
+    Lean default kernel accepts the solution
+
+    Your solution is okay!'
+  sorries: 0
+  axioms_introduced: 0
+  total_axioms_used:
+  - Classical.choice
+  - Quot.sound
+  - propext
+  warnings: 5
+  warning_detail: 'Build log has 5 warning lines and comparator log has 5 warning lines: module-system notices for umbrella Mathlib imports (Challenge.lean, Solution modules, Solution.lean), the intentional Challenge.lean sorry declaration, and linter style/unused-variable notices; no proof-logic warnings and no deprecated-lemma warnings.'
+spec_citations:
+- 'mathlib4 docs/1000.yaml at v4.36.0 and master: matches recorded in MATHLIB_PR_FACTS.md; none is the target theorem (checked 2026-12-29).'
+- Six-repository tree/code absence gate and truncation flags are recorded in VERIFICATION.json absence_gate_summary.
+- 'External overlaps disclosed: mathlib4: 0 tree path hits for Bonferroni (tree truncated=false); code search Bonferroni=0 (truncated=false); docs/1000.yaml at v4.36.0 and master 0 matches; 2 open PR/issue queries: `is:pr is:open` total 1 (PR #42446 ''feat(Algebra/Order/Ring/Pow): bernoulli''s inequality for a subtracted term'', OPEN, mentions Bonferroni only as a statistics analogy in its prose; its single changed file is `Mathlib/Algebra/Order/Ring/Pow.lean` with no Bonferroni theorem), `is:issue` total 0.; TauCeti: 1 tree path hit `TauCeti/Combinatorics/Enumerative/Bonferroni.lean`; DISCLOSED EXTERNAL OVERLAP: that file proves the fixed-finite-set subset form (`Finset.sum_powerset_filter_card_le_neg_one_pow` and odd/even brackets), external (TauCeti, not mathlib4 or a mathlib4 PR), no proof text copied; code search Bonferroni=4 also hits `SelbergSieve/Legendre.lean` (first lower bound), `MeasureTheory/Measure/Real.lean` (first lower bound for measures), `Probability/BallsIntoBins/MultipleCovering.lean`
+  (mention), all truncated=false; tree truncated=true.; lean-pool: 0 tree path hits; code search Bonferroni=9 (truncated=false), including `SharpSingularity/Prob/Moments.lean` (`bonferroni_choose`), `AsymptoticTrianglePacking/Internal/Tight/CoverProb.lean` (`measureReal_biUnion_ge_bonferroni`, second inequality), `OrdinaryChowla/Sieve/Model.lean` (even truncations), `SharpSingularity/Twin/Lemma12.lean` (Bonferroni sandwich), `DeadEnds/InclusionExclusion.lean`, `CoverWeight.lean`; all are special first/second-order or sieve instances, none is the general family-level arbitrary-order exact-remainder theorem; tree truncated=true.; math-proof/lemma: 0 tree path hits; code search Bonferroni=0 (truncated=false); tree truncated=true.; atlas-lean: 0 tree path hits; code search Bonferroni=0 (truncated=false); tree truncated=true.; open-math-agents: 0 tree path hits; code search Bonferroni=137 (truncated at 100; sampled paths are sieve/probabilistic statements and reductions such as Erdos238, Erdos848,
+  OEIS A000928 that mention Bonferroni bounds), none sampled is the general arbitrary-order finite-family theorem; tree truncated=true.'
+- 'Statement audited in Challenge.lean: locked Challenge statement `bonferroni_full`; helper definitions are restated verbatim in Solution/Bonferroni/Helpers.lean and the Solution does not import Challenge.'
+scope_disclosure: The theorem is the locked Challenge statement `bonferroni_full`. Helper definitions are restated verbatim in `Solution/Bonferroni/Helpers.lean` because the Solution cannot import `Challenge`. The proof is classical; its exported axioms are exactly propext, Classical.choice, and Quot.sound. It was written from the blueprint using Mathlib APIs; no proof text from external repositories was copied. The live absence gate and all external overlaps are disclosed in VERIFICATION.json, README.md, and MATHLIB_PR_FACTS.md.
+reproducer: gh workflow run flagship-bonferroni-inequalities.yml --ref feat/math-firehose -f expect=accept (GitHub Actions ubuntu-latest). The comparator verdict and logs are in the run's bonferroni-inequalities-comparator-log and bonferroni-inequalities-build-log artifacts; hashes and parsed facts are recorded in VERIFICATION.json. The reject-sorry smoke dispatch was https://github.com/dp1x/frontier/actions/runs/52521165600.
+follow_up:
+- Human-written Mathlib PR text and Zulip thread; disclose AI assistance and the disclosed external overlaps if an upstream proposal is made.
+- Import minimization (lake exe shake) before any upstream proposal.
+- Independent human review before any promotion beyond this CI receipt.
+disclosure: public
+limitations: 'Kernel acceptance verifies the Lean proof of the locked Challenge statement; it is not independent human review of the mathematics, and no non-synthesizer review artifact exists for this proof record. The status verified means CI six-kernel certification only, not independent human review or priority. Verification was CI-only under repository policy. The proof is classical; its exported axioms are exactly propext, Classical.choice, and Quot.sound. The live absence gate had truncated trees for TauCeti, LeanPool, math-proof/lemma, atlas-lean, and open-math-agents (targeted code-search truncation flags are recorded in VERIFICATION.json); absence in truncated retrievals is not proof of absence. External overlaps disclosed: TauCeti/Combinatorics/Enumerative/Bonferroni.lean proves the fixed-finite-set subset form of the truncated alternating identity and odd/even brackets; LeanPool has first/second-order Bonferroni instances (e.g. bonferroni_choose, measureReal_biUnion_ge_bonferroni,
+  even truncations); all are external (not mathlib4, not mathlib4 PRs), and no proof text was copied. One open mathlib4 PR (#42446) mentions Bonferroni only in prose as a statistics analogy; it is not a proof of these inequalities.'

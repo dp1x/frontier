@@ -1,0 +1,111 @@
+id: prf-2026-0033
+type: proof
+status: verified
+created_at: '2026-12-29T13:29:09Z'
+updated_at: '2026-12-29T13:29:09Z'
+summary: 'Lean 4 / Mathlib v4.36.0 kernel-checked proof of three classic analytic inequalities: Becker-Stark `8/(pi^2 - 4x^2) < tan x / x < pi^2/(pi^2 - 4x^2)` on (0, pi/2); Shafer-Fink `3x/(2 + sqrt(1-x^2)) < arcsin x < pi x/(2 + sqrt(1-x^2))` on (0,1); and Lazarevic `(cosh x)^(1/3) < sinh x / x` for all x != 0. The proof uses a strict Redheffer inequality with a seven-term Taylor remainder cascade, the monotonicity of `(pi^2 - 4x^2) tan x / x` with endpoint limits pi^2 and 8, a Cusa-Huygens cascade plus a second-derivative argument for Shafer-Fink, and a derivative sign with the factorisation `(u^2-1)^2(2u^2+1)` for Lazarevic. The Solution has no sorries or introduced axioms; the paranoid comparator accepted it on all six kernels. This status means CI six-kernel certification only, not independent human review or priority. External overlap disclosed: LeanPool/ExtendedRiemannHypothesis/Pressure/Measure/Hyperbolic.lean contains a private equivalent Lazarevic inequality `x^3 * cosh x <= sinh
+  x^3`; it is external, not in mathlib4, not a mathlib4 PR, and no proof text was copied.'
+epistemic_status: verified_conclusion
+provenance:
+  created_by:
+    kind: model-agent
+    role: orchestrator
+    model: DeepSeek V4.1 Flash
+    tool: OpenCode
+  sources:
+  - https://github.com/dp1x/frontier/actions/runs/52528902409
+  - commit 6fbf364a4df3c879186a3b1a0173f560aa058109 on feat/math-firehose (dp1x/frontier)
+  - math-firehose/flagship/becker-stark-shafer-fink/Challenge.lean
+  - math-firehose/flagship/becker-stark-shafer-fink/Solution.lean
+  - math-firehose/flagship/becker-stark-shafer-fink/Solution/Analytic/BeckerStark.lean
+  - math-firehose/flagship/becker-stark-shafer-fink/Solution/Analytic/BeckerStarkDeriv.lean
+  - math-firehose/flagship/becker-stark-shafer-fink/Solution/Analytic/BeckerStarkLimits.lean
+  - math-firehose/flagship/becker-stark-shafer-fink/Solution/Analytic/Cusa.lean
+  - math-firehose/flagship/becker-stark-shafer-fink/Solution/Analytic/Helpers.lean
+  - math-firehose/flagship/becker-stark-shafer-fink/Solution/Analytic/Lazarevic.lean
+  - math-firehose/flagship/becker-stark-shafer-fink/Solution/Analytic/Main.lean
+  - math-firehose/flagship/becker-stark-shafer-fink/Solution/Analytic/Redheffer.lean
+  - math-firehose/flagship/becker-stark-shafer-fink/Solution/Analytic/RedhefferLeft.lean
+  - math-firehose/flagship/becker-stark-shafer-fink/Solution/Analytic/RedhefferRight.lean
+  - math-firehose/flagship/becker-stark-shafer-fink/Solution/Analytic/RedhefferTaylor.lean
+  - math-firehose/flagship/becker-stark-shafer-fink/Solution/Analytic/ShaferFink.lean
+  - math-firehose/flagship/becker-stark-shafer-fink/README.md
+  - math-firehose/flagship/becker-stark-shafer-fink/MATHLIB_PR_FACTS.md
+  - math-firehose/flagship/becker-stark-shafer-fink/VERIFICATION.json
+  - 'External overlap disclosed: mathlib4: 1 tree path hit `Mathlib/Probability/Kernel/Category/SFinKer.lean` (substring `SFinKer`, unrelated); code search Becker=5 (all bibliography entries `Becker-Weispfenning1993` for Groebner bases), Stark=13 (author name Jalex Stark in file headers), Shafer=0, Fink=3 (substring `SFinKer`), Lazarevic=0, Lazarevic-accent=0 (all truncated=false); docs/1000.yaml at v4.36.0 and master matched ''Stark-Heegner theorem'' (number theory) and ''Friendship theorem'' (author Jalex Stark), both unrelated; 12 open PR/issue queries all total 0.; TauCeti: 0 tree path hits; code search Becker=12, Stark=48 (Gross-Stark number theory, ClassNumberOne), Shafer=1 (Vovk-Gammerman-Shafer conformal prediction citation), Fink=25, Lazarevic=0, Lazarevic-accent=0 (all truncated=false); no sampled hit states the three inequalities; tree truncated=true.; lean-pool: 1 tree path hit `LeanPool/FLTEichlerShimura/Theorems/Thm_ModularCurve_StarBank_starK.lean` (substring `starK`); code
+    search Becker=1, Stark=14, Fink=14, Lazarevic=0, Lazarevic-accent=1 (truncated=false); DISCLOSED EXTERNAL OVERLAP: `LeanPool/ExtendedRiemannHypothesis/Pressure/Measure/Hyperbolic.lean` has `private theorem mul_cosh_le (hx : 0 <= x) : x^3 * cosh x <= sinh x^3`, an equivalent Lazarevic inequality, external (LeanPool, not mathlib4 or a mathlib4 PR), no proof text copied; tree truncated=true.; math-proof/lemma: 0 tree path hits; code search Becker=0, Stark=3, Shafer=0, Fink=114 (truncated at 100; sampled hits are citations to Fink''s Enumerative Combinatorics in WeightedSets files), Lazarevic=0, Lazarevic-accent=0 (all truncated=false); tree truncated=true.; atlas-lean: 0 tree path hits; all 8 code searches total 0 (truncated=false); tree truncated=true.; open-math-agents: 1 tree path hit `proofs/OeisA38552.starkHeegner_classNumberOne.lean` (Stark-Heegner class number one, unrelated); code search Becker=11, Stark=80 (Brumer-Stark conjecture, Stark-Heegner), Shafer=0, Fink=132 (truncated
+    at 100), Lazarevic=0, Lazarevic-accent=0 (truncated=false); no sampled hit states the three inequalities; tree truncated=true.'
+  - leanprover/lean4:v4.36.0 (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9)
+  - Mathlib v4.36.0 (commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+  parent: null
+links:
+  targets: []
+title: Becker-Stark (1978), Shafer-Fink (1966/1995), and Lazarevic (1970) analytic inequalities (Lean 4 kernel-verified)
+theorem_statements:
+  T1_becker_stark_shafer_fink:
+  - "import Mathlib\n\n/-- **Becker–Stark (1978), Shafer–Fink (1966/1995), and Lazarević (1970) inequalities:**\n    1. Becker–Stark: `8 / (π^2 - 4 x^2) < tan x / x < π^2 / (π^2 - 4 x^2)` on `(0, π/2)`.\n    2. Shafer–Fink: `3 x / (2 + √(1 - x^2)) < arcsin x < π x / (2 + √(1 - x^2))` on `(0, 1)`.\n    3. Lazarević: `(cosh x)^(1/3) < sinh x / x` for all `x ≠ 0`. -/\ntheorem becker_stark_shafer_fink :\n    (∀ x ∈ Set.Ioo 0 (Real.pi / 2),\n      8 / (Real.pi ^ 2 - 4 * x ^ 2) < Real.tan x / x ∧\n      Real.tan x / x < Real.pi ^ 2 / (Real.pi ^ 2 - 4 * x ^ 2)) ∧\n    (∀ x ∈ Set.Ioo 0 1,\n      3 * x / (2 + Real.sqrt (1 - x ^ 2)) < Real.arcsin x ∧\n      Real.arcsin x < Real.pi * x / (2 + Real.sqrt (1 - x ^ 2))) ∧\n    (∀ x : ℝ, x ≠ 0 → (Real.cosh x) ^ ((1 : ℝ) / 3) < Real.sinh x / x) := by\n  sorry\n"
+kernel_check:
+  toolchain: leanprover/lean4:v4.36.0
+  toolchain_commit: 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+  build_command: gh workflow run flagship-becker-stark-shafer-fink.yml --ref feat/math-firehose -f expect=accept (or push to feat/math-firehose); the reusable workflow .github/workflows/flagship-reusable.yml runs lake update, lake exe cache get, lake build, and lake comparator --config comparator.json --paranoid on GitHub Actions ubuntu-latest (bubblewrap sandbox). Local lake build is prohibited in this workspace.
+  build_log: https://github.com/dp1x/frontier/actions/runs/52528902409
+  build_status: success - comparator exit 0; all six kernels accept
+  build_output_tail: 'Running Lean paranoid kernel on solution
+
+    Lean paranoid kernel accepts the solution
+
+    Running lean4lean kernel on solution
+
+    checked 28096 declarations
+
+    lean4lean kernel accepts the solution
+
+    Running nanoda kernel on solution
+
+    nanoda kernel accepts the solution
+
+    Running con-leche kernel on solution
+
+    con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+
+    con-leche: accepted 28095 declarations (--verified)
+
+    con-leche kernel accepts the solution
+
+    Running con-ron kernel on solution
+
+    con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+
+    con-ron: accepted 28095 declarations (--verified)
+
+    con-ron kernel accepts the solution
+
+    Running Lean default kernel on solution
+
+    Lean default kernel accepts the solution
+
+    Your solution is okay!'
+  sorries: 0
+  axioms_introduced: 0
+  total_axioms_used:
+  - Classical.choice
+  - Quot.sound
+  - propext
+  warnings: 17
+  warning_detail: 'Build log has 17 warning lines and comparator log has 17 warning lines: module-system notices for umbrella Mathlib imports (Challenge.lean, Solution modules, Solution.lean), the intentional Challenge.lean sorry declaration, and linter style/unused-variable notices; no proof-logic warnings and no deprecated-lemma warnings.'
+spec_citations:
+- 'mathlib4 docs/1000.yaml at v4.36.0 and master: matches recorded in MATHLIB_PR_FACTS.md; none is the target theorem (checked 2026-12-29).'
+- Six-repository tree/code absence gate and truncation flags are recorded in VERIFICATION.json absence_gate_summary.
+- 'External overlaps disclosed: mathlib4: 1 tree path hit `Mathlib/Probability/Kernel/Category/SFinKer.lean` (substring `SFinKer`, unrelated); code search Becker=5 (all bibliography entries `Becker-Weispfenning1993` for Groebner bases), Stark=13 (author name Jalex Stark in file headers), Shafer=0, Fink=3 (substring `SFinKer`), Lazarevic=0, Lazarevic-accent=0 (all truncated=false); docs/1000.yaml at v4.36.0 and master matched ''Stark-Heegner theorem'' (number theory) and ''Friendship theorem'' (author Jalex Stark), both unrelated; 12 open PR/issue queries all total 0.; TauCeti: 0 tree path hits; code search Becker=12, Stark=48 (Gross-Stark number theory, ClassNumberOne), Shafer=1 (Vovk-Gammerman-Shafer conformal prediction citation), Fink=25, Lazarevic=0, Lazarevic-accent=0 (all truncated=false); no sampled hit states the three inequalities; tree truncated=true.; lean-pool: 1 tree path hit `LeanPool/FLTEichlerShimura/Theorems/Thm_ModularCurve_StarBank_starK.lean` (substring `starK`); code
+  search Becker=1, Stark=14, Fink=14, Lazarevic=0, Lazarevic-accent=1 (truncated=false); DISCLOSED EXTERNAL OVERLAP: `LeanPool/ExtendedRiemannHypothesis/Pressure/Measure/Hyperbolic.lean` has `private theorem mul_cosh_le (hx : 0 <= x) : x^3 * cosh x <= sinh x^3`, an equivalent Lazarevic inequality, external (LeanPool, not mathlib4 or a mathlib4 PR), no proof text copied; tree truncated=true.; math-proof/lemma: 0 tree path hits; code search Becker=0, Stark=3, Shafer=0, Fink=114 (truncated at 100; sampled hits are citations to Fink''s Enumerative Combinatorics in WeightedSets files), Lazarevic=0, Lazarevic-accent=0 (all truncated=false); tree truncated=true.; atlas-lean: 0 tree path hits; all 8 code searches total 0 (truncated=false); tree truncated=true.; open-math-agents: 1 tree path hit `proofs/OeisA38552.starkHeegner_classNumberOne.lean` (Stark-Heegner class number one, unrelated); code search Becker=11, Stark=80 (Brumer-Stark conjecture, Stark-Heegner), Shafer=0, Fink=132 (truncated at
+  100), Lazarevic=0, Lazarevic-accent=0 (truncated=false); no sampled hit states the three inequalities; tree truncated=true.'
+- 'Statement audited in Challenge.lean: locked Challenge statement `becker_stark_shafer_fink`; helper definitions are restated verbatim in Solution/Analytic/Helpers.lean and the Solution does not import Challenge.'
+scope_disclosure: The theorem is the locked Challenge statement `becker_stark_shafer_fink`. Helper definitions are restated verbatim in `Solution/Analytic/Helpers.lean` because the Solution cannot import `Challenge`. The proof is classical; its exported axioms are exactly propext, Classical.choice, and Quot.sound. It was written from the blueprint using Mathlib APIs; no proof text from external repositories was copied. The live absence gate and all external overlaps are disclosed in VERIFICATION.json, README.md, and MATHLIB_PR_FACTS.md.
+reproducer: gh workflow run flagship-becker-stark-shafer-fink.yml --ref feat/math-firehose -f expect=accept (GitHub Actions ubuntu-latest). The comparator verdict and logs are in the run's becker-stark-shafer-fink-comparator-log and becker-stark-shafer-fink-build-log artifacts; hashes and parsed facts are recorded in VERIFICATION.json. The reject-sorry smoke dispatch was https://github.com/dp1x/frontier/actions/runs/52521160361.
+follow_up:
+- Human-written Mathlib PR text and Zulip thread; disclose AI assistance and the disclosed external overlaps if an upstream proposal is made.
+- Import minimization (lake exe shake) before any upstream proposal.
+- Independent human review before any promotion beyond this CI receipt.
+disclosure: public
+limitations: 'Kernel acceptance verifies the Lean proof of the locked Challenge statement; it is not independent human review of the mathematics, and no non-synthesizer review artifact exists for this proof record. The status verified means CI six-kernel certification only, not independent human review or priority. Verification was CI-only under repository policy. The proof is classical; its exported axioms are exactly propext, Classical.choice, and Quot.sound. The live absence gate had truncated trees for TauCeti, LeanPool, math-proof/lemma, atlas-lean, and open-math-agents (targeted code-search truncation flags are recorded in VERIFICATION.json); absence in truncated retrievals is not proof of absence. External overlap disclosed: LeanPool/ExtendedRiemannHypothesis/Pressure/Measure/Hyperbolic.lean contains a private theorem `mul_cosh_le` equivalent to Lazarevic''s inequality; it is external (not mathlib4, not a mathlib4 PR) and no proof text was copied. mathlib4 search hits are unrelated
+  names/bibliography (Becker-Weispfenning1993, author Jalex Stark, substring SFinKer) and unrelated docs/1000 entries (Stark-Heegner theorem, Friendship theorem author).'
