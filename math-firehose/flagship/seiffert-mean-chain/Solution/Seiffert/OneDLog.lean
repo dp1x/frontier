@@ -39,8 +39,7 @@ lemma ldiff_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
   have h1mx : (1 - x) ≠ 0 := by linarith [hx.2]
   have hd2 : (1 - x ^ 2) ≠ 0 := by nlinarith [hx.1, hx.2]
   have hderiv : 1 / (1 + x) - (-1 / (1 - x)) = 2 / (1 - x ^ 2) := by
-    field_simp [h1x, h1mx, hd2]
-    ring
+    field_simp [h1x, h1mx, hd2] <;> ring
   rw [hderiv] at hsub
   have hfun : ldiff = (fun t : ℝ => Real.log (1 + t)) -
       (fun t : ℝ => Real.log (1 - t)) := by
@@ -62,8 +61,7 @@ lemma sqrt_one_sub_sq_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
     ne_of_gt (Real.sqrt_pos.mpr (by nlinarith [hx.1, hx.2]))
   have hderiv : (-(2 * x)) / (2 * Real.sqrt (1 - x ^ 2)) =
       (-x) / Real.sqrt (1 - x ^ 2) := by
-    field_simp [hs]
-    ring
+    field_simp [hs] <;> ring
   rw [hderiv] at hsqrt
   exact hsqrt
 
@@ -88,9 +86,7 @@ lemma f1_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
   have hd_eq : (2 * Real.sqrt (1 - x ^ 2) - 2 * x * ((-x) / Real.sqrt (1 - x ^ 2))) /
       Real.sqrt (1 - x ^ 2) ^ 2 - 2 / (1 - x ^ 2) = f1' x := by
     unfold f1'
-    field_simp [hd_ne, hs_ne]
-    rw [← hs2]
-    ring
+    field_simp [hd_ne, hs_ne] <;> nlinarith [hs2]
   rw [hd_eq] at h
   have hfun : f1 = ((fun t : ℝ => 2 * t) / (fun t : ℝ => Real.sqrt (1 - t ^ 2))) - ldiff := by
     funext t
@@ -166,9 +162,7 @@ lemma f2_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
   have hs2 : Real.sqrt (1 - x ^ 2) ^ 2 = 1 - x ^ 2 := Real.sq_sqrt hd.le
   have hd_eq : 2 / (1 - x ^ 2) - 2 * (1 / Real.sqrt (1 - x ^ 2)) = f2' x := by
     unfold f2'
-    field_simp [hd_ne, hs_ne]
-    rw [← hs2]
-    ring
+    field_simp [hd_ne, hs_ne] <;> nlinarith [hs2]
   rw [hd_eq] at h
   have hfun : f2 = ldiff - (fun t : ℝ => 2 * Real.arcsin t) := by
     funext t

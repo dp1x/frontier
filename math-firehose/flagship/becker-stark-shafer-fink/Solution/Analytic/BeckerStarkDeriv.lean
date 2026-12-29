@@ -59,10 +59,9 @@ lemma bsQ_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) :
   have hderiv_eq :
       ((((-8 * x) * Real.tan x + (Real.pi ^ 2 - 4 * x ^ 2) * (1 / Real.cos x ^ 2)) * x -
         ((Real.pi ^ 2 - 4 * x ^ 2) * Real.tan x) * 1) / x ^ 2) = bsQ' x := by
-    rw [Real.tan_eq_sin_div_cos, Real.sin_two_mul]
     dsimp [bsQ']
-    field_simp [hc, hx0]
-    ring
+    rw [Real.tan_eq_sin_div_cos, Real.sin_two_mul]
+    field_simp [hc, hx0] <;> ring
   rw [hderiv_eq] at hq'
   have hfun : bsQ = fun t : ℝ => ((Real.pi ^ 2 - 4 * t ^ 2) * Real.tan t) / t := by
     funext t
@@ -96,7 +95,9 @@ lemma bsQ_anti : StrictAntiOn bsQ (Set.Ioo 0 (Real.pi / 2)) := by
     have hden : 0 < 2 * t ^ 2 * Real.cos t ^ 2 := by
       have hcpos : 0 < Real.cos t :=
         Real.cos_pos_of_mem_Ioo ⟨by linarith [ht0.1, Real.pi_pos], ht0.2⟩
-      positivity
+      have ht2 : 0 < t ^ 2 := sq_pos_of_ne_zero (ne_of_gt ht0.1)
+      have hc2 : 0 < Real.cos t ^ 2 := sq_pos_of_ne_zero (ne_of_gt hcpos)
+      exact mul_pos (mul_pos (by norm_num) ht2) hc2
     dsimp [bsQ']
     exact div_neg_of_neg_of_pos (by linarith [hnum]) hden
   have hanti : StrictAntiOn bsQ (Set.Icc x y) := by

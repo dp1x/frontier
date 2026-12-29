@@ -46,8 +46,7 @@ lemma bsQ_tendsto_zero :
   have hc_ne : Real.cos t ≠ 0 := ne_of_gt hcpos
   dsimp [bsQ]
   rw [Real.tan_eq_sin_div_cos]
-  field_simp [ht0, hc_ne]
-  ring
+  field_simp [ht0, hc_ne] <;> ring
 
 lemma bsQ_lower_tendsto :
     Filter.Tendsto (fun y : ℝ => bsQ (Real.pi / 2 - y)) (𝓝[>] (0 : ℝ)) (𝓝 8) := by
@@ -68,8 +67,7 @@ lemma bsQ_lower_tendsto :
       h1.div h2 hden
     have hf0 : 4 * (Real.pi - (0 : ℝ)) / (Real.pi / 2 - (0 : ℝ)) = (8 : ℝ) := by
       have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
-      field_simp [hpi]
-      ring
+      field_simp [hpi] <;> ring
     have ht := hcont.tendsto.mono_left
       (nhdsWithin_le_nhds (s := Set.Ioo (0 : ℝ) (Real.pi / 4)))
     rwa [hf0] at ht
@@ -89,8 +87,7 @@ lemma bsQ_lower_tendsto :
     have hsin_pos : 0 < Real.sin y :=
       Real.sin_pos_of_pos_of_lt_pi hy.1 (by linarith [hy.2, Real.pi_pos])
     have hsin_ne : Real.sin y ≠ 0 := ne_of_gt hsin_pos
-    field_simp [hy0, hsin_ne]
-    ring
+    field_simp [hy0, hsin_ne] <;> ring
   have hcos : Filter.Tendsto (fun y : ℝ => Real.cos y)
       (𝓝[Set.Ioo (0 : ℝ) (Real.pi / 4)] 0) (𝓝 1) := by
     have h := (Real.continuous_cos.tendsto 0).mono_left
@@ -114,8 +111,7 @@ lemma bsQ_lower_tendsto :
   have hcos_ne : Real.cos y ≠ 0 := ne_of_gt hcos_pos
   dsimp [bsQ]
   rw [Real.tan_eq_sin_div_cos, Real.sin_pi_div_two_sub, Real.cos_pi_div_two_sub]
-  field_simp [hy0, hden_ne, hsin_ne, hcos_ne]
-  ring
+  field_simp [hy0, hden_ne, hsin_ne, hcos_ne] <;> ring
 
 lemma bsQ_lt_pi_sq {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) :
     bsQ x < Real.pi ^ 2 := by

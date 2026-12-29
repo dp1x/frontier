@@ -72,8 +72,7 @@ lemma f5_hasDerivAt (x : ℝ) : HasDerivAt f5 (f5' x) x := by
       (x / Real.sqrt (1 + x ^ 2)) x := by
     have h := hinner.sqrt (ne_of_gt hden)
     have hd : (2 * x) / (2 * Real.sqrt (1 + x ^ 2)) = x / Real.sqrt (1 + x ^ 2) := by
-      field_simp [hsq_ne]
-      ring
+      field_simp [hsq_ne] <;> ring
     rw [hd] at h
     exact h
   have hid : HasDerivAt (fun t : ℝ => t) 1 x := by
@@ -87,9 +86,7 @@ lemma f5_hasDerivAt (x : ℝ) : HasDerivAt f5 (f5' x) x := by
       (1 * Real.sqrt (1 + x ^ 2) - x * (x / Real.sqrt (1 + x ^ 2))) /
         Real.sqrt (1 + x ^ 2) ^ 2 = f5' x := by
     unfold f5'
-    field_simp [hd_ne, hsq_ne]
-    rw [← hs2]
-    ring
+    field_simp [hd_ne, hsq_ne] <;> nlinarith [hs2]
   rw [hd_eq] at hsub
   have hfun : f5 = Real.arctan -
       ((fun t : ℝ => t) / (fun t : ℝ => Real.sqrt (1 + t ^ 2))) := by
@@ -104,16 +101,14 @@ lemma f5_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 1) : 0 < f5 x := by
     have hsqcont : ContinuousOn (fun t : ℝ => Real.sqrt (1 + t ^ 2)) (Set.Icc 0 x) :=
       ((show Continuous (fun t : ℝ => 1 + t ^ 2) by fun_prop).continuousOn).sqrt
     have hidc : ContinuousOn (fun t : ℝ => t) (Set.Icc 0 x) := continuous_id.continuousOn
-    have hdiv : ContinuousOn
-        ((fun t : ℝ => t) / (fun t : ℝ => Real.sqrt (1 + t ^ 2))) (Set.Icc 0 x) :=
+    have hdiv : ContinuousOn (fun t : ℝ => t / Real.sqrt (1 + t ^ 2)) (Set.Icc 0 x) :=
       hidc.div hsqcont (fun t _ => by
         have hpos : 0 < 1 + t ^ 2 := by positivity
         exact ne_of_gt (Real.sqrt_pos.mpr hpos))
     have hsub := harctan.sub hdiv
-    have hfun : f5 = Real.arctan -
-        ((fun t : ℝ => t) / (fun t : ℝ => Real.sqrt (1 + t ^ 2))) := by
+    have hfun : f5 = Real.arctan - (fun t : ℝ => t / Real.sqrt (1 + t ^ 2)) := by
       funext t
-      simp [f5, Pi.sub_apply, Pi.div_apply]
+      simp [f5, Pi.sub_apply]
     rw [hfun]
     exact hsub
   have hmono : StrictMonoOn f5 (Set.Icc 0 x) := by

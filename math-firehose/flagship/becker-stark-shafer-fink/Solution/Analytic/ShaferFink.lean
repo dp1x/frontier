@@ -88,8 +88,7 @@ lemma sfV_neg {t : ℝ} (ht : t ∈ Set.Ioo 0 (Real.pi / 2)) : sfV t < 0 := by
       linarith
     have heq : (2 - Real.pi) * (1 / Real.cos x ^ 2) + 1 =
         ((2 - Real.pi) + Real.cos x ^ 2) / Real.cos x ^ 2 := by
-      field_simp [ne_of_gt hc2pos]
-      ring
+      field_simp [ne_of_gt hc2pos] <;> ring
     rw [heq]
     exact div_neg_of_neg_of_pos hnum hc2pos
   have htancont : ContinuousOn Real.tan (Set.Icc 0 t) :=
@@ -130,14 +129,13 @@ lemma sfU''_neg {t : ℝ} (ht : t ∈ Set.Ioo 0 (Real.pi / 2)) : sfU'' t < 0 := 
   have heq : sfU'' t = Real.cos t * sfV t := by
     dsimp [sfU'', sfV]
     rw [Real.tan_eq_sin_div_cos]
-    field_simp [ne_of_gt hcpos]
-    ring
+    field_simp [ne_of_gt hcpos] <;> ring
   rw [heq]
   exact mul_neg_of_pos_of_neg hcpos hv
 
 lemma sfU'_anti : StrictAntiOn sfU' (Set.Icc 0 (Real.pi / 2)) := by
   have hcont : ContinuousOn sfU' (Set.Icc 0 (Real.pi / 2)) := by
-    dsimp [sfU']
+    unfold sfU'
     fun_prop
   apply strictAntiOn_of_deriv_neg (convex_Icc 0 (Real.pi / 2)) hcont
   intro t ht
@@ -151,10 +149,10 @@ lemma sfU_pos {t : ℝ} (ht : t ∈ Set.Ioo 0 (Real.pi / 2)) : 0 < sfU t := by
     dsimp [sfU]
     rw [Real.sin_pi_div_two, Real.cos_pi_div_two]
     ring
-  rcases le_or_lt 0 (sfU' t) with hnn | hneg
+  by_cases hnn : 0 ≤ sfU' t
   · have hmono : StrictMonoOn sfU (Set.Icc 0 t) := by
       apply strictMonoOn_of_deriv_pos (convex_Icc 0 t)
-      · dsimp [sfU]
+      · unfold sfU
         fun_prop
       · intro x hx
         rw [interior_Icc] at hx
@@ -166,9 +164,10 @@ lemma sfU_pos {t : ℝ} (ht : t ∈ Set.Ioo 0 (Real.pi / 2)) : 0 < sfU t := by
     have hlt : sfU 0 < sfU t :=
       hmono ⟨le_rfl, le_of_lt ht.1⟩ ⟨le_of_lt ht.1, le_rfl⟩ ht.1
     linarith
-  · have hanti : StrictAntiOn sfU (Set.Icc t (Real.pi / 2)) := by
+  · have hneg : sfU' t < 0 := lt_of_not_ge hnn
+    have hanti : StrictAntiOn sfU (Set.Icc t (Real.pi / 2)) := by
       apply strictAntiOn_of_deriv_neg (convex_Icc t (Real.pi / 2))
-      · dsimp [sfU]
+      · unfold sfU
         fun_prop
       · intro x hx
         rw [interior_Icc] at hx
