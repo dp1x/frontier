@@ -11,6 +11,11 @@ Checks (zero Lean compilation):
   2. every Solution/**/*.lean file has at most 300 lines;
   3. no banned token (sorry, admit, axiom, native_decide, unsafe, partial,
      implemented_by, extern, decide := true) occurs in Solution/;
+  3b. static RSI scan over every Solution Lean file (comments stripped):
+     deprecated v4.36.0 identifiers and Phase 43-44 CI traps are flagged with
+     exact file:line:rule hits and counted as local_traps_caught; modules over
+     260 lines are flagged (headroom before the 300-line hard limit).
+     `--strict-lean` promotes deprecated-identifier hits to failures;
   4. Solution.lean contains a root-namespace `theorem` wrapper for every name in
      comparator.json's theorem_names;
   5. every `Solution/...lean` line-count entry in README.md matches the file on
@@ -41,6 +46,16 @@ BANNED = re.compile(
     r"\b(?:sorry|admit|axiom|native_decide|unsafe|partial|implemented_by|extern)\b"
     r"|decide\s*:=\s*true"
 )
+DEPRECATED_V436 = re.compile(
+    r"\b(?:if_pos|if_neg|if_true|if_false|push_neg|ite_eq_left|ite_eq_right|le_or_lt)\b"
+)
+PHASE4344_TRAPS = [
+    ("rw_sqrt_one", re.compile(r"rw\s*\[(?:←|<-)\s*Real\.sqrt_one")),
+    ("field_simp_semicolon_ring", re.compile(r"field_simp[^\n]*;\s*ring")),
+    ("finset_prod_le_prod_without_zero", re.compile(r"\bFinset\.prod_le_prod\b(?!₀)")),
+    ("subst_h_hypothesis", re.compile(r"\bsubst\s+h[A-Za-z0-9_]*")),
+    ("simpa_using_arith", re.compile(r"simpa\s+using.*(?:add|sub|mul|div)")),
+]
 
 TOP_KEYS = {
     "id", "type", "status", "created_at", "updated_at", "summary",
@@ -87,6 +102,59 @@ VF_REQUIRED = {
 
 def _num(s: str) -> int:
     return int(s.replace(",", ""))
+
+
+def strip_lean_comments(text: str) -> str:
+    """Blank out Lean line/block comments (including nested block comments)
+    while preserving string literals and exact newline/character positions."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    depth = 0
+    in_string = False
+    while i < n:
+        if depth:
+            if text.startswith("/-", i):
+                depth += 1
+                out.append("  ")
+                i += 2
+            elif text.startswith("-/", i):
+                depth -= 1
+                out.append("  ")
+                i += 2
+            else:
+                out.append("\n" if text[i] == "\n" else " ")
+                i += 1
+            continue
+        if in_string:
+            c = text[i]
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 2
+            else:
+                if c == '"':
+                    in_string = False
+                i += 1
+            continue
+        if text.startswith("--", i):
+            j = text.find("\n", i)
+            if j == -1:
+                j = n
+            out.append(" " * (j - i))
+            i = j
+            continue
+        if text.startswith("/-", i):
+            depth = 1
+            out.append("  ")
+            i += 2
+            continue
+        c = text[i]
+        if c == '"':
+            in_string = True
+        out.append(c)
+        i += 1
+    return "".join(out)
 
 
 def _sha256(path: Path) -> str:
@@ -185,6 +253,11 @@ def main() -> int:
     ap.add_argument("--receipt", default=None)
     ap.add_argument("--build-log", default=None)
     ap.add_argument("--comparator-log", default=None)
+    ap.add_argument(
+        "--strict-lean",
+        action="store_true",
+        help="fail on deprecated Lean v4.36.0 identifiers",
+    )
     args = ap.parse_args()
 
     base = FLAGSHIP / args.slug
@@ -261,6 +334,45 @@ def main() -> int:
         fail("banned token(s) in Solution/: " + "; ".join(banned_hits[:20]))
     else:
         ok(f"zero banned tokens in Solution/ ({len(all_sol_lean)} files)")
+
+    # 3b. static RSI scan: deprecated v4.36.0 identifiers, Phase 43-44 CI traps,
+    #     and modules over 260 lines (headroom before the 300-line hard cap)
+    deprecated_hits: list[str] = []
+    trap_hits: list[str] = []
+    long_module_hits: list[str] = []
+    for p in all_sol_lean:
+        rel = p.relative_to(base).as_posix()
+        raw_text = p.read_text(encoding="utf-8")
+        stripped = strip_lean_comments(raw_text)
+        for m in DEPRECATED_V436.finditer(stripped):
+            line = stripped.count("\n", 0, m.start()) + 1
+            deprecated_hits.append(f"{rel}:{line}:deprecated_v436:{m.group(0)}")
+        for rule, rx in PHASE4344_TRAPS:
+            for m in rx.finditer(stripped):
+                line = stripped.count("\n", 0, m.start()) + 1
+                trap_hits.append(f"{rel}:{line}:{rule}:{m.group(0).strip()[:80]}")
+        if p in sol_files and line_counts.get(rel, 0) > 260:
+            long_module_hits.append(
+                f"{rel}:1:module_gt_260_lines ({line_counts[rel]} lines)"
+            )
+    for hit in deprecated_hits:
+        print(f"WARN  {hit}")
+    for hit in trap_hits:
+        print(f"WARN  {hit}")
+    for hit in long_module_hits:
+        print(f"WARN  {hit}")
+    local_traps_caught = len(deprecated_hits) + len(trap_hits) + len(long_module_hits)
+    print(
+        "RSI local_traps_caught: "
+        f"{local_traps_caught} "
+        f"(deprecated={len(deprecated_hits)}, phase43_44_traps={len(trap_hits)}, "
+        f"module_gt_260={len(long_module_hits)})"
+    )
+    if args.strict_lean and deprecated_hits:
+        for hit in deprecated_hits:
+            fail(f"deprecated v4.36.0 identifier ({hit})")
+    if not local_traps_caught:
+        ok("RSI static Lean scan: 0 deprecated identifiers, 0 Phase 43-44 traps, 0 modules > 260 lines")
 
     # 4. root-namespace theorem wrapper in Solution.lean
     comp_path = base / "comparator.json"
