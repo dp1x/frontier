@@ -1,0 +1,99 @@
+id: prf-2026-0036
+type: proof
+status: verified
+created_at: '2026-12-29T14:34:57Z'
+updated_at: '2026-12-29T14:34:57Z'
+summary: 'Lean 4 / Mathlib v4.36.0 kernel-checked proof of Fuchs''s weighted Karamata inequality: for any convex function f on a set s, antitone vectors p, q taking values in s, and arbitrary real weights w (positive, zero, or negative) with all weighted prefix sums ∑_{i<k} w_i q_i ≤ ∑_{i<k} w_i p_i and total equality ∑ w_i q_i = ∑ w_i p_i, we have ∑ w_i f(q_i) ≤ ∑ w_i f(p_i). The proof orders convex slopes on mismatched indices and applies Abel summation. The Solution has no sorries or introduced axioms; the paranoid comparator accepted it on all six kernels. This status means CI six-kernel certification only, not independent human review or priority. External overlap disclosed: TauCeti proves the classical equal-weight Karamata inequality via majorization; Karamata regular-variation theorems are distinct; no proof text copied.'
+epistemic_status: verified_conclusion
+provenance:
+  created_by:
+    kind: model-agent
+    role: orchestrator
+    model: DeepSeek V4.1 Flash
+    tool: OpenCode
+  sources:
+  - https://github.com/dp1x/frontier/actions/runs/52542089627
+  - commit e891830cc992d4076def10dc217230fec90f78bc on feat/math-firehose (dp1x/frontier)
+  - math-firehose/flagship/fuchs-karamata/Challenge.lean
+  - math-firehose/flagship/fuchs-karamata/Solution.lean
+  - math-firehose/flagship/fuchs-karamata/Solution/Fuchs/Main.lean
+  - math-firehose/flagship/fuchs-karamata/README.md
+  - math-firehose/flagship/fuchs-karamata/MATHLIB_PR_FACTS.md
+  - math-firehose/flagship/fuchs-karamata/VERIFICATION.json
+  - 'External overlap disclosed: mathlib4: tree 9,600 blob paths (truncated=false), 0 path hits; code search Fuchs=4 (Algebra/Order/Group/Lattice, PosPart, docs/references.bib, docs/1000.yaml; truncated=false), Karamata=0; docs/1000.yaml at v4.36.0 and master matches title-only Fuchs''s theorem; 4 open PR/issue queries all total 0.; TauCeti: tree 53,256 blob paths (truncated=true), 154 path hits (list capped at 80); code search Fuchs=401 (truncated at 100), Karamata=16 (truncated=false); DISCLOSED EXTERNAL OVERLAP: TauCeti/Analysis/Convex/HardyLittlewoodPolya.lean proves classical equal-weight Karamata inequality (`Majorizes.sum_le_sum_of_convexOn`) and its strict equality case, with TauCeti/Analysis/Convex/Majorization.lean supplying majorization; overlaps only the equal-weight special case, NOT arbitrary-real-weight Fuchs weights; external (not mathlib4, not a mathlib4 PR), no proof text copied. TauCeti/Analysis/Asymptotics/RegularVariation/Karamata.lean proves Karamata''s theorem for
+    regularly varying functions (distinct); Fuchsian/ODE Fuchs theorem hits are unrelated.; lean-pool: tree 54,289 blob paths (truncated=true), 1 path hit `LeanPool/Chudnovsky/PicardFuchs.lean`; code search Fuchs=15, Karamata=8 (truncated=false); sampled Karamata hits are regular variation and majorization comments (`RareSubtreePatterns/RegularVariation/Karamata.lean`, `DavisKahan/ForTauCeti/.../SchurHorn.lean`); no Fuchs weighted theorem found.; math-proof/lemma: tree 38,591 blob paths (truncated=true), 0 path hits; code search Fuchs=1 (`fuchsianGroup`), Karamata=0 (truncated=false); no overlap found.; atlas-lean: tree 67,277 blob paths (truncated=true), 0 path hits; Fuchs=0, Karamata=0 (truncated=false).; open-math-agents: tree 51,022 blob paths (truncated=true), 2 path hits (Erdos763 erdos_fuchs, fuchsian proposal); code search Fuchs=76, Karamata=23 (truncated=false); sampled hits are Erdős–Fuchs theorem, Fuchsian geometry, and majorization mentions; no Fuchs weighted inequality found.
+    Truncated retrieval is not proof of absence.'
+  - leanprover/lean4:v4.36.0 (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9)
+  - Mathlib v4.36.0 (commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+  parent: null
+links:
+  targets: []
+title: Fuchs's weighted Karamata inequality (1947, arbitrary real weights) (Lean 4 kernel-verified)
+theorem_statements:
+  T1_fuchs_karamata:
+  - "import Mathlib\n\n/-- **Fuchs's weighted Karamata inequality (1947):** for any convex function `f` on a set\n    `s ⊆ ℝ`, any antitone vectors `p, q : Fin n → ℝ` with entries in `s`, and any\n    *arbitrary real* weights `w : Fin n → ℝ` (positive, zero, or negative) such that all\n    weighted prefix sums satisfy `∑_{i < k} wᵢ qᵢ ≤ ∑_{i < k} wᵢ pᵢ` with total equality\n    `∑ wᵢ qᵢ = ∑ wᵢ pᵢ`, we have `∑ wᵢ f(qᵢ) ≤ ∑ wᵢ f(pᵢ)`. -/\ntheorem fuchs_karamata {n : ℕ} {s : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn ℝ s f)\n    (p q w : Fin n → ℝ)\n    (hp_mem : ∀ i : Fin n, p i ∈ s) (hq_mem : ∀ i : Fin n, q i ∈ s)\n    (hp_anti : Antitone p) (hq_anti : Antitone q)\n    (hpref : ∀ k : ℕ,\n      ∑ i ∈ Finset.univ.filter (fun i : Fin n => i.val < k), w i * q i ≤\n      ∑ i ∈ Finset.univ.filter (fun i : Fin n => i.val < k), w i * p i)\n    (htot : ∑ i : Fin n, w i * q i = ∑ i : Fin n, w i * p i) :\n    ∑ i : Fin n, w i * f (q i) ≤ ∑ i : Fin n, w i * f (p i) := by\n  sorry\n"
+kernel_check:
+  toolchain: leanprover/lean4:v4.36.0
+  toolchain_commit: 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+  build_command: gh workflow run flagship-fuchs-karamata.yml --ref feat/math-firehose -f expect=accept (or push to feat/math-firehose); the reusable workflow .github/workflows/flagship-reusable.yml runs lake update, lake exe cache get, lake build, and lake comparator --config comparator.json --paranoid on GitHub Actions ubuntu-latest (bubblewrap sandbox). Local lake build is prohibited in this workspace.
+  build_log: https://github.com/dp1x/frontier/actions/runs/52542089627
+  build_status: success - comparator exit 0; all six kernels accept
+  build_output_tail: 'Running Lean paranoid kernel on solution
+
+    Lean paranoid kernel accepts the solution
+
+    Running lean4lean kernel on solution
+
+    checked 8784 declarations
+
+    lean4lean kernel accepts the solution
+
+    Running nanoda kernel on solution
+
+    nanoda kernel accepts the solution
+
+    Running con-leche kernel on solution
+
+    con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+
+    con-leche: accepted 8783 declarations (--verified)
+
+    con-leche kernel accepts the solution
+
+    Running con-ron kernel on solution
+
+    con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+
+    con-ron: accepted 8783 declarations (--verified)
+
+    con-ron kernel accepts the solution
+
+    Running Lean default kernel on solution
+
+    Lean default kernel accepts the solution
+
+    Your solution is okay!'
+  sorries: 0
+  axioms_introduced: 0
+  total_axioms_used:
+  - Classical.choice
+  - Quot.sound
+  - propext
+  warnings: 17
+  warning_detail: 'Build log has 17 warning lines and comparator log has 17 warning lines: module-system notices for umbrella Mathlib imports (Challenge.lean, Solution modules, Solution.lean), the intentional Challenge.lean sorry declaration, and linter style/unused-variable notices; no proof-logic warnings and no deprecated-lemma warnings.'
+spec_citations:
+- 'mathlib4 docs/1000.yaml at v4.36.0 and master: matches recorded in MATHLIB_PR_FACTS.md; none is the target theorem (checked 2026-12-29).'
+- Six-repository tree/code absence gate and truncation flags are recorded in VERIFICATION.json absence_gate_summary.
+- 'External overlaps disclosed: mathlib4: tree 9,600 blob paths (truncated=false), 0 path hits; code search Fuchs=4 (Algebra/Order/Group/Lattice, PosPart, docs/references.bib, docs/1000.yaml; truncated=false), Karamata=0; docs/1000.yaml at v4.36.0 and master matches title-only Fuchs''s theorem; 4 open PR/issue queries all total 0.; TauCeti: tree 53,256 blob paths (truncated=true), 154 path hits (list capped at 80); code search Fuchs=401 (truncated at 100), Karamata=16 (truncated=false); DISCLOSED EXTERNAL OVERLAP: TauCeti/Analysis/Convex/HardyLittlewoodPolya.lean proves classical equal-weight Karamata inequality (`Majorizes.sum_le_sum_of_convexOn`) and its strict equality case, with TauCeti/Analysis/Convex/Majorization.lean supplying majorization; overlaps only the equal-weight special case, NOT arbitrary-real-weight Fuchs weights; external (not mathlib4, not a mathlib4 PR), no proof text copied. TauCeti/Analysis/Asymptotics/RegularVariation/Karamata.lean proves Karamata''s theorem for regularly
+  varying functions (distinct); Fuchsian/ODE Fuchs theorem hits are unrelated.; lean-pool: tree 54,289 blob paths (truncated=true), 1 path hit `LeanPool/Chudnovsky/PicardFuchs.lean`; code search Fuchs=15, Karamata=8 (truncated=false); sampled Karamata hits are regular variation and majorization comments (`RareSubtreePatterns/RegularVariation/Karamata.lean`, `DavisKahan/ForTauCeti/.../SchurHorn.lean`); no Fuchs weighted theorem found.; math-proof/lemma: tree 38,591 blob paths (truncated=true), 0 path hits; code search Fuchs=1 (`fuchsianGroup`), Karamata=0 (truncated=false); no overlap found.; atlas-lean: tree 67,277 blob paths (truncated=true), 0 path hits; Fuchs=0, Karamata=0 (truncated=false).; open-math-agents: tree 51,022 blob paths (truncated=true), 2 path hits (Erdos763 erdos_fuchs, fuchsian proposal); code search Fuchs=76, Karamata=23 (truncated=false); sampled hits are Erdős–Fuchs theorem, Fuchsian geometry, and majorization mentions; no Fuchs weighted inequality found. Truncated
+  retrieval is not proof of absence.'
+- 'Statement audited in Challenge.lean: locked Challenge statement `fuchs_karamata`; Solution does not import Challenge and re-states the statement in the root-namespace wrapper.'
+scope_disclosure: The theorem is the locked Challenge statement `fuchs_karamata` in the root-namespace Solution wrapper. The proof is classical; its exported axioms are exactly propext, Classical.choice, and Quot.sound. It was written from the supplied blueprint using Mathlib APIs; no proof text from external repositories was copied. The live absence gate and all external overlaps are disclosed in VERIFICATION.json, README.md, and MATHLIB_PR_FACTS.md.
+reproducer: gh workflow run flagship-fuchs-karamata.yml --ref feat/math-firehose -f expect=accept (GitHub Actions ubuntu-latest). The comparator verdict and logs are in the run's fuchs-karamata-comparator-log and fuchs-karamata-build-log artifacts; hashes and parsed facts are recorded in VERIFICATION.json. The reject-sorry smoke dispatch was https://github.com/dp1x/frontier/actions/runs/52539330127.
+follow_up:
+- Human-written Mathlib PR text and Zulip thread; disclose AI assistance and the disclosed external overlaps if an upstream proposal is made.
+- Import minimization (lake exe shake) before any upstream proposal.
+- Independent human review before any promotion beyond this CI receipt.
+disclosure: public
+limitations: 'Kernel acceptance verifies the Lean proof of the locked Challenge statement; it is not independent human review of the mathematics, and no non-synthesizer review artifact exists for this proof record. The status verified means CI six-kernel certification only, not independent human review or priority. Verification was CI-only under repository policy. The proof is classical; its exported axioms are exactly propext, Classical.choice, and Quot.sound. The live absence gate had truncated trees for TauCeti, LeanPool, math-proof/lemma, atlas-lean, and open-math-agents and truncated code searches (all flags are recorded in VERIFICATION.json); absence in truncated retrievals is not proof of absence. External overlap disclosed: TauCeti/Analysis/Convex/HardyLittlewoodPolya.lean and TauCeti/Analysis/Convex/Majorization.lean develop classical equal-weight majorization and Karamata''s inequality/equality case; this is external (not mathlib4, not a mathlib4 PR), overlaps only the equal-weight
+  special case (not arbitrary real weights), and no proof text was copied. TauCeti and LeanPool regular-variation files prove Karamata''s theorem for regularly varying functions, distinct; Fuchsian and Erdős–Fuchs hits are unrelated.'

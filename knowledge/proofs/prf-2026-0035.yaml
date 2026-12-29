@@ -1,0 +1,100 @@
+id: prf-2026-0035
+type: proof
+status: verified
+created_at: '2026-12-29T14:34:57Z'
+updated_at: '2026-12-29T14:34:57Z'
+summary: 'Lean 4 / Mathlib v4.36.0 kernel-checked proof of a five-part discrete reverse Cauchy–Schwarz suite: (1) Diaz–Metcalf inequality with exact equality characterization b_i = m a_i or b_i = M a_i; (2) Pólya–Szegő inequality derived from Diaz–Metcalf; (3) weighted Kantorovich inequality; (4) Schweitzer inequality as the w=1 specialization; (5) weighted Cassels reverse Cauchy–Schwarz inequality via square-root substitution. The Solution has no sorries or introduced axioms; the paranoid comparator accepted it on all six kernels. This status means CI six-kernel certification only, not independent human review or priority. External overlap disclosed: TauCeti/Analysis/MeanInequalities/Kantorovich.lean proves the finite weighted Kantorovich inequality (and TauCeti/Analysis/Matrix/Kantorovich.lean proves the matrix form), external, not in mathlib4, and no proof text was copied.'
+epistemic_status: verified_conclusion
+provenance:
+  created_by:
+    kind: model-agent
+    role: orchestrator
+    model: DeepSeek V4.1 Flash
+    tool: OpenCode
+  sources:
+  - https://github.com/dp1x/frontier/actions/runs/52541402861
+  - commit 8bbba42e87611a129985418e613d3f50f8349721 on feat/math-firehose (dp1x/frontier)
+  - math-firehose/flagship/diaz-metcalf-polya-szego/Challenge.lean
+  - math-firehose/flagship/diaz-metcalf-polya-szego/Solution.lean
+  - math-firehose/flagship/diaz-metcalf-polya-szego/Solution/ReverseCS/Main.lean
+  - math-firehose/flagship/diaz-metcalf-polya-szego/README.md
+  - math-firehose/flagship/diaz-metcalf-polya-szego/MATHLIB_PR_FACTS.md
+  - math-firehose/flagship/diaz-metcalf-polya-szego/VERIFICATION.json
+  - 'External overlap disclosed: mathlib4: tree 9,600 blob paths (truncated=false), 0 path hits; code search Diaz-Metcalf=0, Polya-Szego=0, Schweitzer=0, Cassels=18 (Dedekind domains/adeles/bibliography; truncated=false), Kantorovich=1 (docs/1000.yaml only; truncated=false); docs/1000.yaml at v4.36.0 and master matches title-only Pólya enumeration theorem, Kantorovich theorem, Szegő limit theorems; 10 open PR/issue queries: pr_open Kantorovich=5 (#47861/#47867/#47862/#47866/#47868, all MeasureTheory optimal-transport/Brenier/Gelbrich, not the discrete weighted inequality), all other queries 0.; TauCeti: tree 53,256 blob paths (truncated=true), 44 path hits; code search Diaz-Metcalf=0, Polya-Szego=0, Schweitzer=0, Cassels=324 (truncated at 100), Kantorovich=90 (truncated=false); DISCLOSED EXTERNAL OVERLAP: TauCeti/Analysis/MeanInequalities/Kantorovich.lean proves finite weighted Kantorovich (`sum_mul_mul_sum_div_le_mul_sq`) plus measure form, and TauCeti/Analysis/Matrix/Kantorovich.lean derives
+    matrix Kantorovich; direct overlap for clause 3 only, external (not mathlib4, not a mathlib4 PR), no proof text copied. Other hits include HardyLittlewoodPolya, Newton–Kantorovich, Riesz–Kantorovich, and optimal transport, not this suite.; lean-pool: tree 54,289 blob paths (truncated=true), 7 path hits; code search Diaz-Metcalf=0, Polya-Szego=0, Schweitzer=0, Cassels=13, Kantorovich=13 (all truncated=false); sampled hits are Cassels number theory/adeles and Riesz–Kantorovich/optimal-transport/Newton–Kantorovich material; no discrete suite overlap found.; math-proof/lemma: tree 38,591 blob paths (truncated=true), 15 path hits; code search Diaz-Metcalf=0, Polya-Szego=0, Schweitzer=0, Cassels=6 (CasselsEmbedding/SkolemMahlerLech), Kantorovich=16 (Kantorovich optimal transport), all truncated=false; no suite overlap found.; atlas-lean: tree 67,277 blob paths (truncated=true), 0 path hits; all 5 code searches total 0 (truncated=false).; open-math-agents: tree 51,022 blob paths (truncated=true),
+    3 path hits (Erdos116 polya, Erdos254/283 cassels); code search Diaz-Metcalf=0, Polya-Szego=1, Schweitzer=8, Cassels=75, Kantorovich=35 (all truncated=false); sampled hits are number theory, reconstruction conjecture, and optimal transport, no suite proof found. Truncated retrieval is not proof of absence.'
+  - leanprover/lean4:v4.36.0 (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9)
+  - Mathlib v4.36.0 (commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+  parent: null
+links:
+  targets: []
+title: 'Discrete reverse Cauchy–Schwarz suite: Diaz–Metcalf, Pólya–Szegő, Kantorovich, Schweitzer, Cassels (Lean 4 kernel-verified)'
+theorem_statements:
+  T1_reverse_cauchy_schwarz_suite:
+  - "import Mathlib\n\n/-- **Discrete reverse Cauchy–Schwarz suite:**\n    1. Diaz–Metcalf (1963) inequality with exact equality characterization.\n    2. Pólya–Szegő (1925) inequality.\n    3. Kantorovich (1948) discrete inequality (weighted).\n    4. Schweitzer (1914) inequality.\n    5. Cassels (1951) weighted reverse Cauchy–Schwarz inequality. -/\ntheorem reverse_cauchy_schwarz_suite :\n    (∀ {n : ℕ} (m M : ℝ) (a b : Fin n → ℝ),\n      (∀ i : Fin n, 0 ≤ (b i - m * a i) * (M * a i - b i)) →\n      (∑ i : Fin n, b i ^ 2) + m * M * (∑ i : Fin n, a i ^ 2) ≤\n        (m + M) * (∑ i : Fin n, a i * b i) ∧\n      ((∑ i : Fin n, b i ^ 2) + m * M * (∑ i : Fin n, a i ^ 2) =\n        (m + M) * (∑ i : Fin n, a i * b i) ↔\n        ∀ i : Fin n, b i = m * a i ∨ b i = M * a i)) ∧\n    (∀ {n : ℕ} (m₁ M₁ m₂ M₂ : ℝ) (a b : Fin n → ℝ),\n      0 < m₁ → 0 < m₂ →\n      (∀ i : Fin n, m₁ ≤ a i ∧ a i ≤ M₁) →\n      (∀ i : Fin n, m₂ ≤ b i ∧ b i ≤ M₂) →\n      (∑ i : Fin n, a i ^ 2) * (∑ i : Fin n, b i ^ 2) ≤\n\
+    \        (M₁ * M₂ + m₁ * m₂) ^ 2 / (4 * m₁ * m₂ * M₁ * M₂) *\n          (∑ i : Fin n, a i * b i) ^ 2) ∧\n    (∀ {n : ℕ} (m M : ℝ) (w x : Fin n → ℝ),\n      0 < m → (∀ i : Fin n, 0 ≤ w i) → (∀ i : Fin n, m ≤ x i ∧ x i ≤ M) →\n      (∑ i : Fin n, w i * x i) * (∑ i : Fin n, w i / x i) ≤\n        (m + M) ^ 2 / (4 * m * M) * (∑ i : Fin n, w i) ^ 2) ∧\n    (∀ {n : ℕ} (m M : ℝ) (x : Fin n → ℝ),\n      0 < m → (∀ i : Fin n, m ≤ x i ∧ x i ≤ M) →\n      (∑ i : Fin n, x i) * (∑ i : Fin n, (x i)⁻¹) ≤\n        (m + M) ^ 2 / (4 * m * M) * (n : ℝ) ^ 2) ∧\n    (∀ {n : ℕ} (m M : ℝ) (w a b : Fin n → ℝ),\n      0 < m → (∀ i : Fin n, 0 ≤ w i) → (∀ i : Fin n, 0 < b i) →\n      (∀ i : Fin n, m ≤ a i / b i ∧ a i / b i ≤ M) →\n      (∑ i : Fin n, w i * a i ^ 2) * (∑ i : Fin n, w i * b i ^ 2) ≤\n        (m + M) ^ 2 / (4 * m * M) * (∑ i : Fin n, w i * a i * b i) ^ 2) := by\n  sorry\n"
+kernel_check:
+  toolchain: leanprover/lean4:v4.36.0
+  toolchain_commit: 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+  build_command: gh workflow run flagship-diaz-metcalf-polya-szego.yml --ref feat/math-firehose -f expect=accept (or push to feat/math-firehose); the reusable workflow .github/workflows/flagship-reusable.yml runs lake update, lake exe cache get, lake build, and lake comparator --config comparator.json --paranoid on GitHub Actions ubuntu-latest (bubblewrap sandbox). Local lake build is prohibited in this workspace.
+  build_log: https://github.com/dp1x/frontier/actions/runs/52541402861
+  build_status: success - comparator exit 0; all six kernels accept
+  build_output_tail: 'Running Lean paranoid kernel on solution
+
+    Lean paranoid kernel accepts the solution
+
+    Running lean4lean kernel on solution
+
+    checked 12293 declarations
+
+    lean4lean kernel accepts the solution
+
+    Running nanoda kernel on solution
+
+    nanoda kernel accepts the solution
+
+    Running con-leche kernel on solution
+
+    con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+
+    con-leche: accepted 12292 declarations (--verified)
+
+    con-leche kernel accepts the solution
+
+    Running con-ron kernel on solution
+
+    con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+
+    con-ron: accepted 12292 declarations (--verified)
+
+    con-ron kernel accepts the solution
+
+    Running Lean default kernel on solution
+
+    Lean default kernel accepts the solution
+
+    Your solution is okay!'
+  sorries: 0
+  axioms_introduced: 0
+  total_axioms_used:
+  - Classical.choice
+  - Quot.sound
+  - propext
+  warnings: 14
+  warning_detail: 'Build log has 14 warning lines and comparator log has 14 warning lines: module-system notices for umbrella Mathlib imports (Challenge.lean, Solution modules, Solution.lean), the intentional Challenge.lean sorry declaration, and linter style/unused-variable notices; no proof-logic warnings and no deprecated-lemma warnings.'
+spec_citations:
+- 'mathlib4 docs/1000.yaml at v4.36.0 and master: matches recorded in MATHLIB_PR_FACTS.md; none is the target theorem (checked 2026-12-29).'
+- Six-repository tree/code absence gate and truncation flags are recorded in VERIFICATION.json absence_gate_summary.
+- 'External overlaps disclosed: mathlib4: tree 9,600 blob paths (truncated=false), 0 path hits; code search Diaz-Metcalf=0, Polya-Szego=0, Schweitzer=0, Cassels=18 (Dedekind domains/adeles/bibliography; truncated=false), Kantorovich=1 (docs/1000.yaml only; truncated=false); docs/1000.yaml at v4.36.0 and master matches title-only Pólya enumeration theorem, Kantorovich theorem, Szegő limit theorems; 10 open PR/issue queries: pr_open Kantorovich=5 (#47861/#47867/#47862/#47866/#47868, all MeasureTheory optimal-transport/Brenier/Gelbrich, not the discrete weighted inequality), all other queries 0.; TauCeti: tree 53,256 blob paths (truncated=true), 44 path hits; code search Diaz-Metcalf=0, Polya-Szego=0, Schweitzer=0, Cassels=324 (truncated at 100), Kantorovich=90 (truncated=false); DISCLOSED EXTERNAL OVERLAP: TauCeti/Analysis/MeanInequalities/Kantorovich.lean proves finite weighted Kantorovich (`sum_mul_mul_sum_div_le_mul_sq`) plus measure form, and TauCeti/Analysis/Matrix/Kantorovich.lean derives
+  matrix Kantorovich; direct overlap for clause 3 only, external (not mathlib4, not a mathlib4 PR), no proof text copied. Other hits include HardyLittlewoodPolya, Newton–Kantorovich, Riesz–Kantorovich, and optimal transport, not this suite.; lean-pool: tree 54,289 blob paths (truncated=true), 7 path hits; code search Diaz-Metcalf=0, Polya-Szego=0, Schweitzer=0, Cassels=13, Kantorovich=13 (all truncated=false); sampled hits are Cassels number theory/adeles and Riesz–Kantorovich/optimal-transport/Newton–Kantorovich material; no discrete suite overlap found.; math-proof/lemma: tree 38,591 blob paths (truncated=true), 15 path hits; code search Diaz-Metcalf=0, Polya-Szego=0, Schweitzer=0, Cassels=6 (CasselsEmbedding/SkolemMahlerLech), Kantorovich=16 (Kantorovich optimal transport), all truncated=false; no suite overlap found.; atlas-lean: tree 67,277 blob paths (truncated=true), 0 path hits; all 5 code searches total 0 (truncated=false).; open-math-agents: tree 51,022 blob paths (truncated=true),
+  3 path hits (Erdos116 polya, Erdos254/283 cassels); code search Diaz-Metcalf=0, Polya-Szego=1, Schweitzer=8, Cassels=75, Kantorovich=35 (all truncated=false); sampled hits are number theory, reconstruction conjecture, and optimal transport, no suite proof found. Truncated retrieval is not proof of absence.'
+- 'Statement audited in Challenge.lean: locked Challenge statement `reverse_cauchy_schwarz_suite`; Solution does not import Challenge and re-states the statement in the root-namespace wrapper.'
+scope_disclosure: The theorem is the locked Challenge statement `reverse_cauchy_schwarz_suite` in the root-namespace Solution wrapper. The proof is classical; its exported axioms are exactly propext, Classical.choice, and Quot.sound. It was written from the supplied blueprint using Mathlib APIs; no proof text from external repositories was copied. The live absence gate and all external overlaps are disclosed in VERIFICATION.json, README.md, and MATHLIB_PR_FACTS.md.
+reproducer: gh workflow run flagship-diaz-metcalf-polya-szego.yml --ref feat/math-firehose -f expect=accept (GitHub Actions ubuntu-latest). The comparator verdict and logs are in the run's diaz-metcalf-polya-szego-comparator-log and diaz-metcalf-polya-szego-build-log artifacts; hashes and parsed facts are recorded in VERIFICATION.json. The reject-sorry smoke dispatch was https://github.com/dp1x/frontier/actions/runs/52539324125.
+follow_up:
+- Human-written Mathlib PR text and Zulip thread; disclose AI assistance and the disclosed external overlaps if an upstream proposal is made.
+- Import minimization (lake exe shake) before any upstream proposal.
+- Independent human review before any promotion beyond this CI receipt.
+disclosure: public
+limitations: 'Kernel acceptance verifies the Lean proof of the locked Challenge statement; it is not independent human review of the mathematics, and no non-synthesizer review artifact exists for this proof record. The status verified means CI six-kernel certification only, not independent human review or priority. Verification was CI-only under repository policy. The proof is classical; its exported axioms are exactly propext, Classical.choice, and Quot.sound. The live absence gate had truncated trees for TauCeti, LeanPool, math-proof/lemma, atlas-lean, and open-math-agents and truncated code searches (all flags are recorded in VERIFICATION.json); absence in truncated retrievals is not proof of absence. External overlap disclosed: TauCeti/Analysis/MeanInequalities/Kantorovich.lean proves the finite weighted Kantorovich inequality `sum_mul_mul_sum_div_le_mul_sq` and TauCeti/Analysis/Matrix/Kantorovich.lean proves the matrix Kantorovich inequality; both are external (not mathlib4, not a mathlib4
+  PR) and no proof text was copied. Other repository search hits are unrelated optimal-transport/Riesz–Kantorovich/Newton–Kantorovich/Cassels number-theory material. Five open mathlib4 PRs (#47861, #47867, #47862, #47866, #47868) mention Kantorovich in MeasureTheory optimal-transport files, not the discrete weighted inequality.'
