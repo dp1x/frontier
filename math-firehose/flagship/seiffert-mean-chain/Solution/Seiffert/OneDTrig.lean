@@ -81,8 +81,9 @@ lemma f5_hasDerivAt (x : ℝ) : HasDerivAt f5 (f5' x) x := by
   have hd_ne : (1 + x ^ 2) ≠ 0 := ne_of_gt hden
   have hs2 : Real.sqrt (1 + x ^ 2) ^ 2 = 1 + x ^ 2 := Real.sq_sqrt hden.le
   have hd_eq : 1 / (1 + x ^ 2) -
-      (1 * Real.sqrt (1 + x ^ 2) - x * (x / Real.sqrt (1 + x ^ 2))) /
+      (1 * Real.sqrt (1 + x ^ 2) - id x * (x / Real.sqrt (1 + x ^ 2))) /
         Real.sqrt (1 + x ^ 2) ^ 2 = f5' x := by
+    simp only [id_eq]
     unfold f5'
     field_simp [hd_ne, hsq_ne] <;> nlinarith [hs2]
   rw [hd_eq] at hsub

@@ -160,8 +160,8 @@ lemma sfU_pos {t : ℝ} (ht : t ∈ Set.Ioo 0 (Real.pi / 2)) : 0 < sfU t := by
         rw [interior_Icc] at hx
         rw [(sfU_hasDerivAt x).deriv]
         have hlt : sfU' t < sfU' x :=
-          sfU'_anti ⟨le_of_lt ht.1, le_of_lt ht.2⟩
-            ⟨le_of_lt hx.1, le_of_lt (lt_trans hx.2 ht.2)⟩ hx.2
+          sfU'_anti ⟨le_of_lt hx.1, le_of_lt (lt_trans hx.2 ht.2)⟩
+            ⟨le_of_lt ht.1, le_of_lt ht.2⟩ hx.2
         linarith
     have hlt : sfU 0 < sfU t :=
       hmono ⟨le_rfl, le_of_lt ht.1⟩ ⟨le_of_lt ht.1, le_rfl⟩ ht.1
