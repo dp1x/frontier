@@ -10,10 +10,9 @@ lemma f3_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
     HasDerivAt f3 (1 / Real.sqrt (1 - x ^ 2) - 1) x := by
   have h1 : HasDerivAt Real.arcsin (1 / Real.sqrt (1 - x ^ 2)) x :=
     Real.hasDerivAt_arcsin (by linarith [hx.1] : x ≠ -1) (by linarith [hx.2] : x ≠ 1)
-  have h2 : HasDerivAt (fun t : ℝ => t) 1 x := by
-    simpa using hasDerivAt_id x
+  have h2 : HasDerivAt id 1 x := hasDerivAt_id x
   have h3 := h1.sub h2
-  have hfun : f3 = Real.arcsin - (fun t : ℝ => t) := by
+  have hfun : f3 = Real.arcsin - id := by
     funext t
     simp [f3, Pi.sub_apply]
   rw [hfun]
@@ -21,9 +20,9 @@ lemma f3_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
 
 lemma f3_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 1) : 0 < f3 x := by
   have hcont : ContinuousOn f3 (Set.Icc 0 x) := by
-    have h : Continuous (Real.arcsin - (fun t : ℝ => t)) :=
+    have h : Continuous (Real.arcsin - id) :=
       Real.continuous_arcsin.sub continuous_id
-    have hfun : f3 = Real.arcsin - (fun t : ℝ => t) := by
+    have hfun : f3 = Real.arcsin - id := by
       funext t
       simp [f3, Pi.sub_apply]
     rw [hfun]
@@ -75,8 +74,7 @@ lemma f5_hasDerivAt (x : ℝ) : HasDerivAt f5 (f5' x) x := by
       field_simp [hsq_ne] <;> ring
     rw [hd] at h
     exact h
-  have hid : HasDerivAt (fun t : ℝ => t) 1 x := by
-    simpa using hasDerivAt_id x
+  have hid : HasDerivAt id 1 x := hasDerivAt_id x
   have hdiv := hid.div hg hsq_ne
   have harctan : HasDerivAt Real.arctan (1 / (1 + x ^ 2)) x := Real.hasDerivAt_arctan x
   have hsub := harctan.sub hdiv
@@ -89,7 +87,7 @@ lemma f5_hasDerivAt (x : ℝ) : HasDerivAt f5 (f5' x) x := by
     field_simp [hd_ne, hsq_ne] <;> nlinarith [hs2]
   rw [hd_eq] at hsub
   have hfun : f5 = Real.arctan -
-      ((fun t : ℝ => t) / (fun t : ℝ => Real.sqrt (1 + t ^ 2))) := by
+      (id / (fun t : ℝ => Real.sqrt (1 + t ^ 2))) := by
     funext t
     simp [f5, Pi.sub_apply, Pi.div_apply]
   rw [hfun]

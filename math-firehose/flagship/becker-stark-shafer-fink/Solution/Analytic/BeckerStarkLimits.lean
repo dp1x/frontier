@@ -10,8 +10,11 @@ lemma bsQ_tendsto_zero :
     have hmem : Set.Iio (Real.pi / 2) ∈ 𝓝[Set.Ioi (0 : ℝ)] (0 : ℝ) :=
       nhdsWithin_le_nhds (Iio_mem_nhds (by linarith [Real.pi_pos]))
     have h := nhdsWithin_inter_of_mem (s := Set.Iio (Real.pi / 2)) (t := Set.Ioi (0 : ℝ)) hmem
-    rw [Set.inter_comm] at h
-    simpa [Set.Ioo] using h
+    have hset : Set.Ioo (0 : ℝ) (Real.pi / 2) = Set.Iio (Real.pi / 2) ∩ Set.Ioi (0 : ℝ) := by
+      ext x
+      simp [Set.mem_Ioo, Set.mem_inter_iff, and_comm]
+    rw [hset]
+    exact h
   rw [← hfilt]
   have h1 : Filter.Tendsto (fun t : ℝ => Real.pi ^ 2 - 4 * t ^ 2)
       (𝓝[Set.Ioo (0 : ℝ) (Real.pi / 2)] 0) (𝓝 (Real.pi ^ 2)) := by
@@ -32,6 +35,11 @@ lemma bsQ_tendsto_zero :
     have hconst : Filter.Tendsto (fun _ : ℝ => (1 : ℝ))
         (𝓝[Set.Ioo (0 : ℝ) (Real.pi / 2)] 0) (𝓝 1) := tendsto_const_nhds
     have h := hconst.div hcos (by norm_num : (1 : ℝ) ≠ 0)
+    have hfun : (fun t : ℝ => 1 / Real.cos t) =
+        ((fun _ : ℝ => (1 : ℝ)) / (fun t : ℝ => Real.cos t)) := by
+      funext t
+      simp [Pi.div_apply]
+    rw [hfun]
     simpa using h
   have hmul : Filter.Tendsto
       (fun t : ℝ => (Real.pi ^ 2 - 4 * t ^ 2) * (Real.sin t / t) * (1 / Real.cos t))
@@ -42,7 +50,7 @@ lemma bsQ_tendsto_zero :
   intro t ht
   have ht0 : t ≠ 0 := ne_of_gt ht.1
   have hcpos : 0 < Real.cos t :=
-    Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], ht.2⟩
+    Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos, ht.1], ht.2⟩
   have hc_ne : Real.cos t ≠ 0 := ne_of_gt hcpos
   dsimp [bsQ]
   rw [Real.tan_eq_sin_div_cos]
@@ -54,8 +62,11 @@ lemma bsQ_lower_tendsto :
     have hmem : Set.Iio (Real.pi / 4) ∈ 𝓝[Set.Ioi (0 : ℝ)] (0 : ℝ) :=
       nhdsWithin_le_nhds (Iio_mem_nhds (by linarith [Real.pi_pos]))
     have h := nhdsWithin_inter_of_mem (s := Set.Iio (Real.pi / 4)) (t := Set.Ioi (0 : ℝ)) hmem
-    rw [Set.inter_comm] at h
-    simpa [Set.Ioo] using h
+    have hset : Set.Ioo (0 : ℝ) (Real.pi / 4) = Set.Iio (Real.pi / 4) ∩ Set.Ioi (0 : ℝ) := by
+      ext x
+      simp [Set.mem_Ioo, Set.mem_inter_iff, and_comm]
+    rw [hset]
+    exact h
   rw [← hfilt]
   have hA : Filter.Tendsto (fun y : ℝ => 4 * (Real.pi - y) / (Real.pi / 2 - y))
       (𝓝[Set.Ioo (0 : ℝ) (Real.pi / 4)] 0) (𝓝 8) := by
@@ -104,7 +115,7 @@ lemma bsQ_lower_tendsto :
   have hsin_pos : 0 < Real.sin y :=
     Real.sin_pos_of_pos_of_lt_pi hy.1 (by linarith [hy.2, Real.pi_pos])
   have hcos_pos : 0 < Real.cos y :=
-    Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith [hy.2, Real.pi_pos]⟩
+    Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos, hy.1], by linarith [hy.2, Real.pi_pos]⟩
   have hden_pos : 0 < Real.pi / 2 - y := by linarith [hy.2, Real.pi_pos]
   have hden_ne : Real.pi / 2 - y ≠ 0 := ne_of_gt hden_pos
   have hsin_ne : Real.sin y ≠ 0 := ne_of_gt hsin_pos
@@ -115,12 +126,13 @@ lemma bsQ_lower_tendsto :
 
 lemma bsQ_lt_pi_sq {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) :
     bsQ x < Real.pi ^ 2 := by
-  have hxhalf : x / 2 ∈ Set.Ioo 0 (Real.pi / 2) := ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  have hxhalf : x / 2 ∈ Set.Ioo 0 (Real.pi / 2) :=
+    ⟨by linarith [hx.1], by linarith [hx.1, hx.2]⟩
   have hlt : bsQ x < bsQ (x / 2) := bsQ_anti hxhalf hx (by linarith [hx.1])
   have ht : Filter.Tendsto bsQ (𝓝[>] (0 : ℝ)) (𝓝 (Real.pi ^ 2)) := bsQ_tendsto_zero
   have hev : ∀ᶠ t in 𝓝[>] (0 : ℝ), bsQ (x / 2) ≤ bsQ t := by
     filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < x / 2 by linarith [hx.1])] with t ht
-    have ht' : t ∈ Set.Ioo 0 (Real.pi / 2) := ⟨ht.1, by linarith [ht.2, hx.2]⟩
+    have ht' : t ∈ Set.Ioo 0 (Real.pi / 2) := ⟨ht.1, by linarith [ht.2, hx.1, hx.2]⟩
     exact le_of_lt (bsQ_anti ht' hxhalf ht.2)
   have hle : bsQ (x / 2) ≤ Real.pi ^ 2 := ge_of_tendsto ht hev
   linarith
@@ -140,7 +152,7 @@ lemma bsQ_gt_eight {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) :
       bsQ (Real.pi / 2 - y) ≤ bsQ (Real.pi / 2 - y0) := by
     filter_upwards [Ioo_mem_nhdsGT hy0] with y hy
     have hyb : Real.pi / 2 - y ∈ Set.Ioo 0 (Real.pi / 2) := by
-      constructor <;> linarith [hy.1, hy.2, hy0, hy0lt, Real.pi_pos]
+      constructor <;> linarith [hy.1, hy.2, hy0, hy0lt, hx.1, hx.2, Real.pi_pos]
     exact le_of_lt (bsQ_anti hpi2y0 hyb (by linarith [hy.2]))
   have hle : 8 ≤ bsQ (Real.pi / 2 - y0) := le_of_tendsto ht hev
   linarith

@@ -88,7 +88,7 @@ lemma sfV_neg {t : ℝ} (ht : t ∈ Set.Ioo 0 (Real.pi / 2)) : sfV t < 0 := by
       linarith
     have heq : (2 - Real.pi) * (1 / Real.cos x ^ 2) + 1 =
         ((2 - Real.pi) + Real.cos x ^ 2) / Real.cos x ^ 2 := by
-      field_simp [ne_of_gt hc2pos] <;> ring
+      field_simp [ne_of_gt hc2pos]
     rw [heq]
     exact div_neg_of_neg_of_pos hnum hc2pos
   have htancont : ContinuousOn Real.tan (Set.Icc 0 t) :=
@@ -98,7 +98,8 @@ lemma sfV_neg {t : ℝ} (ht : t ∈ Set.Ioo 0 (Real.pi / 2)) : sfV t < 0 := by
         ⟨by linarith [hx.1, Real.pi_pos], hxlt⟩))
   have hcont : ContinuousOn sfV (Set.Icc 0 t) := by
     have h1 : ContinuousOn (fun x : ℝ => (2 - Real.pi) * Real.tan x) (Set.Icc 0 t) := by
-      have h := continuousOn_const.mul htancont
+      have hc : ContinuousOn (fun _ : ℝ => (2 - Real.pi)) (Set.Icc 0 t) := continuousOn_const
+      have h := hc.mul htancont
       have hfun : (fun x : ℝ => (2 - Real.pi) * Real.tan x) =
           (fun _ : ℝ => (2 - Real.pi)) * Real.tan := by
         funext x
@@ -129,7 +130,7 @@ lemma sfU''_neg {t : ℝ} (ht : t ∈ Set.Ioo 0 (Real.pi / 2)) : sfU'' t < 0 := 
   have heq : sfU'' t = Real.cos t * sfV t := by
     dsimp [sfU'', sfV]
     rw [Real.tan_eq_sin_div_cos]
-    field_simp [ne_of_gt hcpos] <;> ring
+    field_simp [ne_of_gt hcpos]
   rw [heq]
   exact mul_neg_of_pos_of_neg hcpos hv
 
@@ -143,6 +144,7 @@ lemma sfU'_anti : StrictAntiOn sfU' (Set.Icc 0 (Real.pi / 2)) := by
   rw [(sfU'_hasDerivAt t).deriv]
   exact sfU''_neg ht
 
+set_option maxHeartbeats 800000 in
 lemma sfU_pos {t : ℝ} (ht : t ∈ Set.Ioo 0 (Real.pi / 2)) : 0 < sfU t := by
   have h0 : sfU 0 = 0 := by simp [sfU]
   have hpi2 : sfU (Real.pi / 2) = 0 := by
